@@ -1,3 +1,4 @@
+import { planShelves } from './arrangements.js'
 import * as T from './lib/three.module.min.js'
 import { RoundedBoxGeometry } from './lib/rounded.js'
 import { surface, lines } from './art.js'
@@ -658,34 +659,6 @@ export function createShelf(host, options) {
     pick(base, it.id, mode === 'cover' ? 'lift' : mode)
     return base
   }
-  function row(ids, x, y, z, th = 0.31, ht = 2.02, tilt = 0) {
-    ids.forEach((id, i) => {
-      const d = th * (1 + [0.03, -0.08, 0.08, 0, -0.14][i % 5]),
-        height = ht * (1 + [0, 0.045, -0.035, 0.008, -0.06, 0.032][i % 6]),
-        lean = i === ids.length - 1 ? tilt : 0
-      x += d / 2 + (Math.abs(lean) * height) / 2
-      book(id, x, y, z + 0.03 * Math.cos(i * 7), height, 0, 'spine', d, lean)
-      x += d / 2 + 0.02
-    })
-    return x
-  }
-  function stack(ids, x, y, z, size = 1.98) {
-    for (let i = 0; i < ids.length; i++) {
-      const thick = [0.31, 0.254, 0.34, 0.22, 0.31][i % 5]
-      book(
-        ids[i],
-        x + 0.02 * Math.sin(i * 10),
-        y,
-        z,
-        size - i * 0.045,
-        [0.01, -0.09, 0.055, -0.056, 0.02][i % 5],
-        'flat',
-        thick
-      )
-      y += thick + 0.007
-    }
-    return y
-  }
   function planter(x, y, z, scale = 1) {
     const pot = group(root, x, y, z)
     pot.scale.setScalar(scale)
@@ -958,70 +931,97 @@ export function createShelf(host, options) {
     pick(p, it.id)
   }
 
-  // Keep the first arrangement curated, then spread series across later
-  // shelves. The same order is split into groups of ten on small displays.
-  const front = [
-    41, 45, 44, 43, 71, 70, 40, 24, 46, 51, 73, 89, 93, 49, 61, 42, 81, 57, 38, 63, 68, 76, 50, 59,
-    69, 75, 60, 84, 90, 96,
-  ]
-  const more = options
-    .list('books')
-    .map(it => Number(it.id.slice(1)))
-    .filter(id => !front.includes(id))
-  const order = [...front]
-  while (more.length) order.push(more.shift(), ...(more.length ? [more.pop()] : []))
-  function mixed() {
-    const [low, mid, top] = levels
-    const count = mobile ? 10 : 30
-    let cursor = page * count
-    const take = n => {
-      const ids = order.slice(cursor, cursor + n)
-      cursor += n
-      return ids
-    }
-    const albums = options.list('music'),
-      letters = options.list('letters')
-    const portraits = ['A12', 'A16', 'A19'],
-      prints = ['B15', 'B10', 'B18', 'B04', 'B06', 'B16', 'B14', 'B08', 'B02']
-    const photo = prints[page % prints.length],
-      portrait = portraits[page % portraits.length]
-    const letter = letters[(page * 2) % letters.length],
-      other = letters[(page * 2 + 1) % letters.length]
-    const lp = albums[(page * 3) % albums.length],
-      otherLP = albums[(page * 3 + 1) % albums.length]
-    if (!mobile) {
-      planter(-5.62, top, -0.12, 1.03)
-      book(take(1)[0], -4.08, top, 0.28, 2.21, 0.21, 'cover', 0.32)
-      row(take(5), -3.24, top, 0.018, 0.337, 2.03, -0.16)
-      book(take(1)[0], -0.53, top, 0.23, 2.21, 0.205, 'cover', 0.307)
-      turntable(1.97, top, 0.01, 0.995)
-      television(4.925, top, 0.005, 1.036)
-      framedPhoto(portrait, -5.18, mid, 0.54, 2.16, 0.26)
-      row(take(6), -4.08, mid, 0.16, 0.286, 1.94, -0.138)
-      book(take(1)[0], -1.21, mid, 0.42, 2.0, 0.16)
-      framedPhoto(photo, 0.701, mid, 0.47, photo === 'B15' ? 1.66 : 2.06, 0.2, '#24201d')
-      row(take(6), 2.02, mid, 0.134, 0.302, 1.91, -0.115)
-      framedPhoto(['B16', 'B01', 'B09'][page % 3], 5.197, mid, 0.39, 2.015, 0.038, '#84532e')
-      row(take(6), -6.14, low, 0.195, 0.261, 1.94, -0.135)
-      book(take(1)[0], -3.57, low, 0.45, 1.947, 0.18)
-      const y = stack(take(3), -1.73, low, 0.25, 1.86)
-      pile(letter, -1.7, y, 0.27, 1.616)
-      mail(other, 0.291, low, 0.43, 1.92, 0.127)
-      sleeve(lp, 2.405, low, 0.27, 1.865, 0.15, 0.313)
-      sleeve(otherLP, 4.928, low, 0.23, 1.825, 0.114, 0.253)
-    } else {
-      planter(-2.51, top, -0.15, 0.828)
-      book(take(1)[0], -1.18, top, 0.19, 2.07, 0.177)
-      row(take(5), -0.423, top, 0, 0.304, 1.94, -0.15)
-      book(take(1)[0], 2.27, top, 0.22, 2.04, 0.159)
-      turntable(-2.009, mid, 0, 0.779)
-      framedPhoto(portrait, 0.094, mid, 0.47, 1.946, 0.146)
-      television(2.113, mid, 0, 0.863)
-      framedPhoto(photo, -2.15, low, 0.34, photo === 'B15' ? 1.51 : 1.884, 0.23, '#2c2522')
-      const y = stack(take(3), -0.205, low, 0.155, 1.704)
-      mail(letters[page % letters.length], -0.215, y, 0.244, 1.58, 0.13)
-      sleeve(lp, 1.749, low, 0.21, 1.67, 0.17, 0.319)
-    }
+  const plans = planShelves(options.list)
+  const currentPlan = () => (mobile ? plans.mobile : plans.desktop)
+  function arrange() {
+    currentPlan()[page].forEach((tier, i) => {
+      const y = levels[levels.length - 1 - i]
+      for (const item of tier) {
+        const { x, z, kind, width, angle, ids, onTop, photo, letter: essay } = item
+        switch (kind) {
+          case 'plant':
+            planter(x, y, -0.11, mobile ? 0.8 : 0.985)
+            break
+          case 'deck':
+            turntable(x, y, 0.06, width / 3.1)
+            break
+          case 'tv':
+            television(x, y, 0.05, width / 2.61)
+            break
+          case 'cover': {
+            const aspect = ids[0] <= 22 ? 0.705 : 0.665
+            book(
+              ids[0],
+              x,
+              y,
+              z,
+              Math.min((width - 0.065) / aspect, 2.04 + angle * 0.39),
+              angle,
+              'cover',
+              0.292
+            )
+            break
+          }
+          case 'row': {
+            let edge = x - width / 2
+            for (const v of item.volumes) {
+              book(v.id, edge + v.width / 2, y, v.z, v.h, 0, 'spine', v.d, v.lean)
+              edge += v.width
+            }
+            break
+          }
+          case 'stack': {
+            let base = y
+            item.volumes.forEach((v, j) => {
+              book(
+                v.id,
+                x + v.dx,
+                base,
+                z + v.dz,
+                width - 0.18 - j * 0.036,
+                v.angle,
+                'flat',
+                v.thickness
+              )
+              base += v.thickness + 0.005
+            })
+            if (onTop === 'pile') pile(essay, x, base, z, 1.56)
+            if (onTop === 'letter') mail(essay, x, base, z + 0.09, 1.48, angle)
+            if (onTop === 'photo')
+              framedPhoto(
+                photo.id.slice(1),
+                x,
+                base,
+                z + 0.24,
+                Math.min(1.49, 2.22 - (base - y)),
+                angle,
+                '#865c37'
+              )
+            break
+          }
+          case 'photo':
+          case 'portrait':
+            framedPhoto(
+              photo.id.slice(1),
+              x,
+              y,
+              z,
+              (width - 0.1) / photo.ratio,
+              angle,
+              kind === 'portrait' ? '#483224' : '#292623'
+            )
+            break
+          case 'record': {
+            const size = (width - 0.04) / (1 + Math.abs(item.extend))
+            sleeve(item.album, x - (size * item.extend) / 2, y, z, size, angle, item.extend)
+            break
+          }
+          case 'letter':
+            mail(essay, x, y, z, width - 0.12, angle)
+            break
+        }
+      }
+    })
   }
 
   const media = options.media
@@ -1066,10 +1066,10 @@ export function createShelf(host, options) {
     wanted.clear()
     root = group(scene)
     rack()
-    const max = Math.max(1, Math.ceil(order.length / (mobile ? 10 : 30)))
+    const max = currentPlan().length
     page = Math.min(max - 1, pageNo)
     options.pages(page, max)
-    mixed()
+    arrange()
     updateMedia()
     clearMaps()
     renderer.shadowMap.needsUpdate = true

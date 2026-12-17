@@ -1,3 +1,4 @@
+import { shuffled } from './arrangements.js'
 import { processArt } from './art.js'
 import { createShelf } from './shelf.js'
 const $ = s => document.querySelector(s),
@@ -59,8 +60,13 @@ await Promise.allSettled([
 processArt(collection)
 const find = id => collection.find(o => o.id === id),
   list = t => collection.filter(o => o.type === t)
+const originals = list('music').filter(o => o.original)
+const songs = shuffled(list('music').filter(o => !o.original))
+const firstTrack = songs[0]
+const records = [...originals, ...songs]
+let bucket = 'all'
 let selected = null,
-  track = find('m20'),
+  track = firstTrack,
   view = 'shelf',
   page = 0,
   pageCount = 1,
@@ -147,7 +153,18 @@ function gallery() {
     o =>
       (!notesOnly || o.summary) &&
       (!q ||
-        [o.title, o.author, o.album, o.category, o.summary, o.body, o.type, o.description]
+        [
+          o.title,
+          o.author,
+          o.album,
+          o.category,
+          o.year,
+          o.original ? 'originals' : '',
+          o.summary,
+          o.body,
+          o.type,
+          o.description,
+        ]
           .join(' ')
           .toLowerCase()
           .normalize('NFD')
@@ -169,7 +186,9 @@ function gallery() {
               ? o.album
               : o.type === 'letters'
                 ? o.date || 'Paul Graham'
-                : o.author
+                : o.type === 'music'
+                  ? o.author + ' · ' + o.year
+                  : o.author
         return (
           '<button class="tile" data-id="' +
           o.id +
@@ -247,6 +266,7 @@ function nav(o) {
 }
 function step(dir) {
   if (!selected) return
+  if (selected.type === 'music' || selected.type === 'reels') return next(dir)
   let items = adjacentList(selected)
   open(items[(items.indexOf(selected) + items.length + dir) % items.length].id)
 }
@@ -380,7 +400,7 @@ function open(id, auto = true) {
       loadTrack()
     }
     player()
-    if (auto && media.paused) play()
+    if (auto && !track.soundcloud && media.paused) play()
   }
   sheet.scrollTop = 0
   if (!modal.open) modal.showModal()
@@ -409,7 +429,12 @@ sheet.addEventListener('click', e => {
   const b = e.target.closest('button')
   if (!b) return
   if (b.dataset.step) step(+b.dataset.step)
-  if (b.dataset.open) open(b.dataset.open)
+  if (b.dataset.year) {
+    bucket = b.dataset.year
+    drawQueue()
+    return
+  }
+  if (b.dataset.open && b.dataset.open !== selected?.id) open(b.dataset.open)
   if (b.matches('.toggle')) toggle()
   if (b.matches('.back')) next(-1)
   if (b.matches('.forward')) next(1)
@@ -442,7 +467,8 @@ function loadTrack() {
   failed = false
   media.pause()
   media.removeAttribute('poster')
-  media.src = track.src
+  if (track.soundcloud) media.removeAttribute('src')
+  else media.src = track.src
   media.preload = 'metadata'
   if (track.type === 'reels') media.poster = track.art
   media.load()
@@ -461,6 +487,10 @@ function error() {
   mini()
 }
 function play() {
+  if (track.soundcloud) {
+    if (!modal.open) open(track.id)
+    return
+  }
   if (!media.src || failed) loadTrack()
   if ($('#error')) $('#error').textContent = ''
   const active = track
@@ -472,33 +502,125 @@ function toggle() {
   if (media.paused) play()
   else media.pause()
 }
+function playlist() {
+  if (track.type === 'reels') return list('reels')
+  if (bucket === 'all') return records
+  if (bucket === 'originals') return originals
+  return records.filter(o => !o.original && String(o.year) === bucket)
+}
 function next(dir) {
-  let l = list(track.type),
-    it = l[(l.indexOf(track) + dir + l.length) % l.length]
-  if (selected && ['music', 'reels'].includes(selected.type)) open(it.id)
+  const items = playlist()
+  const index = items.indexOf(track)
+  const it =
+    items[
+      index < 0 ? (dir > 0 ? 0 : items.length - 1) : (index + dir + items.length) % items.length
+    ]
+  if (it.soundcloud || selected?.type === 'music' || selected?.type === 'reels') open(it.id)
   else {
     track = it
     loadTrack()
     play()
   }
 }
+function drawQueue() {
+  const items = playlist()
+  const queue = $('.queue')
+  queue.innerHTML = items
+    .map(
+      o =>
+        '<button data-open="' +
+        o.id +
+        '" class="' +
+        (o === track ? 'chosen' : '') +
+        '"><img alt="" loading="lazy" src="' +
+        esc(o.art) +
+        '"><span><b>' +
+        esc(o.title) +
+        '</b><small>' +
+        esc(o.type === 'reels' ? o.album : o.author + ' · ' + o.year) +
+        '</small></span></button>'
+    )
+    .join('')
+  queue.scrollTop = Math.max(0, items.indexOf(track) * 48 - 48)
+  $$('.years button').forEach(b => b.setAttribute('aria-pressed', b.dataset.year === bucket))
+}
+const filters = [
+  ['all', 'All'],
+  ['originals', 'Originals'],
+  ['2026', '2026'],
+  ['2025', '2025'],
+  ['2024', '2024'],
+]
+function yearButtons() {
+  return (
+    '<div class="years" role="group" aria-label="Filter records">' +
+    filters
+      .map(([key, label]) => '<button data-year="' + key + '">' + label + '</button>')
+      .join('') +
+    '</div>'
+  )
+}
+// Let SoundCloud serve the full recording. Only load the widget when a visitor
+// chooses a composition. Replacing the detail panel also stops the widget.
+function soundcloudPlayer() {
+  const src = new URL('https://w.soundcloud.com/player/')
+  src.search = new URLSearchParams({
+    url: 'https://api.soundcloud.com/tracks/' + track.soundcloud,
+    color: '#a34b2d',
+    auto_play: 'true',
+    show_artwork: 'false',
+    show_comments: 'false',
+    show_teaser: 'false',
+    show_user: 'false',
+    hide_related: 'true',
+  })
+  return (
+    '<iframe class="soundcloud" title="Play ' +
+    esc(track.title) +
+    ' on SoundCloud" allow="autoplay; encrypted-media" src="' +
+    esc(src.href) +
+    '"></iframe>'
+  )
+}
 function player() {
   const tv = track.type === 'reels'
+  if (!tv && !playlist().includes(track)) bucket = 'all'
   const art =
     '<div class="deck"><div class="vinyl"><span style="background-image:url(&quot;' +
     esc(track.art) +
     '&quot;)"></span></div><div class="arm"></div><div class="lamp"></div></div>'
-  const active = list(track.type)
   const tabs =
     '<div class="switcher"><button class="' +
     (!tv ? 'current' : '') +
     '" data-open="' +
-    (!tv ? track.id : 'm20') +
+    (!tv ? track.id : firstTrack.id) +
     '">Music</button><button class="' +
     (tv ? 'current' : '') +
     '" data-open="' +
     (tv ? track.id : 'v0') +
     '">Films</button></div>'
+  const label = tv
+    ? 'Video disc'
+    : (track.original ? 'Original' : 'Spotify preview') + ' · ' + track.year
+  const controls = track.soundcloud
+    ? soundcloudPlayer()
+    : '<input type="range" class="scrub" id="scrub" aria-label="Playback position" min="0" max="1000" value="0"><div class="digits"><span id="time">0:00</span><span id="duration">–:––</span></div><div class="transport"><button aria-label="Previous" class="back">' +
+      icon('prev') +
+      '</button><button class="toggle" aria-label="Play"></button><button aria-label="Next" class="forward">' +
+      icon('next') +
+      '</button></div><p id="error" role="status"></p>'
+  const link = tv
+    ? shelf
+      ? '<button class="textbtn" id="watchShelf">Watch on shelf</button>'
+      : ''
+    : direct(
+        track.url,
+        track.soundcloud
+          ? 'Open in SoundCloud'
+          : track.original
+            ? 'Watch the piano roll'
+            : 'Open in Spotify'
+      )
   sheet.innerHTML =
     '<div class="player"><div class="portrait ' +
     (tv ? 'tv' : '') +
@@ -507,39 +629,18 @@ function player() {
     '</div><div class="copy">' +
     tabs +
     '<div class="kicker">' +
-    (tv ? 'Video disc' : track.original ? 'Original · Piano' : 'Spotify · Preview') +
+    label +
     '</div><h2 id="dTitle">' +
     esc(track.title) +
     '</h2><p class="by">' +
     esc(tv ? track.album : track.author) +
-    '</p><input type="range" class="scrub" id="scrub" aria-label="Playback position" min="0" max="1000" value="0"><div class="digits"><span id="time">0:00</span><span id="duration">–:––</span></div><div class="transport"><button aria-label="Previous" class="back">' +
-    icon('prev') +
-    '</button><button class="toggle" aria-label="Play"></button><button aria-label="Next" class="forward">' +
-    icon('next') +
-    '</button></div><p id="error" role="status"></p><div class="buttons">' +
-    (tv
-      ? shelf
-        ? '<button class="textbtn" id="watchShelf">Watch on shelf</button>'
-        : ''
-      : direct(track.url, track.original ? 'Watch the piano roll' : 'Open in Spotify')) +
-    '</div><div class="queue">' +
-    active
-      .map(
-        o =>
-          '<button data-open="' +
-          o.id +
-          '" class="' +
-          (o === track ? 'chosen' : '') +
-          '"><img alt="" loading="lazy" src="' +
-          esc(o.art) +
-          '"><span><b>' +
-          esc(o.title) +
-          '</b><small>' +
-          esc(tv ? o.album : o.author) +
-          '</small></span></button>'
-      )
-      .join('') +
-    '</div></div></div>'
+    '</p>' +
+    controls +
+    '<div class="buttons">' +
+    link +
+    '</div>' +
+    (tv ? '' : yearButtons()) +
+    '<div class="queue"></div></div></div>'
   if (tv) {
     $('.screen').appendChild(media)
     media.controls = true
@@ -550,10 +651,11 @@ function player() {
       if (view !== 'shelf') indexMode(false)
       if (media.paused) play()
     }
-  $('.queue').scrollTop = Math.max(0, active.indexOf(track) * 48 - 48)
-  $('#scrub').oninput = e => {
-    if (isFinite(media.duration)) media.currentTime = (media.duration * e.target.value) / 1000
-  }
+  drawQueue()
+  if ($('#scrub'))
+    $('#scrub').oninput = e => {
+      if (isFinite(media.duration)) media.currentTime = (media.duration * e.target.value) / 1000
+    }
   mini()
   progress()
   if (failed) error()

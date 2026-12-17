@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480">
+<title>011 · Mom by Jack Luo</title>
+<rect width="480" height="480" fill="#f5e5cf"/>
+<g fill="none" stroke="#b44e3f" stroke-width="1.5">
+<circle cx="262" cy="195" r="125"/><circle cx="256" cy="188" r="115"/>
+<circle cx="248" cy="181" r="105"/><circle cx="240" cy="174" r="95"/>
+<circle cx="234" cy="167" r="85"/><circle cx="225" cy="160" r="75"/>
+<circle cx="218" cy="153" r="65"/><circle cx="211" cy="146" r="55"/>
+<circle cx="204" cy="139" r="45" fill="#b44e3f"/>
+</g>
+<g fill="#70392d" font-family="Georgia,serif">
+<text x="38" y="395" font-size="72" font-style="italic">Mom</text>
+<text x="42" y="440" font-size="22" letter-spacing="4">JACK LUO</text>
+<text x="386" y="440" font-size="24">011</text>
+</g></svg>

@@ -903,7 +903,80 @@
     "art": "albums/flow.svg",
     "src": "/assets/audio/013-flow.mp3",
     "url": "/special/013-flow/",
-    "original": true
+    "original": true,
+    "year": 2026
+  },
+  {
+    "id": "m91",
+    "type": "music",
+    "title": "Kokoro Nanode",
+    "author": "Jack Luo",
+    "album": "Original composition",
+    "original": true,
+    "year": 2026,
+    "url": "https://soundcloud.com/thejackluo/kokoro-nanode",
+    "soundcloud": 2323458200,
+    "art": "albums/kokoro-nanode.webp"
+  },
+  {
+    "id": "m92",
+    "type": "music",
+    "title": "Embellishment of Life",
+    "author": "Jack Luo",
+    "album": "Original composition",
+    "original": true,
+    "year": 2026,
+    "url": "https://soundcloud.com/thejackluo/embellishment-of-life",
+    "soundcloud": 2325056072,
+    "art": "albums/embellishment-of-life.webp"
+  },
+  {
+    "id": "m93",
+    "type": "music",
+    "title": "015 - Memory V3 Part 1",
+    "author": "Jack Luo",
+    "album": "Original composition",
+    "original": true,
+    "year": 2025,
+    "url": "https://soundcloud.com/thejackluo/015-memory-v3-part-1",
+    "soundcloud": 2188678727,
+    "art": "albums/015-memory-v3-part-1.webp"
+  },
+  {
+    "id": "m94",
+    "type": "music",
+    "title": "011 - Mom",
+    "author": "Jack Luo",
+    "album": "Original composition",
+    "original": true,
+    "year": 2025,
+    "url": "https://soundcloud.com/thejackluo/011-mom",
+    "soundcloud": 2061496196,
+    "art": "albums/mom.svg"
+  },
+  {
+    "id": "m95",
+    "type": "music",
+    "title": "Solace",
+    "author": "Jack Luo",
+    "album": "Original composition",
+    "original": true,
+    "year": 2024,
+    "url": "https://soundcloud.com/thejackluo/solace",
+    "soundcloud": 1708640640,
+    "art": "albums/solace.webp"
+  },
+  {
+    "id": "m96",
+    "type": "music",
+    "title": "007 - Mirrox",
+    "author": "Jack Luo",
+    "album": "Original composition",
+    "original": true,
+    "year": 2023,
+    "url": "https://soundcloud.com/thejackluo/007-mirrox",
+    "soundcloud": 1600603248,
+    "art": "albums/007-mirrox.webp"
   },
   {
     "id": "m0",
@@ -913,7 +986,8 @@
     "album": "KICK BACK",
     "art": "albums/0.webp",
     "url": "https://open.spotify.com/track/3khEEPRyBeOUabbmOPJzAG",
-    "src": "https://p.scdn.co/mp3-preview/6defdcaf8e240db7f60d30ea1c67ec19b73de4c4.mp3"
+    "src": "https://p.scdn.co/mp3-preview/6defdcaf8e240db7f60d30ea1c67ec19b73de4c4.mp3",
+    "year": 2026
   },
   {
     "id": "m1",
@@ -923,7 +997,8 @@
     "album": "AiAiA",
     "art": "albums/1.webp",
     "url": "https://open.spotify.com/track/10HeYTTDc5jxAnjRwWfwIe",
-    "src": "https://p.scdn.co/mp3-preview/d4f375a4ed086b271376adb507cd8c10392e9f54.mp3"
+    "src": "https://p.scdn.co/mp3-preview/d4f375a4ed086b271376adb507cd8c10392e9f54.mp3",
+    "year": 2026
   },
   {
     "id": "m2",
@@ -933,7 +1008,8 @@
     "album": "Chopin: Ballades; Barcarolle; Fantaisie",
     "art": "albums/2.webp",
     "url": "https://open.spotify.com/track/1kVoL8Qst9UP3X902NWMo7",
-    "src": "https://p.scdn.co/mp3-preview/7826b071e701577c8d0df312a5bc4e8e1af07aa6.mp3"
+    "src": "https://p.scdn.co/mp3-preview/7826b071e701577c8d0df312a5bc4e8e1af07aa6.mp3",
+    "year": 2026
   },
   {
     "id": "m3",
@@ -943,7 +1019,8 @@
     "album": "Étude d'Amour",
     "art": "albums/3.webp",
     "url": "https://open.spotify.com/track/2osfwTVManqOz04coHBjIp",
-    "src": "https://p.scdn.co/mp3-preview/87f1864c0d9f0576e0b149516b98c20963665fdd.mp3"
+    "src": "https://p.scdn.co/mp3-preview/87f1864c0d9f0576e0b149516b98c20963665fdd.mp3",
+    "year": 2026
   },
   {
     "id": "m4",
@@ -953,7 +1030,8 @@
     "album": "Vivarium",
     "art": "albums/4.webp",
     "url": "https://open.spotify.com/track/0HKYeAArIodGWKWwaQieJL",
-    "src": "https://p.scdn.co/mp3-preview/4e98396a03ca14737ff459a05285ea553485a69c.mp3"
+    "src": "https://p.scdn.co/mp3-preview/4e98396a03ca14737ff459a05285ea553485a69c.mp3",
+    "year": 2026
   },
   {
     "id": "m5",
@@ -963,7 +1041,8 @@
     "album": "Flower Violin",
     "art": "albums/5.webp",
     "url": "https://open.spotify.com/track/4688ygKGMs7bxDdaHnCLfw",
-    "src": "https://p.scdn.co/mp3-preview/a028f38c2b2a4e1db450cccd4c0c310573a11640.mp3"
+    "src": "https://p.scdn.co/mp3-preview/a028f38c2b2a4e1db450cccd4c0c310573a11640.mp3",
+    "year": 2026
   },
   {
     "id": "m6",
@@ -973,7 +1052,8 @@
     "album": "IRIS OUT",
     "art": "albums/6.webp",
     "url": "https://open.spotify.com/track/59hVbgr8rfYkDbHfr8RcGI",
-    "src": "https://p.scdn.co/mp3-preview/df11066cf5809af53b1324af49f68a225eaa1416.mp3"
+    "src": "https://p.scdn.co/mp3-preview/df11066cf5809af53b1324af49f68a225eaa1416.mp3",
+    "year": 2026
   },
   {
     "id": "m7",
@@ -983,7 +1063,8 @@
     "album": "Twelve Paintings",
     "art": "albums/7.webp",
     "url": "https://open.spotify.com/track/6ylfOBSFvLQ3D2sbBvBOLN",
-    "src": "https://p.scdn.co/mp3-preview/9d94d528e71d1bc5e12b2a4b09400f7b740a6977.mp3"
+    "src": "https://p.scdn.co/mp3-preview/9d94d528e71d1bc5e12b2a4b09400f7b740a6977.mp3",
+    "year": 2026
   },
   {
     "id": "m8",
@@ -993,7 +1074,8 @@
     "album": "ICARUS (Sleep Version)",
     "art": "albums/8.webp",
     "url": "https://open.spotify.com/track/2clAXB5QUIsszWzizJW6wD",
-    "src": "https://p.scdn.co/mp3-preview/71b5bcc0803c50491a67fcc3ddaf050b2637ae79.mp3"
+    "src": "https://p.scdn.co/mp3-preview/71b5bcc0803c50491a67fcc3ddaf050b2637ae79.mp3",
+    "year": 2026
   },
   {
     "id": "m9",
@@ -1003,7 +1085,8 @@
     "album": "Waltz for the Dead Clown",
     "art": "albums/9.webp",
     "url": "https://open.spotify.com/track/62yQjwQDAzOtfdsqakmSJX",
-    "src": "https://p.scdn.co/mp3-preview/44339ed385e19033a97343dcef9248c9d2ae40c1.mp3"
+    "src": "https://p.scdn.co/mp3-preview/44339ed385e19033a97343dcef9248c9d2ae40c1.mp3",
+    "year": 2026
   },
   {
     "id": "m10",
@@ -1013,7 +1096,8 @@
     "album": "Twelve Paintings",
     "art": "albums/10.webp",
     "url": "https://open.spotify.com/track/57OWmgQvrHMkEKsguC8XwT",
-    "src": "https://p.scdn.co/mp3-preview/0b2cfdeaa396a3f55305adf28e316500ff0859c9.mp3"
+    "src": "https://p.scdn.co/mp3-preview/0b2cfdeaa396a3f55305adf28e316500ff0859c9.mp3",
+    "year": 2026
   },
   {
     "id": "m11",
@@ -1023,7 +1107,8 @@
     "album": "when the devil falls in love",
     "art": "albums/11.webp",
     "url": "https://open.spotify.com/track/2WJWtj8xlMRMddPBQwftTY",
-    "src": "https://p.scdn.co/mp3-preview/13a04e26db5cc391b13af9e65a8581e2234bf1a9.mp3"
+    "src": "https://p.scdn.co/mp3-preview/13a04e26db5cc391b13af9e65a8581e2234bf1a9.mp3",
+    "year": 2026
   },
   {
     "id": "m12",
@@ -1033,7 +1118,8 @@
     "album": "Chopin: Ballades; Barcarolle; Fantaisie",
     "art": "albums/12.webp",
     "url": "https://open.spotify.com/track/5Ks5ENUFNQDfaqxjZnCkVJ",
-    "src": "https://p.scdn.co/mp3-preview/bcb93bf6a61dbdeb0067f537e91880f394078a66.mp3"
+    "src": "https://p.scdn.co/mp3-preview/bcb93bf6a61dbdeb0067f537e91880f394078a66.mp3",
+    "year": 2026
   },
   {
     "id": "m13",
@@ -1043,7 +1129,8 @@
     "album": "Human Universe",
     "art": "albums/13.webp",
     "url": "https://open.spotify.com/track/2qGcO4bhCvyEwTFRqls1cd",
-    "src": "https://p.scdn.co/mp3-preview/fe6b8f42f5492aa81862e3bbb026509ea87546e1.mp3"
+    "src": "https://p.scdn.co/mp3-preview/fe6b8f42f5492aa81862e3bbb026509ea87546e1.mp3",
+    "year": 2026
   },
   {
     "id": "m14",
@@ -1053,7 +1140,8 @@
     "album": "\"Kaiju No.8\" 2nd Original Soundtrack Vol.1",
     "art": "albums/14.webp",
     "url": "https://open.spotify.com/track/1r77OcuZxcrZMGhy39rTJ6",
-    "src": "https://p.scdn.co/mp3-preview/8149b966ab882664ec88bb5eb843766ea8196054.mp3"
+    "src": "https://p.scdn.co/mp3-preview/8149b966ab882664ec88bb5eb843766ea8196054.mp3",
+    "year": 2026
   },
   {
     "id": "m15",
@@ -1063,7 +1151,8 @@
     "album": "DELTARUNE Chapter 5 (Original Game Soundtrack)",
     "art": "albums/15.webp",
     "url": "https://open.spotify.com/track/1hphPzT0WuAzBirwmwp6q4",
-    "src": "https://p.scdn.co/mp3-preview/8176fbdbee1ff63c2cab1e49198a92ab9056024a.mp3"
+    "src": "https://p.scdn.co/mp3-preview/8176fbdbee1ff63c2cab1e49198a92ab9056024a.mp3",
+    "year": 2026
   },
   {
     "id": "m16",
@@ -1073,7 +1162,8 @@
     "album": "study music that is actually motivating",
     "art": "albums/16.webp",
     "url": "https://open.spotify.com/track/2nnhZ5s1pjUd2vAcgiwPsk",
-    "src": "https://p.scdn.co/mp3-preview/faf09280162b9fb8b2e2c609fa5776c437a893d5.mp3"
+    "src": "https://p.scdn.co/mp3-preview/faf09280162b9fb8b2e2c609fa5776c437a893d5.mp3",
+    "year": 2026
   },
   {
     "id": "m17",
@@ -1083,7 +1173,8 @@
     "album": "Welcome, Queen of Fiction.",
     "art": "albums/17.webp",
     "url": "https://open.spotify.com/track/3QpZIDOHce0umqXOC71ma8",
-    "src": "https://p.scdn.co/mp3-preview/9c3d22699cd1b84d5a4aba9335126346aed5cd96.mp3"
+    "src": "https://p.scdn.co/mp3-preview/9c3d22699cd1b84d5a4aba9335126346aed5cd96.mp3",
+    "year": 2026
   },
   {
     "id": "m18",
@@ -1093,7 +1184,8 @@
     "album": "Kamyu's Waltz",
     "art": "albums/18.webp",
     "url": "https://open.spotify.com/track/5f4UbDGoLPCZH6ewGOt8YJ",
-    "src": "https://p.scdn.co/mp3-preview/2d6eeb0c9f903fa9717c5c25ceebcae0e9f11a65.mp3"
+    "src": "https://p.scdn.co/mp3-preview/2d6eeb0c9f903fa9717c5c25ceebcae0e9f11a65.mp3",
+    "year": 2026
   },
   {
     "id": "m19",
@@ -1103,7 +1195,778 @@
     "album": "Arthur Rubinstein at Carnegie Hall New York City, November 10 & December 10, 1961",
     "art": "albums/19.webp",
     "url": "https://open.spotify.com/track/0xRem4J8xX0yc7Ntc5pgmG",
-    "src": "https://p.scdn.co/mp3-preview/eeddfe21e6a8ca787f730387c2eb21159ce6af31.mp3"
+    "src": "https://p.scdn.co/mp3-preview/eeddfe21e6a8ca787f730387c2eb21159ce6af31.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m21",
+    "type": "music",
+    "title": "Ballade No. 3 In A-Flat Major, Op. 47",
+    "author": "Frédéric Chopin, Krystian Zimerman",
+    "album": "Chopin: Ballades; Barcarolle; Fantaisie",
+    "art": "albums/12.webp",
+    "url": "https://open.spotify.com/track/0FBJ5Ctk5r4wlVJsFoV8Ta",
+    "src": "https://p.scdn.co/mp3-preview/56e1c436e72f83ab4c7e31912ac1d44295d4efad.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m22",
+    "type": "music",
+    "title": "Lydian Harp",
+    "author": "Hayato Sumino",
+    "album": "Chopin Orbit",
+    "art": "albums/22.webp",
+    "url": "https://open.spotify.com/track/4T5eLMpdydJb1DyjTJKTo4",
+    "src": "https://p.scdn.co/mp3-preview/2b9a6f24b1580e024c874636cdab259683a06943.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m23",
+    "type": "music",
+    "title": "Prelude in G Minor, Op. 23, No. 5 - Live at Philharmonie, Berlin, 2018",
+    "author": "Sergei Rachmaninoff, Yuja Wang",
+    "album": "Rachmaninov: Prelude in G Minor, Op. 23, No. 5 (Live at Philharmonie, Berlin / 2018)",
+    "art": "albums/23.webp",
+    "url": "https://open.spotify.com/track/4RUKTGXjyRM3wdksLgC6Ca",
+    "src": "https://p.scdn.co/mp3-preview/ace981134810e8350cdf302ece7a3cc06c228d39.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m24",
+    "type": "music",
+    "title": "The First Piece of My Soul",
+    "author": "Hakdo",
+    "album": "The First Piece of My Soul",
+    "art": "albums/24.webp",
+    "url": "https://open.spotify.com/track/4LkWkDT9BPTD09eabrfAr4",
+    "src": "https://p.scdn.co/mp3-preview/02ce5f0adc244f98c7dd8d0bdf390bbd793298dd.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m25",
+    "type": "music",
+    "title": "Shinunoga E-Wa",
+    "author": "Fujii Kaze",
+    "album": "HELP EVER HURT NEVER",
+    "art": "albums/25.webp",
+    "url": "https://open.spotify.com/track/0o9zmvc5f3EFApU52PPIyW",
+    "src": "https://p.scdn.co/mp3-preview/cd53b0b8fb31048f35588cdf0c4c57a4980b874d.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m26",
+    "type": "music",
+    "title": "What She Hasn't Seen",
+    "author": "The 1999",
+    "album": "Journey in the Rain (Reverse: 1999 Original Game Soundtrack)",
+    "art": "albums/26.webp",
+    "url": "https://open.spotify.com/track/4IPqZTA9hb5Er8Tz8D5YZv",
+    "src": "https://p.scdn.co/mp3-preview/8b7f7ae377552682aeab434c24c183f7a433c9bd.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m27",
+    "type": "music",
+    "title": "Human Universe",
+    "author": "Hayato Sumino",
+    "album": "Human Universe",
+    "art": "albums/13.webp",
+    "url": "https://open.spotify.com/track/165GSJi197OErNj7kc1wdv",
+    "src": "https://p.scdn.co/mp3-preview/d3d0e37e0c404b0d15bf987a91ee4b770cb9350e.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m28",
+    "type": "music",
+    "title": "HANA-BI",
+    "author": "Joe Hisaishi, Orchestra Città di Ferrara",
+    "album": "NOSTALGIA ～PIANO STORIES III～",
+    "art": "albums/28.webp",
+    "url": "https://open.spotify.com/track/7JzqLAJNYBfD1aZZJ3EGKZ",
+    "src": "https://p.scdn.co/mp3-preview/35d79697de66c3614f442ac15f21a2e5dfe105f4.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m29",
+    "type": "music",
+    "title": "Usseewa",
+    "author": "Ado",
+    "album": "Kyougen",
+    "art": "albums/29.webp",
+    "url": "https://open.spotify.com/track/61KYsWS25JXUO4fGb1138X",
+    "src": "https://p.scdn.co/mp3-preview/b52fd1023e66be995954e0353cb7808b51713457.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m30",
+    "type": "music",
+    "title": "Waltz for Ophelia",
+    "author": "Hakdo",
+    "album": "Waltz for Ophelia",
+    "art": "albums/30.webp",
+    "url": "https://open.spotify.com/track/3C22Yw6VUuUyHogfAEKJuJ",
+    "src": "https://p.scdn.co/mp3-preview/dd9450b398b13e78748662503eceb578cb0f537c.mp3",
+    "year": 2026
+  },
+  {
+    "id": "m31",
+    "type": "music",
+    "title": "Gallant Challenge",
+    "author": "Yu-Peng Chen, HOYO-MiX",
+    "album": "Genshin Impact - Jade Moon Upon a Sea of Clouds (Original Game Soundtrack)",
+    "art": "albums/31.webp",
+    "url": "https://open.spotify.com/track/4Pybod1toaD5z0s4XxS4Ff",
+    "src": "https://p.scdn.co/mp3-preview/422ba3484217e2f2d744a9da93f77e7fcebdd559.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m32",
+    "type": "music",
+    "title": "Swirls of the Stream",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Forest of Jnana and Vidya (Original Game Soundtrack)",
+    "art": "albums/32.webp",
+    "url": "https://open.spotify.com/track/5GEsBMoWtwrLce3t0pgDps",
+    "src": "https://p.scdn.co/mp3-preview/fff52a40403749ba716da9b6c704359f91d3b107.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m33",
+    "type": "music",
+    "title": "Rapid as Wildfires",
+    "author": "Yu-Peng Chen, HOYO-MiX",
+    "album": "Genshin Impact - Jade Moon Upon a Sea of Clouds (Original Game Soundtrack)",
+    "art": "albums/31.webp",
+    "url": "https://open.spotify.com/track/68b1n1IMui4lfXcf1MDzh9",
+    "src": "https://p.scdn.co/mp3-preview/8ddc4ac1e4e9cf901851f278b4c522960df76ec0.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m34",
+    "type": "music",
+    "title": "Chasing the Torrents",
+    "author": "Yu-Peng Chen, HOYO-MiX",
+    "album": "Genshin Impact - Jade Moon Upon a Sea of Clouds (Original Game Soundtrack)",
+    "art": "albums/31.webp",
+    "url": "https://open.spotify.com/track/7kdCsTElryhtspvrUVXfBS",
+    "src": "https://p.scdn.co/mp3-preview/d72751936d3342ec9d9557df45e06f4ccb717af0.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m35",
+    "type": "music",
+    "title": "A Dance in Fire",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Land of Tleyaoyotl (Original Game Soundtrack)",
+    "art": "albums/35.webp",
+    "url": "https://open.spotify.com/track/264gHhr99efdU1no0cUqUo",
+    "src": "https://p.scdn.co/mp3-preview/02bb75dd38096555857989c6adff888033b19028.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m36",
+    "type": "music",
+    "title": "Rhymes of Vales",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Forest of Jnana and Vidya (Original Game Soundtrack)",
+    "art": "albums/32.webp",
+    "url": "https://open.spotify.com/track/58F6mrvnIx5iupnuTOsq5e",
+    "src": "https://p.scdn.co/mp3-preview/f3e1bfd48cd214426526c817055824e8ac550d26.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m37",
+    "type": "music",
+    "title": "Gilded Runner",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Forest of Jnana and Vidya (Original Game Soundtrack)",
+    "art": "albums/32.webp",
+    "url": "https://open.spotify.com/track/4vhfKGfxS6VAT3cqrmh8oI",
+    "src": "https://p.scdn.co/mp3-preview/70f45a02cd281771903d95a8d924466450495cdf.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m38",
+    "type": "music",
+    "title": "Virelai des marees",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Fountain of Belleau (Original Game Soundtrack)",
+    "art": "albums/38.webp",
+    "url": "https://open.spotify.com/track/71pnZOhidnDBzgODJIEFZ3",
+    "src": "https://p.scdn.co/mp3-preview/06b8fc52482bc2fa1663e2eef4c61d223e1cc60c.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m39",
+    "type": "music",
+    "title": "Tremor of Menace",
+    "author": "HOYO-MiX",
+    "album": "Millelith's Watch (Original Game Soundtrack)",
+    "art": "albums/39.webp",
+    "url": "https://open.spotify.com/track/4RjO3mInGcVVN3u3DsmcpG",
+    "src": "https://p.scdn.co/mp3-preview/45a533f7e6eb4ed3e545100ca2b120b02b3cc465.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m40",
+    "type": "music",
+    "title": "Duel in the Mist",
+    "author": "Yu-Peng Chen, HOYO-MiX",
+    "album": "Genshin Impact - Realm of Tranquil Eternity (Original Game Soundtrack)",
+    "art": "albums/40.webp",
+    "url": "https://open.spotify.com/track/1Zcg5aQbHKOToC3zluOMrL",
+    "src": "https://p.scdn.co/mp3-preview/f931dcf1527f587f15ae7afc5a2922aa81fa6419.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m41",
+    "type": "music",
+    "title": "Undersea Encounters",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Islands of the Lost and Forgotten (Original Game Soundtrack)",
+    "art": "albums/41.webp",
+    "url": "https://open.spotify.com/track/2PQpHqWvv6vMNvsvFleIBX",
+    "src": "https://p.scdn.co/mp3-preview/b53b272a6555838555f3bd4ba14df7b03bb89589.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m42",
+    "type": "music",
+    "title": "Anthem of the Savannah",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Land of Tleyaoyotl (Original Game Soundtrack)",
+    "art": "albums/35.webp",
+    "url": "https://open.spotify.com/track/0WnhA21YHvJ3a5YKqPcYHj",
+    "src": "https://p.scdn.co/mp3-preview/5556382f2e46ec8d6f25d665350661eae37dd08b.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m43",
+    "type": "music",
+    "title": "Fiery Pursuit",
+    "author": "Yu-Peng Chen, HOYO-MiX",
+    "album": "Genshin Impact - Realm of Tranquil Eternity (Original Game Soundtrack)",
+    "art": "albums/40.webp",
+    "url": "https://open.spotify.com/track/2l0zHq18cbYPlWInhmt5iq",
+    "src": "https://p.scdn.co/mp3-preview/a440e8d84f8a32da60c9c9eb3550773b710e4f1c.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m44",
+    "type": "music",
+    "title": "Irresistible Force",
+    "author": "HOYO-MiX",
+    "album": "Millelith's Watch (Original Game Soundtrack)",
+    "art": "albums/39.webp",
+    "url": "https://open.spotify.com/track/2w8imiOa0lvOAdcJDYT0gj",
+    "src": "https://p.scdn.co/mp3-preview/e770144940af5581ed0c1d6468ee1010d31c0c4a.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m45",
+    "type": "music",
+    "title": "Seething Animosity",
+    "author": "HOYO-MiX",
+    "album": "Millelith's Watch (Original Game Soundtrack)",
+    "art": "albums/39.webp",
+    "url": "https://open.spotify.com/track/0yuOk9OHsR9f1L9X7TAUzb",
+    "src": "https://p.scdn.co/mp3-preview/aa549120aafd92676d3c4b79b20bab3e10fa3d27.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m46",
+    "type": "music",
+    "title": "Overlord of the Thunderstorm",
+    "author": "Yu-Peng Chen, HOYO-MiX",
+    "album": "Genshin Impact - Realm of Tranquil Eternity (Original Game Soundtrack)",
+    "art": "albums/40.webp",
+    "url": "https://open.spotify.com/track/19lEu7mX9lz5LRZyPLxNHP",
+    "src": "https://p.scdn.co/mp3-preview/147907a7cf21a3af39e5e9266efabcaebc4a9cb4.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m47",
+    "type": "music",
+    "title": "Wrathful Streaming Gold",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - The Unfathomable Sand Dunes (Original Game Soundtrack)",
+    "art": "albums/47.webp",
+    "url": "https://open.spotify.com/track/42MI8ZALgHQ629agMe0ist",
+    "src": "https://p.scdn.co/mp3-preview/4923a93fa54a42cd852fb3d8de672b9974eb61be.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m48",
+    "type": "music",
+    "title": "Impending Danger",
+    "author": "HOYO-MiX",
+    "album": "Millelith's Watch (Original Game Soundtrack)",
+    "art": "albums/39.webp",
+    "url": "https://open.spotify.com/track/0WrrXzVbRQTz8G9FmOeDCo",
+    "src": "https://p.scdn.co/mp3-preview/54fd7dfa4644a509f164005210e4aef8c956e2c6.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m49",
+    "type": "music",
+    "title": "Silhouette of Catastrophe",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Pelagic Primaevality (Original Game Soundtrack)",
+    "art": "albums/49.webp",
+    "url": "https://open.spotify.com/track/0iU3NzSKZbcLdvhGEmW2H1",
+    "src": "https://p.scdn.co/mp3-preview/7e9e66c79e1e7fc1f81819c8279ba2078f929092.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m50",
+    "type": "music",
+    "title": "Against the Invisible Net",
+    "author": "Yu-Peng Chen, HOYO-MiX",
+    "album": "Genshin Impact - Realm of Tranquil Eternity (Original Game Soundtrack)",
+    "art": "albums/40.webp",
+    "url": "https://open.spotify.com/track/15TvpcADxRquD2tT44FNjM",
+    "src": "https://p.scdn.co/mp3-preview/d9f8270948ba031b4b569a1b6fdd1ec179b24cfc.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m51",
+    "type": "music",
+    "title": "Combat Beneath the Waves",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Islands of the Lost and Forgotten (Original Game Soundtrack)",
+    "art": "albums/41.webp",
+    "url": "https://open.spotify.com/track/78MorS8NRGXYSLbBrIjtY8",
+    "src": "https://p.scdn.co/mp3-preview/16f3944fe6533d33f8302f2521def164e628cbea.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m52",
+    "type": "music",
+    "title": "Rondeau des fleurs et des rapieres",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Fountain of Belleau (Original Game Soundtrack)",
+    "art": "albums/38.webp",
+    "url": "https://open.spotify.com/track/5IS84qb7q67X6lCpiV7wC5",
+    "src": "https://p.scdn.co/mp3-preview/74de37af6f5d8e06edf3317ebb067b9cd8b6f631.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m53",
+    "type": "music",
+    "title": "No Turning Back",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Islands of the Lost and Forgotten (Original Game Soundtrack)",
+    "art": "albums/41.webp",
+    "url": "https://open.spotify.com/track/3QkVWLYLCh5FSDZEEqnv4t",
+    "src": "https://p.scdn.co/mp3-preview/b55549d6d6f7d5bb0b7de7bdff56fb587ae5de21.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m54",
+    "type": "music",
+    "title": "Lamentation et Triomphe",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Fountain of Belleau (Original Game Soundtrack)",
+    "art": "albums/38.webp",
+    "url": "https://open.spotify.com/track/1ES8b4IBiOXWwUmk66mCYE",
+    "src": "https://p.scdn.co/mp3-preview/7d2cc21f83aafb2278a086a19d0a2562856ba470.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m55",
+    "type": "music",
+    "title": "Inevitable Conflict",
+    "author": "HOYO-MiX",
+    "album": "Millelith's Watch (Original Game Soundtrack)",
+    "art": "albums/39.webp",
+    "url": "https://open.spotify.com/track/6mtLr20txasc9z9TnGBCao",
+    "src": "https://p.scdn.co/mp3-preview/0a525b62355e790f20ea5526f2b3da330eab5090.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m56",
+    "type": "music",
+    "title": "Jolts in the Forest",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - Forest of Jnana and Vidya (Original Game Soundtrack)",
+    "art": "albums/32.webp",
+    "url": "https://open.spotify.com/track/66gP5QcIdCIZWRQALVtPJT",
+    "src": "https://p.scdn.co/mp3-preview/9959ca32f469030174380bb6e406944291700036.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m57",
+    "type": "music",
+    "title": "Endless Dreams (Midnight Ver.)",
+    "author": "Night Keepers ",
+    "album": "Endless Dreams (Midnight Ver.) - 雷亞遊戲《DEEMO II》概念曲",
+    "art": "albums/57.webp",
+    "url": "https://open.spotify.com/track/5qbfAXfy5PFTEKep8G2uWQ",
+    "src": "https://p.scdn.co/mp3-preview/6fd0f886186b2a34249c72f3534e2de497f08da5.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m58",
+    "type": "music",
+    "title": "Undercurrents of Hostility",
+    "author": "HOYO-MiX",
+    "album": "Millelith's Watch (Original Game Soundtrack)",
+    "art": "albums/39.webp",
+    "url": "https://open.spotify.com/track/6WSYiZiYxb1bqPmUTZpdfd",
+    "src": "https://p.scdn.co/mp3-preview/c5f7d22be2df4d11e3e7c847d809e8b4061c13a8.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m59",
+    "type": "music",
+    "title": "Binary Data IV",
+    "author": "Alfonso Peduto",
+    "album": "Binary Data, Vol. 1",
+    "art": "albums/59.webp",
+    "url": "https://open.spotify.com/track/2NM9FA77IPJ3vQFttZrQpv",
+    "src": "https://p.scdn.co/mp3-preview/344cc6533ee8b3527d2286537912125c79a320cf.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m60",
+    "type": "music",
+    "title": "Across Dimming Asterisms",
+    "author": "HOYO-MiX",
+    "album": "Genshin Impact - The Unfathomable Sand Dunes (Original Game Soundtrack)",
+    "art": "albums/47.webp",
+    "url": "https://open.spotify.com/track/2Of0deCLeL3RNmvkFDKPit",
+    "src": "https://p.scdn.co/mp3-preview/e5fb6154ac7b1f1c0ebd6dac9c6adf9365bc4886.mp3",
+    "year": 2025
+  },
+  {
+    "id": "m61",
+    "type": "music",
+    "title": "カーストルーム",
+    "author": "ZAQ",
+    "album": "ZAQPOT",
+    "art": "albums/61.webp",
+    "url": "https://open.spotify.com/track/55g1uHGkFaGmwEKVY6da5w",
+    "src": "https://p.scdn.co/mp3-preview/5529065a8c8c796e6991ec033f5b54e72c53d466.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m62",
+    "type": "music",
+    "title": "Beautiful Soldier",
+    "author": "minami",
+    "album": "Perfect Parallel Line",
+    "art": "albums/62.webp",
+    "url": "https://open.spotify.com/track/6LmQ67oozISCFd7Er1nFN1",
+    "src": "https://p.scdn.co/mp3-preview/e46a0cc4847ad87869595552c23b9128cc1d179d.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m63",
+    "type": "music",
+    "title": "マイナーピース",
+    "author": "ZAQ",
+    "album": "マイナーピース",
+    "art": "albums/63.webp",
+    "url": "https://open.spotify.com/track/43vkJIKACSolK6cbPJknEL",
+    "src": "https://p.scdn.co/mp3-preview/d8e47460fd5f9589173ec5b63ee455b7fef54574.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m64",
+    "type": "music",
+    "title": "Dance In The Game",
+    "author": "ZAQ",
+    "album": "ZAQPOT",
+    "art": "albums/64.webp",
+    "url": "https://open.spotify.com/track/7kSYwyMv5dnc5aORNwZb15",
+    "src": "https://p.scdn.co/mp3-preview/f12d6c43fb20e89a4b220a4ed9254aab224bccc4.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m65",
+    "type": "music",
+    "title": "今世大革命",
+    "author": "ニノミヤユイ",
+    "album": "今世大革命",
+    "art": "albums/65.webp",
+    "url": "https://open.spotify.com/track/5cDdNqff2mAutAWAM2Zs2c",
+    "src": "https://p.scdn.co/mp3-preview/23018b147cc8455db2ff690b51e03ab010b182e2.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m66",
+    "type": "music",
+    "title": "絶体絶命",
+    "author": "Cö shu Nie",
+    "album": "PURE",
+    "art": "albums/66.webp",
+    "url": "https://open.spotify.com/track/0QMmoBAY9pr7nOYisYWuMj",
+    "src": "https://p.scdn.co/mp3-preview/7750b2e8096166c29ce43b122bb8c1fc492f8ac5.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m67",
+    "type": "music",
+    "title": "Voices of Winter",
+    "author": "Tomoki Miyoshi",
+    "album": "Winter's End (I Am Setsuna) [Original Soundtrack Collection]",
+    "art": "albums/67.webp",
+    "url": "https://open.spotify.com/track/6rf8veOzvXinbAfuBlOKMB",
+    "src": "https://p.scdn.co/mp3-preview/046e152a3fdc6d2e033a78b2454c99dbf7d0d268.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m68",
+    "type": "music",
+    "title": "Nostalgia Sonatina",
+    "author": "Ice",
+    "album": "Cytus II-Conner (Original Soundtrack)",
+    "art": "albums/68.webp",
+    "url": "https://open.spotify.com/track/0SNJfCMPC2pp2na76gQyCg",
+    "src": "https://p.scdn.co/mp3-preview/c77d47693fc7d0fffbbe5e89963acec6d99ce08a.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m69",
+    "type": "music",
+    "title": "Blurred Distance",
+    "author": "Chamber Chu",
+    "album": "Sdorica -Mirage- (Original Motion Picture Soundtrack)",
+    "art": "albums/69.webp",
+    "url": "https://open.spotify.com/track/6LkQn91AcsCB8QHjNBKU30",
+    "src": "https://p.scdn.co/mp3-preview/9eb3529df632c4d7e9f3ae30ca64131aae133699.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m70",
+    "type": "music",
+    "title": "Cristalisia",
+    "author": "Onoken",
+    "album": "Testimony2 Cytus | Deemo",
+    "art": "albums/70.webp",
+    "url": "https://open.spotify.com/track/09RdvuXf7D1laTvgBDuTC5",
+    "src": "https://p.scdn.co/mp3-preview/2c129126692b78a3960557d7886548dd28d4cc6e.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m71",
+    "type": "music",
+    "title": "Minor Piece (from \"Classroom of the Elite III\") - City Pop Version",
+    "author": "LMR City Pop, Adya Nadira, Yuuko",
+    "album": "Minor Piece (from \"Classroom of the Elite III\") - City Pop Version",
+    "art": "albums/71.webp",
+    "url": "https://open.spotify.com/track/5sc7DbWfA6RxHbJ0gYMbWK",
+    "src": "https://p.scdn.co/mp3-preview/c2d88263b491b728ea09928b45c47251d461e070.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m72",
+    "type": "music",
+    "title": "Hitoshibai",
+    "author": "渕上 舞",
+    "album": "人芝居",
+    "art": "albums/72.webp",
+    "url": "https://open.spotify.com/track/74sYtRs4LCDIpdBP8xDMSP",
+    "src": "https://p.scdn.co/mp3-preview/41d0c2f45df19f5abf5901647a72a3725684ef30.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m73",
+    "type": "music",
+    "title": "Infinity Heaven",
+    "author": "HyuN",
+    "album": "Cross†Soul",
+    "art": "albums/73.webp",
+    "url": "https://open.spotify.com/track/0FjMke0Ck454KwWdPi5NXI",
+    "src": "https://p.scdn.co/mp3-preview/0af2fcd8cfd3c570cdaf6708a36ee2ad584b65a9.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m74",
+    "type": "music",
+    "title": "もうそう☆えくすぷれす",
+    "author": "物語シリーズ",
+    "album": "Otorimonogatari Gekihanongakushu (Original Soundtrack)",
+    "art": "albums/74.webp",
+    "url": "https://open.spotify.com/track/0AMPzoNXlZxOQfcnajreKx",
+    "src": "https://p.scdn.co/mp3-preview/d4e0aa5b9d3e3426e641e839873f19a9071ca8bc.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m75",
+    "type": "music",
+    "title": "ファティマ",
+    "author": "いとうかなこ",
+    "album": "ファティマ(TVアニメ「シュタインズ･ゲート ゼロ」OPテーマ)",
+    "art": "albums/75.webp",
+    "url": "https://open.spotify.com/track/4UPR9dSw2YcvJQAGJKPwCk",
+    "src": "https://p.scdn.co/mp3-preview/96e67da0427403031782a87a57abb8b956da2dca.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m76",
+    "type": "music",
+    "title": "Yume no Tsuzuki - Cover",
+    "author": "Disco Da Gama",
+    "album": "Exit Trance Presents Speed Anime Trance 18",
+    "art": "albums/76.webp",
+    "url": "https://open.spotify.com/track/0w4n6vLU998VrbOHGjbtD7",
+    "src": "https://p.scdn.co/mp3-preview/c402160d49a1dda3616180267b0cbedd75d469da.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m77",
+    "type": "music",
+    "title": "Overwhelm",
+    "author": "xi",
+    "album": "Storm and Impulse",
+    "art": "albums/77.webp",
+    "url": "https://open.spotify.com/track/0NaffdmDKGsoTgDPbTE2jO",
+    "src": "https://p.scdn.co/mp3-preview/637a1b982355de191de97b883081503baa100c8b.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m78",
+    "type": "music",
+    "title": "Tight Fever",
+    "author": "ALICESOFT",
+    "album": "Alice Sound Album vol.33 (Original Soundtrack)",
+    "art": "albums/78.webp",
+    "url": "https://open.spotify.com/track/0jBakXvRy0b0ccFo4c1AXf",
+    "src": "https://p.scdn.co/mp3-preview/6f82a0b8a3998e443b750dc277249fab5dc19409.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m79",
+    "type": "music",
+    "title": "Prime Number -Kimi to Deaeru Hi- - Cover",
+    "author": "Flash back Dominant",
+    "album": "Exit Trance Presents Speed Anime Trance 18",
+    "art": "albums/76.webp",
+    "url": "https://open.spotify.com/track/2PZ6lJ5Pneg4HjiPXzcaf4",
+    "src": "https://p.scdn.co/mp3-preview/9a193ccea73eac5216e624c6920e05221e960279.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m80",
+    "type": "music",
+    "title": "Ignotus",
+    "author": "ak+q",
+    "album": "Arcaea Sound Collection: Memories of Conflict",
+    "art": "albums/80.webp",
+    "url": "https://open.spotify.com/track/5KodUl6ADBlHk70z5e9a94",
+    "src": "https://p.scdn.co/mp3-preview/ec45bfbdacec367efc2eba27cd8ae65765b9e6dc.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m81",
+    "type": "music",
+    "title": "Fragments of You",
+    "author": "Fractal Dreamers",
+    "album": "Azure of the Horizon",
+    "art": "albums/81.webp",
+    "url": "https://open.spotify.com/track/0THrCb2xcVKpY48pJb8eWY",
+    "src": "https://p.scdn.co/mp3-preview/38e0c19d2db163569189d6e22e4de7d181c9583b.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m82",
+    "type": "music",
+    "title": "Roommate",
+    "author": "Vanguard Sound, 赛博传媒-2064",
+    "album": "Girls Frontline (Original Game Soundtrack), Vol. 2",
+    "art": "albums/82.webp",
+    "url": "https://open.spotify.com/track/2DBetv8gGvwueEWWCKe3sG",
+    "src": "https://p.scdn.co/mp3-preview/2ff4c6bedfce9c7ab4faa632065ad764edd2c837.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m83",
+    "type": "music",
+    "title": "Lost Memory",
+    "author": "Sakuzyo",
+    "album": "Pop Candy Wonderland",
+    "art": "albums/83.webp",
+    "url": "https://open.spotify.com/track/3TXIxIDrbLSwlBHYk82hZp",
+    "src": "https://p.scdn.co/mp3-preview/02304c1881e68f2f6f0497accd007a8a6759de88.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m84",
+    "type": "music",
+    "title": "Nier Fluquor",
+    "author": "Onoken",
+    "album": "Testimony2 Cytus | Deemo",
+    "art": "albums/70.webp",
+    "url": "https://open.spotify.com/track/0ErNzHLMHHULOwBAb1tAI4",
+    "src": "https://p.scdn.co/mp3-preview/88ae743cd84853cb58f9744e7cda55cbec815624.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m85",
+    "type": "music",
+    "title": "Lamp",
+    "author": "Cö shu Nie",
+    "album": "PURE",
+    "art": "albums/66.webp",
+    "url": "https://open.spotify.com/track/732MYWbvyL6ss5rwl5g0dy",
+    "src": "https://p.scdn.co/mp3-preview/bf9d2ab93471e3aecb75fd1f7f225379f76e2ed0.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m86",
+    "type": "music",
+    "title": "Farewell",
+    "author": "Vanguard Sound, RabbitJ, 赛博传媒-2064",
+    "album": "游戏《云图计划》原声集",
+    "art": "albums/86.webp",
+    "url": "https://open.spotify.com/track/2E6Chl7xvaLHgf4FHMxyAX",
+    "src": "https://p.scdn.co/mp3-preview/f9e5b376b17f590e778007c792d0ab23c100dd02.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m87",
+    "type": "music",
+    "title": "Altale",
+    "author": "Sakuzyo",
+    "album": "Fairythm",
+    "art": "albums/87.webp",
+    "url": "https://open.spotify.com/track/6H0QE6xcqbYsDgIMkPHprV",
+    "src": "https://p.scdn.co/mp3-preview/5f63517a4db3f1e866c6f7ee41e93732fff1ed75.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m88",
+    "type": "music",
+    "title": "夏陰、ピアノを弾く",
+    "author": "Yorushika",
+    "album": "夏草が邪魔をする",
+    "art": "albums/88.webp",
+    "url": "https://open.spotify.com/track/2PZR7FcWfSTlXr5lQgVZKd",
+    "src": "https://p.scdn.co/mp3-preview/cde8d0e1a80c315b92475de79995dd67f23c5bd8.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m89",
+    "type": "music",
+    "title": "takt",
+    "author": "ryo (supercell), Mafumafu, gaku",
+    "album": "takt",
+    "art": "albums/89.webp",
+    "url": "https://open.spotify.com/track/6YSFQShQdR87tMaQEtUfHo",
+    "src": "https://p.scdn.co/mp3-preview/eab5c2a0ce5308999f0aef414284b4bf741c180a.mp3",
+    "year": 2024
+  },
+  {
+    "id": "m90",
+    "type": "music",
+    "title": "DAYS of DASH",
+    "author": "Konomi Suzuki",
+    "album": "LIFE of DASH",
+    "art": "albums/90.webp",
+    "url": "https://open.spotify.com/track/1FSc3Bkvys5sXuB6XHps6U",
+    "src": "https://p.scdn.co/mp3-preview/7669e5c01ded83affc51b6db559d28d2cf7f7f03.mp3",
+    "year": 2024
   },
   {
     "id": "v0",

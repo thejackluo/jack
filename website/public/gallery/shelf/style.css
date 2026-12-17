@@ -1897,3 +1897,36 @@ footer {
     display: none;
   }
 }
+
+.soundcloud {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 135px;
+  border-radius: 6px;
+}
+.years {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.years button {
+  font-weight: 500;
+  min-height: 36px;
+  padding: 5px clamp(3px, 1vw, 8px);
+  font-size: 0.84rem;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.years button:hover,
+.years button[aria-pressed='true'] {
+  color: var(--ink);
+  background: #f2f2ef;
+}
+.years + .queue {
+  margin-top: 7px;
+}

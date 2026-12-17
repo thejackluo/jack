@@ -1,10 +1,10 @@
 {
   "gallery": {
     "title": "Gallery",
-    "subtitle": "Twenty photographs",
+    "subtitle": "Nineteen photographs",
     "intro": "Wing A, Of Jack: portraits of Jack. Wing B, By Jack: photographs by Jack. Hung chronologically within each wing. No quality photographs from November to December 2022 were found in the library, so the earliest work is August 2023.",
     "sourceAlbum": "Museum Gallery 2022-2026 (private Google Photos album)",
-    "count": 20,
+    "count": 19,
     "wings": [
       {
         "id": "A",
@@ -15,7 +15,7 @@
       {
         "id": "B",
         "name": "By Jack",
-        "count": 17,
+        "count": 16,
         "description": "Photographs taken by Jack, Jack behind the camera, August 2023 to August 2026."
       }
     ]
@@ -276,22 +276,6 @@
       "centrepiece": false,
       "width": 1200,
       "height": 1600
-    },
-    {
-      "id": "B15",
-      "wing": "B",
-      "wingName": "By Jack",
-      "title": "The Outdoor Screen",
-      "date": "Aug 6, 2026",
-      "location": "Shanghai",
-      "medium": "12.2 MP, iPhone 14",
-      "file": "b15.jpg",
-      "image": "/gallery/b15.jpg",
-      "description": "A giant outdoor cinema screen on an angular building, showing a film still of two silhouettes, Chinese text running up its side, blue sky.",
-      "curatorialNote": "A photograph of a screen showing a film: three layers of looking at once. The boldest and strangest image in Wing B, hung proudly.",
-      "centrepiece": false,
-      "width": 1600,
-      "height": 1200
     },
     {
       "id": "B16",
