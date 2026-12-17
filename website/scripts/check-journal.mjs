@@ -1,11 +1,13 @@
 // Run after npm run build. Override JOURNAL_DIST for a custom Astro output directory.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const dist = resolve(fileURLToPath(new URL('..', import.meta.url)), process.env.JOURNAL_DIST || 'dist')
 const origin = 'https://journal.test'
+const photos = JSON.parse(await readFile(new URL('../src/data/journal-photos.json', import.meta.url), 'utf8'))
 const browser = await chromium.launch()
 try {
   for (const viewport of [
@@ -157,6 +159,17 @@ try {
       release()
     }
     await settle()
+    if (viewport.width === 1360) {
+      // Exercise actual published assets, with outside hosts blocked.
+      for (const { file } of photos) {
+        await page.evaluate(async file => {
+          const image = new Image()
+          image.src = '/journal/photos/' + file
+          await image.decode()
+          if (!image.naturalWidth) throw new Error('Undecodable photo ' + file)
+        }, file)
+      }
+    }
     await page.close()
     console.log('Journal checks passed at width', viewport.width)
   }

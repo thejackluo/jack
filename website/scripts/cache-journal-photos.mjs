@@ -39,3 +39,26 @@ for (let i = 0; i < photos.length; i += 6) {
   saved += batch.filter(Boolean).length
 }
 console.log('Journal images saved locally', saved, 'of', photos.length)
+
+if (process.env.CONTEXT === 'deploy-preview') {
+  // Short-lived preview check. Only public build results belong in this report.
+  const { execFileSync } = await import('node:child_process')
+  let stage = 'Browser installation'
+  let result = 'Incomplete'
+  try {
+    execFileSync(process.execPath, ['node_modules/playwright/cli.js','install','--only-shell','chromium'], {stdio:'inherit',timeout:100000})
+    stage = 'Browser launch'
+    const { chromium } = await import('playwright')
+    const testBrowser = await chromium.launch()
+    await testBrowser.close()
+    stage = 'Reading and image controls'
+    await import('./check-journal.mjs')
+    result = 'Passed'
+  } catch (error) {
+    console.error(error)
+    const match = String(error.stack).match(/check-journal\.mjs:(\d+):/)
+    if (match) stage += ' at line ' + match[1]
+  }
+  await writeFile(new URL('../dist/journal-preview-check.html',import.meta.url),
+    '<!doctype html><meta name="robots" content="noindex"><title>Journal check</title><p>Local photos ' + saved + ' of ' + photos.length + '</p><p>' + stage + ' / ' + result + '</p>')
+}
