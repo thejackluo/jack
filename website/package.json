@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/cache-journal-photos.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test": "astro check",

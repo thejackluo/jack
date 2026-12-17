@@ -2,9 +2,10 @@
 // Command Palette Component
 // Provides quick search/navigation with Ctrl+K
 import { getCollection } from 'astro:content';
+import { published } from '../utils/journal';
 
 // Fetch all content for search index
-const blogs = await getCollection('blogs');
+const blogs = await getCollection('blogs', published);
 const projects = await getCollection('projects');
 
 // Build search index
