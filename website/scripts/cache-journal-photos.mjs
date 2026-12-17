@@ -57,6 +57,9 @@ if (process.env.CONTEXT === 'deploy-preview') {
   } catch (error) {
     console.error(error)
     const match = String(error.stack).match(/check-journal\.mjs:(\d+):/)
+    if (typeof error.actual === 'number' && typeof error.expected === 'number') {
+      stage += ' (' + error.actual + ' instead of ' + error.expected + ')'
+    }
     if (match) stage += ' at line ' + match[1]
   }
   await writeFile(new URL('../dist/journal-preview-check.html',import.meta.url),

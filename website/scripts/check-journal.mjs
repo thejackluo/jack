@@ -141,6 +141,9 @@ try {
     await settle()
     assert.equal((await position())[1], pagesWithPhoto)
     assert.deepEqual(errors, [])
+    // Come from the cover so a same-URL reload cannot restore a previous reading position.
+    await page.goto(origin + '/writing/')
+    await settle()
     // Simulate a cold permalink visit with the fonts still in flight.
     let release
     const fonts = new Promise((resolve) => {
@@ -153,6 +156,7 @@ try {
     try {
       await page.goto(origin + url, { waitUntil: 'domcontentloaded' })
       await page.waitForSelector('html.ready #reader')
+      assert.equal((await position())[0], 1)
       await page.keyboard.press('PageDown')
       assert.equal((await position())[0], 2)
     } finally {
