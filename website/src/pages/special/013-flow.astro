@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>013-flow · Jack Luo</title>
+    <link rel="icon" type="image/png" href="/assets/icons/favicon/favicon-32x32.png" />
+  </head>
+  <body>
+    <main>
+      <canvas
+        role="img"
+        aria-label="013-flow by Jack Luo. Blue notes show the left hand and gold notes show the right hand."
+      ></canvas>
+      <audio src="/assets/audio/013-flow.mp3" preload="none"></audio>
+      <button type="button" aria-label="Play 013-flow">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path class="play" d="M6 3 21 12 6 21Z"></path>
+          <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"></path>
+        </svg>
+      </button>
+    </main>
+
+    <script>
+      import { createPianoRoll } from '../../utils/flowPiano'
+
+      const audio = document.querySelector('audio')!
+      const button = document.querySelector('button')!
+      const canvas = document.querySelector('canvas')!
+      const roll = createPianoRoll(canvas)
+      let frame = 0
+
+      function draw() {
+        roll.draw(audio.ended ? 0 : audio.currentTime)
+        if (!audio.paused && !audio.ended) frame = requestAnimationFrame(draw)
+      }
+
+      function sync() {
+        cancelAnimationFrame(frame)
+        const playing = !audio.paused && !audio.ended
+        button.classList.toggle('playing', playing)
+        button.setAttribute('aria-label', playing ? 'Pause 013-flow' : 'Play 013-flow')
+        draw()
+      }
+
+      async function toggle() {
+        if (!audio.paused) {
+          audio.pause()
+          return
+        }
+        try {
+          if (audio.error) audio.load()
+          await audio.play()
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return
+          sync()
+          button.setAttribute('aria-label', 'Playback failed. Retry 013-flow')
+        }
+      }
+
+      button.addEventListener('click', toggle)
+      document.addEventListener('keydown', event => {
+        if (event.code !== 'Space' || event.target === button || event.metaKey || event.altKey || event.ctrlKey) return
+        event.preventDefault()
+        if (!event.repeat) toggle()
+      })
+      for (const event of ['play', 'pause', 'ended', 'seeked']) audio.addEventListener(event, sync)
+      new ResizeObserver(() => {
+        roll.resize()
+        sync()
+      }).observe(canvas)
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: #0d0b2a;
+  }
+
+  main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100dvh;
+    background:
+      radial-gradient(ellipse at 54% 60%, #2f637650, transparent 65%),
+      linear-gradient(180deg, #000 0%, #14123c 55%, #0d0b2a 100%);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+  }
+
+  button {
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    width: clamp(48px, 7vh, 58px);
+    aspect-ratio: 1;
+    margin: clamp(10px, 2.5vh, 26px) 0;
+    margin-bottom: max(clamp(10px, 2.5vh, 26px), env(safe-area-inset-bottom));
+    padding: 0;
+    color: white;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+
+  button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 5px;
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  svg {
+    width: 48%;
+  }
+
+  .pause,
+  .playing .play {
+    display: none;
+  }
+
+  .playing .pause {
+    display: block;
+  }
+</style>
