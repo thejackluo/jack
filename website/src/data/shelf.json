@@ -1,0 +1,1163 @@
+[
+  {
+    "id": "b41",
+    "type": "books",
+    "title": "The Three-Body Problem",
+    "author": "Cixin Liu",
+    "category": "SciFi",
+    "progress": 100,
+    "score": 5,
+    "summary": "First contact with an alien civilization, told through physics and philosophy.",
+    "finished": "2024-08-01",
+    "art": "covers/41.webp"
+  },
+  {
+    "id": "b45",
+    "type": "books",
+    "title": "The Dark Forest",
+    "author": "Cixin Liu",
+    "category": "SciFi",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/45.webp"
+  },
+  {
+    "id": "b44",
+    "type": "books",
+    "title": "Death’s End",
+    "author": "Cixin Liu",
+    "category": "SciFi",
+    "progress": 100,
+    "score": 5,
+    "summary": "Is it a human’s fault that they chose the path they decided to embark on?",
+    "art": "covers/44.webp"
+  },
+  {
+    "id": "b43",
+    "type": "books",
+    "title": "The Redemption of Time",
+    "author": "Baoshu",
+    "category": "SciFi",
+    "progress": 100,
+    "score": 3,
+    "art": "covers/43.webp"
+  },
+  {
+    "id": "b40",
+    "type": "books",
+    "title": "Zero to One",
+    "author": "Peter Thiel & Blake Masters",
+    "category": "Entrepreneurship",
+    "progress": 100,
+    "score": 4,
+    "summary": "What will the world look like in twenty years? That question shapes how I think about hiring, product decisions and building a company that can last for decades.",
+    "related": "e30",
+    "art": "covers/40.webp"
+  },
+  {
+    "id": "b24",
+    "type": "books",
+    "title": "The Hard Thing About Hard Things",
+    "author": "Ben Horowitz",
+    "category": "Entrepreneurship",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/24.webp"
+  },
+  {
+    "id": "b46",
+    "type": "books",
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "category": "SciFi",
+    "progress": 100,
+    "score": 4,
+    "summary": "The creature learns how much family and belonging matter by watching other people. Even after he saves a girl, he is shot. What does that rejection teach him about the people he wants to join?",
+    "art": "covers/46.webp"
+  },
+  {
+    "id": "b61",
+    "type": "books",
+    "title": "Elon Musk",
+    "author": "Walter Isaacson",
+    "category": "Biography",
+    "progress": 51,
+    "score": 5,
+    "art": "covers/61.webp"
+  },
+  {
+    "id": "b0",
+    "type": "books",
+    "title": "Modern Etiquette Made Easy",
+    "author": "Myka Meier",
+    "category": "Social",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/0.webp"
+  },
+  {
+    "id": "b60",
+    "type": "books",
+    "title": "The Courage to Be Disliked",
+    "author": "Ichiro Kishimi & Fumitake Koga",
+    "category": "Improvement",
+    "progress": 51,
+    "score": 5,
+    "art": "covers/60.webp"
+  },
+  {
+    "id": "b57",
+    "type": "books",
+    "title": "The Subtle Art of Not Giving a F*ck",
+    "author": "Mark Manson",
+    "category": "Improvement",
+    "progress": 60,
+    "score": 4,
+    "art": "covers/57.webp"
+  },
+  {
+    "id": "b71",
+    "type": "books",
+    "title": "Life 3.0",
+    "author": "Max Tegmark",
+    "category": "SciFi",
+    "progress": 32,
+    "score": 4,
+    "art": "covers/71.webp"
+  },
+  {
+    "id": "b50",
+    "type": "books",
+    "title": "How to Win Friends and Influence People",
+    "author": "Dale Carnegie",
+    "category": "Social",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/50.webp"
+  },
+  {
+    "id": "b51",
+    "type": "books",
+    "title": "Where You Go Is Not Who You’ll Be",
+    "author": "Frank Bruni",
+    "category": "College",
+    "progress": 100,
+    "score": 5,
+    "summary": "A school that fits you can matter more than the one with the highest ranking.",
+    "art": "covers/51.webp"
+  },
+  {
+    "id": "b52",
+    "type": "books",
+    "title": "Who Gets In and Why",
+    "author": "Jeffrey Selingo",
+    "category": "College",
+    "progress": 100,
+    "score": 4,
+    "art": "covers/52.webp"
+  },
+  {
+    "id": "b42",
+    "type": "books",
+    "title": "The Mathematics of Poker",
+    "author": "Bill Chen & Jerrod Ankenman",
+    "category": "Trading",
+    "progress": 100,
+    "score": 4,
+    "summary": "Advanced mathematical concepts applied to poker strategy, game theory, and decision-making under uncertainty",
+    "art": "covers/42.webp"
+  },
+  {
+    "id": "b49",
+    "type": "books",
+    "title": "The Unfair Advantage",
+    "author": "Ash Ali & Hasan Kubba",
+    "category": "Improvement",
+    "progress": 100,
+    "score": 3,
+    "art": "covers/49.webp"
+  },
+  {
+    "id": "b63",
+    "type": "books",
+    "title": "Ender's Game",
+    "author": "Orson Scott Card",
+    "category": "SciFi",
+    "progress": 50,
+    "score": 4,
+    "art": "covers/63.webp"
+  },
+  {
+    "id": "b39",
+    "type": "books",
+    "title": "Principles of Building AI Agents",
+    "author": "Sam Bhagwat",
+    "category": "AI",
+    "progress": 100,
+    "score": 2
+  },
+  {
+    "id": "b70",
+    "type": "books",
+    "title": "The Hundred-Page Machine Learning Book",
+    "author": "Andriy Burkov",
+    "category": "AI",
+    "progress": 35,
+    "score": 4,
+    "art": "covers/70.webp"
+  },
+  {
+    "id": "b62",
+    "type": "books",
+    "title": "How to Rule the World: An Education in Power at Stanford University",
+    "author": "Theo Baker",
+    "category": "College",
+    "progress": 50,
+    "score": 0,
+    "art": "covers/62.webp"
+  },
+  {
+    "id": "b23",
+    "type": "books",
+    "title": "The Real Truth About Success",
+    "author": "Garrison Wynn",
+    "category": "Business",
+    "progress": 100,
+    "score": 3,
+    "art": "covers/23.webp"
+  },
+  {
+    "id": "b58",
+    "type": "books",
+    "title": "34 Stories of Philosophy",
+    "author": "",
+    "category": "Fun",
+    "progress": 55,
+    "score": 4
+  },
+  {
+    "id": "b59",
+    "type": "books",
+    "title": "The Power to Compete",
+    "author": "Hiroshi Mikitani & Ryoichi Mikitani",
+    "category": "Nonfiction",
+    "progress": 52,
+    "score": 0,
+    "art": "covers/59.webp"
+  },
+  {
+    "id": "b55",
+    "type": "books",
+    "title": "The Unwritten Rules of Social Relationships",
+    "author": "Temple Grandin & Sean Barron",
+    "category": "Social",
+    "progress": 60,
+    "score": 4,
+    "art": "covers/55.webp"
+  },
+  {
+    "id": "b56",
+    "type": "books",
+    "title": "The Man’s Guide to Women",
+    "author": "John Gottman & Julie Schwartz Gottman",
+    "category": "Improvement",
+    "progress": 60,
+    "score": 4,
+    "art": "covers/56.webp"
+  },
+  {
+    "id": "b66",
+    "type": "books",
+    "title": "Models: Attract Women Through Honesty",
+    "author": "Mark Manson",
+    "category": "Nonfiction",
+    "progress": 45,
+    "score": 0,
+    "art": "covers/66.webp"
+  },
+  {
+    "id": "b68",
+    "type": "books",
+    "title": "Finish What You Start",
+    "author": "Peter Hollins",
+    "category": "Improvement",
+    "progress": 45,
+    "score": 4,
+    "art": "covers/68.webp"
+  },
+  {
+    "id": "b69",
+    "type": "books",
+    "title": "The Future Is Faster Than You Think",
+    "author": "Peter H. Diamandis & Steven Kotler",
+    "category": "Startup",
+    "progress": 40,
+    "score": 4,
+    "art": "covers/69.webp"
+  },
+  {
+    "id": "b65",
+    "type": "books",
+    "title": "From Dull to Doctor",
+    "author": "Matt Jones",
+    "category": "Personal Development",
+    "progress": 46,
+    "score": 0
+  },
+  {
+    "id": "b38",
+    "type": "books",
+    "title": "Harry Potter and the Philosopher's Stone",
+    "author": "J. K. Rowling",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 4,
+    "art": "covers/38.webp"
+  },
+  {
+    "id": "b37",
+    "type": "books",
+    "title": "Harry Potter and the Chamber of Secrets",
+    "author": "J. K. Rowling",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 4,
+    "art": "covers/37.webp"
+  },
+  {
+    "id": "b36",
+    "type": "books",
+    "title": "Harry Potter and the Prisoner of Azkaban",
+    "author": "J. K. Rowling",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/36.webp"
+  },
+  {
+    "id": "b34",
+    "type": "books",
+    "title": "Harry Potter and the Goblet of Fire",
+    "author": "J. K. Rowling",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/34.webp"
+  },
+  {
+    "id": "b35",
+    "type": "books",
+    "title": "Harry Potter and the Order of the Phoenix",
+    "author": "J. K. Rowling",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 4,
+    "art": "covers/35.webp"
+  },
+  {
+    "id": "b31",
+    "type": "books",
+    "title": "CHERUB: The Recruit",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/31.webp"
+  },
+  {
+    "id": "b30",
+    "type": "books",
+    "title": "CHERUB: Class A",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/30.webp"
+  },
+  {
+    "id": "b33",
+    "type": "books",
+    "title": "CHERUB: Maximum Security",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 4,
+    "art": "covers/33.webp"
+  },
+  {
+    "id": "b53",
+    "type": "books",
+    "title": "CHERUB: The Killing",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/53.webp"
+  },
+  {
+    "id": "b29",
+    "type": "books",
+    "title": "CHERUB: Divine Madness",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/29.webp"
+  },
+  {
+    "id": "b32",
+    "type": "books",
+    "title": "CHERUB: Man vs. Beast",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 4,
+    "art": "covers/32.webp"
+  },
+  {
+    "id": "b28",
+    "type": "books",
+    "title": "CHERUB: The Fall",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/28.webp"
+  },
+  {
+    "id": "b27",
+    "type": "books",
+    "title": "CHERUB: Mad Dogs",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 4,
+    "art": "covers/27.webp"
+  },
+  {
+    "id": "b26",
+    "type": "books",
+    "title": "CHERUB: The Sleepwalker",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 3,
+    "art": "covers/26.webp"
+  },
+  {
+    "id": "b25",
+    "type": "books",
+    "title": "CHERUB: The General",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/25.webp"
+  },
+  {
+    "id": "b48",
+    "type": "books",
+    "title": "CHERUB: Brigands M.C.",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "art": "covers/48.webp"
+  },
+  {
+    "id": "b47",
+    "type": "books",
+    "title": "CHERUB: Shadow Wave",
+    "author": "Robert Muchamore",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 5,
+    "summary": "Perhaps, at the expense of an organization, you should look to your friends",
+    "art": "covers/47.webp"
+  },
+  {
+    "id": "b22",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 1",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/22.webp"
+  },
+  {
+    "id": "b21",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 2",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/21.webp"
+  },
+  {
+    "id": "b20",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 3",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/20.webp"
+  },
+  {
+    "id": "b19",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 4",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/19.webp"
+  },
+  {
+    "id": "b18",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 4.5",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/18.webp"
+  },
+  {
+    "id": "b17",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 5",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/17.webp"
+  },
+  {
+    "id": "b16",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 6",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/16.webp"
+  },
+  {
+    "id": "b15",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 7",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/15.webp"
+  },
+  {
+    "id": "b14",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 7.5",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/14.webp"
+  },
+  {
+    "id": "b13",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 8",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/13.webp"
+  },
+  {
+    "id": "b12",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 9",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/12.webp"
+  },
+  {
+    "id": "b11",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 10",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/11.webp"
+  },
+  {
+    "id": "b10",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 11",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/10.webp"
+  },
+  {
+    "id": "b9",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 1 Vol. 11.5",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/9.webp"
+  },
+  {
+    "id": "b8",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 1",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/8.webp"
+  },
+  {
+    "id": "b7",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 2",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/7.webp"
+  },
+  {
+    "id": "b6",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 3",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/6.webp"
+  },
+  {
+    "id": "b5",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 4",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/5.webp"
+  },
+  {
+    "id": "b4",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 4.5",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/4.webp"
+  },
+  {
+    "id": "b3",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 5",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/3.webp"
+  },
+  {
+    "id": "b2",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 6",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/2.webp"
+  },
+  {
+    "id": "b1",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 7",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 100,
+    "score": 0,
+    "art": "covers/1.webp"
+  },
+  {
+    "id": "b64",
+    "type": "books",
+    "title": "Classroom of the Elite: Year 2 Vol. 8",
+    "author": "Shōgo Kinugasa",
+    "category": "Fiction",
+    "progress": 49,
+    "score": 0,
+    "art": "covers/64.webp"
+  },
+  {
+    "id": "b72",
+    "type": "books",
+    "author": "Jon Krohn, Grant Beyleveld & Aglaé Bassens",
+    "title": "Deep Learning Illustrated",
+    "category": "AI",
+    "progress": 29,
+    "score": 4,
+    "art": "covers/72.webp"
+  },
+  {
+    "id": "b73",
+    "type": "books",
+    "author": "Greg McKeown",
+    "title": "Essentialism",
+    "category": "Personal Development",
+    "progress": 29,
+    "score": 4,
+    "art": "covers/73.webp"
+  },
+  {
+    "id": "b74",
+    "type": "books",
+    "author": "Alex Xu",
+    "title": "System Design Interview, Vol. 1",
+    "category": "Technical",
+    "progress": 28,
+    "score": 4,
+    "art": "covers/74.webp"
+  },
+  {
+    "id": "b75",
+    "type": "books",
+    "author": "Yuval Noah Harari",
+    "title": "21 Lessons for the 21st Century",
+    "category": "Personal Development",
+    "progress": 25,
+    "score": 4,
+    "art": "covers/75.webp"
+  },
+  {
+    "id": "b76",
+    "type": "books",
+    "author": "Cal Newport",
+    "title": "How to Be a High School Superstar",
+    "category": "College",
+    "progress": 20,
+    "score": 3,
+    "art": "covers/76.webp"
+  },
+  {
+    "id": "b77",
+    "type": "books",
+    "author": "Miguel Morales",
+    "title": "Grokking Deep Reinforcement Learning",
+    "category": "Technical",
+    "progress": 18,
+    "score": 4,
+    "art": "covers/77.webp"
+  },
+  {
+    "id": "b78",
+    "type": "books",
+    "author": "Nick Bostrom",
+    "title": "Deep Utopia",
+    "category": "AI",
+    "progress": 17,
+    "score": 0,
+    "art": "covers/78.webp"
+  },
+  {
+    "id": "b80",
+    "type": "books",
+    "author": "Tom Wright & Bradley Hope",
+    "title": "Billion Dollar Whale",
+    "category": "Business",
+    "progress": 16,
+    "score": 4,
+    "art": "covers/80.webp"
+  },
+  {
+    "id": "b81",
+    "type": "books",
+    "author": "Philipp Dettmer",
+    "title": "Immune: A Journey into the Mysterious System That Keeps You Alive",
+    "category": "Academic",
+    "progress": 16,
+    "score": 0,
+    "art": "covers/81.webp"
+  },
+  {
+    "id": "b84",
+    "type": "books",
+    "author": "Yuval Noah Harari",
+    "title": "Sapiens",
+    "category": "History",
+    "progress": 15,
+    "score": 0,
+    "art": "covers/84.webp"
+  },
+  {
+    "id": "b85",
+    "type": "books",
+    "author": "Stephen R. Covey",
+    "title": "The 7 Habits of Highly Effective People",
+    "category": "Improvement",
+    "progress": 15,
+    "score": 5,
+    "art": "covers/85.webp"
+  },
+  {
+    "id": "b89",
+    "type": "books",
+    "author": "Karen Hao",
+    "title": "Empire of AI",
+    "category": "AI",
+    "progress": 13,
+    "score": 0,
+    "art": "covers/89.webp"
+  },
+  {
+    "id": "b90",
+    "type": "books",
+    "author": "Daron Acemoglu & James A. Robinson",
+    "title": "Why Nations Fail",
+    "progress": 12,
+    "score": 0,
+    "art": "covers/90.webp"
+  },
+  {
+    "id": "b92",
+    "type": "books",
+    "author": "Robert Greene",
+    "title": "The 48 Laws of Power",
+    "category": "Business",
+    "progress": 10,
+    "score": 5,
+    "art": "covers/92.webp"
+  },
+  {
+    "id": "b93",
+    "type": "books",
+    "author": "James Clear",
+    "title": "Atomic Habits",
+    "category": "Improvement",
+    "progress": 10,
+    "score": 0,
+    "art": "covers/93.webp"
+  },
+  {
+    "id": "b94",
+    "type": "books",
+    "author": "Adnan Aziz, Tsung-Hsien Lee & Amit Prakash",
+    "title": "Elements of Programming Interviews in Python",
+    "category": "Technical",
+    "progress": 10,
+    "score": 4,
+    "art": "covers/94.webp"
+  },
+  {
+    "id": "b95",
+    "type": "books",
+    "author": "Yuval Noah Harari",
+    "title": "Homo Deus",
+    "category": "History",
+    "progress": 10,
+    "score": 3,
+    "art": "covers/95.webp"
+  },
+  {
+    "id": "b96",
+    "type": "books",
+    "author": "Walter Isaacson",
+    "title": "Steve Jobs",
+    "category": "Biography",
+    "progress": 10,
+    "score": 0,
+    "art": "covers/96.webp"
+  },
+  {
+    "id": "b98",
+    "type": "books",
+    "author": "Avinash K. Dixit & Barry J. Nalebuff",
+    "title": "The Art of Strategy",
+    "category": "Business",
+    "progress": 9,
+    "score": 4,
+    "art": "covers/98.webp"
+  },
+  {
+    "id": "b99",
+    "type": "books",
+    "author": "Simon J. D. Prince",
+    "title": "Understanding Deep Learning",
+    "category": "AI",
+    "progress": 7,
+    "score": 0,
+    "art": "covers/99.webp"
+  },
+  {
+    "id": "m20",
+    "type": "music",
+    "title": "013-flow",
+    "author": "Jack Luo",
+    "album": "Piano",
+    "art": "albums/flow.svg",
+    "src": "/assets/audio/013-flow.mp3",
+    "url": "/special/013-flow/",
+    "original": true
+  },
+  {
+    "id": "m0",
+    "type": "music",
+    "title": "KICK BACK",
+    "author": "Kenshi Yonezu",
+    "album": "KICK BACK",
+    "art": "albums/0.webp",
+    "url": "https://open.spotify.com/track/3khEEPRyBeOUabbmOPJzAG",
+    "src": "https://p.scdn.co/mp3-preview/6defdcaf8e240db7f60d30ea1c67ec19b73de4c4.mp3"
+  },
+  {
+    "id": "m1",
+    "type": "music",
+    "title": "AiAiA",
+    "author": "Ado",
+    "album": "AiAiA",
+    "art": "albums/1.webp",
+    "url": "https://open.spotify.com/track/10HeYTTDc5jxAnjRwWfwIe",
+    "src": "https://p.scdn.co/mp3-preview/d4f375a4ed086b271376adb507cd8c10392e9f54.mp3"
+  },
+  {
+    "id": "m2",
+    "type": "music",
+    "title": "Ballade No. 4 in F Minor, Op. 52",
+    "author": "Frédéric Chopin, Krystian Zimerman",
+    "album": "Chopin: Ballades; Barcarolle; Fantaisie",
+    "art": "albums/2.webp",
+    "url": "https://open.spotify.com/track/1kVoL8Qst9UP3X902NWMo7",
+    "src": "https://p.scdn.co/mp3-preview/7826b071e701577c8d0df312a5bc4e8e1af07aa6.mp3"
+  },
+  {
+    "id": "m3",
+    "type": "music",
+    "title": "Étude d'Amour",
+    "author": "Hakdo",
+    "album": "Étude d'Amour",
+    "art": "albums/3.webp",
+    "url": "https://open.spotify.com/track/2osfwTVManqOz04coHBjIp",
+    "src": "https://p.scdn.co/mp3-preview/87f1864c0d9f0576e0b149516b98c20963665fdd.mp3"
+  },
+  {
+    "id": "m4",
+    "type": "music",
+    "title": "Vivarium",
+    "author": "Ado",
+    "album": "Vivarium",
+    "art": "albums/4.webp",
+    "url": "https://open.spotify.com/track/0HKYeAArIodGWKWwaQieJL",
+    "src": "https://p.scdn.co/mp3-preview/4e98396a03ca14737ff459a05285ea553485a69c.mp3"
+  },
+  {
+    "id": "m5",
+    "type": "music",
+    "title": "Crimson Waltz",
+    "author": "Ghost Of Sound",
+    "album": "Flower Violin",
+    "art": "albums/5.webp",
+    "url": "https://open.spotify.com/track/4688ygKGMs7bxDdaHnCLfw",
+    "src": "https://p.scdn.co/mp3-preview/a028f38c2b2a4e1db450cccd4c0c310573a11640.mp3"
+  },
+  {
+    "id": "m6",
+    "type": "music",
+    "title": "IRIS OUT",
+    "author": "Kenshi Yonezu",
+    "album": "IRIS OUT",
+    "art": "albums/6.webp",
+    "url": "https://open.spotify.com/track/59hVbgr8rfYkDbHfr8RcGI",
+    "src": "https://p.scdn.co/mp3-preview/df11066cf5809af53b1324af49f68a225eaa1416.mp3"
+  },
+  {
+    "id": "m7",
+    "type": "music",
+    "title": "160ξσ44lone_shadow",
+    "author": "mamomo",
+    "album": "Twelve Paintings",
+    "art": "albums/7.webp",
+    "url": "https://open.spotify.com/track/6ylfOBSFvLQ3D2sbBvBOLN",
+    "src": "https://p.scdn.co/mp3-preview/9d94d528e71d1bc5e12b2a4b09400f7b740a6977.mp3"
+  },
+  {
+    "id": "m8",
+    "type": "music",
+    "title": "ICARUS",
+    "author": "Tony Ann",
+    "album": "ICARUS (Sleep Version)",
+    "art": "albums/8.webp",
+    "url": "https://open.spotify.com/track/2clAXB5QUIsszWzizJW6wD",
+    "src": "https://p.scdn.co/mp3-preview/71b5bcc0803c50491a67fcc3ddaf050b2637ae79.mp3"
+  },
+  {
+    "id": "m9",
+    "type": "music",
+    "title": "Waltz for the Dead Clown",
+    "author": "Hakdo",
+    "album": "Waltz for the Dead Clown",
+    "art": "albums/9.webp",
+    "url": "https://open.spotify.com/track/62yQjwQDAzOtfdsqakmSJX",
+    "src": "https://p.scdn.co/mp3-preview/44339ed385e19033a97343dcef9248c9d2ae40c1.mp3"
+  },
+  {
+    "id": "m10",
+    "type": "music",
+    "title": "78ξπ44old_dusk_town",
+    "author": "mamomo",
+    "album": "Twelve Paintings",
+    "art": "albums/10.webp",
+    "url": "https://open.spotify.com/track/57OWmgQvrHMkEKsguC8XwT",
+    "src": "https://p.scdn.co/mp3-preview/0b2cfdeaa396a3f55305adf28e316500ff0859c9.mp3"
+  },
+  {
+    "id": "m11",
+    "type": "music",
+    "title": "when the devil falls in love",
+    "author": "Hakdo",
+    "album": "when the devil falls in love",
+    "art": "albums/11.webp",
+    "url": "https://open.spotify.com/track/2WJWtj8xlMRMddPBQwftTY",
+    "src": "https://p.scdn.co/mp3-preview/13a04e26db5cc391b13af9e65a8581e2234bf1a9.mp3"
+  },
+  {
+    "id": "m12",
+    "type": "music",
+    "title": "Ballade No. 1 in G Minor, Op. 23",
+    "author": "Frédéric Chopin, Krystian Zimerman",
+    "album": "Chopin: Ballades; Barcarolle; Fantaisie",
+    "art": "albums/12.webp",
+    "url": "https://open.spotify.com/track/5Ks5ENUFNQDfaqxjZnCkVJ",
+    "src": "https://p.scdn.co/mp3-preview/bcb93bf6a61dbdeb0067f537e91880f394078a66.mp3"
+  },
+  {
+    "id": "m13",
+    "type": "music",
+    "title": "Nocturne II - After Dawn",
+    "author": "Hayato Sumino",
+    "album": "Human Universe",
+    "art": "albums/13.webp",
+    "url": "https://open.spotify.com/track/2qGcO4bhCvyEwTFRqls1cd",
+    "src": "https://p.scdn.co/mp3-preview/fe6b8f42f5492aa81862e3bbb026509ea87546e1.mp3"
+  },
+  {
+    "id": "m14",
+    "type": "music",
+    "title": "Theme of HIKARI",
+    "author": "Yuta Bandoh",
+    "album": "\"Kaiju No.8\" 2nd Original Soundtrack Vol.1",
+    "art": "albums/14.webp",
+    "url": "https://open.spotify.com/track/1r77OcuZxcrZMGhy39rTJ6",
+    "src": "https://p.scdn.co/mp3-preview/8149b966ab882664ec88bb5eb843766ea8196054.mp3"
+  },
+  {
+    "id": "m15",
+    "type": "music",
+    "title": "Petal Dance",
+    "author": "Toby Fox",
+    "album": "DELTARUNE Chapter 5 (Original Game Soundtrack)",
+    "art": "albums/15.webp",
+    "url": "https://open.spotify.com/track/1hphPzT0WuAzBirwmwp6q4",
+    "src": "https://p.scdn.co/mp3-preview/8176fbdbee1ff63c2cab1e49198a92ab9056024a.mp3"
+  },
+  {
+    "id": "m16",
+    "type": "music",
+    "title": "Una mattina",
+    "author": "Gautier Capuçon, Jérôme Ducros",
+    "album": "study music that is actually motivating",
+    "art": "albums/16.webp",
+    "url": "https://open.spotify.com/track/2nnhZ5s1pjUd2vAcgiwPsk",
+    "src": "https://p.scdn.co/mp3-preview/faf09280162b9fb8b2e2c609fa5776c437a893d5.mp3"
+  },
+  {
+    "id": "m17",
+    "type": "music",
+    "title": "Welcome, Queen of Fiction.",
+    "author": "D-D-Dice",
+    "album": "Welcome, Queen of Fiction.",
+    "art": "albums/17.webp",
+    "url": "https://open.spotify.com/track/3QpZIDOHce0umqXOC71ma8",
+    "src": "https://p.scdn.co/mp3-preview/9c3d22699cd1b84d5a4aba9335126346aed5cd96.mp3"
+  },
+  {
+    "id": "m18",
+    "type": "music",
+    "title": "Kamyu's Waltz",
+    "author": "Hakdo",
+    "album": "Kamyu's Waltz",
+    "art": "albums/18.webp",
+    "url": "https://open.spotify.com/track/5f4UbDGoLPCZH6ewGOt8YJ",
+    "src": "https://p.scdn.co/mp3-preview/2d6eeb0c9f903fa9717c5c25ceebcae0e9f11a65.mp3"
+  },
+  {
+    "id": "m19",
+    "type": "music",
+    "title": "Polonaise-Fantasie in A-Flat Major, Op. 61",
+    "author": "Frédéric Chopin, Arthur Rubinstein",
+    "album": "Arthur Rubinstein at Carnegie Hall New York City, November 10 & December 10, 1961",
+    "art": "albums/19.webp",
+    "url": "https://open.spotify.com/track/0xRem4J8xX0yc7Ntc5pgmG",
+    "src": "https://p.scdn.co/mp3-preview/eeddfe21e6a8ca787f730387c2eb21159ce6af31.mp3"
+  },
+  {
+    "id": "v0",
+    "type": "reels",
+    "title": "Hokkaido",
+    "author": "Jack Luo",
+    "album": "Winter Light",
+    "art": "films/0.webp",
+    "src": "films/0.mp4"
+  },
+  {
+    "id": "v1",
+    "type": "reels",
+    "title": "Rolo",
+    "author": "Jack Luo",
+    "album": "Remember people who matter",
+    "art": "films/1.webp",
+    "src": "films/1.mp4"
+  },
+  {
+    "id": "v2",
+    "type": "reels",
+    "title": "World Fly",
+    "author": "Jack Luo",
+    "album": "Clair de Lune",
+    "art": "films/2.webp",
+    "src": "films/2.mp4"
+  },
+  {
+    "id": "v3",
+    "type": "reels",
+    "title": "Sapporo 2027",
+    "author": "Jack Luo",
+    "album": "Original reel",
+    "art": "films/3.webp",
+    "src": "films/3.mp4"
+  },
+  {
+    "id": "e54",
+    "type": "letters",
+    "title": "Paul Graham Essays",
+    "author": "Paul Graham",
+    "body": "Collection of influential startup and entrepreneurship essays from Y Combinator co-founder",
+    "link": "https://paulgraham.com/articles.html",
+    "progress": 60
+  }
+]
