@@ -246,16 +246,6 @@
     "art": "covers/59.webp"
   },
   {
-    "id": "b55",
-    "type": "books",
-    "title": "The Unwritten Rules of Social Relationships",
-    "author": "Temple Grandin & Sean Barron",
-    "category": "Social",
-    "progress": 60,
-    "score": 4,
-    "art": "covers/55.webp"
-  },
-  {
     "id": "b56",
     "type": "books",
     "title": "The Man’s Guide to Women",

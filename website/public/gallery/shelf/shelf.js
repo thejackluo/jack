@@ -55,7 +55,6 @@ const colors = {
   23: '#f0efe8',
   58: '#335452',
   59: '#ecebe4',
-  55: '#466885',
   56: '#d52e29',
   66: '#f4ede1',
   68: '#24262c',
@@ -975,7 +974,11 @@ export function createShelf(host, options) {
     const [low, mid, top] = levels
     const count = mobile ? 10 : 30
     let cursor = page * count
-    const take = n => Array.from({ length: n }, () => order[cursor++ % order.length])
+    const take = n => {
+      const ids = order.slice(cursor, cursor + n)
+      cursor += n
+      return ids
+    }
     const albums = options.list('music'),
       letters = options.list('letters')
     const portraits = ['A12', 'A16', 'A19'],
