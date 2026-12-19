@@ -1,0 +1,371 @@
+import { loadRoll, drawPiano, drawHalo } from './piano'
+import { stream } from './stream'
+
+const $ = selector => document.querySelector(selector)
+const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
+const numbered = t => /^\d+$/.test(t.id)
+const label = t => (numbered(t) ? t.id + ' · ' + t.title : t.title)
+
+export function listening(tracks, remember, reduce) {
+  const audio = $('#flow'),
+    roll = $('#score'),
+    halo = $('#halo'),
+    seek = $('#seek')
+  const studio = $('#concert'),
+    grand = $('#grand'),
+    scrub = $('#concertSeek')
+  const sound = $('#sound'),
+    list = $('#tracks'),
+    plate = $('.studio .portrait')
+  const local = tracks.filter(t => !t.cloud)
+  const ordered = [...local, ...tracks.filter(t => t.cloud)]
+  const room = () => document.body.dataset.room
+  let track = tracks.find(t => t.id === '013'),
+    player = audio
+  let notes = [],
+    frame = 0,
+    inView = true,
+    loading = null,
+    leaving = false
+  const buttons = new Map()
+
+  function draw() {
+    cancelAnimationFrame(frame)
+    if (document.hidden || (!inView && !studio.open)) return
+    const at = player.currentTime * 1000
+    if (studio.open) drawPiano(grand, notes, at, reduce.matches, track.id, true)
+    else if (room() === 'music') drawPiano(roll, notes, at, reduce.matches, track.id)
+    else if (room() === 'home' && !player.paused && !reduce.matches) drawHalo(halo, notes, at)
+    else return
+    if (!player.paused && !reduce.matches) frame = requestAnimationFrame(draw)
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      const surface = room() === 'home' ? halo : roll
+      for (const e of entries)
+        if (e.target === surface) {
+          inView = e.isIntersecting
+          draw()
+        }
+    })
+    observer.observe(halo)
+    observer.observe(roll)
+  }
+  document.addEventListener('visibilitychange', draw)
+  reduce.addEventListener('change', draw)
+
+  function describe() {
+    return track.piano
+      ? 'Piano render from my FL Studio project'
+      : track.estimate
+        ? 'Pitches estimated from the recording'
+        : 'Original piano score'
+  }
+  async function prepare() {
+    if (loading === track || notes.length) return
+    const requested = track
+    loading = requested
+    try {
+      const data = await loadRoll(requested.id)
+      if (requested !== track) return
+      notes = data
+      $('#trackByline').textContent = 'Jack Luo · ' + describe()
+      $('#openPiano').hidden = false
+      $('#watchPiano').disabled = false
+    } catch {
+      if (requested !== track) return
+      $('#openPiano').hidden = true
+      $('#watchPiano').disabled = true
+      $('#trackByline').textContent = 'Piano unavailable. You can still listen.'
+    } finally {
+      if (loading === requested) loading = null
+      draw()
+    }
+  }
+
+  function tick() {
+    const time = player.currentTime || 0,
+      duration = track.duration
+    seek.value = scrub.value = time
+    $('#current').textContent = $('#elapsed').textContent = clock(time)
+    buttons.get(track).style.setProperty('--played', String(Math.min(1, time / duration)))
+    if (reduce.matches || player.paused) draw()
+  }
+  function sync() {
+    const playing = !player.paused,
+      action = playing ? 'Pause' : 'Play'
+    document.body.classList.toggle('playing', playing)
+    sound.hidden = !playing
+    sound.setAttribute('aria-label', 'Pause ' + label(track))
+    sound.querySelector('b').textContent = numbered(track) ? track.id : '♫'
+    sound.querySelector('i').textContent = track.title
+    document
+      .querySelectorAll('.platter[data-spin]')
+      .forEach(b => b.setAttribute('aria-label', action + ' ' + label(track) + ' by Jack Luo'))
+    $('#play').textContent = player.streamPending ? 'Cancel' : action
+    $('#concertPlay').setAttribute('aria-label', action)
+    for (const [t, b] of buttons) {
+      const chosen = t === track
+      b.setAttribute('aria-pressed', String(chosen && playing))
+      b.classList.toggle('selected', chosen)
+      b.querySelector('.trackAction').textContent = chosen
+        ? player.streamPending
+          ? 'Cancel'
+          : action
+        : 'Play'
+    }
+    draw()
+  }
+  async function toggle() {
+    if (!player.paused || player.streamPending) {
+      player.pause()
+      return
+    }
+    prepare()
+    const source = player
+    try {
+      await source.play()
+    } catch (error) {
+      if (error.name === 'AbortError' || player !== source) return
+      if (room() !== 'music') location.hash = 'music/' + track.id
+      $('#play').textContent = 'Retry'
+      audio.controls = true
+      $('#music .mix').append(audio)
+    }
+  }
+  function offset(step) {
+    return ordered[(ordered.indexOf(track) + ordered.length + step) % ordered.length]
+  }
+  function finish() {
+    const next = ordered[ordered.indexOf(track) + 1]
+    // SoundCloud never loads because a local record finished.
+    if (next && !!track.cloud === !!next.cloud) select(next, true)
+    else sync()
+  }
+  function seekTo(seconds) {
+    const t = Math.max(0, Math.min(track.duration, seconds))
+    if (track.cloud) player.seek(t)
+    else if (audio.readyState === 0) {
+      audio.onloadedmetadata = () => {
+        audio.onloadedmetadata = null
+        audio.currentTime = t
+        tick()
+      }
+      audio.load()
+    } else audio.currentTime = t
+    tick()
+    draw()
+  }
+  function changeLabel() {
+    const next = track.art ? '/gallery/shelf/albums/' + track.art + '.webp' : '/media/original.jpg'
+    plate.src = next
+    plate.alt = track.art ? track.title + ' cover' : 'Jack in a garden'
+    if (reduce.matches) return
+    plate.animate(
+      [
+        { scale: '.73', opacity: 0 },
+        { scale: '1', opacity: 1 },
+      ],
+      { duration: 390, easing: 'cubic-bezier(.18,.7,.16,1)' }
+    )
+    const title = studio.open ? $('#concertTitle') : $('#trackTitle')
+    title.animate(
+      [
+        { opacity: 0.12, translate: '0 .28em' },
+        { opacity: 1, translate: '0 0' },
+      ],
+      { duration: 340, easing: 'ease-out' }
+    )
+  }
+  function select(next, autoplay = false) {
+    if (!next) return
+    const changed = next !== track
+    if (changed) {
+      if (track.cloud) player.remove()
+      else audio.pause()
+      audio.onloadedmetadata = null
+      audio.controls = false
+      track = next
+      notes = []
+      loading = null
+      if (track.cloud) {
+        player = stream(track, $('#stream'), sync, tick, finish)
+      } else {
+        player = audio
+        audio.src = '/assets/audio/' + (track.id === '013' ? '013-flow' : track.id) + '.mp3'
+        audio.load()
+      }
+    }
+    const title = label(track)
+    $('#trackTitle').textContent = title
+    $('#trackByline').textContent = 'Jack Luo · ' + describe()
+    $('#concertTitle').textContent = track.title
+    $('#concertArtist').textContent =
+      'Jack Luo' + (numbered(track) ? ' · ' + track.id : '') + (track.cloud ? ' · SoundCloud' : '')
+    $('#liner').hidden = track.id !== '013'
+    $('#duration').textContent = $('#length').textContent = clock(Math.round(track.duration))
+    seek.max = scrub.max = track.duration
+    roll.setAttribute('aria-label', 'Piano roll for ' + title)
+    grand.setAttribute('aria-label', 'Full piano roll for ' + title)
+    if (changed) changeLabel()
+    if (room() === 'music') {
+      remember('music/' + track.id, track.title)
+      const url = '/music/#music/' + track.id
+      if (location.pathname + location.hash !== url) history.replaceState(history.state, '', url)
+    }
+    if (room() === 'music' || autoplay) prepare()
+    tick()
+    sync()
+    if (autoplay && player.paused && !player.streamPending) toggle()
+  }
+
+  for (const t of ordered) {
+    const i = tracks.indexOf(t)
+    if (t === ordered[local.length]) {
+      const heading = document.createElement('h3')
+      heading.textContent = 'On SoundCloud'
+      list.append(heading)
+    }
+    const b = document.createElement('button')
+    b.className = 'track'
+    b.dataset.track = String(i)
+    b.innerHTML = '<span></span><b></b><span class="trackAction">Play</span><time></time>'
+    b.firstChild.textContent = numbered(t) ? t.id : '♫'
+    b.querySelector('b').textContent = t.title
+    b.querySelector('time').textContent = clock(Math.round(t.duration))
+    buttons.set(t, b)
+    list.append(b)
+    b.onclick = () => {
+      if (t === track) toggle()
+      else select(t, true)
+      const mix = $('#music .mix')
+      if (
+        roll.getBoundingClientRect().top < 0 ||
+        roll.getBoundingClientRect().bottom > innerHeight
+      ) {
+        mix.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' })
+        $('#play').focus({ preventScroll: true })
+      }
+    }
+  }
+  $('#playAll').onclick = () => {
+    select(local[0])
+    if (audio.readyState) audio.currentTime = 0
+    if (audio.paused) toggle()
+    $('#music .mix').scrollIntoView({
+      block: 'center',
+      behavior: reduce.matches ? 'instant' : 'smooth',
+    })
+  }
+  $('#backTrack').onclick = $('#concertPrev').onclick = () => select(offset(-1), true)
+  $('#nextTrack').onclick = $('#concertNext').onclick = () => select(offset(1), true)
+  document.querySelectorAll('[data-spin],#sound,#concertPlay').forEach(b => (b.onclick = toggle))
+  for (const slider of [seek, scrub]) slider.oninput = () => seekTo(Number(slider.value))
+  for (const [event, fn] of Object.entries({
+    play: sync,
+    pause: sync,
+    ended: finish,
+    timeupdate: tick,
+    seeked: draw,
+    loadeddata: draw,
+  })) {
+    audio.addEventListener(event, () => {
+      if (player === audio) fn()
+    })
+  }
+
+  const opener = $('#openPiano')
+  function resize() {
+    if (!studio.open) return
+    const ratio = Math.min(devicePixelRatio || 1, 2, 2048 / Math.max(1, grand.clientWidth))
+    grand.width = Math.round(grand.clientWidth * ratio)
+    grand.height = Math.round(grand.clientHeight * ratio)
+    draw()
+  }
+  new ResizeObserver(resize).observe(grand)
+  function zoom(reverse) {
+    if (reduce.matches) return
+    const r = opener.getBoundingClientRect()
+    const dx = r.x + r.width / 2 - innerWidth / 2,
+      dy = r.y + r.height / 2 - innerHeight / 2
+    return studio.animate(
+      [
+        {
+          transform:
+            'translate(' +
+            dx +
+            'px,' +
+            dy +
+            'px) scale(' +
+            r.width / innerWidth +
+            ',' +
+            r.height / innerHeight +
+            ')',
+          opacity: 0.25,
+        },
+        { transform: 'none', opacity: 1 },
+      ],
+      {
+        duration: reverse ? 270 : 465,
+        direction: reverse ? 'reverse' : 'normal',
+        easing: reverse ? 'cubic-bezier(.51,0,.84,.4)' : 'cubic-bezier(.19,.79,.21,1)',
+      }
+    )
+  }
+  function close() {
+    if (leaving || !studio.open) return
+    leaving = true
+    const done = () => {
+      leaving = false
+      studio.close()
+      draw()
+    }
+    const animation = zoom(true)
+    if (animation) animation.finished.then(done, done)
+    else done()
+  }
+  opener.onclick = $('#watchPiano').onclick = () => {
+    if (!studio.open) {
+      studio.showModal()
+      resize()
+      zoom(false)
+      if (player.paused && !player.streamPending) toggle()
+    }
+  }
+  $('#leavePiano').onclick = close
+  grand.onclick = toggle
+  studio.oncancel = e => {
+    e.preventDefault()
+    close()
+  }
+  studio.onkeydown = e => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      close()
+      return
+    }
+    if (e.code === 'Space' && e.target !== scrub) {
+      e.preventDefault()
+      if (!e.repeat) toggle()
+    }
+    if (e.target === scrub) return
+    if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault()
+      seekTo(player.currentTime + (e.key === 'ArrowLeft' ? -5 : 5))
+    }
+  }
+  return {
+    pause: () => player.pause(),
+    enter(id) {
+      inView = true
+      const chosen = tracks.find(t => t.id === id)
+      select(chosen || (!player.currentTime && player.paused && !player.streamPending ? local[0] : track))
+    },
+    leave() {
+      if (studio.open) studio.close()
+      inView = true
+      draw()
+    },
+  }
+}

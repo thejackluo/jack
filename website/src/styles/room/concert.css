@@ -1,0 +1,282 @@
+/* The harbor from the front cover now sits behind the keys. */
+#openPiano {
+  width: 100%;
+  position: relative;
+  display: block;
+  margin: 1.1rem 0 0.35rem;
+  cursor: zoom-in;
+}
+#music #openPiano #score {
+  display: block;
+  margin: 0;
+  max-height: 11.5rem;
+  cursor: inherit;
+}
+#openPiano span {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.4rem;
+  color: #fff6e2;
+  background: #170e278a;
+  line-height: 0;
+  border-radius: 50%;
+  transition:
+    scale 0.25s,
+    background 0.25s;
+}
+#openPiano:hover span {
+  scale: 1.12;
+  background: var(--wine);
+}
+#music .trackNav {
+  justify-content: space-between;
+  gap: 0.65rem;
+  font-size: 1rem;
+}
+#music .trackNav button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+#music .mix {
+  scroll-margin-block-start: 2rem;
+}
+#music .track b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#music .track {
+  position: relative;
+  scroll-margin-bottom: 7rem;
+}
+#music .track.selected:after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  content: '';
+  background: var(--wine);
+  width: 100%;
+  transform: scaleX(var(--played, 0));
+  transform-origin: left;
+}
+#concert {
+  --blue: #ffe1bb;
+  margin: 0;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  max-width: none;
+  max-height: none;
+  background: #140f24;
+  color: var(--cream);
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+#concert[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  animation: none;
+}
+#concert::backdrop {
+  background: #100e1e9c;
+}
+#concert button {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+}
+#concert :focus-visible {
+  outline-color: #ffdb9d;
+  outline-offset: 2px;
+}
+#concert .concertTop,
+#concert .concertBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: max(env(safe-area-inset-left), 4vw) max(env(safe-area-inset-right), 4vw);
+}
+#concert .concertTop {
+  padding-top: max(0.85rem, 3vh, env(safe-area-inset-top));
+  padding-bottom: 0.6rem;
+  background: linear-gradient(140deg, #241639, #140f24 68%);
+}
+#concert h2 {
+  font: 450 clamp(1.6rem, 4vw, 3.65rem) / 1.1 var(--book);
+  letter-spacing: -0.04em;
+  margin: 0.36rem 0 0;
+  color: var(--cream);
+  text-wrap: balance;
+}
+#concertArtist {
+  color: #ffc4a5;
+  font-size: 1rem;
+}
+#leavePiano {
+  gap: 0.6rem;
+  align-self: flex-start;
+  font-size: 1rem;
+}
+#concert #leavePiano:hover {
+  color: #ffc4a5;
+}
+.performance {
+  position: relative;
+  min-height: 0;
+  background:
+    linear-gradient(180deg, #140f24, transparent 17%, #15112825 45%, #1c0f28b0 95%),
+    url('/media/dusk.webp') center bottom / 100% 100% no-repeat;
+}
+#grand {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+#concert .concertBar {
+  background: #110d1e;
+  gap: 4vw;
+  padding-block: 0.9rem max(0.9rem, env(safe-area-inset-bottom));
+}
+.concertControls,
+.concertSeek {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.45rem, 1.5vw, 1.5rem);
+}
+.concertSeek {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+#concert #concertPlay {
+  border-radius: 50%;
+  background: #ffdfbe;
+  color: #251835;
+  width: 3rem;
+  height: 3rem;
+}
+#concert .concertControls button {
+  transition: scale 0.25s;
+}
+#concert .concertControls button:hover {
+  scale: 1.08;
+}
+#concert .concertControls button:active {
+  scale: 0.94;
+}
+#concertSeek {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: #ffd8b7;
+  margin: 0;
+  padding: 0;
+}
+#concertPlay[aria-label='Play'] .pauseGlyph,
+#concertPlay[aria-label='Pause'] .playGlyph {
+  display: none;
+}
+@media (max-width: 640px) {
+  #concert .concertBar {
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+    padding-top: 0.2rem;
+  }
+  .concertSeek {
+    width: 100%;
+    font-size: 0.92rem;
+  }
+  .concertControls {
+    gap: 1.7rem;
+  }
+  #concert .performance {
+    background-image:
+      linear-gradient(180deg, #140f24, transparent 18%, #170b2770 80%), url('/media/dusk-tall.webp');
+  }
+  #music .trackNav {
+    font-size: 0.94rem;
+  }
+  #trackTitle {
+    text-wrap: balance;
+  }
+}
+@media (max-height: 500px) {
+  #concert .concertTop {
+    padding-block: max(0.4rem, env(safe-area-inset-top)) 0.3rem;
+  }
+  #concert .concertTop > div {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+  }
+  #concert h2 {
+    font-size: 1.48rem;
+    margin: 0;
+  }
+  #concert .concertBar {
+    flex-direction: row;
+    gap: 1rem;
+    padding-block: 0.2rem max(0.2rem, env(safe-area-inset-bottom));
+  }
+  #concert .concertControls {
+    gap: 0.2rem;
+  }
+  #concertArtist {
+    display: none;
+  }
+  #concert .concertSeek {
+    font-size: 0.9rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #concert[open] .concertTop,
+  #concert[open] .concertBar {
+    animation: appear-controls 0.4s ease-out backwards 0.09s;
+  }
+  @keyframes appear-controls {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  #music .platter .portrait {
+    transition: opacity 0.22s;
+  }
+  #music .track.selected {
+    transition: background 0.35s;
+  }
+}
+#tracks h3 {
+  font: 480 1.8rem var(--book);
+  margin: 2.2rem 0 0.8rem;
+}
+#stream {
+  font-size: 0.95rem;
+  margin: 0.4rem 0 0.8rem;
+}
+#stream iframe {
+  height: 7.65rem;
+  width: 100%;
+  border: 0;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+#stream a {
+  color: var(--wine);
+}
+#sound i {
+  max-width: 12rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

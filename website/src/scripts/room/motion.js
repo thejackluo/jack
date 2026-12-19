@@ -3,10 +3,18 @@ export function dragCases(deck, arrange, step, reduce) {
   let start,
     drag = false,
     offset = 0,
+    velocity = 0,
     suppress = false
   deck.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return
-    start = { x: e.clientX, y: e.clientY, id: e.pointerId }
+    start = {
+      x: e.clientX,
+      y: e.clientY,
+      id: e.pointerId,
+      stamp: e.timeStamp,
+      width: deck.querySelector('.case:not([hidden])').offsetWidth * 0.78,
+    }
+    velocity = 0
     offset = 0
     suppress = false
   })
@@ -24,18 +32,27 @@ export function dragCases(deck, arrange, step, reduce) {
       deck.setPointerCapture(e.pointerId)
       deck.classList.add('dragging')
     }
-    offset = Math.max(-3, Math.min(3, dx / (deck.querySelector('.case').offsetWidth * 0.78)))
+    const distance = Math.max(-3, Math.min(3, dx / start.width))
+    const dt = Math.max(10, e.timeStamp - start.stamp)
+    velocity = 0.66 * velocity + (0.34 * (distance - offset)) / dt
+    start.stamp = e.timeStamp
+    offset = distance
     if (!reduce.matches) arrange(offset)
   })
   function release(e) {
     if (!start || e.pointerId !== start.id) return
+    const flick =
+      e.timeStamp - start.stamp < 75 && !reduce.matches
+        ? Math.max(-0.47, Math.min(0.47, velocity * 67))
+        : 0
     start = null
     if (!drag) return
     drag = false
     suppress = true
     deck.classList.remove('dragging')
-    const delta = Math.sign(offset) * Math.max(1, Math.round(Math.abs(offset)))
-    if (e.type === 'pointerup' && Math.abs(offset) > 0.14) step(delta)
+    const delta = Math.sign(offset) * Math.min(3, Math.max(1, Math.round(Math.abs(offset + flick))))
+    if (e.type === 'pointerup' && Math.abs(offset) > 0.055 && Math.abs(offset + flick) > 0.14)
+      step(delta)
     else arrange(0)
   }
   deck.addEventListener('pointerup', release)
@@ -95,6 +112,9 @@ export function moveBetween(from, target, render, reduce) {
     return
   }
   transition?.skipTransition()
+  document
+    .querySelectorAll('[style*="view-transition-name: keepsake"]')
+    .forEach(el => (el.style.viewTransitionName = ''))
   const next = pageFor(target)
   const opening = ['projects', 'home', 'archive', 'experiments', 'writer', 'journey'].includes(from)
   const before = artifact(from, target)
@@ -109,6 +129,9 @@ export function moveBetween(from, target, render, reduce) {
   let after
   if (shared && before) before.style.viewTransitionName = token
   document.documentElement.dataset.turn = opening ? 'open' : 'close'
+  if ((from === 'home' && next === 'music') || (from === 'music' && next === 'home'))
+    document.documentElement.dataset.vinyl = '1'
+  else delete document.documentElement.dataset.vinyl
   const current = document.startViewTransition(() => {
     if (before) before.style.viewTransitionName = ''
     render()
@@ -130,6 +153,7 @@ export function moveBetween(from, target, render, reduce) {
     transition = null
     if (after) after.style.viewTransitionName = ''
     delete document.documentElement.dataset.turn
+    delete document.documentElement.dataset.vinyl
   })
 }
 
@@ -188,11 +212,30 @@ export function setAtmosphere(room) {
   if (reduced.matches) return
   const screen = $('#' + room)
   if (!screen) return
+  if (room === 'projects') {
+    screen.querySelectorAll('.case[aria-hidden=false] .jewel').forEach(el => {
+      const box = el.getBoundingClientRect()
+      const d = (box.left + box.width / 2 - innerWidth / 2) / innerWidth
+      el.animate(
+        [
+          { opacity: 0.18, translate: -d * 125 + 'px 10px', scale: '.95' },
+          { opacity: 1, translate: '0 0', scale: '1' },
+        ],
+        {
+          duration: 480,
+          delay: Math.min(Math.abs(d) * 135, 100),
+          fill: 'backwards',
+          easing: 'cubic-bezier(.16,.8,.2,1)',
+        }
+      )
+    })
+  }
   screen
     .querySelectorAll(
       '.lockup,.intro,.moment:first-child .momentBody,#choice,.trackbook,.writerGrid,.mix,.correspondence'
     )
     .forEach((el, i) => {
+      if (el.classList.contains('lockup') && document.documentElement.dataset.vinyl) return
       el.animate(
         [
           { opacity: 0, translate: '0 14px' },

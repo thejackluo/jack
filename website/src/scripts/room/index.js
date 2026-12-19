@@ -1,4 +1,4 @@
-import { loadRoll, drawPiano, drawHalo } from './piano'
+import { listening } from './listening'
 import { demo } from './demos'
 import { dragCases, moveBetween, setAtmosphere } from './motion'
 import './visits'
@@ -162,191 +162,20 @@ function stampDiscs(el) {
       c.dataset.ink = '1'
     }
 }
-const flow = $('#flow'),
-  seek = $('#seek')
-let score = [],
-  frame = 0
-const sound = $('#sound'),
-  roll = $('#score'),
-  toc = $('#tracks')
-const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
-const lastTrack = tracks.findIndex(t => t.id === '013')
-let activeTrack = lastTrack
-const pieces = tracks.map((t, i) => (t.title ? i : -1)).filter(i => i >= 0)
-function aroundTrack(n) {
-  return pieces[mod(pieces.indexOf(activeTrack) + n, pieces.length)]
-}
-const halo = $('#halo')
-let scoreInView = true
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    const surface = room === 'home' ? halo : roll
-    for (const entry of entries)
-      if (entry.target === surface) {
-        scoreInView = entry.isIntersecting
-        updateScore()
-      }
-  })
-  observer.observe(halo)
-  observer.observe(roll)
-}
-function updateScore() {
-  cancelAnimationFrame(frame)
-  if (document.hidden || !scoreInView) return
-  if (room === 'home' && !flow.paused && !reduce.matches)
-    drawHalo(halo, score, flow.currentTime * 1000)
-  else if (room === 'music') drawPiano(roll, score, flow.currentTime * 1000, reduce.matches)
-  else return
-  if (!flow.paused && !reduce.matches) frame = requestAnimationFrame(updateScore)
-}
-document.addEventListener('visibilitychange', updateScore)
-reduce.addEventListener('change', updateScore)
-async function getScore() {
-  const track = tracks[activeTrack]
-  score = []
-  try {
-    const notes = await loadRoll(track.id)
-    if (track !== tracks[activeTrack]) return
-    score = notes
-    roll.hidden = false
-  } catch {
-    if (track !== tracks[activeTrack]) return
-    roll.hidden = true
-    $('#trackByline').textContent = 'Piano display unavailable. The recording can still play.'
-  }
-  updateScore()
-}
-function soundUI() {
-  const on = !flow.paused,
-    t = tracks[activeTrack],
-    desc = t.id + ' · ' + t.title
-  document.body.classList.toggle('playing', on)
-  sound.hidden = !on
-  sound.setAttribute('aria-label', 'Pause ' + desc)
-  sound.innerHTML = '<span></span><b>' + t.id + '</b><i>' + t.title + '</i>'
-  $$('.platter[data-spin]').forEach(b =>
-    b.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + desc + ' by Jack Luo')
-  )
-  $('#play').textContent = on ? 'Pause' : 'Play'
-  $$('.track[data-track]').forEach(b => {
-    const chosen = Number(b.dataset.track) === activeTrack
-    b.setAttribute('aria-pressed', String(on && chosen))
-    b.classList.toggle('selected', chosen)
-    $('.trackAction', b).textContent = chosen && on ? 'Pause' : 'Play'
-  })
-  updateScore()
-}
-function timeUI() {
-  let t = flow.currentTime
-  seek.value = t
-  $('#current').textContent = clock(t)
-  if (reduce.matches || flow.paused) updateScore()
-}
-async function toggle() {
-  if (!flow.paused) {
-    flow.pause()
-    return
-  }
-  if (!score.length) getScore()
-  try {
-    await flow.play()
-  } catch (e) {
-    if (e.name === 'AbortError') return
-    location.hash = 'music'
-    $('#play').textContent = 'Retry'
-    flow.controls = true
-    $('#music .mix').append(flow)
-  }
-}
-function selectTrack(i, autoplay = true) {
-  if (!pieces.includes(i)) return
-  const t = tracks[i]
-  if (activeTrack !== i) {
-    flow.onloadedmetadata = null
-    flow.pause()
-    activeTrack = i
-    flow.src = i === lastTrack ? '/assets/audio/013-flow.mp3' : '/assets/audio/' + t.id + '.mp3'
-    flow.load()
-  }
-  $('#trackTitle').textContent = t.id + ' · ' + t.title
-  $('#trackByline').textContent =
-    'Jack Luo · ' +
-    (i === lastTrack
-      ? 'Original piano score'
-      : t.piano
-        ? 'FL Studio piano preview'
-        : 'Pitches estimated from the recording')
-  $('#liner').hidden = i !== lastTrack
-  seek.max = t.duration
-  $('#duration').textContent = clock(Math.round(t.duration))
-  roll.setAttribute('aria-label', 'Piano roll for ' + t.title)
-  if (room === 'music') {
-    remember('music/' + t.id, t.title)
-    if (location.hash !== '#music/' + t.id)
-      history.replaceState(history.state, '', '#music/' + t.id)
-    getScore()
-  }
-  timeUI()
-  soundUI()
-  if (autoplay && flow.paused) toggle()
-}
-toc.innerHTML = tracks
-  .map(
-    (t, i) =>
-      '<button class="track" data-track="' +
-      i +
-      '"><span>' +
-      t.id +
-      '</span><b>' +
-      t.title +
-      '</b><span class="trackAction">Play</span><time>' +
-      clock(Math.round(t.duration)) +
-      '</time></button>'
-  )
-  .join('')
-toc.onclick = e => {
-  const b = e.target.closest('[data-track]')
-  if (!b) return
-  const i = Number(b.dataset.track)
-  i === activeTrack ? toggle() : selectTrack(i)
-}
-$('#playAll').onclick = () => {
-  selectTrack(0)
-  flow.currentTime = 0
-}
-$('#backTrack').onclick = () => selectTrack(aroundTrack(-1))
-$('#nextTrack').onclick = () => selectTrack(aroundTrack(1))
-$$('[data-spin],#sound').forEach(b => (b.onclick = toggle))
-flow.onplay = flow.onpause = soundUI
-flow.onended = () => {
-  if (activeTrack !== lastTrack) selectTrack(aroundTrack(1))
-  else soundUI()
-}
-flow.ontimeupdate = timeUI
-function seekTo(t) {
-  if (flow.readyState === 0) {
-    flow.onloadedmetadata = () => {
-      flow.currentTime = t
-      timeUI()
-      flow.onloadedmetadata = null
-    }
-    flow.load()
-  } else {
-    flow.currentTime = t
-    timeUI()
-  }
-}
-seek.oninput = () => seekTo(Number(seek.value))
-flow.onseeked = updateScore
-flow.onloadeddata = () => {
-  if (Number.isFinite(flow.duration)) seek.max = flow.duration
-  updateScore()
-}
+const player = listening(tracks, remember, reduce)
 
 const shots = $('.lockup .portrait')
 for (const link of $$('.sides a')) {
   const reveal = () => {
     const id = link.dataset.pic
+    if (!reduce.matches)
+      shots.animate(
+        [
+          { opacity: 0.5, scale: '.78', rotate: '-9deg' },
+          { opacity: 1, scale: '1', rotate: '0deg' },
+        ],
+        { duration: 340, easing: 'cubic-bezier(.15,.72,.12,1)' }
+      )
     shots.src = thumb(id)
     shots.alt = link.textContent + ' preview'
     shots.style.objectPosition = id === 'l0' ? '48% 39%' : '50% 50%'
@@ -419,6 +248,83 @@ const cases = $('#cases'),
   deck = $('.deck')
 let pos = 0,
   caseInit = false
+const slots = projects.map((_, i) => i)
+let shelf = slots,
+  shelfName = 'all'
+function nearby(direction) {
+  return shelf[mod(shelf.indexOf(pos) + direction, shelf.length)]
+}
+function projectKind(p) {
+  return p.major ? 'Major project' : 'Experiment'
+}
+function setSubject(category) {
+  $$('#subjects button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.textContent === category))
+  )
+  $$('#worksList article').forEach((item, i) => {
+    item.hidden = !shelf.includes(i) || (category !== 'All' && projects[i].category !== category)
+  })
+}
+function setShelf(name) {
+  shelfName = name
+  shelf = slots.filter(i => name === 'all' || projects[i].major === (name === 'major'))
+  $$('.editionsNav button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.shelf === name))
+  )
+  $$('#catalog button').forEach((b, i) => (b.hidden = !shelf.includes(i)))
+  $('#subjects').hidden = name !== 'experiment'
+  $('#shelfTitle').textContent = {
+    all: 'All projects',
+    major: 'Major projects',
+    experiment: 'Small projects & experiments',
+  }[name]
+  $('#shelfMeter').replaceChildren(...shelf.map(() => document.createElement('i')))
+  setSubject('All')
+  hideIndex()
+}
+function bindShelf() {
+  for (const cat of ['All', ...new Set(projects.filter(p => !p.major).map(p => p.category))]) {
+    const b = document.createElement('button')
+    b.textContent = cat
+    b.onclick = () => setSubject(cat)
+    $('#subjects').append(b)
+  }
+  $$('.editionsNav button').forEach(
+    b =>
+      (b.onclick = () => {
+        if (shelfName === b.dataset.shelf) return
+        setShelf(b.dataset.shelf)
+        choose(shelf.includes(pos) ? pos : shelf[0])
+      })
+  )
+  setShelf(shelfName)
+  // Keep the clear plastic glint attached to the pointer instead of autoplaying it.
+  let pane = null
+  function clear() {
+    if (!pane) return
+    pane.removeAttribute('data-lit')
+    pane.style.removeProperty('--tilt-x')
+    pane.style.removeProperty('--tilt-y')
+    pane = null
+  }
+  deck.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || reduce.matches || e.buttons) return clear()
+    const item = e.target.closest('.case[aria-pressed=true]')
+    if (!item) return clear()
+    const r = item.getBoundingClientRect()
+    const x = clamp(0, 1, (e.clientX - r.left) / r.width)
+    const y = clamp(0, 1, (e.clientY - r.top) / r.height)
+    pane = $('.jewel', item)
+    pane.dataset.lit = '1'
+    pane.style.setProperty('--spec-x', x * 100 + '%')
+    pane.style.setProperty('--spec-y', y * 100 + '%')
+    pane.style.setProperty('--tilt-x', (y - 0.5) * -8 + 'deg')
+    pane.style.setProperty('--tilt-y', (x - 0.5) * 10 + 'deg')
+  })
+  for (const action of ['pointerleave', 'pointerdown', 'pointercancel'])
+    deck.addEventListener(action, clear)
+}
+
 function initDeck() {
   if (caseInit) return
   caseInit = true
@@ -439,6 +345,8 @@ function initDeck() {
         p.id +
         '"><span class="year">' +
         p.year +
+        ' · ' +
+        projectKind(p) +
         '</span></span></span></button>'
     )
     .join('')
@@ -519,6 +427,8 @@ function initDeck() {
         '" alt="' +
         p.short +
         ' screenshot"></a><div><p class="muted">' +
+        projectKind(p) +
+        ' · ' +
         p.year +
         ' · ' +
         p.role +
@@ -535,6 +445,7 @@ function initDeck() {
         '">Show in carousel</button></div></div></article>'
     )
     .join('')
+  bindShelf()
   strip.onclick = e => {
     const btn = e.target.closest('[data-position]')
     if (!btn) return
@@ -555,7 +466,7 @@ $('#browse').onclick = () => {
 
 function hideIndex() {
   index.hidden = true
-  $('#index').textContent = 'All ' + total + ' projects'
+  $('#index').textContent = 'Index'
   $('#index').setAttribute('aria-expanded', 'false')
 }
 $('#index').onclick = () => {
@@ -567,10 +478,19 @@ $('#index').onclick = () => {
 function arrange(offset = 0) {
   const compact = innerWidth <= 640
   Array.from(cases.children).forEach((c, i) => {
-    let d = mod(i - pos - offset + total / 2, total) - total / 2,
+    const place = shelf.indexOf(i)
+    c.hidden = place < 0
+    if (c.hidden) {
+      c.setAttribute('aria-pressed', 'false')
+      c.setAttribute('aria-hidden', 'true')
+      index.children[i].setAttribute('aria-pressed', 'false')
+      return
+    }
+    const n = shelf.length
+    let d = mod(place - shelf.indexOf(pos) - offset + n / 2, n) - n / 2,
       side = Math.sign(d),
       dist = Math.abs(d),
-      near = dist <= (compact ? 2 : 3)
+      near = dist <= (compact || n < 7 ? 2.45 : 3.25)
     const first = Math.min(1, dist),
       more = Math.max(0, dist - 1)
     let x = first * (compact ? 86 : 89) + more * (compact ? 53 : 63),
@@ -600,7 +520,8 @@ function arrange(offset = 0) {
   })
 }
 function choose(k) {
-  pos = mod(k, total)
+  pos = shelf.includes(k) ? k : shelf[0]
+  $$('#shelfMeter i').forEach((b, i) => b.classList.toggle('lit', i === shelf.indexOf(pos)))
   write('work', pos)
   arrange()
   const p = projects[pos]
@@ -621,50 +542,108 @@ function choose(k) {
     '</p><div class="links"><a href="#work/' +
     p.id +
     '">Open project</a>' +
+    '<a href="#work/' +
+    p.id +
+    '/try">Try demo</a>' +
     (p.links.length ? ext(...p.links[0]) : '') +
     '</div>'
 }
 function step(n) {
-  choose(pos + n)
+  choose(nearby(n))
 }
 $('#prevCase').onclick = () => step(-1)
 $('#nextCase').onclick = () => step(1)
+function goWork(d) {
+  location.hash = 'work/' + projects[nearby(d)].id
+}
 function showWork(p) {
+  const prior = pos
   pos = projects.indexOf(p)
+  if (!shelf.includes(pos)) setShelf('all')
   write('work', pos)
   remember('work/' + p.id, p.short)
-  const sample = '<div id="demo" class="demo"></div>'
-  $('#work').innerHTML =
-    '<div class="heading"><h1>' +
-    p.title +
-    '</h1><a href="#projects">All projects</a></div><div class="caseStudy"><figure><button aria-label="Enlarge screenshot"><img src="' +
-    src(p.id) +
-    '" alt="' +
-    p.short +
-    ' project screenshot"></button><figcaption>' +
-    p.role +
-    ' · ' +
-    p.year +
-    '</figcaption></figure><div><h2>' +
-    p.hook +
-    '</h2><p>' +
-    p.body +
-    '</p>' +
-    sample +
-    '<p class="muted">' +
-    p.stack.join(' · ') +
-    '</p><div class="links">' +
-    p.links.map(([l, u]) => ext(l, u)).join('') +
-    '<a href="/projects/' +
-    p.id +
-    '/">Full case study</a>' +
-    '</div></div></div><div class="subnav"><a href="#work/' +
-    projects[mod(pos - 1, total)].id +
-    '">Previous project</a><a href="#work/' +
-    projects[(pos + 1) % total].id +
-    '">Next project</a></div>'
-  $('#work figure button').onclick = () => showZoom(p.image, p.title)
+  const hasFilm = !!(p.video || p.youtube)
+  const work = $('#work')
+  work.innerHTML = `
+ <div class="heading">
+  <h1>${p.title}</h1><a href="#projects">Back to projects</a>
+ </div>
+ <div class="workTrail">
+    <span>${projectKind(p)} · ${p.category}</span>
+    <a href="#work/${projects[nearby(-1)].id}" aria-label="Previous project, ${projects[nearby(-1)].short}">← Previous</a>
+    <a href="#work/${projects[nearby(1)].id}" aria-label="Next project, ${projects[nearby(1)].short}">Next →</a>
+ </div>
+ <div class="caseStudy">
+   <figure>
+    <button class="projectShot" aria-label="Enlarge ${p.short} screenshot"><img src="${src(p.id)}" alt="${p.short} project screenshot" draggable="false"></button>
+    <figcaption>${p.role} · ${p.year}</figcaption>
+    <div class="workActions"><button data-try>Try the demo ↓</button>${hasFilm ? '<button data-film>▷ Watch video</button>' : ''}</div>
+    <div id="filmDemo" hidden></div>
+   </figure>
+   <div>
+     <h2>${p.hook}</h2>
+     <p>${p.body}</p>
+     <div id="demo" class="demo" tabindex="-1"></div>
+     <p class="muted">${p.stack.join(' · ')}</p>
+     <div class="links">${p.links.map(([l, u]) => ext(l, u)).join('')}<a href="/projects/${p.id}/">Full case study</a></div>
+   </div>
+ </div>
+ <div class="subnav workNext">
+   <a href="#work/${projects[nearby(-1)].id}">← ${projects[nearby(-1)].short}</a>
+   <a href="#work/${projects[nearby(1)].id}">${projects[nearby(1)].short} →</a>
+ </div>`
+  const shot = $('.projectShot', work)
+  shot.onclick = () => showZoom(p.image, p.title)
+  gesture(
+    shot,
+    () => goWork(-1),
+    () => goWork(1)
+  )
   demo($('#demo'), p.id)
+  const moveTo = el => {
+    el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' })
+    el.focus({ preventScroll: true })
+  }
+  $('[data-try]', work).onclick = () => moveTo($('#demo'))
+  if (hasFilm) {
+    const watch = $('[data-film]', work),
+      film = $('#filmDemo')
+    watch.onclick = () => {
+      if (!film.hidden) {
+        film.hidden = true
+        film.replaceChildren()
+        shot.hidden = false
+        watch.textContent = '▷ Watch video'
+        return
+      }
+      player.pause()
+      shot.hidden = true
+      watch.textContent = 'Close video'
+      film.hidden = false
+      film.innerHTML = p.video
+        ? '<video controls playsinline autoplay src="' +
+          p.video +
+          '" aria-label="' +
+          p.short +
+          ' demonstration"></video>'
+        : '<iframe title="' +
+          p.short +
+          ' demonstration" src="https://www.youtube-nocookie.com/embed/' +
+          p.youtube +
+          '?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
+      moveTo(film.firstChild)
+    }
+  }
+  if (!reduce.matches && prior !== pos) {
+    const forward = nearby(-1) === prior
+    $('.caseStudy', work).animate(
+      [
+        { opacity: 0.35, translate: (forward ? 24 : -24) + 'px 0' },
+        { opacity: 1, translate: '0 0' },
+      ],
+      { duration: 360, easing: 'cubic-bezier(.18,.74,.2,1)' }
+    )
+  }
 }
 
 const coords = { l: [90, 14, 249, 17, 292, 226, 120, 255], v: [93, 14, 251, 14, 302, 248, 80, 260] }
@@ -971,7 +950,7 @@ function loadClip(i) {
     video +
     '?autoplay=1&rel=0"></iframe>'
   $('#filmLink').href = 'https://www.tiktok.com/@chrisclipsss/video/' + video
-  flow.pause()
+  player.pause()
   $$('.editions [data-tiktok]').forEach((b, n) => b.setAttribute('aria-pressed', String(i === n)))
 }
 const initialFilm = $('#film').innerHTML
@@ -1474,6 +1453,7 @@ function show() {
     $$('.editions [data-tiktok]').forEach(b => b.removeAttribute('aria-pressed'))
   }
   if (room === 'reader') counter++
+  if (room === 'work') $('#filmDemo')?.replaceChildren()
   if (room === 'mangaRoom') $('#mangaHost').replaceChildren()
   stopGear()
   setMenu(false)
@@ -1515,7 +1495,6 @@ function show() {
     ;['#cog', '#miniGear'].forEach(k => $(k).getContext('2d').drawImage($('#gear'), 0, 0, 800, 800))
     gearDrawn = true
   }
-  scoreInView = true
   if (dest === 'home') pick()
   else if (dest === 'projects') {
     initDeck()
@@ -1529,10 +1508,8 @@ function show() {
     let n = places.findIndex(p => cityKey(p) === param)
     postcard(n === -1 ? Number(read('city')) || 0 : n, false)
   } else if (dest === 'press') showPaper(0)
-  if (dest === 'music') {
-    const i = tracks.findIndex(t => t.id === param && t.title)
-    selectTrack(i !== -1 ? i : flow.paused && !flow.currentTime ? 0 : activeTrack, false)
-  } else updateScore()
+  if (dest === 'music') player.enter(param)
+  else player.leave()
   hydrate(section)
   let title = dest === 'home' ? 'Jack Luo' : $('h1', section).textContent
   if (!['home', 'quick', 'reader', 'cities', 'projects', 'work', 'archive', 'music'].includes(dest))
@@ -1566,6 +1543,11 @@ function show() {
       if (key === routeKey && Math.abs(window.scrollY - y) > 3) window.scrollTo(0, y)
     })
   setAtmosphere(dest)
+  if (dest === 'work' && location.hash.endsWith('/try')) {
+    const target = $('#demo')
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }
   if (dest === 'journey') {
     setCurrentYear()
     if (param && years.some(b => b.dataset.year === param)) goYear(param)
@@ -1650,6 +1632,7 @@ window.addEventListener('keydown', e => {
   if (!d) return
   if (room === 'reader') turn(d)
   else if (room === 'projects') step(d)
+  else if (room === 'work') goWork(d)
   else if (room === 'cities') postcard(cityPos + d)
   else return
   e.preventDefault()

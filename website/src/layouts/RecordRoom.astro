@@ -5,6 +5,7 @@ import data from '../data/room.json'
 import '../styles/room/collection.css'
 import '../styles/room/evening.css'
 import '../styles/room/demo.css'
+import '../styles/room/concert.css'
 import Home from '../components/room/Home.astro'
 import Timeline from '../components/room/Timeline.astro'
 import Projects from '../components/room/Projects.astro'
@@ -92,7 +93,7 @@ const collection = JSON.stringify({ ...data, projects }).replace(/</g, '\\u003c'
       </nav>
       <div class="utility">
         <button id="sound" hidden aria-label="Pause Flow">
-          <span></span>013 · Flow
+          <span></span><b>013</b><i>Flow</i>
         </button>
         <a href="#quick" class="fast">
           Quick read
@@ -135,8 +136,8 @@ const collection = JSON.stringify({ ...data, projects }).replace(/</g, '\\u003c'
               use Canvas, and the cases use CSS perspective.
             </p>
             <p>
-              I drew the piano roll for Flow from the score. For the other recordings I estimated
-              the pitches from the audio. Your place in the books stays in this browser.
+              The piano follows the notes from my FL Studio projects. Where the recording differs
+              from the score, I estimate the pitches from the audio. Your place in the books stays in this browser.
             </p>
           </div>
         </div>

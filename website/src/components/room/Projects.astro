@@ -13,6 +13,12 @@ const { initial, total } = Astro.props
         <button id="browse">Scroll view</button>
       </div>
     </div>
+    <div class="editionsNav" role="group" aria-label="Project collection">
+      <button data-shelf="all" aria-pressed="true">All</button>
+      <button data-shelf="major" aria-pressed="false">Major projects</button>
+      <button data-shelf="experiment" aria-pressed="false">Experiments</button>
+      <span id="shelfMeter" aria-hidden="true"></span>
+    </div>
     <div id="catalog" hidden></div>
     <div
       class="deck"
@@ -33,9 +39,10 @@ const { initial, total } = Astro.props
   </div>
   <div id="projectScroll" tabindex="-1">
     <div class="heading">
-      <h2>All projects</h2>
+      <h2 id="shelfTitle">All projects</h2>
       <button id="backUp">Back to the carousel</button>
     </div>
+    <div id="subjects" role="group" aria-label="Filter experiments by category" hidden></div>
     <div id="worksList"></div>
   </div>
 </section>

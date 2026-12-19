@@ -104,9 +104,28 @@
       "piano": false
     },
     {
+      "id": "002",
+      "title": "Angela",
+      "duration": 27.638,
+      "piano": false
+    },
+    {
+      "id": "004",
+      "title": "Dread and Ghost",
+      "duration": 81.792,
+      "piano": false,
+      "estimate": true
+    },
+    {
       "id": "005",
       "title": "Reunion",
       "duration": 25.913,
+      "piano": false
+    },
+    {
+      "id": "006",
+      "title": "Motif 1",
+      "duration": 39.941,
       "piano": false
     },
     {
@@ -116,16 +135,80 @@
       "piano": false
     },
     {
+      "id": "008",
+      "title": "TBC",
+      "duration": 8.923,
+      "piano": true
+    },
+    {
+      "id": "010",
+      "title": "Imperfect",
+      "duration": 16.875,
+      "piano": false
+    },
+    {
       "id": "011",
       "title": "Mom",
       "duration": 40.385,
       "piano": false
     },
     {
+      "id": "012",
+      "title": "Reverence",
+      "duration": 18.941,
+      "piano": true
+    },
+    {
       "id": "013",
       "title": "Flow",
       "duration": 132.864,
       "piano": false
+    },
+    {
+      "id": "015",
+      "title": "Memory V3 Part 1",
+      "duration": 48.895,
+      "cloud": 2188678727,
+      "source": "015-memory-v3-part-1",
+      "estimate": true,
+      "art": "015-memory-v3-part-1"
+    },
+    {
+      "id": "kokoro-nanode",
+      "title": "Kokoro Nanode",
+      "duration": 145.504,
+      "art": "kokoro-nanode"
+    },
+    {
+      "id": "embellishment-of-life",
+      "title": "Embellishment of Life",
+      "duration": 148.698,
+      "art": "embellishment-of-life"
+    },
+    {
+      "id": "solace",
+      "title": "Solace",
+      "duration": 68.702,
+      "cloud": 1708640640,
+      "source": "solace",
+      "estimate": true,
+      "art": "solace"
+    },
+    {
+      "id": "memories-v2",
+      "title": "Memories V2",
+      "duration": 152.79,
+      "cloud": 711272974,
+      "source": "memories-v2",
+      "estimate": true
+    },
+    {
+      "id": "intersection",
+      "title": "Intersection",
+      "duration": 150.335,
+      "cloud": 701393638,
+      "source": "intersection",
+      "estimate": true
     }
   ],
   "notes": [

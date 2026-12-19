@@ -33,132 +33,140 @@ export function demo(el, id) {
     }
     if (selected !== null) row.children[selected].click()
   }
-  function slider(title, body, label, max, start, render) {
-    mount(
-      title,
-      body +
-        '<label>' +
-        label +
-        ' <strong></strong><input type="range" min="0" max="' +
-        max +
-        '" value="' +
-        start +
-        '"></label>'
-    )
-    const update = () => render(+$('input').value, $('strong'))
-    $('input').oninput = update
-    update()
-  }
   switch (id) {
     case 'agent-school': {
       mount(
-        'Try a handoff',
-        '<div class="baton"><span>You</span><i></i><span>Agent</span><i></i><span>Reviewer</span></div><p></p><button></button>'
+        'Approve a sample order',
+        `
+       <div class="baton"><span>You</span><i></i><span>Agent</span><i></i><span>Reviewer</span></div>
+       <label>Notebooks for Friday <strong>9</strong><input type="range" min="6" max="12" value="9"></label>
+       <div class="quotes"><div>Harbor Press <span>$28 · Monday</span></div><div>Orchard Paper <span>$35 · Thursday</span></div></div>
+       <div class="demoOptions"><button>Compare offers</button><button hidden>Reduce quantity</button></div>`
       )
-      const steps = [
-        [
-          'Compare two suppliers and prepare an order.',
-          'Assign to agent',
-          'You set a budget of $300.',
-        ],
-        [
-          'The cheaper supplier can’t deliver in time.',
-          'Ask for a decision',
-          'The remaining option costs $315.',
-        ],
-        ['The order is over budget.', 'Reduce quantity', 'The agent pauses here for your call.'],
-        [
-          'The revised order fits the budget.',
-          'Start again',
-          'You have a draft for $280. Nothing was sent.',
-        ],
-      ]
-      function go(n) {
-        all('.baton span').forEach((step, i) =>
-          step.classList.toggle('active', i === [0, 1, 2, 0][n])
+      const [next, alternative] = all('button')
+      function show(stage) {
+        const count = +$('input').value,
+          total = 35 * count
+        const over = total > 300
+        $('strong').textContent = count
+        all('.baton span').forEach((b, i) =>
+          b.classList.toggle('active', i === [0, 1, 2, 0][stage])
         )
-        const [task, action, status] = steps[n]
-        $('p').textContent = task
-        $('button').textContent = action
-        $('button').onclick = () => go((n + 1) % steps.length)
-        result(status)
-      }
-      go(0)
-      break
-    }
-    case 't-run':
-      slider(
-        'Try a transfer',
-        '<div class="race"><div>Ride <i></i></div><div>Run <i></i></div></div>',
-        'Wait for the train',
-        12,
-        7,
-        (n, tag) => {
-          tag.textContent = n + ' min'
-          const delta = n - 5
-          all('.race i').forEach((bar, i) => {
-            bar.style.width = ((i ? 8 : n + 3) / 15) * 100 + '%'
-            bar.textContent = (i ? 8 : n + 3) + 'm'
-          })
-          result(
-            delta === 0
-              ? 'A tie. Eight minutes either way.'
-              : (delta > 0 ? 'Run' : 'Ride') +
-                  ' to save ' +
-                  Math.abs(delta) +
-                  ' min. Assume a 3 min ride and an 8 min run.'
-          )
+        all('.baton i').forEach((b, i) => b.classList.toggle('passed', stage > i))
+        $('.quotes').classList.toggle('compared', stage > 0)
+        next.textContent = [
+          'Compare offers',
+          'Review order',
+          over ? 'Allow $' + total : 'Approve draft',
+          'Start again',
+        ][stage]
+        alternative.hidden = stage !== 2 || !over
+        alternative.onclick = () => {
+          $('input').value = 8
+          show(2)
         }
-      )
-      break
-    case 'jackputer': {
-      mount(
-        'Flip either input',
-        '<div class="circuit"><div><button></button><button></button></div><svg viewBox="0 0 240 100" aria-label="NAND gate"><path d="M0 18H42V34H72"/><path d="M0 82H42V66H72"/><path d="M72 13h54a37 37 0 0 1 0 74H72Z"/><circle cx="172" cy="50" r="9"/><path d="M181 50H240"/><text x="88" y="56">AND</text></svg><b></b></div>'
-      )
-      const bits = [1, 0]
-      function gate() {
-        const out = Number(!(bits[0] && bits[1]))
-        all('button').forEach((b, i) => {
-          b.textContent = 'AB'[i] + ' · ' + bits[i]
-          b.setAttribute('aria-pressed', String(Boolean(bits[i])))
-          all('path')[i].classList.toggle('high', Boolean(bits[i]))
-          b.onclick = () => {
-            bits[i] ^= 1
-            gate()
-          }
-        })
-        $('path:last-of-type').classList.toggle('high', Boolean(out))
-        $('b').textContent = out
-        result('NAND returns ' + out + '. It only returns zero when both inputs are one.')
+        next.onclick = () => show((stage + 1) % 4)
+        result(
+          [
+            'You have $300. The notebooks need to arrive by Friday.',
+            'Harbor Press misses the deadline. Orchard can deliver ' +
+              count +
+              ' for $' +
+              total +
+              '.',
+            over
+              ? 'This is $' +
+                (total - 300) +
+                ' over budget. Approve the exception or order eight instead.'
+              : 'The draft leaves $' + (300 - total) + ' in the budget. Ready to approve?',
+            'Draft approved for ' + count + ' notebooks at $' + total + '. No order was sent.',
+          ][stage]
+        )
       }
-      gate()
+      $('input').oninput = () => show(0)
+      show(0)
       break
     }
     case 'rolo': {
       const people = [
-        ['Mina', 'Robotics dinner. I promised to introduce her to a hardware founder.'],
-        ['Rae', 'Boston coffee. Asked for a pianist for a short film.'],
-        ['Leo', 'Met at a hackathon. Looking for a designer.'],
+        [
+          'Mina',
+          'Robotics dinner',
+          'I promised to introduce her to a hardware founder.',
+          'Make an introduction',
+        ],
+        ['Rae', 'Boston coffee', 'Asked for a pianist for a short film.', 'Share a recording'],
+        [
+          'Leo',
+          'Atlanta hackathon',
+          'Looking for a designer for a transit app.',
+          'Recommend a designer',
+        ],
+        ['Noor', 'Design meetup', 'Working on a camera for film students.', 'Send a sample reel'],
       ]
+      const saved = new Set()
       mount(
-        'Search a fictional address book',
-        '<input type="search" maxlength="64" aria-label="Search these fictional notes" placeholder="Try dinner, pianist or designer" value="dinner">'
+        'Find someone from a conversation',
+        `<input type="search" maxlength="64" aria-label="Search fictional contacts" placeholder="Try dinner, pianist or designer" value="dinner">
+       <div class="demoOptions queryHints"></div><div class="contacts"></div>`
       )
       const search = () => {
-        const words = $('input').value.trim().toLowerCase().split(/\s+/)
+        const query = $('input').value.trim().toLowerCase()
+        const words = query
+          .split(/\s+/)
+          .filter(w => !['a', 'at', 'the', 'in', 'for', 'was', 'i', 'who'].includes(w))
         const hits = people.filter(p => words.every(w => p.join(' ').toLowerCase().includes(w)))
-        result(
-          hits.map(p => p.join(' · ')).join('\n') ||
-            'No matches. Try robotics, Boston or hackathon.'
+        $('.contacts').replaceChildren(
+          ...hits.map(([name, where, note, task]) => {
+            const line = document.createElement('div'),
+              action = document.createElement('button')
+            line.innerHTML = '<b>' + name + '</b> · ' + where + '<p>' + note + '</p>'
+            const render = () => {
+              action.textContent = saved.has(name) ? 'Remove reminder' : task
+              action.setAttribute('aria-pressed', String(saved.has(name)))
+            }
+            render()
+            action.onclick = () => {
+              if (saved.has(name)) saved.delete(name)
+              else saved.add(name)
+              render()
+              result(
+                saved.size
+                  ? 'Follow up with ' + [...saved].join(', ') + '. Saved only in this example.'
+                  : 'No reminders left.'
+              )
+            }
+            line.append(action)
+            return line
+          })
         )
+        all('.queryHints button').forEach(b =>
+          b.setAttribute('aria-pressed', String(b.textContent === query))
+        )
+        result(
+          hits.length
+            ? hits.map(p => p[0]).join(', ') + ' · Fictional contacts.'
+            : 'No matches. Try robotics, Boston or hackathon.'
+        )
+      }
+      for (const q of ['dinner', 'pianist', 'film', 'designer']) {
+        const b = document.createElement('button')
+        b.textContent = q
+        b.onclick = () => {
+          $('input').value = q
+          search()
+        }
+        $('.queryHints').append(b)
       }
       $('input').oninput = search
       search()
       break
     }
     case 'weave': {
-      mount('Mark a week of Japanese practice', '<div class="week"></div>')
+      mount(
+        'A week of Japanese practice',
+        '<div class="week"></div><div class="habitThread"><i></i></div><label>Weekly goal <strong></strong><input type="range" min="1" max="7" value="5"></label>'
+      )
       for (const [i, day] of ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].entries()) {
         const b = document.createElement('button')
         b.textContent = day
@@ -170,6 +178,7 @@ export function demo(el, id) {
         }
       }
       function update() {
+        const goal = +$('input').value
         let run = 0,
           best = 0,
           count = 0
@@ -179,81 +188,288 @@ export function demo(el, id) {
             best = Math.max(best, ++run)
           } else run = 0
         }
+        $('strong').textContent = goal + (goal === 1 ? ' day' : ' days')
+        $('.habitThread i').style.width = Math.min(100, (100 * count) / goal) + '%'
         result(
           count +
             ' of 7 days practiced. Longest streak is ' +
             best +
-            (best === 1 ? ' day.' : ' days.')
+            (best === 1 ? ' day. ' : ' days. ') +
+            (count >= goal ? 'Weekly goal reached.' : goal - count + ' to go.')
         )
+      }
+      $('input').oninput = update
+      update()
+      break
+    }
+    case 'magk-excel': {
+      mount(
+        'Edit a quarterly report',
+        `
+       <div class="cells"><label>Revenue ($k)<input type="number" min="1" max="9999" value="100"></label>
+       <label>Costs ($k)<input type="number" min="0" max="9999" value="80"></label>
+       <span>Margin<b></b></span></div>
+       <div class="ledgerPlot" aria-hidden="true"></div>`
+      )
+      const table = [
+        [100, 80],
+        [125, 90],
+        [150, 108],
+        [180, 117],
+      ]
+      const [rev, cost] = all('input')
+      buttons(['Q1', 'Q2', 'Q3', 'Q4'], i => {
+        ;[rev.value, cost.value] = table[i]
+        const compute = () => {
+          const r = rev.valueAsNumber,
+            c = cost.valueAsNumber
+          if (!rev.value || !cost.value || !rev.checkValidity() || !cost.checkValidity()) {
+            $('b').textContent = '…'
+            result('Use positive revenue and nonnegative costs, up to 9,999.')
+            return
+          }
+          table[i] = [r, c]
+          const max = Math.max(...table.flat())
+          $('.ledgerPlot').innerHTML = table
+            .map(
+              ([v, u], j) =>
+                '<div class="' +
+                (i === j ? 'active' : '') +
+                '"><i style="height:' +
+                (100 * v) / max +
+                '%"></i><i style="height:' +
+                (100 * u) / max +
+                '%"></i></div>'
+            )
+            .join('')
+          $('b').textContent = Math.round(((r - c) / r) * 100) + '%'
+          result(
+            'Q' +
+              (i + 1) +
+              ' gross ' +
+              (r >= c ? 'profit' : 'loss') +
+              ' is $' +
+              Math.abs(r - c) +
+              'k. Margin = (revenue − costs) ÷ revenue.'
+          )
+        }
+        rev.oninput = cost.oninput = compute
+        compute()
+      })
+      break
+    }
+    case 'efficore': {
+      mount(
+        'Power the evening peak',
+        `
+       <div class="powerRoute"><span>Battery</span><i></i><span>Home</span><i></i><span>Grid</span></div>
+       <div class="charge"><i></i></div>
+       <label>Stored energy to use <strong></strong><input type="range" min="0" max="10" value="4"></label>
+       <label>Peak rate <strong></strong><input type="range" min="10" max="65" step="5" value="30"></label>`
+      )
+      const update = () => {
+        const [n, price] = all('input').map(b => +b.value)
+        const [kwh, cents] = all('strong')
+        kwh.textContent = n + ' kWh'
+        cents.textContent = price + '¢ per kWh'
+        $('.charge i').style.width = (10 - n) * 10 + '%'
+        all('.powerRoute i').forEach((a, i) => {
+          const amount = i ? 10 - n : n
+          a.style.setProperty('--rate', 2 - 0.14 * amount + 's')
+          a.classList.toggle('off', amount === 0)
+        })
+        result(
+          'For 10 kWh of demand, buy ' +
+            (10 - n) +
+            ' kWh from the grid for $' +
+            (((10 - n) * price) / 100).toFixed(2) +
+            '. Stored solar saves $' +
+            ((n * price) / 100).toFixed(2) +
+            ' tonight.'
+        )
+      }
+      all('input').forEach(input => (input.oninput = update))
+      update()
+      break
+    }
+    case 'arkos': {
+      mount(
+        'Take a preference between models',
+        `
+        <p>Remember that I prefer a window seat.</p><div class="seatMap"></div>
+        <label><input type="checkbox" checked> Share memory between models</label>`
+      )
+      const positions = ['window', 'middle', 'aisle']
+      let seat = 0,
+        model = 0
+      function update() {
+        const shared = $('input').checked,
+          remembered = model === 0 || shared
+        all('.seatMap button').forEach((b, j) => {
+          b.setAttribute('aria-pressed', String(remembered && seat === j))
+          b.disabled = !remembered
+        })
+        $('p').textContent =
+          'Remember that I prefer ' + (seat === 2 ? 'an ' : 'a ') + positions[seat] + ' seat.'
+        result(
+          model === 0
+            ? 'Model A saved your ' + positions[seat] + ' preference. Try Model B.'
+            : shared
+              ? 'Model B remembers. Seat 14' + 'ABC'[seat] + ' selected.'
+              : 'Model B has a blank history. Switch sharing back on to recall your seat.'
+        )
+      }
+      for (const [i, pos] of positions.entries()) {
+        const b = document.createElement('button')
+        b.textContent = '14' + 'ABC'[i] + ' · ' + pos
+        b.onclick = () => {
+          seat = i
+          update()
+        }
+        $('.seatMap').append(b)
+      }
+      $('input').onchange = update
+      buttons(['Model A', 'Model B'], i => {
+        model = i
+        update()
+      })
+      break
+    }
+    case 't-run': {
+      mount(
+        'Race the train',
+        `
+      <svg class="transfer" viewBox="0 0 360 126" role="img" aria-label="Two routes between the same stops">
+        <path stroke="#743559" d="M21 57L67 20H270L339 57"/>
+        <path stroke="#425f80" stroke-dasharray="6 5" d="M21 57L86 100H169L188 81H314L339 57"/>
+        <circle cx="21" cy="57" r="7"/><circle cx="339" cy="57" r="7"/>
+        <text x="135" y="44">Train</text><text x="119" y="122">Run</text>
+        <g fill="#772340" transform="translate(21 57)"><rect x="-14" y="-10" width="28" height="20" rx="5"/><path fill="#ffefd6" stroke="none" d="M-10-6h20v6h-20zM-9 4h5v2h-5zM4 4h5v2H4z"/></g>
+        <g transform="translate(21 57)"><circle r="10" style="fill:#425f80;stroke:#fff7e4"/><path d="M-5 0h9m-3 -4l4 4-4 4" stroke="#fff" style="stroke-width:2"/></g>
+      </svg>
+      <label>Wait for the train <strong></strong><input type="range" min="0" max="12" value="7"></label>
+      <label>Running time <strong></strong><input type="range" min="4" max="14" value="8"></label>
+      <button>Race both routes</button>`
+      )
+      const inputs = all('input'),
+        paths = all('.transfer > path'),
+        icons = all('.transfer g')
+      let frame = 0
+      const draw = t => {
+        const [wait, run] = inputs.map(b => +b.value)
+        icons.forEach((g, i) => {
+          const path = paths[i]
+          const frac = i ? t / run : (t - wait) / 3
+          const point = path.getPointAtLength(
+            Math.max(0, Math.min(1, frac)) * path.getTotalLength()
+          )
+          g.setAttribute('transform', 'translate(' + point.x + ' ' + (point.y + (i ? 7 : -7)) + ')')
+        })
+      }
+      const update = () => {
+        cancelAnimationFrame(frame)
+        const [wait, run] = inputs.map(b => +b.value)
+        all('strong').forEach((b, i) => (b.textContent = inputs[i].value + ' min'))
+        const delta = wait + 3 - run
+        result(
+          (delta === 0
+            ? 'A tie.'
+            : (delta > 0 ? 'Run' : 'Ride') + ' to save ' + Math.abs(delta) + ' min.') +
+            ' The train takes ' +
+            (wait + 3) +
+            ' minutes including the wait. Running takes ' +
+            run +
+            '.'
+        )
+        draw(0)
+      }
+      inputs.forEach(b => (b.oninput = update))
+      $('button').onclick = () => {
+        update()
+        const start = performance.now(),
+          end = Math.max(+inputs[0].value + 3, +inputs[1].value)
+        const tick = now => {
+          if (!el.isConnected) return
+          const t = (now - start) / 295
+          draw(t)
+          if (t < end) frame = requestAnimationFrame(tick)
+        }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) draw(end)
+        else frame = requestAnimationFrame(tick)
       }
       update()
       break
     }
-    case 'magk-excel':
+    case 'jackputer': {
       mount(
-        'Update a sample spreadsheet',
-        '<div class="cells"><span>Revenue<b></b></span><span>Costs<b></b></span><span>Margin<b></b></span></div>'
+        'Build a gate from two bits',
+        `
+       <div class="circuit"><div><button></button><button></button></div>
+       <svg viewBox="0 0 240 100" aria-label="NAND gate">
+        <path d="M0 18H42V34H72"/><path d="M0 82H42V66H72"/>
+        <path d="M72 13h54a37 37 0 0 1 0 74H72Z"/><circle cx="172" cy="50" r="9"/>
+        <path d="M181 50H240"/><text x="115" y="56" text-anchor="middle">AND</text>
+       </svg><b></b></div><div class="truth" aria-label="Try an input pair"></div>`
       )
-      buttons(['Q1', 'Q2', 'Q3', 'Q4'], i => {
-        const [r, c] = [
-          [100, 80],
-          [125, 90],
-          [150, 108],
-          [180, 117],
-        ][i]
-        all('b').forEach(
-          (b, j) =>
-            (b.textContent = ['$' + r + 'k', '$' + c + 'k', Math.round(((r - c) / r) * 100) + '%'][
-              j
-            ])
+      const bits = [1, 0]
+      const gates = [
+        ['NAND', (a, b) => 1 - (a & b), 'Both inputs must be on for the output to turn off.'],
+        ['AND', (a, b) => a & b, 'Both inputs must be on.'],
+        ['OR', (a, b) => a | b, 'Either input can turn on the output.'],
+        ['XOR', (a, b) => a ^ b, 'Exactly one input must be on.'],
+      ]
+      let mode = 0
+      for (let k = 0; k < 4; k++) {
+        const btn = document.createElement('button')
+        btn.onclick = () => {
+          bits[0] = k >> 1
+          bits[1] = k % 2
+          gate()
+        }
+        $('.truth').append(btn)
+      }
+      function gate() {
+        const [title, fn, why] = gates[mode]
+        const out = fn(...bits)
+        const wires = all('.circuit path')
+        all('.circuit button').forEach((b, i) => {
+          b.textContent = 'AB'[i] + ' · ' + bits[i]
+          b.setAttribute('aria-pressed', String(!!bits[i]))
+          wires[i].classList.toggle('high', !!bits[i])
+          b.onclick = () => {
+            bits[i] ^= 1
+            gate()
+          }
+        })
+        $('.circuit svg').setAttribute('aria-label', title + ' gate')
+        $('.circuit text').textContent = mode === 0 ? 'AND' : title
+        $('.circuit circle').style.display = mode === 0 ? '' : 'none'
+        wires[2].setAttribute(
+          'd',
+          mode < 2
+            ? 'M72 13h54a37 37 0 0 1 0 74H72Z'
+            : (mode === 3 ? 'M54 13Q78 50 54 87 ' : '') +
+                'M66 13Q88 50 66 87Q141 90 170 50Q141 10 66 13Z'
         )
-        result(
-          'Gross profit for Q' +
-            (i + 1) +
-            ' is $' +
-            (r - c) +
-            'k. The formula stays the same when the source changes.'
-        )
-      })
-      break
-    case 'efficore':
-      slider(
-        'Shift stored solar power to 6 pm',
-        '<div class="charge"><i></i></div>',
-        'Battery discharge',
-        10,
-        4,
-        (n, tag) => {
-          tag.textContent = n + ' kWh'
-          $('i').style.width = (10 - n) * 10 + '%'
-          result(
-            'With 10 kWh of demand, buy ' +
-              (10 - n) +
-              ' kWh from the grid. At $0.30 per kWh, that costs $' +
-              ((10 - n) * 0.3).toFixed(2) +
-              '.'
-          )
+        wires[3].setAttribute('d', 'M' + [181, 163, 170, 170][mode] + ' 50H240')
+        wires[3].classList.toggle('high', !!out)
+        $('.circuit b').textContent = out
+        all('.truth button').forEach((b, k) => {
+          b.textContent = '' + (k >> 1) + (k % 2) + ' → ' + fn(k >> 1, k % 2)
+          b.setAttribute('aria-pressed', String(k === bits[0] * 2 + bits[1]))
+        })
+        result(title + ' returns ' + out + '. ' + why)
+      }
+      buttons(
+        gates.map(g => g[0]),
+        n => {
+          mode = n
+          gate()
         }
       )
       break
-    case 'arkos':
-      mount(
-        'Swap the model',
-        '<p>Remember that I prefer a window seat.</p><label><input type="checkbox" checked> Share memory between models</label>'
-      )
-      buttons(['Model A', 'Model B'], i => {
-        const answer = () =>
-          result(
-            i === 0
-              ? 'Model A saved your preference.'
-              : $('input').checked
-                ? 'Model B can read the saved preference. Window seat selected.'
-                : 'Model B has a blank history. Which seat do you prefer?'
-          )
-        $('input').onchange = answer
-        answer()
-      })
-      break
+    }
+
     case 'asymmetry':
       mount(
         'Find a match for an empty classroom',

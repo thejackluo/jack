@@ -30,84 +30,165 @@ for (let midi = 21; midi <= 108; midi++) {
   keys.push({ midi, black, center: black ? whites : whites++ + 0.5 })
 }
 
-export function drawPiano(canvas, notes, ms, still) {
+// The compact roll and the stage use the same events and the same audio clock.
+const tones = [
+  ['#d3a7ff', '#ffcc89'],
+  ['#94dfef', '#ffd393'],
+  ['#a7c2ff', '#ffc4b1'],
+  ['#9ee3ce', '#ffdca2'],
+  ['#e1affe', '#ffa89c'],
+]
+const palette = id => tones[Array.from(id).reduce((v, x) => v + x.charCodeAt(0), 0) % tones.length]
+
+// Seek directly to the earliest note that could still be ringing.
+const tails = new WeakMap()
+function firstVisible(notes, time) {
+  if (!tails.has(notes)) {
+    let last = 0
+    tails.set(
+      notes,
+      notes.map(([t, , length]) => (last = Math.max(last, t + length + 860)))
+    )
+  }
+  const end = tails.get(notes)
+  let lo = 0,
+    hi = end.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (end[mid] < time) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
+export function drawPiano(canvas, notes, ms, still, id, full = false) {
   const c = canvas.getContext('2d')
-  const { width: w, height: h } = canvas
-  const unit = w / whites,
-    strike = h * 0.76,
-    horizon = 4200
-  const night = c.createLinearGradient(0, 0, w, h)
-  night.addColorStop(0, '#231939')
-  night.addColorStop(0.58, '#462040')
-  night.addColorStop(1, '#25173f')
+  const w = canvas.width,
+    h = canvas.height
+  if (!w || !h) return
+  const unit = w / whites
+  const strike = full ? h - Math.min(h * 0.24, Math.max(w * 0.092, h * 0.13)) : h * 0.76
+  const horizon = full ? 4900 : 4200
+  const [low, high] = palette(id)
+  if (full) c.clearRect(0, 0, w, h)
+  const night = c.createLinearGradient(0, 0, full ? 0 : w, h)
+  night.addColorStop(0, full ? '#140f24' : '#231939')
+  night.addColorStop(0.56, full ? '#25153c95' : '#462040')
+  night.addColorStop(1, full ? '#24103136' : '#25173f')
   c.fillStyle = night
   c.fillRect(0, 0, w, h)
   const lit = new Map()
   for (const k of keys)
     if (k.midi % 12 === 0) {
-      c.fillStyle = '#ffe7cc15'
+      c.fillStyle = '#ffe7cc18'
       c.fillRect((k.center - 0.5) * unit, 0, 1.5, strike)
     }
-  for (const [on, midi, duration, v] of notes) {
+  if (full && !still) {
+    // Reflections slowly cross the sky even during a long pedal release.
+    c.fillStyle = '#fff0cb'
+    for (let j = 0; j < 54; j++) {
+      c.globalAlpha = 0.29 + 0.23 * Math.cos(j * 5.1 + ms * 0.0011)
+      const x = ((0.618034 * j + ms * 0.000002) % 1) * w
+      const y = (0.06 + 0.5 * ((0.32717 * j) % 1)) * strike
+      c.fillRect(x, y, ((j % 3) + 1) * 0.82, ((j % 3) + 1) * 0.82)
+    }
+    c.globalAlpha = 1
+  }
+  const start = firstVisible(notes, ms)
+  for (let i = start; i < notes.length; i++) {
+    const [on, midi, duration, v] = notes[i]
     if (on > ms + horizon) break
     const age = ms - on,
       remain = duration - age,
       key = keys[midi - 21]
-    if (!key || remain < -270) continue
+    if (!key || remain < -800) continue
     const x = key.center * unit,
-      tw = unit * (key.black ? 0.48 : 0.72)
-    const accent = midi < 60 ? '#d5abff' : '#ffc388'
+      tw = unit * (key.black ? 0.47 : 0.71)
+    const accent = midi < 60 ? low : high
     const y = strike * (1 + age / horizon)
-    const top = Math.min(strike - 4, y - Math.max(8, (strike * duration) / horizon))
-    c.fillStyle = accent
-    if (remain > 0) {
-      c.globalAlpha = Math.min(1, 0.5 + v / 177)
+    const top = Math.min(strike - 2, y - Math.max(unit * 0.45, (strike * duration) / horizon - 1.5))
+    if (remain > 0 && y > 0) {
+      const depth = Math.min(strike, y) - top
+      c.fillStyle = accent
+      c.globalAlpha = Math.min(1, 0.56 + v / 180) * Math.min(1, y / (strike * 0.11))
+      if (full) {
+        c.fillStyle = '#130c2680'
+        c.fillRect(x - tw / 2 - 1, top, tw + 2, depth)
+        c.fillStyle = accent
+      }
       c.beginPath()
-      c.roundRect(x - tw / 2, top, tw, Math.min(strike, y) - top, 4)
+      c.roundRect(x - tw / 2, top, tw, depth, Math.min(tw * 0.45, 5))
       c.fill()
+      c.fillStyle = '#fffbe7a6'
+      c.fillRect(x - tw * 0.31, top + 2, Math.max(1, tw * 0.13), Math.max(0, depth - 5))
       c.globalAlpha = 1
     }
     if (age < 0) continue
-    lit.set(midi, accent)
+    if (remain > 0) lit.set(midi, accent)
     if (still) continue
-    const glow = c.createRadialGradient(x, strike, 0, x, strike, 46)
+    const fade = Math.min(1, 1 + remain / 800)
+    const r = unit * (1.45 + v / 90) * (1 + 0.45 * Math.exp(-age / 110))
+    c.globalAlpha = fade * (0.55 + v / 290)
+    const glow = c.createRadialGradient(x, strike, 0, x, strike, r)
     glow.addColorStop(0, '#fff7dc')
-    glow.addColorStop(0.3, accent + '90')
+    glow.addColorStop(0.33, accent + 'aa')
     glow.addColorStop(1, accent + '00')
     c.fillStyle = glow
-    c.fillRect(x - 46, strike - 46, 92, 60)
-    if (age < 540) {
-      c.fillStyle = '#fff3e4'
-      c.globalAlpha = 1 - age / 540
-      for (let n = 0; n < 5; n++) {
+    c.fillRect(x - r, strike - r, r * 2, r)
+    if (age < 690) {
+      const t = age / 690
+      if (full) {
+        c.strokeStyle = accent
+        c.lineWidth = 1.45
+        c.globalAlpha = 0.85 * (1 - t)
         c.beginPath()
-        c.arc(
-          x + Math.sin(n * 23 + midi) * age * 0.047,
-          strike - age * (0.07 + 0.03 * n),
-          2,
+        c.ellipse(
+          x,
+          strike - 3,
+          unit * (0.35 + 2.3 * t),
+          unit * (0.12 + 0.49 * t),
           0,
-          Math.PI * 2
+          Math.PI,
+          2 * Math.PI
         )
-        c.fill()
+        c.stroke()
       }
-      c.globalAlpha = 1
+      c.globalAlpha = (1 - t) ** 2
+      c.fillStyle = '#fff6d4'
+      for (let j = 0; j < 6; j++) {
+        const z = unit * (0.075 + 0.025 * (j % 3))
+        c.fillRect(
+          x + Math.sin(j * 7.3 + midi) * t * unit * 1.8,
+          strike - (t * (2.6 + j * 0.84) - t * t) * unit,
+          z,
+          z
+        )
+      }
     }
+    c.globalAlpha = 1
   }
-  c.fillStyle = '#ac5368'
+  c.fillStyle = '#9c425d'
   c.fillRect(0, strike - 3, w, 4)
-  for (const layer of [false, true])
+  c.fillStyle = '#130e20'
+  c.fillRect(0, strike, w, h - strike)
+  for (const layer of [false, true]) {
+    const height = (h - strike) * (layer ? 0.64 : 1)
+    const paint = c.createLinearGradient(0, strike, 0, strike + height)
+    paint.addColorStop(0, layer ? '#100d1d' : '#c2aebe')
+    paint.addColorStop(0.14, layer ? '#383143' : '#f4eadd')
+    paint.addColorStop(1, layer ? '#0e0c1c' : '#fff8e9')
     for (const { black, midi, center } of keys) {
       if (black !== layer) continue
-      const width = black ? unit * 0.61 : unit - 1.6
-      const height = (h - strike) * (black ? 0.62 : 1)
-      const x = center * unit - width / 2
-      c.fillStyle = lit.get(midi) || (black ? '#201a2b' : '#faefd9')
+      const width = black ? unit * 0.61 : unit - Math.max(1, unit * 0.055),
+        x = center * unit - width / 2
+      c.fillStyle = lit.get(midi) || paint
       c.beginPath()
       c.roundRect(x, strike, width, height, [0, 0, 3, 3])
       c.fill()
-      c.fillStyle = black ? '#ffffff28' : '#59245137'
-      c.fillRect(x, strike + height - 7, width, 4)
+      c.fillStyle = black ? '#ffffff38' : '#59245137'
+      c.fillRect(x + 1, strike + height - 7, width - 2, 4)
     }
+  }
 }
 
 // A small halo for the front page. Each line corresponds to a piano key.
@@ -116,7 +197,8 @@ export function drawHalo(canvas, notes, ms) {
   const ctx = canvas.getContext('2d')
   const half = canvas.width / 2
   const energy = new Float32Array(88)
-  for (const [t, k, len, v] of notes) {
+  for (let i = firstVisible(notes, ms); i < notes.length; i++) {
+    const [t, k, len, v] = notes[i]
     if (t > ms + 200) break
     if (ms > t + len + 320 || k < 21 || k > 108) continue
     const attack = Math.min(1, (ms - t + 200) / 200)

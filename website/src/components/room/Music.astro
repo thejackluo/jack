@@ -33,6 +33,7 @@ const { initial } = Astro.props
           had the same idea. I got the last standby seat and left wanting to play again.
         </p>
       </div>
+      <button id="openPiano" aria-haspopup="dialog" aria-label="Open full-screen piano">
       <canvas
         id="score"
         width="1100"
@@ -40,6 +41,8 @@ const { initial } = Astro.props
         role="img"
         aria-label="The two piano parts of 013-flow, synchronized to the music"
       ></canvas>
+      <span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V3H7 M13 3H17V7 M17 13V17H13 M7 17H3V13"/></svg></span>
+      </button>
       <div class="transport">
         <button id="play" data-spin>
           Play
@@ -58,8 +61,10 @@ const { initial } = Astro.props
       </div>
       <div class="trackNav">
         <button id="backTrack">Previous</button>
+        <button id="watchPiano" aria-haspopup="dialog">Full-screen piano</button>
         <button id="nextTrack">Next</button>
       </div>
+      <div id="stream" hidden></div>
       <div class="subnav">
         <a href="/writing/onism/" target="_blank" rel="noopener noreferrer">
           Read Onism
@@ -77,8 +82,43 @@ const { initial } = Astro.props
     </div>
     <div id="tracks"></div>
     <p class="muted">
-      I number the pieces as I write them. You can also{' '}
-      <a href="/special/013-flow/">open the full score for Flow</a>.
+      I kept the gaps in my numbering. Two pieces, 008 and 012, are piano renders from my FL Studio files.
+      You can also watch <a href="/special/013-flow/">the original animation for Flow</a>.
     </p>
   </div>
+  <dialog id="concert" aria-labelledby="concertTitle">
+    <div class="concertTop">
+      <div>
+        <span id="concertArtist">Jack Luo</span>
+        <h2 id="concertTitle" aria-live="polite"></h2>
+      </div>
+      <button id="leavePiano" aria-label="Close full-screen piano">Close
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3L17 17M17 3L3 17"/></svg>
+      </button>
+    </div>
+    <div class="performance">
+      <canvas id="grand" role="img" aria-label="Synchronized piano roll"></canvas>
+    </div>
+    <div class="concertBar">
+      <div class="concertControls">
+        <button id="concertPrev" aria-label="Previous recording">
+          <svg width="19" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3H4V17H2Z M6 10L17 3V17Z"/></svg>
+        </button>
+        <button id="concertPlay" aria-label="Play">
+          <svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor">
+            <path class="pauseGlyph" d="M4 3H8V17H4ZM12 3H16V17H12Z"/>
+            <path class="playGlyph" d="M5 2L18 10L5 18Z"/>
+          </svg>
+        </button>
+        <button id="concertNext" aria-label="Next recording">
+          <svg width="19" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M16 3H18V17H16Z M14 10L3 3V17Z"/></svg>
+        </button>
+      </div>
+      <div class="concertSeek">
+        <span id="elapsed">0:00</span>
+        <input id="concertSeek" aria-label="Playback position in seconds" type="range" min="0" step=".05" value="0" />
+        <span id="length"></span>
+      </div>
+    </div>
+  </dialog>
 </section>
