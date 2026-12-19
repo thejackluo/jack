@@ -167,7 +167,12 @@ function screenOf(rect) {
 function measureStory(preserve = true) {
   const flow = $('#story')
   const gap = parseFloat(getComputedStyle(flow).columnGap)
-  stride = flow.getBoundingClientRect().width + gap
+  // Use a whole CSS pixel width for both fragmentation and paging. A
+  // projected bounding box changes during a turn and compounds on each leaf.
+  const width = frame.clientWidth
+  if (!width || !frame.clientHeight) return
+  flow.style.setProperty('--column-size', width + 'px')
+  stride = width + gap
   // A trailing margin can create an empty overflow column in WebKit.
   // The signature is the last visible content on every sheet.
   const end = $('.signature a', flow).getClientRects()
@@ -271,10 +276,9 @@ function motion(direction) {
   lightAnimation?.cancel()
   const forward = direction > 0
   const timing = {duration: 410, easing: 'cubic-bezier(.18,.68,.28,1)'}
-  paper.style.transformOrigin = forward ? 'left center' : 'right center'
   sheetAnimation = paper.animate?.([
-    {transform: 'perspective(1600px) rotateY(' + (forward ? 7 : -7) + 'deg)', opacity: .84},
-    {transform: 'perspective(1600px) rotateY(0deg)', opacity: 1}
+    {opacity: .84},
+    {opacity: 1}
   ], timing)
   if (view === 'cover') return
   // A narrow highlight follows the moving edge in the direction of travel.
@@ -654,6 +658,13 @@ for (const image of frame.querySelectorAll('img')) {
 }
 window.addEventListener('popstate', restore)
 window.addEventListener('resize', scheduleLayout)
+// Browser chrome and the running header can change the available reading
+// area without changing the window size.
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => {
+    if (view === 'essay') scheduleLayout()
+  }).observe(frame)
+}
 document.fonts.addEventListener('loadingdone', scheduleLayout)
 setPreferences()
 root.classList.add('ready')
