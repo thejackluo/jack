@@ -22,7 +22,7 @@
   --red: #8a3654;
   --edge: clamp(1.25rem, 5vw, 5.75rem);
   --bar: 5rem;
-  --shadow: 0 3px 4px #17233424, 1px 10px 15px -4px #1e2e4530, 3px 18px 30px -16px #1d2f4545;
+  --shadow: 0 3px 4px #25252524, 1px 10px 15px -4px #30303030, 3px 18px 30px -16px #30303045;
   --cloth: #e7edf5;
   --book: Book, Georgia, serif;
 }
@@ -397,7 +397,7 @@ body[data-room='home'] footer {
   position: absolute;
   right: 2.5%;
   bottom: 4%;
-  box-shadow: 0 3px 7px #12162645;
+  box-shadow: 0 3px 7px #1a1a1a45;
 }
 .playmark:before,
 .triangle:before {
@@ -610,7 +610,7 @@ body[data-room='home'] footer {
   height: 62%;
   object-fit: contain;
   background: white;
-  box-shadow: 0 2px 5px #02091326;
+  box-shadow: 0 2px 5px #0a0a0a26;
 }
 .art .year {
   font:
@@ -1322,7 +1322,7 @@ summary {
   width: 100%;
   max-height: 100dvh;
   height: 100%;
-  padding: 0;
+  padding: 1rem;
   overflow: auto;
   border-radius: 0;
 }
@@ -1649,9 +1649,6 @@ body:has(dialog[open]) {
   .homebody {
     padding-bottom: 29svh;
   }
-  .harbor img {
-    max-height: 54svh;
-  }
 }
 @media (max-width: 1050px) {
   :root {
@@ -1723,7 +1720,7 @@ body:has(dialog[open]) {
     align-items: flex-start;
     gap: 0.36rem;
     background: white;
-    box-shadow: 0 16px 28px -13px #24395924;
+    box-shadow: 0 16px 28px -13px #3d3d3d24;
   }
   header.open #mainnav a {
     width: 100%;
@@ -2168,7 +2165,7 @@ header .brand[aria-current] {
     0 3px #f7f8fc,
     0 4px #9b9fa7,
     0 6px #fcfcfd,
-    2px 11px 13px -5px #12151b3b;
+    2px 11px 13px -5px #1616163b;
 }
 #readLinks button {
   min-height: 44px;
@@ -2220,9 +2217,6 @@ header .brand[aria-current] {
   #suggestion {
     margin-top: 0.3rem;
   }
-  .harbor img {
-    max-height: 47svh;
-  }
   .deck {
     --side: clamp(15.5rem, 36svh, 21rem);
   }
@@ -2253,15 +2247,6 @@ header .brand[aria-current] {
   }
   .device .triangle:before {
     border-width: 0.35rem 0 0.35rem 0.52rem;
-  }
-}
-@media (max-width: 600px) {
-  .harbor a:nth-of-type(3) {
-    left: 65%;
-    width: 19%;
-  }
-  .harbor a:nth-of-type(4) {
-    width: 16%;
   }
 }
 

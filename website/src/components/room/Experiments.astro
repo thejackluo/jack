@@ -119,9 +119,7 @@ const experiments = [
     <summary>Ten earlier experiments</summary>
     {experiments.map(({ year, title, what, lesson }) => (
       <article>
-        <h3>
-          {title} · {year}
-        </h3>
+        <h2>{title} · {year}</h2>
         <p>
           {what} {lesson}
         </p>

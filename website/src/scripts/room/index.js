@@ -1559,7 +1559,9 @@ function show() {
   prevY = y
   window.scrollTo(0, y)
   showDock()
-  if (restore && y > 0)
+  // A browser may apply the hash anchor after popstate. Restore the room
+  // position on the next frame so its header and back link stay reachable.
+  if ((restore && y > 0) || (!param && location.hash))
     requestAnimationFrame(() => {
       if (key === routeKey && Math.abs(window.scrollY - y) > 3) window.scrollTo(0, y)
     })

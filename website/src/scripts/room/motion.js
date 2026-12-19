@@ -134,20 +134,6 @@ export function moveBetween(from, target, render, reduce) {
 }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const sky = $('.lights')
-for (let i = 0; i < 45; i++) {
-  const dot = document.createElement('i')
-  dot.style.cssText =
-    'left:' +
-    ((i * 73.39) % 100) +
-    '%;top:' +
-    ((i * 37.6) % 100) +
-    '%;animation-delay:-' +
-    i * 0.31 +
-    's'
-  sky.append(dot)
-}
-
 const horizon = $('.harbor picture')
 const paper = $('.correspondence')
 let pending = false
