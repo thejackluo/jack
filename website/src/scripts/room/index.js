@@ -1,3 +1,5 @@
+import { illustration } from './prints'
+import { readingTrail } from './trail'
 import { listening } from './listening'
 import { demo } from './demos'
 import { dragCases, moveBetween, setAtmosphere } from './motion'
@@ -231,10 +233,13 @@ function pick() {
     write('last', null)
     write('bookmarks', {})
     write('work', 0)
+    workbenches.clear()
     write('city', 0)
     write('manga-liminal', null)
     write('manga-vivarium', null)
     write('journeyY', 0)
+    trail.reset()
+    delete positions.journey
     pick()
   }
   shots.src = src('original')
@@ -268,7 +273,7 @@ function setSubject(category) {
 function setShelf(name) {
   shelfName = name
   shelf = slots.filter(i => name === 'all' || projects[i].major === (name === 'major'))
-  $$('.editionsNav button').forEach(b =>
+  $$('.editionsNav [data-shelf]').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.shelf === name))
   )
   $$('#catalog button').forEach((b, i) => (b.hidden = !shelf.includes(i)))
@@ -289,7 +294,7 @@ function bindShelf() {
     b.onclick = () => setSubject(cat)
     $('#subjects').append(b)
   }
-  $$('.editionsNav button').forEach(
+  $$('.editionsNav [data-shelf]').forEach(
     b =>
       (b.onclick = () => {
         if (shelfName === b.dataset.shelf) return
@@ -314,7 +319,9 @@ function bindShelf() {
     const r = item.getBoundingClientRect()
     const x = clamp(0, 1, (e.clientX - r.left) / r.width)
     const y = clamp(0, 1, (e.clientY - r.top) / r.height)
-    pane = $('.jewel', item)
+    const target = $(cases.classList.contains('flipped') ? '.reverse .jewel' : '.jewel', item)
+    if (pane !== target) clear()
+    pane = target
     pane.dataset.lit = '1'
     pane.style.setProperty('--spec-x', x * 100 + '%')
     pane.style.setProperty('--spec-y', y * 100 + '%')
@@ -328,28 +335,50 @@ function bindShelf() {
 function initDeck() {
   if (caseInit) return
   caseInit = true
+  const ribs =
+    '<span class="ribs">' +
+    [15, 30, 45, 60, 75, 90].map(t => '<i style="left:' + t + '%"></i>').join('') +
+    '</span>'
   cases.innerHTML = projects
-    .map(
-      (p, i) =>
-        '<button class="case" data-k="' +
-        i +
-        '" tabindex="-1" aria-label="Select ' +
-        p.title +
-        '" style="--cover:' +
-        p.color +
-        '"><span class="jewel"><span class="ribs">' +
-        [15, 30, 45, 60, 75, 90].map(t => '<i style="left:' + t + '%"></i>').join('') +
-        '</span><span class="art"><strong>' +
+    .map((p, i) => {
+      const print = illustration(p.id)
+      const screen = '<img alt="" data-id="' + p.id + '">'
+      const side = (art, reverse = false) =>
+        '<span class="caseSide' +
+        (reverse ? ' reverse' : '') +
+        '"><span class="jewel">' +
+        ribs +
+        '<span class="art"><strong>' +
         p.short +
-        '</strong><img alt="" data-id="' +
-        p.id +
-        '"><span class="year">' +
+        '</strong>' +
+        art +
+        '<span class="year">' +
         p.year +
         ' · ' +
         projectKind(p) +
-        '</span></span></span></button>'
-    )
+        '</span></span></span></span>'
+      return (
+        '<button class="case" data-k="' +
+        i +
+        '" tabindex="-1" style="--cover:' +
+        p.color +
+        '"><span class="caseTurn">' +
+        side(print || screen) +
+        side(screen, true) +
+        '</span></button>'
+      )
+    })
     .join('')
+  const flip = $('#flipCases')
+  function turnCases(back) {
+    cases.classList.toggle('flipped', back)
+    flip.querySelector('span').textContent = back ? 'Show artwork' : 'Flip covers'
+    flip.title = back ? 'Show illustrated covers' : 'Show project screenshots'
+    flip.setAttribute('aria-label', flip.title)
+    write('screenshots', back)
+  }
+  turnCases(read('screenshots') === true)
+  flip.onclick = () => turnCases(!cases.classList.contains('flipped'))
   index.innerHTML = projects
     .map((p, i) => '<button data-k="' + i + '">' + p.short + '</button>')
     .join('')
@@ -440,7 +469,11 @@ function initDeck() {
         p.body +
         '</p><div class="links"><a href="#work/' +
         p.id +
-        '">Open project</a><button data-position="' +
+        '">Open project</a><a href="#work/' +
+        p.id +
+        '/try">' +
+        invitation(p) +
+        '</a><button data-position="' +
         k +
         '">Show in carousel</button></div></div></article>'
     )
@@ -509,8 +542,7 @@ function arrange(offset = 0) {
     c.style.opacity = near ? '1' : '0'
     c.style.pointerEvents = near ? 'auto' : 'none'
     if (near) {
-      const img = $('img', c)
-      if (!img.src) img.src = src(img.dataset.id)
+      for (const img of $$('img', c)) if (!img.src) img.src = src(img.dataset.id)
     }
     if (offset) return
     c.setAttribute('aria-hidden', String(!near))
@@ -519,6 +551,21 @@ function arrange(offset = 0) {
     index.children[i].setAttribute('aria-pressed', String(!dist))
   })
 }
+const invitations = {
+  'agent-school': 'Review an order',
+  rolo: 'Find a contact',
+  weave: 'Plan a week',
+  'magk-excel': 'Edit a report',
+  efficore: 'Use the battery',
+  arkos: 'Swap models',
+  asymmetry: 'Find a match',
+  't-run': 'Race the train',
+  jackputer: 'Wire a gate',
+  jackipedia: 'Follow a trail',
+  'vify-ai': 'Spot the scam',
+  calendai: 'Edit an event',
+}
+const invitation = p => invitations[p.id] || 'Try demo'
 function choose(k) {
   pos = shelf.includes(k) ? k : shelf[0]
   $$('#shelfMeter i').forEach((b, i) => b.classList.toggle('lit', i === shelf.indexOf(pos)))
@@ -544,7 +591,9 @@ function choose(k) {
     '">Open project</a>' +
     '<a href="#work/' +
     p.id +
-    '/try">Try demo</a>' +
+    '/try">' +
+    invitation(p) +
+    '</a>' +
     (p.links.length ? ext(...p.links[0]) : '') +
     '</div>'
 }
@@ -556,6 +605,8 @@ $('#nextCase').onclick = () => step(1)
 function goWork(d) {
   location.hash = 'work/' + projects[nearby(d)].id
 }
+// Keep changes in each example when moving between projects, only for this page visit.
+const workbenches = new Map()
 function showWork(p) {
   const prior = pos
   pos = projects.indexOf(p)
@@ -599,7 +650,11 @@ function showWork(p) {
     () => goWork(-1),
     () => goWork(1)
   )
-  demo($('#demo'), p.id)
+  if (workbenches.has(p.id)) $('#demo').replaceWith(workbenches.get(p.id))
+  else {
+    demo($('#demo'), p.id)
+    workbenches.set(p.id, $('#demo'))
+  }
   const moveTo = el => {
     el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' })
     el.focus({ preventScroll: true })
@@ -1323,8 +1378,9 @@ const known = new Set([
     .filter(k => !['reader', 'mangaRoom'].includes(k)),
   ...Object.keys(titles),
 ])
+const trail = readingTrail({ remember, projects })
 const dock = $('#osDock'),
-  years = $$('#years button'),
+  years = $$('#years [data-year]'),
   yearBlocks = $$('.yearBlock')
 const animeScroll = () => (reduce.matches ? 'instant' : 'smooth')
 const positions = {}
@@ -1382,7 +1438,10 @@ window.addEventListener(
       if (!['journey', 'letter', 'quick'].includes(room)) dockTimer = setTimeout(showDock, 850)
     }
     if (Math.abs(now - prevY) > 4) prevY = now
-    if (room === 'journey') setCurrentYear()
+    if (room === 'journey') {
+      setCurrentYear()
+      trail.scrolled()
+    }
   },
   { passive: true }
 )
@@ -1394,6 +1453,15 @@ document.addEventListener(
   { passive: true }
 )
 dock.addEventListener('focusin', showDock)
+// Readers on a touch screen can recall the dock without leaving the paragraph.
+document.addEventListener('click', e => {
+  if (
+    ['journey', 'letter', 'quick'].includes(room) &&
+    !e.target.closest('a,button,input,summary,select,dialog') &&
+    !getSelection()?.toString()
+  )
+    showDock()
+})
 function openManga(k) {
   const slot = $('#mangaHost'),
     title = titles[k]
@@ -1452,6 +1520,7 @@ function show() {
     $('#filmLink').href = 'https://www.tiktok.com/@chrisclipsss/video/' + tiktoks[0]
     $$('.editions [data-tiktok]').forEach(b => b.removeAttribute('aria-pressed'))
   }
+  if (room === 'journey') trail.leave()
   if (room === 'reader') counter++
   if (room === 'work') $('#filmDemo')?.replaceChildren()
   if (room === 'mangaRoom') $('#mangaHost').replaceChildren()
@@ -1495,6 +1564,7 @@ function show() {
     ;['#cog', '#miniGear'].forEach(k => $(k).getContext('2d').drawImage($('#gear'), 0, 0, 800, 800))
     gearDrawn = true
   }
+  if (dest === 'journey') trail.setup()
   if (dest === 'home') pick()
   else if (dest === 'projects') {
     initDeck()
@@ -1532,7 +1602,12 @@ function show() {
     dest === 'journey' ||
     (dest === 'projects' && oldRoom === 'work') ||
     (oldRoom === 'mangaRoom' && returnKey === key)
-  const y = restore && positions[key] ? positions[key] : 0
+  const y =
+    dest === 'journey'
+      ? trail.position(param, positions[key], !oldRoute)
+      : restore && positions[key]
+        ? positions[key]
+        : 0
   prevY = y
   window.scrollTo(0, y)
   showDock()
@@ -1550,6 +1625,7 @@ function show() {
   }
   if (dest === 'journey') {
     setCurrentYear()
+    trail.scrolled()
     if (param && years.some(b => b.dataset.year === param)) goYear(param)
   }
 }
@@ -1595,6 +1671,7 @@ document.addEventListener('click', e => {
 window.addEventListener('popstate', navigate)
 window.addEventListener('resize', () => {
   if (room === 'projects') arrange()
+  if (room === 'journey') trail.scrolled()
   if (room === 'reader') resizeBook()
   fitArt()
 })

@@ -1,0 +1,679 @@
+/* Flip the complete case. The tilt and the pointer reflection stay on the visible face. */
+#flipCases {
+  gap: 0.5rem;
+  color: var(--wine);
+  justify-content: center;
+  min-width: 44px;
+}
+#flipCases:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+#flipCases svg {
+  transition: transform 0.42s;
+}
+#flipCases:hover svg {
+  transform: rotate(-17deg);
+}
+#projects .editionsNav {
+  gap: clamp(1rem, 2vw, 1.65rem);
+}
+#projects .case:before,
+#projects .case:after {
+  display: none;
+}
+.caseTurn,
+.caseSide,
+.caseTurn:after {
+  position: absolute;
+  display: block;
+  inset: 0;
+}
+.caseTurn {
+  transform-style: preserve-3d;
+  transform: rotateY(0);
+  transition: transform 0.67s cubic-bezier(0.19, 0.68, 0.22, 1);
+}
+.flipped .caseTurn {
+  transform: rotateY(180deg);
+}
+.caseTurn:after {
+  content: '';
+  right: auto;
+  left: -4px;
+  width: 8px;
+  background: linear-gradient(90deg, #bdc3ce, #282638 30% 70%, #cfd1d5);
+  transform: rotateY(90deg);
+}
+.caseSide {
+  backface-visibility: hidden;
+  transform: translateZ(4px);
+  box-shadow: var(--shadow);
+}
+.caseSide.reverse {
+  transform: rotateY(180deg) translateZ(4px);
+}
+#cases .art:has(.printArt) {
+  background: linear-gradient(160deg, #21092522, transparent 43%, #08042155), var(--cover);
+  isolation: isolate;
+}
+#cases .art:has(.printArt):after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  opacity: 0.105;
+  mix-blend-mode: screen;
+}
+#cases .printArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+#cases .art strong,
+#cases .art .year {
+  color: #fff1dc;
+  z-index: 1;
+}
+#cases .art .year {
+  font-size: max(4.7cqw, 0.76rem);
+}
+#cases .art .year:after {
+  width: auto;
+}
+#cases .art:has(.printArt) .year:before {
+  content: '';
+  position: absolute;
+  inset: 80% 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, #130b24a8);
+}
+#choice .links a {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  #projects .editionsNav {
+    gap: clamp(0.55rem, 3.1vw, 1rem);
+  }
+  #flipCases {
+    margin-left: auto;
+  }
+}
+@media (min-width: 352px) and (max-width: 450px) {
+  #projects #flipCases:before {
+    content: 'Flip';
+    order: 1;
+    font-size: 0.94rem;
+  }
+}
+@media (max-width: 450px) {
+  #flipCases span {
+    display: none;
+  }
+  #projects #choice .links {
+    gap: 0 0.84rem;
+    font-size: 0.98rem;
+  }
+}
+@media (max-width: 365px) {
+  #projects .editionsNav {
+    gap: 0.58rem;
+  }
+  #projects .editionsNav button {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  #projects #choice .links {
+    font-size: 0.88rem;
+    gap: 0 0.7rem;
+  }
+}
+@media (max-height: 738px) and (max-width: 480px) {
+  #projects .deck {
+    --side: min(63vw, calc(50svh - 7.4rem));
+    margin-top: 0.18rem;
+  }
+  #projects .pickerStage .heading {
+    margin-bottom: 0;
+  }
+  #projects #choice {
+    margin-top: 0;
+  }
+  #projects #choice p {
+    font-size: 1rem;
+    line-height: 1.32;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case[aria-pressed='true'] .takeoff {
+    animation: flightPath 0.8s cubic-bezier(0.17, 0.65, 0.3, 1) both;
+  }
+  .case[aria-pressed='true'] .penTrace {
+    stroke-dasharray: 1;
+    animation: etch 1s ease-out both;
+  }
+  .case[aria-pressed='true'] .inkRise {
+    animation: risePrint 0.7s ease-out both;
+  }
+  .case[aria-pressed='true'] .arrive {
+    animation: atStation 0.86s cubic-bezier(0.2, 0.76, 0.32, 1) both;
+    transform-origin: 310px 180px;
+  }
+  .case[aria-pressed='true'] .fan {
+    animation: cardsOut 0.72s ease-out both;
+    transform-origin: 160px 229px;
+  }
+  @keyframes flightPath {
+    from {
+      transform: translate(-83px, 49px) scale(0.78);
+      opacity: 0;
+    }
+  }
+  @keyframes etch {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes risePrint {
+    from {
+      transform: translateY(18px);
+      opacity: 0.3;
+    }
+  }
+  @keyframes atStation {
+    from {
+      transform: translateX(28px) scale(0.52);
+    }
+  }
+  @keyframes cardsOut {
+    from {
+      transform: rotate(-23deg) scale(0.89);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caseTurn,
+  #flipCases svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 738px) {
+  #projects {
+    padding-top: 0.25rem;
+  }
+  #projects .choiceRow {
+    position: relative;
+    gap: 0;
+  }
+  #projects .choiceRow .controls {
+    position: absolute;
+    top: -0.5rem;
+    pointer-events: none;
+  }
+  #projects .choiceRow .controls button {
+    pointer-events: auto;
+    width: 44px;
+    font-size: 0;
+  }
+  #prevCase:before,
+  #nextCase:before {
+    font-size: 1.35rem;
+    line-height: 1;
+    content: '←';
+  }
+  #nextCase:before {
+    content: '→';
+  }
+  #projects #choice .links a[target] {
+    display: none;
+  }
+  #projects #choice .links {
+    gap: 1.45rem;
+  }
+  #projects #choice h2 {
+    font-size: 1.55rem;
+    max-width: calc(100vw - 8rem);
+    margin: auto;
+  }
+}
+body:not(.playing) #sound span {
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  border-width: 0.43rem 0 0.43rem 0.7rem;
+  border-left-color: currentColor;
+}
+#years #readWithMusic {
+  color: var(--wine);
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.75rem;
+  font-size: 0.93rem;
+  line-height: 1.23;
+  font-weight: 620;
+}
+.tinyDisc {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  flex: none;
+  background:
+    radial-gradient(circle, #fff7cc 5%, #ae4054 6% 29%, transparent 30%),
+    repeating-radial-gradient(circle, #392e4c25 0 1px, #2719326b 2px 3px),
+    conic-gradient(#1b1024, #756480, #160f20 45%, #30283e, #786076, #1b1024 93%);
+  display: grid;
+  place-items: center;
+  position: relative;
+  box-shadow: 0 2px 4px #27153237;
+}
+.tinyDisc:after {
+  content: '';
+  position: absolute;
+  inset: auto -4px -2px auto;
+  border-radius: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: linear-gradient(135deg, #ae4054, #772340);
+}
+.tinyDisc:before {
+  content: '';
+  border: solid transparent;
+  border-width: 4px 0 4px 6px;
+  border-left-color: white;
+  position: absolute;
+  right: 1px;
+  bottom: 3px;
+  z-index: 1;
+}
+.playing .tinyDisc:before {
+  width: 6px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px;
+  right: 2px;
+}
+#years .listeningLabel {
+  overflow-wrap: anywhere;
+}
+#years #readWithMusic:hover {
+  text-underline-offset: 0.22em;
+}
+@media (max-width: 1080px) {
+  #years .listeningLabel {
+    display: none;
+  }
+}
+@media (max-width: 790px) {
+  #years #readWithMusic {
+    margin: 0 0 0 0.35rem;
+    justify-content: center;
+    width: 44px;
+  }
+  #years button[data-year] {
+    width: 14%;
+    min-width: 0;
+    flex: 1;
+  }
+  #years button[data-year]:first-child {
+    text-align: left;
+  }
+}
+@media (max-width: 356px) {
+  #years button[data-year] {
+    font-size: 0.82rem;
+  }
+  #years #readWithMusic {
+    margin: 0;
+    min-width: 36px;
+    width: 36px;
+  }
+  #years .tinyDisc {
+    width: 1.68rem;
+    height: 1.68rem;
+  }
+}
+.moment .storyLink {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #805666;
+  text-decoration: none;
+}
+.storyLink span {
+  position: absolute;
+  left: 90%;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: var(--wine);
+}
+.moment time:before {
+  background: #b69ea9;
+  transition:
+    box-shadow 0.3s,
+    background 0.3s;
+}
+.moment.nowReading time:before {
+  background: var(--wine);
+  box-shadow:
+    0 0 0 0.25rem #fff,
+    0 0 0 0.34rem #b76b81;
+}
+#journey .edition {
+  max-width: min(19rem, 75%);
+  aspect-ratio: 1;
+  display: grid;
+  align-content: center;
+  transform-style: preserve-3d;
+  isolation: auto;
+  box-shadow:
+    1px 2px 1px #d1c4b8,
+    2px 4px 1px white,
+    3px 6px 1px #d1c4b8,
+    6px 12px 20px #3f1c332c;
+}
+.edition .art {
+  inset: 0;
+  box-shadow: inset 1px 0 0 #26192855;
+  backface-visibility: hidden;
+  background: linear-gradient(150deg, transparent, #14051d66), var(--cover);
+  transform-origin: left center;
+  transform: rotateY(-9deg) translateZ(1px);
+  transition: transform 0.54s cubic-bezier(0.18, 0.82, 0.24, 1);
+  color: #fff2db;
+  isolation: isolate;
+}
+.edition .printArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.edition .year:after {
+  width: auto;
+}
+#journey .edition .year {
+  font-size: max(4.5cqw, 0.76rem);
+}
+@media (hover: hover) {
+  #journey .relic:hover .edition .art {
+    transform: rotateY(-93deg);
+  }
+  .moment:not(:hover, :focus-within, .nowReading) .storyLink {
+    opacity: 0.55;
+  }
+}
+#journey .relic:focus-visible .edition .art {
+  transform: rotateY(-93deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .edition .art,
+  .moment time:before {
+    transition: none;
+  }
+  #journey .edition .art {
+    transform: none;
+  }
+}
+@media (max-width: 640px) {
+  #journey .edition {
+    max-width: min(17rem, 85%);
+  }
+}
+
+/* The roll always spans A0 to C8. A separate keyboard gives fingers room
+   to play without losing notes at the edges of the composition. */
+#concert[open].duetOpen {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+#concert .concertActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  align-self: start;
+  flex: none;
+}
+#concert .concertActions button {
+  min-height: 44px;
+  white-space: nowrap;
+  gap: 0.55rem;
+}
+#concert #playAlong {
+  color: #ffdbb7;
+}
+#concert #playAlong:is([aria-expanded='true'], :hover) {
+  color: #ffb5cf;
+}
+#duet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 2vw, 2rem);
+  background: linear-gradient(#231935, #110d1e);
+  padding: 1rem 4vw 0;
+  color: #ffdeb6;
+}
+#concert .register {
+  display: flex;
+  gap: 0.15rem;
+  align-items: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#concert .register button {
+  font-size: 1.45rem;
+  height: 44px;
+}
+#concert .register button:disabled {
+  opacity: 0.3;
+}
+#keys {
+  display: flex;
+  width: min(100%, 34rem);
+  height: clamp(6.5rem, 14svh, 9rem);
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  border-top: 3px solid #772340;
+}
+#concert #keys button {
+  position: relative;
+  min-width: 0;
+  width: 12.5%;
+  height: 100%;
+  border-right: 1px solid #171127;
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(#c4b2c0, #fef0df 24%, #fff8e9);
+  box-shadow: inset 0 -5px #bea69e;
+  color: #654559;
+  padding: 0 0 0.86rem;
+  align-items: flex-end;
+  font-size: 0.92rem;
+  transition: transform 0.08s;
+}
+#concert #keys button:focus-visible {
+  outline: 2px solid #ff5886;
+  outline-offset: -4px;
+}
+#concert #keys .accidental {
+  position: absolute;
+  top: 0;
+  width: 8.1%;
+  height: 62%;
+  z-index: 1;
+  translate: -50% 0;
+  background: linear-gradient(#0c071b, #362741 65%, #110d1e);
+  box-shadow:
+    inset 0 -5px #514860,
+    0 4px 5px #0f0c1a5e;
+  color: #fff1d6;
+}
+#concert #keys .pressed {
+  background: linear-gradient(#bd3e77, #ffa5bc 90%);
+  color: #381129;
+  box-shadow: inset 0 -3px #bf5073;
+  transform: translateY(2px);
+}
+.scoreStrip {
+  flex: 1;
+  position: relative;
+  display: flex;
+  height: 44px;
+  min-width: 0;
+  align-items: center;
+}
+#phrases {
+  position: absolute;
+  inset: 3px 7px;
+  width: calc(100% - 14px);
+  height: 38px;
+  pointer-events: none;
+}
+#concert #concertSeek {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  cursor: ew-resize;
+  background: transparent;
+  border: none;
+}
+#concertSeek::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 42px;
+  width: 15px;
+  background:
+    linear-gradient(90deg, transparent 6px, #fff9eb 6px 9px, transparent 9px),
+    radial-gradient(circle at 50% 50%, #fff7dc 0 5px, transparent 5.5px);
+  filter: drop-shadow(0 0 2px #200f36);
+}
+#concertSeek::-moz-range-thumb {
+  height: 40px;
+  width: 5px;
+  border: none;
+  border-radius: 1px;
+  background: #fff9eb;
+}
+#concertSeek::-moz-range-track {
+  background: transparent;
+}
+#concertSeek:focus-visible {
+  outline: 2px solid #ffd9a8;
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  #keys .natural:after {
+    content: attr(data-note);
+    font-size: 0.8rem;
+    opacity: 0.76;
+  }
+  #keys button span {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  #concert .concertTop {
+    gap: 0.5rem;
+  }
+  #concert .concertActions {
+    gap: 0.45rem;
+  }
+  #concert .concertActions button {
+    font-size: 0.93rem;
+    gap: 0.4rem;
+  }
+  #concert #leavePiano span {
+    display: none;
+  }
+  #concert #leavePiano svg {
+    width: 20px;
+    height: 20px;
+  }
+  #concertArtist {
+    font-size: 0.85rem;
+  }
+  #concert .concertTop > div:first-child {
+    min-width: 0;
+  }
+  #concertTitle {
+    overflow-wrap: anywhere;
+  }
+  #duet {
+    flex-direction: column;
+    gap: 0;
+    padding: 0 0.6rem 0.5rem;
+  }
+  #keys {
+    height: clamp(4.8rem, 12svh, 7.8rem);
+  }
+  #concert .register button {
+    min-height: 40px;
+    height: 40px;
+  }
+  #concert .register {
+    font-size: 0.94rem;
+    gap: 0.45rem;
+  }
+}
+@media (max-width: 404px) {
+  #concert #playAlong svg {
+    display: none;
+  }
+  #concert #concertTitle {
+    font-size: 1.3rem;
+  }
+}
+@media (max-height: 500px) {
+  #duet {
+    flex-direction: row;
+    padding: 0.4rem max(env(safe-area-inset-left), 2vw) 0.3rem;
+  }
+  #keys {
+    height: clamp(3rem, 19svh, 5.3rem);
+  }
+  #concert #keys button {
+    padding-bottom: 0.28rem;
+    font-size: 0.72rem;
+    min-height: 0;
+  }
+  #concert .concertTop .concertActions {
+    gap: 0.6rem;
+  }
+  #concert #concertTitle {
+    font-size: 1.25rem;
+  }
+  #concert .concertTop {
+    padding-block: 0;
+  }
+  #concert .concertActions button:focus-visible {
+    outline-offset: -3px;
+  }
+  #concert #concertPlay {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  #concert #concertSeek {
+    appearance: auto;
+  }
+  #phrases {
+    display: none;
+  }
+}

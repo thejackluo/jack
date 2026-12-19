@@ -61,7 +61,7 @@ function firstVisible(notes, time) {
   return lo
 }
 
-export function drawPiano(canvas, notes, ms, still, id, full = false) {
+export function drawPiano(canvas, notes, ms, still, id, full = false, played) {
   const c = canvas.getContext('2d')
   const w = canvas.width,
     h = canvas.height
@@ -167,6 +167,19 @@ export function drawPiano(canvas, notes, ms, still, id, full = false) {
     }
     c.globalAlpha = 1
   }
+  // Play-along notes have their own colour even when the recorded part
+  // happens to be sounding the same key.
+  for (const midi of played || []) {
+    const note = keys[midi - 21]
+    if (!note) continue
+    lit.set(midi, '#fc83ad')
+    const x = note.center * unit
+    const marker = c.createLinearGradient(0, strike, 0, strike * 0.62)
+    marker.addColorStop(0, '#ff92bc')
+    marker.addColorStop(1, '#ff92bc00')
+    c.fillStyle = marker
+    c.fillRect(x - unit * 0.32, strike * 0.62, unit * 0.64, strike * 0.38)
+  }
   c.fillStyle = '#9c425d'
   c.fillRect(0, strike - 3, w, 4)
   c.fillStyle = '#130e20'
@@ -222,4 +235,36 @@ export function drawHalo(canvas, notes, ms) {
     ctx.stroke()
   }
   ctx.restore()
+}
+
+// A compact overview of the actual performance. Group note energy on either
+// side of middle C and mark rests instead of generating a random waveform.
+export function drawPhrases(canvas, notes, duration, id) {
+  const c = canvas.getContext('2d')
+  const w = canvas.width,
+    h = canvas.height
+  c.clearRect(0, 0, w, h)
+  if (!duration || !notes.length) return
+  const count = Math.min(196, Math.max(48, Math.round(duration / 470)))
+  const lanes = [new Float32Array(count), new Float32Array(count)]
+  const unit = w / count
+  const colors = palette(id)
+  for (const [t, pitch, length, velocity] of notes) {
+    const layer = lanes[pitch < 60 ? 0 : 1]
+    const from = Math.max(0, Math.floor((count * t) / duration))
+    const end = Math.min(count, Math.ceil((count * (t + length)) / duration))
+    for (let j = from; j < end; j++) layer[j] += (velocity || 64) / (1 + 0.6 * (j - from))
+  }
+  const peak = Math.max(1, ...lanes[0], ...lanes[1])
+  for (let j = 0; j < count; j++) {
+    const width = unit * 0.76
+    for (let i = 0; i < 2; i++) {
+      const amplitude = Math.sqrt(lanes[i][j] / peak)
+      const size = 2 + (h * 0.48 - 2) * amplitude
+      c.fillStyle = colors[i]
+      c.globalAlpha = amplitude ? 0.91 : 0.37
+      c.fillRect(j * unit, h / 2, width, i ? -size : size)
+    }
+  }
+  c.globalAlpha = 1
 }

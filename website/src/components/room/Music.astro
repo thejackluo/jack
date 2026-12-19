@@ -92,12 +92,29 @@ const { initial } = Astro.props
         <span id="concertArtist">Jack Luo</span>
         <h2 id="concertTitle" aria-live="polite"></h2>
       </div>
-      <button id="leavePiano" aria-label="Close full-screen piano">Close
-        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3L17 17M17 3L3 17"/></svg>
-      </button>
+      <div class="concertActions">
+        <button id="playAlong" aria-expanded="false" aria-controls="duet">
+          <svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="1" y="1" width="22" height="16" rx="2"/>
+            <path d="M6.5 1v16m5.5-16v16m5.5-16v16"/>
+            <path stroke-width="3" d="M6.5 1v9M12 1v9m5.5-9v9"/>
+          </svg><span>Play along</span>
+        </button>
+        <button id="leavePiano" aria-label="Close full-screen piano"><span>Close</span>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3L17 17M17 3L3 17"/></svg>
+        </button>
+      </div>
     </div>
     <div class="performance">
       <canvas id="grand" role="img" aria-label="Synchronized piano roll"></canvas>
+    </div>
+    <div id="duet" hidden>
+      <div class="register">
+        <button id="lower" aria-label="Down one octave" title="Down one octave">−</button>
+        <span id="octave" aria-live="polite"></span>
+        <button id="higher" aria-label="Up one octave" title="Up one octave">+</button>
+      </div>
+      <div id="keys" role="group" aria-label="Piano keys. Play with touch or the letter keys shown."></div>
     </div>
     <div class="concertBar">
       <div class="concertControls">
@@ -116,7 +133,10 @@ const { initial } = Astro.props
       </div>
       <div class="concertSeek">
         <span id="elapsed">0:00</span>
-        <input id="concertSeek" aria-label="Playback position in seconds" type="range" min="0" step=".05" value="0" />
+        <div class="scoreStrip">
+          <canvas id="phrases" width="1600" height="84" aria-hidden="true"></canvas>
+          <input id="concertSeek" aria-label="Playback position in seconds" type="range" min="0" step=".05" value="0" />
+        </div>
         <span id="length"></span>
       </div>
     </div>
