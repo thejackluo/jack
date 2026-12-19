@@ -1,5 +1,12 @@
 const production = ['jack-luo.com', 'www.jack-luo.com'].includes(location.hostname)
 const optedOut = navigator.globalPrivacyControl || navigator.doNotTrack === '1'
+// The original site's starting count is separate from Netlify's session total.
+const startingCount = 25102
+function ordinal(number) {
+  const suffix = { one: 'st', two: 'nd', few: 'rd', other: 'th' }
+  const rule = new Intl.PluralRules('en', { type: 'ordinal' }).select(number)
+  return number.toLocaleString('en-US') + suffix[rule]
+}
 async function visits() {
   if (!production) return
   try {
@@ -14,10 +21,16 @@ async function visits() {
     const { count, days, logged } = await r.json()
     if (!r.ok || !Number.isSafeInteger(count)) return
     if (logged) {
+      sessionStorage.setItem('jk-number', String(count))
       sessionStorage.setItem('jk-counted', day)
       localStorage.setItem('jack-last-visit', day)
     }
-    return { count, days }
+    const assigned = logged
+      ? count
+      : !log && !optedOut
+        ? Number(sessionStorage.getItem('jk-number'))
+        : 0
+    return { count, days, assigned }
   } catch {}
 }
 const count = visits()
@@ -30,7 +43,9 @@ document.querySelector('#showLog').onclick = async () => {
     ? 'Counting is off in this preview.'
     : n === undefined
       ? 'The live counter is offline.'
-      : n.count.toLocaleString() + ' measured sessions'
+      : n.assigned > 0 && n.assigned <= n.count
+        ? 'You are the ' + ordinal(startingCount + n.assigned) + ' visitor.'
+        : 'Visitor count · ' + (startingCount + n.count).toLocaleString('en-US')
   if (n?.days?.length) {
     const table = document.createElement('table')
     table.innerHTML = '<thead><tr><th>Day (UTC)</th><th>Browsers</th><th>Sessions</th></tr></thead>'

@@ -51,8 +51,8 @@ const prose = active ? (await Astro.slots.render('default'))
       if (localStorage.getItem('jl.journal.theme') === 'dark') journalRoot.dataset.theme = 'dark'
     } catch {}
   </script>
-  <link rel="stylesheet" href="/journal/journal.css" />
-  <script type="module" is:inline src="/journal/reader.js"></script>
+  <link rel="stylesheet" href="/journal/journal.css?v=2" />
+  <script type="module" is:inline src="/journal/reader.js?v=2"></script>
   <script defer is:inline data-domain="jack-luo.com" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
