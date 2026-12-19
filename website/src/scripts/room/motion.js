@@ -75,7 +75,7 @@ const $ = s => document.querySelector(s)
 const objects = {
   home: '.lockup .platter',
   music: '.studio .platter',
-  projects: '.case[aria-pressed="true"] .jewel',
+  projects: '.case[aria-pressed="true"] .caseTurn',
   work: '#work figure button',
   cities: '#cardCity',
   letter: '.correspondence',
@@ -213,7 +213,7 @@ export function setAtmosphere(room) {
   const screen = $('#' + room)
   if (!screen) return
   if (room === 'projects') {
-    screen.querySelectorAll('.case[aria-hidden=false] .jewel').forEach(el => {
+    screen.querySelectorAll('.case[aria-hidden=false] .caseTurn').forEach(el => {
       const box = el.getBoundingClientRect()
       const d = (box.left + box.width / 2 - innerWidth / 2) / innerWidth
       el.animate(

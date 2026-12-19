@@ -15,11 +15,15 @@ const { initial } = Astro.props
       <button data-year="2023">2023</button>
       <button data-year="2022">2022</button>
       <button data-year="2021">2021</button>
+      <button id="readWithMusic" data-spin title="Play Flow while reading" aria-label="Play Flow while reading">
+        <span aria-hidden="true" class="tinyDisc"></span>
+        <span class="listeningLabel">Play Flow</span>
+      </button>
     </nav>
     <div class="thread">
       <div class="yearBlock" id="y2026">
         <h2>2026</h2>
-        <article class="moment" data-stamp="2026-10">
+        <article class="moment" data-story="t-run" data-stamp="2026-10">
           <div class="momentBody">
             <time datetime="2026-10">October 2026</time>
             <h3>
@@ -30,7 +34,7 @@ const { initial } = Astro.props
               fastest transfer involves running down the street. Miss one train by a minute and the
               rest of the day changes. I built T Run to find out where I’d have to run.
             </p>
-            <a href="#work/t-run" class="readOn">
+            <a href="#work/t-run/try" class="readOn">
               Try the transfer
             </a>
           </div>
@@ -46,7 +50,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-10">
+        <article class="moment" data-story="asymmetry" data-stamp="2026-10">
           <div class="momentBody">
             <time datetime="2026-10">October 2026</time>
             <h3>
@@ -73,7 +77,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-10">
+        <article class="moment" data-story="atlanta" data-stamp="2026-10">
           <div class="momentBody">
             <time datetime="2026-10">October 2026</time>
             <h3>
@@ -100,7 +104,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-08">
+        <article class="moment" data-story="two-walks" data-stamp="2026-08">
           <div class="momentBody">
             <time datetime="2026-08">August 2026</time>
             <h3>
@@ -128,7 +132,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-06">
+        <article class="moment" data-story="jackputer" data-stamp="2026-06">
           <div class="momentBody">
             <time datetime="2026-06">June 2026</time>
             <h3>
@@ -155,7 +159,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-04">
+        <article class="moment" data-story="jackipedia" data-stamp="2026-04">
           <div class="momentBody">
             <time datetime="2026-04">April 2026</time>
             <h3>
@@ -182,7 +186,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-02">
+        <article class="moment" data-story="in-the-news" data-stamp="2026-02">
           <div class="momentBody">
             <time datetime="2026-02">February 2026</time>
             <h3>
@@ -240,7 +244,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-02">
+        <article class="moment" data-story="rolo" data-stamp="2026-02">
           <div class="momentBody">
             <time datetime="2026-02">February 2026</time>
             <h3>
@@ -267,7 +271,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2026-01">
+        <article class="moment" data-story="agent-school" data-stamp="2026-01">
           <div class="momentBody">
             <time datetime="2026-01">January 2026</time>
             <h3>
@@ -297,7 +301,7 @@ const { initial } = Astro.props
       </div>
       <div class="yearBlock" id="y2025">
         <h2>2025</h2>
-        <article class="moment" data-stamp="2025-11">
+        <article class="moment" data-story="liminal" data-stamp="2025-11">
           <div class="momentBody">
             <time datetime="2025-11">November 2025</time>
             <h3>
@@ -328,7 +332,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2025-09">
+        <article class="moment" data-story="three-deadlines" data-stamp="2025-09">
           <div class="momentBody">
             <time datetime="2025-09">September 2025</time>
             <h3>
@@ -355,7 +359,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2025-08">
+        <article class="moment" data-story="vivarium" data-stamp="2025-08">
           <div class="momentBody">
             <time datetime="2025-08">August 2025</time>
             <h3>
@@ -382,7 +386,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2025-06">
+        <article class="moment" data-story="weave" data-stamp="2025-06">
           <div class="momentBody">
             <time datetime="2025-06">June 2025</time>
             <h3>
@@ -409,7 +413,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2025-04">
+        <article class="moment" data-story="letter" data-stamp="2025-04">
           <div class="momentBody">
             <time datetime="2025-04">April 2025</time>
             <h3>
@@ -445,7 +449,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2025-02">
+        <article class="moment" data-story="magk-excel" data-stamp="2025-02">
           <div class="momentBody">
             <time datetime="2025-02">February 2025</time>
             <h3>
@@ -475,7 +479,7 @@ const { initial } = Astro.props
       </div>
       <div class="yearBlock" id="y2024">
         <h2>2024</h2>
-        <article class="moment" data-stamp="2024-11">
+        <article class="moment" data-story="chicago" data-stamp="2024-11">
           <div class="momentBody">
             <time datetime="2024-11">November 2024</time>
             <h3>
@@ -490,9 +494,9 @@ const { initial } = Astro.props
               Listen to the recordings
             </a>
           </div>
-          <a
-            href="#music"
-            aria-label="Listen to the recordings"
+          <button
+            data-spin
+            aria-label="Play a recording while reading"
             class="relic objectItem"
             style="--twist:2deg"
           >
@@ -519,9 +523,9 @@ const { initial } = Astro.props
                 </span>
               </span>
             </figure>
-          </a>
+          </button>
         </article>
-        <article class="moment" data-stamp="2024-10">
+        <article class="moment" data-story="quantum-labs" data-stamp="2024-10">
           <div class="momentBody">
             <time datetime="2024-10">October 2024</time>
             <h3>
@@ -552,7 +556,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2024-09">
+        <article class="moment" data-story="arkos" data-stamp="2024-09">
           <div class="momentBody">
             <time datetime="2024-09">September 2024</time>
             <h3>
@@ -579,7 +583,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2024-06">
+        <article class="moment" data-story="vify" data-stamp="2024-06">
           <div class="momentBody">
             <time datetime="2024-06">June 2024</time>
             <h3>
@@ -606,7 +610,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2024-05">
+        <article class="moment" data-story="efficore" data-stamp="2024-05">
           <div class="momentBody">
             <time datetime="2024-05">May 2024</time>
             <h3>
@@ -633,7 +637,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2024-03">
+        <article class="moment" data-story="philadelphia" data-stamp="2024-03">
           <div class="momentBody">
             <time datetime="2024-03">March 2024</time>
             <h3>
@@ -664,7 +668,7 @@ const { initial } = Astro.props
       </div>
       <div class="yearBlock" id="y2023">
         <h2>2023</h2>
-        <article class="moment" data-stamp="2023-10">
+        <article class="moment" data-story="reposts" data-stamp="2023-10">
           <div class="momentBody">
             <time datetime="2023-10">October 2023</time>
             <h3>
@@ -701,7 +705,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2023-07">
+        <article class="moment" data-story="san-francisco" data-stamp="2023-07">
           <div class="momentBody">
             <time datetime="2023-07">July 2023</time>
             <h3>
@@ -729,7 +733,7 @@ const { initial } = Astro.props
             </figure>
           </a>
         </article>
-        <article class="moment" data-stamp="2023-02">
+        <article class="moment" data-story="first-class" data-stamp="2023-02">
           <div class="momentBody">
             <time datetime="2023-02">February 2023</time>
             <h3>
@@ -763,7 +767,7 @@ const { initial } = Astro.props
       </div>
       <div class="yearBlock" id="y2022">
         <h2>2022</h2>
-        <article class="moment" data-stamp="2022-03">
+        <article class="moment" data-story="calendai" data-stamp="2022-03">
           <div class="momentBody">
             <time datetime="2022-03">March 2022</time>
             <h3>
@@ -793,7 +797,7 @@ const { initial } = Astro.props
       </div>
       <div class="yearBlock" id="y2021">
         <h2>2021</h2>
-        <article class="moment" data-stamp="2021-05">
+        <article class="moment" data-story="e-bike" data-stamp="2021-05">
           <div class="momentBody">
             <time datetime="2021-05">May 2021</time>
             <h3>

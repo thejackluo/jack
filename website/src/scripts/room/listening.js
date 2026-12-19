@@ -1,4 +1,5 @@
-import { loadRoll, drawPiano, drawHalo } from './piano'
+import { loadRoll, drawPiano, drawHalo, drawPhrases } from './piano'
+import { instrument } from './duet'
 import { stream } from './stream'
 
 const $ = selector => document.querySelector(selector)
@@ -27,14 +28,25 @@ export function listening(tracks, remember, reduce) {
     inView = true,
     loading = null,
     leaving = false
+  let started = false
   const buttons = new Map()
+  const duet = instrument(draw)
+  const phrases = $('#phrases')
+  let chartFor
+  function scoreStrip() {
+    if (!studio.open || chartFor === notes) return
+    chartFor = notes
+    drawPhrases(phrases, notes, track.duration * 1000, track.id)
+  }
 
   function draw() {
     cancelAnimationFrame(frame)
     if (document.hidden || (!inView && !studio.open)) return
     const at = player.currentTime * 1000
-    if (studio.open) drawPiano(grand, notes, at, reduce.matches, track.id, true)
-    else if (room() === 'music') drawPiano(roll, notes, at, reduce.matches, track.id)
+    if (studio.open) {
+      scoreStrip()
+      drawPiano(grand, notes, at, reduce.matches, track.id, true, duet.sounding)
+    } else if (room() === 'music') drawPiano(roll, notes, at, reduce.matches, track.id)
     else if (room() === 'home' && !player.paused && !reduce.matches) drawHalo(halo, notes, at)
     else return
     if (!player.paused && !reduce.matches) frame = requestAnimationFrame(draw)
@@ -87,6 +99,9 @@ export function listening(tracks, remember, reduce) {
     const time = player.currentTime || 0,
       duration = track.duration
     seek.value = scrub.value = time
+    const spoken = clock(time) + ' of ' + clock(Math.round(duration))
+    scrub.setAttribute('aria-valuetext', spoken)
+    seek.setAttribute('aria-valuetext', spoken)
     $('#current').textContent = $('#elapsed').textContent = clock(time)
     buttons.get(track).style.setProperty('--played', String(Math.min(1, time / duration)))
     if (reduce.matches || player.paused) draw()
@@ -95,12 +110,17 @@ export function listening(tracks, remember, reduce) {
     const playing = !player.paused,
       action = playing ? 'Pause' : 'Play'
     document.body.classList.toggle('playing', playing)
-    sound.hidden = !playing
-    sound.setAttribute('aria-label', 'Pause ' + label(track))
+    if (playing) started = true
+    sound.hidden = !started
+    sound.setAttribute('aria-label', action + ' ' + label(track))
+    sound.title = action + ' ' + label(track)
+    const reading = $('#readWithMusic')
+    reading.title = action + ' ' + label(track) + ' while reading'
+    reading.querySelector('.listeningLabel').textContent = action + ' ' + track.title
     sound.querySelector('b').textContent = numbered(track) ? track.id : '♫'
     sound.querySelector('i').textContent = track.title
     document
-      .querySelectorAll('.platter[data-spin]')
+      .querySelectorAll('.platter[data-spin],#journey [data-spin]')
       .forEach(b => b.setAttribute('aria-label', action + ' ' + label(track) + ' by Jack Luo'))
     $('#play').textContent = player.streamPending ? 'Cancel' : action
     $('#concertPlay').setAttribute('aria-label', action)
@@ -345,7 +365,7 @@ export function listening(tracks, remember, reduce) {
       close()
       return
     }
-    if (e.code === 'Space' && e.target !== scrub) {
+    if (e.code === 'Space' && e.target !== scrub && !e.target.closest('#duet,#playAlong')) {
       e.preventDefault()
       if (!e.repeat) toggle()
     }
@@ -360,7 +380,9 @@ export function listening(tracks, remember, reduce) {
     enter(id) {
       inView = true
       const chosen = tracks.find(t => t.id === id)
-      select(chosen || (!player.currentTime && player.paused && !player.streamPending ? local[0] : track))
+      select(
+        chosen || (!player.currentTime && player.paused && !player.streamPending ? local[0] : track)
+      )
     },
     leave() {
       if (studio.open) studio.close()

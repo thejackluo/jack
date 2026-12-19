@@ -18,6 +18,12 @@ const { initial, total } = Astro.props
       <button data-shelf="major" aria-pressed="false">Major projects</button>
       <button data-shelf="experiment" aria-pressed="false">Experiments</button>
       <span id="shelfMeter" aria-hidden="true"></span>
+      <button id="flipCases" aria-controls="cases" aria-label="Show project screenshots" title="Show project screenshots">
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 10V4l8-2v8m0 4v6l-8 2v-8M5 10c-5 2-4 6 2 7m12-7c5 2 4 6-2 7M4 14l3 3-4 2" />
+        </svg>
+        <span>Flip covers</span>
+      </button>
     </div>
     <div id="catalog" hidden></div>
     <div
@@ -32,8 +38,8 @@ const { initial, total } = Astro.props
     <div class="choiceRow">
       <div id="choice" aria-live="polite"></div>
       <div class="controls">
-        <button id="prevCase">Previous</button>
-        <button id="nextCase">Next</button>
+        <button id="prevCase" aria-label="Previous project">Previous</button>
+        <button id="nextCase" aria-label="Next project">Next</button>
       </div>
     </div>
   </div>
