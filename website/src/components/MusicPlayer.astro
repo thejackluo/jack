@@ -38,7 +38,7 @@
     <div class="hover-overlay" id="hover-overlay">
       <div class="hover-content">
         <svg class="music-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
         </svg>
         <p>Want some music?</p>
       </div>
@@ -432,17 +432,29 @@
 
   // State
   let isPlaying = false;
-  let currentSong = null;
-  let widget = null;
+  type Player = {
+    bind(event: string, callback: () => void): void
+    load(url: string, options: { auto_play: boolean; visual: boolean }): void
+    play(): void
+    pause(): void
+    seekTo(time: number): void
+  }
+  type WidgetFactory = {
+    (iframe: HTMLIFrameElement): Player
+    Events: { FINISH: string }
+  }
+  const soundcloud = window as Window & { SC?: { Widget: WidgetFactory } }
+  let currentSong: (typeof songs)[number] | null = null;
+  let widget: Player | null = null;
 
   // Wait for SoundCloud API to load before initializing
   function initializeWidget() {
-    if (window.SC && widgetIframe && !widget) {
+    if (soundcloud.SC && widgetIframe instanceof HTMLIFrameElement && !widget) {
       try {
-        widget = window.SC.Widget(widgetIframe);
+        widget = soundcloud.SC.Widget(widgetIframe);
 
         // Listen for track finish
-        widget.bind(window.SC.Widget.Events.FINISH, function() {
+        widget.bind(soundcloud.SC.Widget.Events.FINISH, function() {
           isPlaying = false;
           musicDisc?.classList.remove('spinning', 'paused');
           if (nowPlaying) nowPlaying.style.display = 'none';
@@ -455,12 +467,12 @@
   }
 
   // Check if SoundCloud API is loaded, wait if not
-  if (window.SC) {
+  if (soundcloud.SC) {
     initializeWidget();
   } else {
     // Wait for SoundCloud API to load
     const checkSC = setInterval(() => {
-      if (window.SC) {
+      if (soundcloud.SC) {
         clearInterval(checkSC);
         initializeWidget();
       }
@@ -491,7 +503,7 @@
   }
 
   // Handle disc interaction (click or touch)
-  function handleDiscInteraction(e) {
+  function handleDiscInteraction(e: Event) {
     e.preventDefault();
     e.stopPropagation();
     
@@ -510,7 +522,7 @@
       isPlaying = true;
 
       // Update UI
-      musicDisc.classList.add('spinning');
+      musicDisc?.classList.add('spinning');
       if (nowPlaying) nowPlaying.style.display = 'flex';
       if (songName) songName.textContent = selectedSong.name;
 
@@ -546,7 +558,7 @@
         isPlaying = false;
         musicDisc?.classList.add('paused');
         // Update icon to play
-        playPauseBtn.innerHTML = `
+        if (playPauseBtn) playPauseBtn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
           </svg>
@@ -556,7 +568,7 @@
         isPlaying = true;
         musicDisc?.classList.remove('paused');
         // Update icon to pause
-        playPauseBtn.innerHTML = `
+        if (playPauseBtn) playPauseBtn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
           </svg>
@@ -577,7 +589,7 @@
       musicDisc?.classList.remove('spinning', 'paused');
       if (nowPlaying) nowPlaying.style.display = 'none';
       // Reset play/pause icon
-      playPauseBtn.innerHTML = `
+      if (playPauseBtn) playPauseBtn.innerHTML = `
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
         </svg>

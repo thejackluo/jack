@@ -1,0 +1,84 @@
+---
+const { initial } = Astro.props
+---
+
+<section id="music" class="narrow" hidden={initial !== 'music'}>
+  <div class="heading">
+    <h1>Music</h1>
+    <a href="#archive">Explore</a>
+  </div>
+  <div class="studio">
+    <button class="platter" data-spin aria-label="Play 013-flow">
+      <span class="wax">
+        <canvas height="880" width="880" aria-hidden="true"></canvas>
+        <img
+          src="/media/original.jpg"
+          width="320"
+          height="320"
+          alt="Jack in a garden"
+          class="portrait"
+        />
+      </span>
+      <span class="playmark" aria-hidden="true"></span>
+    </button>
+    <div class="mix">
+      <h2 id="trackTitle" aria-live="polite">
+        013 · Flow
+      </h2>
+      <p id="trackByline">Jack Luo · Original recording</p>
+      <div id="liner">
+        <h3>The last seat in Boston</h3>
+        <p>
+          I showed up ninety minutes early for a sold-out piano recital. Apparently everyone else
+          had the same idea. I got the last standby seat and left wanting to play again.
+        </p>
+      </div>
+      <canvas
+        id="score"
+        width="1100"
+        height="398"
+        role="img"
+        aria-label="The two piano parts of 013-flow, synchronized to the music"
+      ></canvas>
+      <div class="transport">
+        <button id="play" data-spin>
+          Play
+        </button>
+        <span id="current">0:00</span>
+        <input
+          id="seek"
+          type="range"
+          min="0"
+          max="132.864"
+          step=".1"
+          value="0"
+          aria-label="Piano position in seconds"
+        />
+        <span id="duration">2:13</span>
+      </div>
+      <div class="trackNav">
+        <button id="backTrack">Previous</button>
+        <button id="nextTrack">Next</button>
+      </div>
+      <div class="subnav">
+        <a href="/writing/onism/" target="_blank" rel="noopener noreferrer">
+          Read Onism
+        </a>
+        <a href="https://soundcloud.com/thejackluo" target="_blank" rel="noopener noreferrer">
+          More music on SoundCloud
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="trackbook">
+    <div class="heading">
+      <h2>Recordings</h2>
+      <button id="playAll">Play from 001</button>
+    </div>
+    <div id="tracks"></div>
+    <p class="muted">
+      I number the pieces as I write them. You can also{' '}
+      <a href="/special/013-flow/">open the full score for Flow</a>.
+    </p>
+  </div>
+</section>

@@ -1,0 +1,185 @@
+.demo {
+  margin-block: 1.5rem;
+  padding-block: 1.4rem;
+  border-block: 1px solid #49254133;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.demo h3 {
+  margin-bottom: 0.9rem;
+  font-size: 1.2rem;
+}
+.demo p,
+.demo label {
+  font-size: 1rem;
+  margin: 0 0 0.7rem;
+  display: block;
+}
+.demo button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #71335944;
+  border-radius: 5px;
+  min-height: 44px;
+  padding: 0.48em 0.78em;
+  color: var(--blue);
+  font-weight: 605;
+  background: #fffaf5;
+  transition:
+    color 0.2s,
+    background 0.2s,
+    translate 0.2s;
+}
+.demo button:active {
+  translate: 0 2px;
+}
+.demo button:hover,
+.demo button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+.demo button:focus-visible {
+  outline-offset: 1px;
+}
+.demo p button {
+  display: inline;
+  padding: 0.05em 0.1em;
+  background: transparent;
+  text-decoration: underline;
+  border: 0;
+  min-height: 2rem;
+}
+.demoOptions,
+.baton,
+.week,
+.cells,
+.circuit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.week,
+.cells,
+.circuit,
+.baton {
+  flex-wrap: nowrap;
+}
+.week {
+  gap: 0.2rem;
+}
+.week button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0;
+  font-size: 0.9rem;
+}
+.baton,
+.cells {
+  margin-block: 1rem;
+}
+.baton i {
+  flex: 1;
+  border-bottom: 1px solid var(--blue);
+}
+.baton .active {
+  color: var(--blue);
+  font-weight: 750;
+}
+.cells span {
+  flex: 1;
+  font-size: 0.91rem;
+  border-left: 1px solid #31233d42;
+  padding-left: 0.5rem;
+}
+.cells b {
+  display: block;
+  font-size: 1.32rem;
+}
+.demo output {
+  display: block;
+  margin-top: 0.85rem;
+  min-height: 2.9em;
+  white-space: pre-line;
+  color: #573451;
+}
+.demo input:not([type='checkbox']) {
+  font: inherit;
+  display: block;
+  width: 100%;
+  padding: 0.72rem;
+  border: 1px solid #56284955;
+  background: #fffdf8;
+  color: var(--ink);
+}
+.demo input[type='range'] {
+  padding: 0;
+  height: 2.6rem;
+}
+.demo strong {
+  float: right;
+}
+.circuit svg {
+  flex: 1;
+  min-width: 0;
+  stroke: #968b9a;
+  stroke-width: 4;
+  fill: none;
+}
+.circuit text {
+  stroke: none;
+  fill: var(--ink);
+  font:
+    600 18px Figtree,
+    sans-serif;
+}
+.circuit .high {
+  stroke: #b32a54;
+}
+.circuit b {
+  color: #94264e;
+  font-size: 1.6rem;
+}
+.circuit div {
+  display: grid;
+  gap: 0.6rem;
+}
+.race {
+  margin-bottom: 1rem;
+}
+.race div {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+.race i,
+.charge i {
+  display: block;
+  font:
+    560 0.9rem/1.6 Figtree,
+    sans-serif;
+  text-align: right;
+  background: var(--blue);
+  padding-right: 0.4rem;
+  color: white;
+  transition: width 0.24s;
+}
+.race div + div i {
+  background: #443170;
+}
+.charge {
+  padding: 0.2rem;
+  border: 1px solid var(--blue);
+  margin-bottom: 1rem;
+}
+.charge i {
+  height: 1.4rem;
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo * {
+    transition: none !important;
+  }
+}

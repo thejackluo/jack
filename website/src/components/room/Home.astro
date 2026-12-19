@@ -1,0 +1,202 @@
+---
+const { initial } = Astro.props
+---
+
+<section id="home" hidden={initial !== 'home'}>
+  <div class="firstScreen">
+    <div class="homebody">
+      <h1 class="lockup" aria-label="Jack Luo">
+        <span>
+          <a href="/blogs/jack.html">JACK</a>
+        </span>
+        <button class="platter" data-spin aria-label="Play my piano recording, 013-flow">
+          <canvas id="halo" width="720" height="720" aria-hidden="true"></canvas>
+          <span class="wax">
+            <canvas height="880" width="880" aria-hidden="true"></canvas>
+            <img
+              src="/media/original.jpg"
+              width="320"
+              height="320"
+              alt="Jack in a garden"
+              class="portrait"
+            />
+          </span>
+          <span class="playmark" aria-hidden="true"></span>
+        </button>
+        <span>
+          <a href="/blogs/luo.html">LUO</a>
+        </span>
+      </h1>
+      <div class="intro">
+        <p>Which side of me would you like to meet?</p>
+        <nav class="sides" aria-label="Choose a side of Jack">
+          <a href="#projects" data-pic="agent-school">
+            Founder
+          </a>
+          <a href="#music" data-pic="b05">
+            Composer
+          </a>
+          <a href="#writer" data-pic="l0">
+            Writer
+          </a>
+          <a href="#album" data-pic="b10">
+            Photographer
+          </a>
+          <a href="#experiments" data-pic="polyrhythm">
+            Tinkerer
+          </a>
+        </nav>
+        <div id="suggestion">
+          <button id="profileJump">About me ↓</button>
+          <a id="daily" href="#cities">
+            Take a walk through my cities
+          </a>
+          <button id="forget" hidden aria-label="Clear saved reading positions on this device">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="harbor">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset="/media/dusk-tall.webp" />
+        <img
+          src="/media/dusk.webp"
+          alt="Shanghai and Singapore share a harbor at dusk"
+          width="1536"
+          height="1024"
+          fetchpriority="high"
+        />
+      </picture>
+      <div class="lights" aria-hidden="true"></div>
+      <a href="#cities/shanghai" title="Shanghai" aria-label="Read my Shanghai postcard"></a>
+      <a href="#cities/singapore" title="Singapore" aria-label="Read my Singapore postcard"></a>
+    </div>
+  </div>
+  <article id="about" tabindex="-1">
+    <div class="bioTop">
+      <figure class="portraitPrint">
+        <a href="#album/a16">
+          <img
+            loading="lazy"
+            src="/gallery/a16.jpg"
+            alt="Jack outside a blue door in New York"
+            width="400"
+            height="530"
+          />
+        </a>
+        <figcaption>West Village, New York · October 2026</figcaption>
+      </figure>
+      <div>
+        <h2>Hi, I’m Jack.</h2>
+        <p class="lead">
+          I’ve ridden an electric unicycle over 2,500 miles. On my longest ride I almost covered two
+          marathons. I still think the best way to get to know a city is to walk.
+        </p>
+        <p>
+          I grew up in Singapore, Shanghai and the Bay Area. These days I’m in Atlanta, where I’m a
+          fourth-year computer science student at Georgia Tech studying AI and robotics.
+        </p>
+        <div class="connections">
+          <a href="https://github.com/thejackluo">GitHub</a>
+          <a href="https://linkedin.com/in/thejackluo">LinkedIn</a>
+          <a href="https://instagram.com/thejackluo">Instagram</a>
+          <a href="https://twitter.com/thejackluo">X</a>
+          <a href="/resume.html">Résumé</a>
+        </div>
+      </div>
+    </div>
+    <div class="passage">
+      <h3>Currently</h3>
+      <div>
+        <p>
+          I started <a href="#work/agent-school">Agent School</a>. I’m building{' '}
+          <a href="#work/rolo">Rolo</a>, a personal CRM for the days when I remember the entire
+          conversation with someone except their name.
+        </p>
+        <p>
+          I spend a lot of time thinking about{' '}
+          <a href="https://medium.com/@thejackluo8/hierarchical-memory-and-adaptive-state-management-for-an-ai-agent-f99a50562837">
+            memory
+          </a>
+          . If you’ve told one assistant something, what should the next one know? Which tools
+          should it be able to use? And when does it need to ask first? I ended up{' '}
+          <a href="#press">in the newspaper</a> over that last one.
+        </p>
+        <p>
+          I’ve written over 69 pieces on <a href="https://medium.com/@thejackluo8">Medium</a>. My
+          other writing lives in <a href="#writer">the journal and my manga</a>. You can also look
+          through <a href="/gallery/">my bookshelf</a>.
+        </p>
+      </div>
+    </div>
+    <div class="passage">
+      <h3>Previously</h3>
+      <div>
+        <p>
+          I started Quantum Labs, where over 1,500 students learned AI by building projects. Hatch
+          Coding acquired it in 2024. I also worked on <a href="#work/arkos">ARKOS at MIT SIPB</a>,
+          researched neural networks for language processing and built tools for{' '}
+          <a href="#work/magk-excel">equity analysts</a> and{' '}
+          <a href="#work/efficore">energy systems</a>.
+        </p>
+        <p>
+          I co-organized <a href="#cities/san-francisco">Q House in San Francisco</a> in 2023 and a
+          New York hacker house in 2025. I helped shape the idea for Georgia Tech’s hacker house
+          too. Somewhere along the way I slept on a roof and spent a month sleeping in a WeWork.
+        </p>
+        <p>
+          I qualified for the AIME, made the finals of Penn’s pitch competition as the only person
+          there from outside Penn, and reached the semifinals at Northwestern. I won first place at
+          Digitalized and CodeDay SF and placed in the{' '}
+          <a href="#work/vify-ai">top 15 at Berkeley’s AI Hackathon</a>.
+        </p>
+        <p>
+          I got to ask Elon Musk about AI and the future on{' '}
+          <a href="https://youtu.be/aVvZniTjHtM">one Hack Club call</a> and then{' '}
+          <a href="https://youtu.be/x0ZoUqVQp7l">another</a>. The conversations were covered by{' '}
+          <a href="https://towardsai.net/p/news/elon-musk-on-hack-clubs-high-school-student-members">
+            Towards AI
+          </a>{' '}
+          and over a dozen other outlets across 18 languages.
+        </p>
+        <p>
+          I graduated from Buildspace Nights &amp; Weekends S4, attended NVIDIA’s conference and
+          organized a group for CES. I experimented with Ethereum and altcoins on{' '}
+          <a href="https://www.deso.com/">DeSo</a>. I wrote about what I learned outside class in{' '}
+          <a href="/blogs/mit.html">an unconventional education</a>.
+        </p>
+      </div>
+    </div>
+    <div class="passage">
+      <h3>Outside work</h3>
+      <div>
+        <p>
+          I’m learning Japanese. I’ve been cave diving 150 feet down. I once had two{' '}
+          <a href="#shorts">TikTok reposts</a> take off and made more than 30 one-minute stories
+          that drew over 250,000 views.
+        </p>
+        <p>
+          In 2023 I started a story about a guy who wakes up in an empty world. It became{' '}
+          <a href="#liminal">
+            <i>Liminal</i>
+          </a>
+          . I wrote{' '}
+          <a href="#vivarium">
+            <i>Vivarium</i>
+          </a>{' '}
+          next. Most of the places I photograph would fit right into either one.
+        </p>
+        <p>
+          If you’re putting together something I’d be curious about,{' '}
+          <a href="mailto:jack@agentschool.io">write to me</a>. Especially if it involves a train.
+        </p>
+        <div class="nextRead">
+          <a href="#journey">Scroll through my journey</a>
+          <a href="#cities">City notes</a>
+          <a href="#music">Listen to my music</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>

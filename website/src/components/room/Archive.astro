@@ -1,0 +1,178 @@
+---
+const { initial } = Astro.props
+---
+
+<section id="archive" hidden={initial !== 'archive'}>
+  <div class="heading">
+    <h1>Explore</h1>
+    <a href="#journey">Scroll through time</a>
+  </div>
+  <div class="surface">
+    <div class="objects">
+      <a href="#liminal" class="thing comics" aria-label="Pick up Liminal">
+        <span class="object">
+          <span class="volume backbook" data-cover="v"></span>
+          <span class="volume frontbook" data-cover="l"></span>
+        </span>
+        <span>Manga</span>
+      </a>
+      <a href="#press" class="thing newspaper" aria-label="In the news">
+        <span class="object">
+          <span class="print">
+            <strong>The Straits Times</strong>
+            <span class="rule"></span>
+            <em>
+              When machines
+              <br />
+              do the flirting
+            </em>
+            <span class="newsInk">
+              <img data-src="a12" alt="" />
+              <span>
+                Jack Luo
+                <br />
+                on AI and
+                <br />
+                consent.
+                <br />
+                <br />
+                Agence
+                <br />
+                France-Presse
+                <br />
+                13 February
+                <br />
+                2026
+              </span>
+            </span>
+          </span>
+        </span>
+        <span>In the news</span>
+      </a>
+      <a href="#music" class="thing record" aria-label="Piano">
+        <span class="object">
+          <span class="smallrecord">
+            <span class="wax">
+              <canvas height="880" width="880" aria-hidden="true"></canvas>
+              <img
+                src="/media/original.jpg"
+                width="320"
+                height="320"
+                alt="Jack in a garden"
+                class="portrait"
+              />
+            </span>
+            <span class="playmark" aria-hidden="true"></span>
+          </span>
+          <span class="sleeve">
+            <img data-src="b05" alt="" />
+            <b>001–013</b>
+          </span>
+        </span>
+        <span>Music</span>
+      </a>
+      <a href="#album" class="thing snapshots">
+        <span class="object">
+          <span class="snap">
+            <img data-src="b10" alt="" />
+          </span>
+          <span class="snap">
+            <img data-src="b11" alt="" />
+          </span>
+        </span>
+        <span>Photographs</span>
+      </a>
+      <a href="#letter" class="thing mail">
+        <span class="object">
+          <span class="post">
+            <span>Dear Jack,</span>
+            <span class="stamp">
+              <img data-src="b02" alt="" />
+            </span>
+            <span class="postmark"></span>
+          </span>
+        </span>
+        <span>A letter from the future</span>
+      </a>
+      <a href="#notes" class="thing leaf">
+        <span class="object">
+          <span class="notepaper">
+            <img data-src="double_pendulum" alt="" />
+          </span>
+        </span>
+        <span>Sketchbook</span>
+      </a>
+    </div>
+  </div>
+  <div class="subnav">
+    <a href="#cities">City notes</a>
+    <a href="/gallery/" target="_blank" rel="noopener noreferrer">
+      3D bookshelf
+    </a>
+    <a href="#vivarium">Open Vivarium</a>
+    <a href="#experiments">See experiments</a>
+    <a href="#writer">More writing</a>
+  </div>
+</section>
+
+<section id="writer" class="narrow" hidden>
+  <div class="heading">
+    <h1>My writing</h1>
+    <a href="/writing/" target="_blank" rel="noopener noreferrer">
+      Read my journal
+    </a>
+  </div>
+  <div class="writerGrid">
+    <div class="library">
+      <a href="#liminal">
+        <span data-cover="l" class="volume"></span>
+        <span>Liminal</span>
+      </a>
+      <a href="#vivarium">
+        <span data-cover="v" class="volume"></span>
+        <span>Vivarium</span>
+      </a>
+    </div>
+    <div class="written">
+      <h2>Where did everyone go?</h2>
+      <p>
+        I wrote about a guy who wakes up somewhere familiar. The houses are still there. So are the
+        road markings. But where’s the person who should be walking home?
+      </p>
+      <p>
+        I turned <i>Limbinal</i> into my first manga, <i>Liminal</i>. <i>Vivarium</i> came next.
+      </p>
+      <p>
+        <a href="#letter">A letter from the future</a>
+      </p>
+      <p>
+        <a href="#press">The day I ended up in the news</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="mangaRoom" hidden>
+  <h1 class="srOnly"></h1>
+  <div id="mangaHost"></div>
+</section>
+<section id="reader" hidden>
+  <div class="heading">
+    <h1 id="bookTitle"></h1>
+    <a href="#archive">Put away</a>
+  </div>
+  <div
+    class="reading"
+    tabindex="0"
+    role="region"
+    aria-label="Turn pages using the arrow keys or swipe"
+  >
+    <div id="binding"></div>
+  </div>
+  <div class="controls">
+    <button id="prevLeaf">Previous</button>
+    <span aria-live="polite" id="pageLabel"></span>
+    <button id="nextLeaf">Next</button>
+  </div>
+  <div class="subnav" id="readLinks"></div>
+</section>

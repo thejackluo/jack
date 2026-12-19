@@ -1,0 +1,42 @@
+---
+const { initial, total } = Astro.props
+---
+
+<section id="projects" hidden={initial !== 'projects'}>
+  <div class="pickerStage">
+    <div class="heading">
+      <h1>Projects</h1>
+      <div class="projectOptions">
+        <button id="index" aria-expanded="false" aria-controls="catalog">
+          All {total} projects
+        </button>
+        <button id="browse">Scroll view</button>
+      </div>
+    </div>
+    <div id="catalog" hidden></div>
+    <div
+      class="deck"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Choose a project"
+      tabindex="0"
+    >
+      <div id="cases"></div>
+    </div>
+    <div class="choiceRow">
+      <div id="choice" aria-live="polite"></div>
+      <div class="controls">
+        <button id="prevCase">Previous</button>
+        <button id="nextCase">Next</button>
+      </div>
+    </div>
+  </div>
+  <div id="projectScroll" tabindex="-1">
+    <div class="heading">
+      <h2>All projects</h2>
+      <button id="backUp">Back to the carousel</button>
+    </div>
+    <div id="worksList"></div>
+  </div>
+</section>
+<section id="work" class="narrow" hidden></section>
