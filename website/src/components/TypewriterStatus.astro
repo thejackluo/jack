@@ -36,7 +36,8 @@
 
 <script>
   // When the calendar says Jack is in something, this pool takes over.
-  const busyStatuses = [
+  type Status = { text: string; isVisitor?: boolean; link?: string }
+  const busyStatuses: Status[] = [
     { text: 'in a meeting rn — back soon' },
     { text: 'booked rn, my calendar made me say this' },
     { text: 'heads down rn (calendar-confirmed busy)' },
@@ -44,7 +45,7 @@
     { text: 'busy until further notice, per google calendar' },
   ];
 
-  const freeStatuses = [
+  const freeStatuses: Status[] = [
     { text: 'building strange agentic things at @ MAGK', link: 'https://magk.app' },
     { text: 'building juno, the newest experiment' },
     { text: 'maintaining rolo, the relationship brain that knows who i owe a reply' },
@@ -74,8 +75,8 @@
     { text: 'wait, you are still here scrolling this?' },
   ];
 
-  let isBusy = null;
-  let visitorCount = null;
+  let isBusy: boolean | null = null;
+  let visitorCount: number | null = null;
 
   // Live busy flag — polled every 5 min; event details never reach the client.
   async function pollBusy() {
@@ -111,7 +112,7 @@
 
   // Shuffled-bag rotation so the order is different every visit and
   // nothing repeats until the whole pool has been seen.
-  let bag = [];
+  let bag: Status[] = [];
   let lastText = '';
 
   function nextStatus() {
@@ -120,16 +121,17 @@
       bag = [...pool].sort(() => Math.random() - 0.5);
       // avoid an immediate repeat of what was just shown
       if (bag.length > 1 && bag[bag.length - 1].text === lastText) {
-        bag.unshift(bag.pop());
+        bag.unshift(bag.pop()!);
       }
     }
-    return bag.pop();
+    return bag.pop() ?? { text: 'welcome' };
   }
 
-  function getText(s) {
+  function getText(s: Status) {
     if (s.isVisitor) {
-      const n = visitorCount ?? Math.floor(Math.random() * 1000) + 1000;
-      return `welcome to the chaos. you are visitor #${n}`;
+      if (visitorCount === null) return 'welcome to the chaos';
+      const n = visitorCount;
+      return `measured sessions so far · ${n}`;
     }
     return s.text;
   }
@@ -145,7 +147,7 @@
   const PAUSE_TYPED = 3000;
   const PAUSE_DELETED = 500;
 
-  let current = null;
+  let current: Status | null = null;
 
   function tick() {
     if (paused || !typewriterTextElement) return;
@@ -193,7 +195,7 @@
     setTimeout(tick, speed);
   }
 
-  // visitor entry joins the pool once the real count is known (or the joke # if not)
+  // visitor entry joins the pool when a real count is available
   freeStatuses.push({ text: '', isVisitor: true });
 
   if (typewriterTextElement) tick();

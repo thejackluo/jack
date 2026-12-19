@@ -214,6 +214,7 @@ function renderControls() {
     message = active.label + ', page ' + (screen + 1) + ' of ' + screens
     progress = (screen + 1) / screens
   } else message = 'Journal cover'
+  paper.style.setProperty('--leaf-position', progress.toFixed(4))
   $('#progress').style.transform = 'scaleX(' + progress + ')'
   $('#announce').textContent = message
   counter.setAttribute('aria-label', message)
@@ -261,16 +262,34 @@ function focusView() {
   const title = view === 'cover' ? $('#journal-title') : view === 'index' ? $('#contents-title') : frame
   title.focus({ preventScroll: true })
 }
+// Animate the sheet outside the text columns. The text measurement and the
+// saved reading anchor stay in the same coordinate system during a turn.
+let sheetAnimation, lightAnimation
 function motion(direction) {
-  if (view === 'index' || !direction || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const surface = view === 'essay' ? frame : view === 'index' ? index : $('#cover')
-  surface.animate?.(
-    [
-      { transform: 'translateY(' + 14 * direction + 'px)' },
-      { transform: 'none' },
-    ],
-    { duration: 210, easing: 'cubic-bezier(.17,.68,.26,1)' },
-  )
+  if (!direction || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  sheetAnimation?.cancel()
+  lightAnimation?.cancel()
+  const forward = direction > 0
+  const timing = {duration: 410, easing: 'cubic-bezier(.18,.68,.28,1)'}
+  paper.style.transformOrigin = forward ? 'left center' : 'right center'
+  sheetAnimation = paper.animate?.([
+    {transform: 'perspective(1600px) rotateY(' + (forward ? 7 : -7) + 'deg)', opacity: .84},
+    {transform: 'perspective(1600px) rotateY(0deg)', opacity: 1}
+  ], timing)
+  if (view === 'cover') return
+  // A narrow highlight follows the moving edge in the direction of travel.
+  const light = document.createElement('span')
+  light.className = 'leaf-light'
+  light.setAttribute('aria-hidden','true')
+  paper.append(light)
+  const from = 'translateX(-2%)'
+  const to = 'translateX(184%)'
+  lightAnimation = light.animate([
+    {transform: forward ? to : from, opacity: 0},
+    {opacity: .8, offset: .32},
+    {transform: forward ? from : to, opacity: 0}
+  ], timing)
+  lightAnimation.oncancel = lightAnimation.onfinish = () => light.remove()
 }
 function cancelLoad() {
   pending?.abort()
@@ -292,7 +311,10 @@ function contents(target, mode = 'push', focus = true) {
   model('index')
   pageIndex(target)
   sync(mode)
-  if (focus) focusView()
+  if (focus) {
+    focusView()
+    motion(1)
+  }
   ready()
 }
 
@@ -356,7 +378,6 @@ function turn(delta) {
     if (delta > 0) {
       group = 0
       contents()
-      motion(1)
     }
     return
   }

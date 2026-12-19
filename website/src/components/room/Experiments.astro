@@ -1,0 +1,232 @@
+---
+const { initial } = Astro.props
+const experiments = [
+  {
+    year: '2022',
+    title: 'Lingua Scan',
+    what: 'A camera tutor that labeled real-world objects with live detection and narrated bilingual translations.',
+    lesson: 'A delightful demo is not a daily habit.',
+  },
+  {
+    year: '2022',
+    title: 'StockBot',
+    what: 'Reddit and Twitter sentiment turned into trading signals, backtested in simulation.',
+    lesson: 'Naive signals look brilliant in backtests and fall apart live.',
+  },
+  {
+    year: '2023',
+    title: 'Vigama',
+    what: 'A voice-first assistant that turned spoken intent into scheduled routines and follow-ups.',
+    lesson: 'Focus and timing matter more than scope.',
+  },
+  {
+    year: '2023',
+    title: 'Ophelus',
+    what: 'A gamified productivity platform: task management inside a personal progress RPG.',
+    lesson: 'Validate with a simple MVP before building the dream platform.',
+  },
+  {
+    year: '2024',
+    title: 'CollectWise',
+    what: 'An LLM agent that drafted messages to debt collectors and reasoned about payment plans.',
+    lesson: 'High-stakes domains need trust before they need features.',
+  },
+  {
+    year: '2024',
+    title: 'Delight',
+    what: 'A goal companion that started with how you feel, backed by a three-tier memory system.',
+    lesson: 'Its narrative coaching lived on in Weave.',
+  },
+  {
+    year: '2025',
+    title: 'Sora video experiments',
+    what: 'Experimental video and storytelling with OpenAI’s Sora.',
+    lesson: 'Bleeding-edge tools need patience; sometimes you wait for the ecosystem.',
+  },
+  {
+    year: '2025',
+    title: 'Ride Dispatch Sim',
+    what: 'A grid-city ride-hailing simulator balancing low ETAs against driver fairness.',
+    lesson: 'Fairness is a design parameter, not an afterthought.',
+  },
+  {
+    year: '2026',
+    title: 'Personal AI avatars',
+    what: 'LLM avatars that answered async messages in my voice and style.',
+    lesson: 'Authenticity matters more than efficiency.',
+  },
+  {
+    year: '2026',
+    title: 'Voice agents',
+    what: 'Speech-to-text, LLMs and text-to-speech stitched into real-time voice interfaces.',
+    lesson: 'Voice has to feel instant. Small delays break the magic.',
+  },
+]
+---
+
+<section id="experiments" hidden={initial !== 'experiments'}>
+  <div class="heading">
+    <h1>Experiments</h1>
+    <a href="#archive">Explore</a>
+  </div>
+  <div class="surface">
+    <div class="objects bench">
+      <a href="#bike" class="thing wheelink">
+        <span class="object">
+          <canvas width="800" height="800" id="cog" aria-hidden="true"></canvas>
+        </span>
+        <span>Building my e-bike</span>
+      </a>
+      <a href="#shorts" class="thing phone">
+        <span class="object">
+          <span class="device">
+            <span class="lens"></span>
+            <span class="clip">
+              <img data-src="original" alt="" />
+              <span class="triangle"></span>
+            </span>
+            <b>Two reposts</b>
+          </span>
+        </span>
+        <span>Going viral on TikTok</span>
+      </a>
+      <a href="#cities" class="thing cities">
+        <span class="object">
+          <span class="snap">
+            <img data-src="b17" alt="" />
+          </span>
+          <span class="snap">
+            <img data-src="b06" alt="" />
+          </span>
+        </span>
+        <span>Notes from cities</span>
+      </a>
+      <a href="#notes" class="thing leaf">
+        <span class="object">
+          <span class="notepaper">
+            <img data-src="polyrhythm" alt="" />
+          </span>
+        </span>
+        <span>Sketches &amp; handwriting</span>
+      </a>
+    </div>
+  </div>
+  <p class="benchline">
+    I drew twelve ideas for toys. For <a href="#notes">PolyRhythm</a>, I put seven buttons around a
+    spinning ring. The idea was to get someone moving to a beat.
+  </p>
+  <details class="earlyExperiments">
+    <summary>Ten earlier experiments</summary>
+    {experiments.map(({ year, title, what, lesson }) => (
+      <article>
+        <h2>{title} · {year}</h2>
+        <p>
+          {what} {lesson}
+        </p>
+      </article>
+    ))}
+  </details>
+</section>
+
+<section id="bike" class="narrow" hidden>
+  <div class="heading">
+    <h1>My electric bike</h1>
+    <a href="#experiments">Experiments</a>
+  </div>
+  <div class="studio">
+    <div class="mechanism">
+      <canvas
+        id="gear"
+        width="900"
+        height="900"
+        aria-label="Interactive illustration of a chainring"
+      ></canvas>
+      <div class="transport">
+        <button id="rotate">Spin</button>
+        <input type="range" min="0" max="360" value="0" aria-label="Rotate chainring" id="angle" />
+      </div>
+    </div>
+    <div class="mix">
+      <h2>The missing screw</h2>
+      <p>
+        In May 2021 I was building an e-bike. I’d made a list of things to fix, including a wobbling
+        chainring and a throttle that sat too far from my hand.
+      </p>
+      <p>
+        One job had its own little project plan. A screw had fallen on the floor. Before I could put
+        it back, I had to clean the floor.
+      </p>
+      <p>My notes put cable management last. I was still moving everything around.</p>
+      <p class="muted">The chainring is an illustration. You can turn it by hand.</p>
+    </div>
+  </div>
+</section>
+
+<section id="shorts" class="narrow" hidden>
+  <div class="heading">
+    <h1>Two million views later</h1>
+    <a href="#experiments">Experiments</a>
+  </div>
+  <div class="studio">
+    <div id="film">
+      <img src="/media/original.jpg" alt="Jack Luo" />
+      <button data-tiktok="0">Play first TikTok</button>
+    </div>
+    <div class="mix">
+      <h2>The reposts took off.</h2>
+      <p>
+        Clips of me started circulating on TikTok. By October 2023, the videos had passed two
+        million views in total, mostly through reposts.
+      </p>
+      <p>
+        What stuck with me was how far a short explanation of technology could travel. I went on to
+        make more than thirty one-minute stories.
+      </p>
+      <p>Playing a clip here connects to TikTok.</p>
+      <div class="editions">
+        <button data-tiktok="0">First clip</button>
+        <button data-tiktok="1">Second clip</button>
+      </div>
+      <a
+        id="filmLink"
+        href="https://www.tiktok.com/@chrisclipsss/video/7150719198489054506"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Watch on TikTok
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="cities" class="narrow" hidden>
+  <div class="heading">
+    <h1>City notes</h1>
+    <a href="#experiments">Experiments</a>
+  </div>
+  <nav id="cityIndex" aria-label="Choose a city"></nav>
+  <label class="pickCity">
+    <span>Postcard from</span>
+    <select aria-label="Choose a city" id="citySelect"></select>
+  </label>
+  <div class="citySpread">
+    <div class="postcardViewer">
+      <div id="cardCity" class="postcard"></div>
+      <div class="controls">
+        <button id="prevCity">Previous city</button>
+        <button id="flipCity">Turn over</button>
+        <button id="nextCity">Next city</button>
+      </div>
+    </div>
+    <div class="cityLetter">
+      <span id="cityMedium" aria-live="polite"></span>
+      <h2 id="cityTitle"></h2>
+      <p id="cityText"></p>
+      <a id="cityLink"></a>
+    </div>
+  </div>
+  <div class="subnav">
+    <a href="#album">See the photo album</a>
+    <a href="#work/t-run">Planning a trip on the T</a>
+  </div>
+</section>

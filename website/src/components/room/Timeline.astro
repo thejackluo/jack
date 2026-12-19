@@ -1,0 +1,833 @@
+---
+const { initial } = Astro.props
+---
+
+<section id="journey" hidden={initial !== 'journey'}>
+  <div class="heading">
+    <h1>Journey</h1>
+    <a href="#archive">Explore by object</a>
+  </div>
+  <div class="chronicle">
+    <nav id="years" aria-label="Go to year">
+      <button data-year="2026">2026</button>
+      <button data-year="2025">2025</button>
+      <button data-year="2024">2024</button>
+      <button data-year="2023">2023</button>
+      <button data-year="2022">2022</button>
+      <button data-year="2021">2021</button>
+    </nav>
+    <div class="thread">
+      <div class="yearBlock" id="y2026">
+        <h2>2026</h2>
+        <article class="moment" data-stamp="2026-10">
+          <div class="momentBody">
+            <time datetime="2026-10">October 2026</time>
+            <h3>
+              <a href="#work/t-run">I want to visit every station on the T.</a>
+            </h3>
+            <p>
+              Here’s the problem with trying to set a record on the Boston subway. Sometimes the
+              fastest transfer involves running down the street. Miss one train by a minute and the
+              rest of the day changes. I built T Run to find out where I’d have to run.
+            </p>
+            <a href="#work/t-run" class="readOn">
+              Try the transfer
+            </a>
+          </div>
+          <a
+            href="#work/t-run"
+            aria-label="Try the transfer"
+            class="relic printItem"
+            style="--twist:-3deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="t-run" alt="" />
+              <figcaption>T Run · Route study</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-10">
+          <div class="momentBody">
+            <time datetime="2026-10">October 2026</time>
+            <h3>
+              <a href="#work/asymmetry">Five hours, four Devins</a>
+            </h3>
+            <p>
+              At Georgia Tech I split a hackathon project across four coding sessions. We called it
+              Asymmetry. Imagine you need a room for an event. A friend of a friend has one sitting
+              empty. How do you get those two pieces of information to meet? We placed second.
+            </p>
+            <a href="#work/asymmetry" class="readOn">
+              Open Asymmetry
+            </a>
+          </div>
+          <a
+            href="#work/asymmetry"
+            aria-label="Open Asymmetry"
+            class="relic printItem"
+            style="--twist:4deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="asymmetry" alt="" />
+              <figcaption>Asymmetry · Hackathon build</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-10">
+          <div class="momentBody">
+            <time datetime="2026-10">October 2026</time>
+            <h3>
+              <a href="#cities/atlanta">A gold pyramid in Atlanta</a>
+            </h3>
+            <p>
+              There’s a building I can pick out almost anywhere in Atlanta after dark. Here it is
+              over my shoulder. I’ve started keeping track of the things that help me find my way
+              around cities without opening a map.
+            </p>
+            <a href="#cities/atlanta" class="readOn">
+              Read my Atlanta postcard
+            </a>
+          </div>
+          <a
+            href="#cities/atlanta"
+            aria-label="Read my Atlanta postcard"
+            class="relic photoItem"
+            style="--twist:-4deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="a19" alt="" />
+              <figcaption>Atlanta · October 12</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-08">
+          <div class="momentBody">
+            <time datetime="2026-08">August 2026</time>
+            <h3>
+              <a href="#album/b16">Two walks, two days apart</a>
+            </h3>
+            <p>
+              On August 6 I pointed my camera up at the canopy on Shanghai’s West Bund. On August 8
+              I was looking at the roof of Sri Mariamman Temple in Singapore. I grew up in both
+              cities. Apparently, when I go back, I look up.
+            </p>
+            <a href="#album/b16" class="readOn">
+              Open the two photographs
+            </a>
+          </div>
+          <a
+            href="#album/b16"
+            aria-label="Open the two photographs"
+            class="relic pairItem"
+            style="--twist:2deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="b16" alt="" />
+              <img loading="lazy" data-src="b17" alt="" />
+              <figcaption>Shanghai and Singapore</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-06">
+          <div class="momentBody">
+            <time datetime="2026-06">June 2026</time>
+            <h3>
+              <a href="#work/jackputer">How far down can I click?</a>
+            </h3>
+            <p>
+              Jackputer started at the bottom, with a NAND gate. I kept joining gates until I had an
+              arithmetic unit, a CPU and memory. Then I made a way to take the whole thing apart on
+              screen. The last click takes you back to a single gate.
+            </p>
+            <a href="#work/jackputer" class="readOn">
+              Look inside Jackputer
+            </a>
+          </div>
+          <a
+            href="#work/jackputer"
+            aria-label="Look inside Jackputer"
+            class="relic printItem"
+            style="--twist:3deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="jackputer" alt="" />
+              <figcaption>Jackputer · Logic view</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-04">
+          <div class="momentBody">
+            <time datetime="2026-04">April 2026</time>
+            <h3>
+              <a href="#work/jackipedia">My own Wikipedia rabbit hole</a>
+            </h3>
+            <p>
+              I lose whole afternoons following links between articles. I wanted to be able to do
+              that with my own writing, so I built Jackipedia. Each page starts as a Markdown file.
+              The hard part is keeping the references between them up to date.
+            </p>
+            <a href="#work/jackipedia" class="readOn">
+              Open Jackipedia
+            </a>
+          </div>
+          <a
+            href="#work/jackipedia"
+            aria-label="Open Jackipedia"
+            class="relic printItem"
+            style="--twist:-2deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="jackipedia" alt="" />
+              <figcaption>Jackipedia · Index</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-02">
+          <div class="momentBody">
+            <time datetime="2026-02">February 2026</time>
+            <h3>
+              <a href="#press">I made the paper. So did my AI.</a>
+            </h3>
+            <p>
+              I asked an assistant to try a few online platforms. At some point it decided that
+              included making me a dating profile and screening matches. AFP picked up the story. I
+              saved two editions because seeing your own name in a headline like that is a deeply
+              strange experience.
+            </p>
+            <a href="#press" class="readOn">
+              Read the clippings
+            </a>
+          </div>
+          <a
+            href="#press"
+            aria-label="Read the clippings"
+            class="relic objectItem"
+            style="--twist:-3deg"
+          >
+            <figure>
+              <span class="thing newspaper">
+                <span class="object">
+                  <span class="print">
+                    <strong>The Straits Times</strong>
+                    <span class="rule"></span>
+                    <em>
+                      When machines
+                      <br />
+                      do the flirting
+                    </em>
+                    <span class="newsInk">
+                      <img data-src="a12" alt="" />
+                      <span>
+                        Jack Luo
+                        <br />
+                        on AI and
+                        <br />
+                        consent.
+                        <br />
+                        <br />
+                        Agence
+                        <br />
+                        France-Presse
+                        <br />
+                        13 February
+                        <br />
+                        2026
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </span>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-02">
+          <div class="momentBody">
+            <time datetime="2026-02">February 2026</time>
+            <h3>
+              <a href="#work/rolo">The name is the bit I forgot</a>
+            </h3>
+            <p>
+              I can tell you where we met, what we talked about and who introduced us. My contacts
+              app would like a name. Rolo began with the idea that I should be able to search using
+              the part of the conversation I remember.
+            </p>
+            <a href="#work/rolo" class="readOn">
+              Try a search in Rolo
+            </a>
+          </div>
+          <a
+            href="#work/rolo"
+            aria-label="Try a search in Rolo"
+            class="relic printItem"
+            style="--twist:4deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="rolo" alt="" />
+              <figcaption>Rolo · A conversation</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2026-01">
+          <div class="momentBody">
+            <time datetime="2026-01">January 2026</time>
+            <h3>
+              <a href="#work/agent-school">Opening Agent School</a>
+            </h3>
+            <p>
+              I wanted to work with an agent in the same place I worked with the people on my team.
+              So I started with a Slack room. Everyone could see what was happening and take over
+              when a task got stuck. Rolo and Jackipedia grew out of that work.
+            </p>
+            <a href="#work/agent-school" class="readOn">
+              Visit Agent School
+            </a>
+          </div>
+          <a
+            href="#work/agent-school"
+            aria-label="Visit Agent School"
+            class="relic printItem"
+            style="--twist:-4deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="agent-school" alt="" />
+              <figcaption>Agent School · Shared workspace</figcaption>
+            </figure>
+          </a>
+        </article>
+      </div>
+      <div class="yearBlock" id="y2025">
+        <h2>2025</h2>
+        <article class="moment" data-stamp="2025-11">
+          <div class="momentBody">
+            <time datetime="2025-11">November 2025</time>
+            <h3>
+              <a href="#liminal">Back to the manuscript</a>
+            </h3>
+            <p>
+              I rebuilt my website in Astro and finally got back to a story I’d started two summers
+              earlier. The working title was Limbinal. By the time it became a manga I’d lost a
+              letter. Here are both books, starting with Liminal.
+            </p>
+            <a href="#liminal" class="readOn">
+              Read Liminal
+            </a>
+          </div>
+          <a
+            href="#liminal"
+            aria-label="Read Liminal"
+            class="relic objectItem"
+            style="--twist:2deg"
+          >
+            <figure>
+              <span class="thing comics">
+                <span class="object">
+                  <span class="volume backbook" data-cover="v"></span>
+                  <span class="volume frontbook" data-cover="l"></span>
+                </span>
+              </span>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2025-09">
+          <div class="momentBody">
+            <time datetime="2025-09">September 2025</time>
+            <h3>
+              <a href="#projects">Three deadlines in fifteen months</a>
+            </h3>
+            <p>
+              Berkeley AI, TreeHacks, then HackGT in Atlanta. There’s always a point in a hackathon
+              when the list of things we’d like to build gets longer than the time left. My favorite
+              moment is deciding what to cut. I think that’s when the project gets interesting.
+            </p>
+            <a href="#projects" class="readOn">
+              Browse what I built
+            </a>
+          </div>
+          <a
+            href="#projects"
+            aria-label="Browse what I built"
+            class="relic cityItem"
+            style="--twist:3deg"
+          >
+            <figure>
+              <span class="printCity" style="--x:0%;--y:0%"></span>
+              <figcaption>Atlanta · Illustrated postcard</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2025-08">
+          <div class="momentBody">
+            <time datetime="2025-08">August 2025</time>
+            <h3>
+              <a href="#vivarium">The walkway to Manhattan</a>
+            </h3>
+            <p>
+              Look at the fences on the Queensboro Bridge. For a few steps you get a perfectly
+              framed corridor and a whole city waiting at the end. Empty out the walkway and I could
+              see it as the opening of Vivarium.
+            </p>
+            <a href="#vivarium" class="readOn">
+              Read Vivarium
+            </a>
+          </div>
+          <a
+            href="#vivarium"
+            aria-label="Read Vivarium"
+            class="relic photoItem"
+            style="--twist:-2deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="b11" alt="" />
+              <figcaption>Queensboro Bridge · August 8</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2025-06">
+          <div class="momentBody">
+            <time datetime="2025-06">June 2025</time>
+            <h3>
+              <a href="#work/weave">What counts as practice?</a>
+            </h3>
+            <p>
+              Learning Japanese is an admirable thing to write down in January. By June I’d like to
+              know what I actually did on Tuesday. I built Weave around small daily commitments and
+              a way to leave evidence that I’d kept them.
+            </p>
+            <a href="#work/weave" class="readOn">
+              Open Weave
+            </a>
+          </div>
+          <a
+            href="#work/weave"
+            aria-label="Open Weave"
+            class="relic printItem"
+            style="--twist:-3deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="weave" alt="" />
+              <figcaption>Weave · Daily practice</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2025-04">
+          <div class="momentBody">
+            <time datetime="2025-04">April 2025</time>
+            <h3>
+              <a href="#letter">A letter, thirty-five years early</a>
+            </h3>
+            <p>
+              I tried writing to myself from a future in which I’d lived seven different lives. It’s
+              a fairly ambitious letter to receive on a Tuesday. I left the whole thing here so I
+              can check back on it later.
+            </p>
+            <a href="#letter" class="readOn">
+              Unfold my letter
+            </a>
+          </div>
+          <a
+            href="#letter"
+            aria-label="Unfold my letter"
+            class="relic objectItem"
+            style="--twist:4deg"
+          >
+            <figure>
+              <span class="thing mail">
+                <span class="object">
+                  <span class="post">
+                    <span>Dear Jack,</span>
+                    <span class="stamp">
+                      <img data-src="b02" alt="" />
+                    </span>
+                    <span class="postmark"></span>
+                  </span>
+                </span>
+              </span>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2025-02">
+          <div class="momentBody">
+            <time datetime="2025-02">February 2025</time>
+            <h3>
+              <a href="#work/magk-excel">The spreadsheet comes back</a>
+            </h3>
+            <p>
+              I became CTO at MAGK and spent 36 hours at TreeHacks that same month. The problem we
+              kept returning to at MAGK was much less glamorous. An analyst finishes a spreadsheet.
+              Next quarter a new report arrives, and the analyst has to do it all over again.
+            </p>
+            <a href="#work/magk-excel" class="readOn">
+              See how MAGK Excel works
+            </a>
+          </div>
+          <a
+            href="#work/magk-excel"
+            aria-label="See how MAGK Excel works"
+            class="relic printItem"
+            style="--twist:-4deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="magk-excel" alt="" />
+              <figcaption>MAGK Excel · Workflow</figcaption>
+            </figure>
+          </a>
+        </article>
+      </div>
+      <div class="yearBlock" id="y2024">
+        <h2>2024</h2>
+        <article class="moment" data-stamp="2024-11">
+          <div class="momentBody">
+            <time datetime="2024-11">November 2024</time>
+            <h3>
+              <a href="#music">Chicago from the air</a>
+            </h3>
+            <p>
+              I took this photograph at night. A few blocks of light give way to a patch of dark
+              water and suddenly you can tell where you are. I used the photograph for the record
+              sleeve here. Try playing a little music while you read.
+            </p>
+            <a href="#music" class="readOn">
+              Listen to the recordings
+            </a>
+          </div>
+          <a
+            href="#music"
+            aria-label="Listen to the recordings"
+            class="relic objectItem"
+            style="--twist:2deg"
+          >
+            <figure>
+              <span class="thing record">
+                <span class="object">
+                  <span class="smallrecord">
+                    <span class="wax">
+                      <canvas height="880" width="880" aria-hidden="true"></canvas>
+                      <img
+                        src="/media/original.jpg"
+                        width="320"
+                        height="320"
+                        alt="Jack in a garden"
+                        class="portrait"
+                      />
+                    </span>
+                    <span class="playmark" aria-hidden="true"></span>
+                  </span>
+                  <span class="sleeve">
+                    <img data-src="b05" alt="" />
+                    <b>001–013</b>
+                  </span>
+                </span>
+              </span>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2024-10">
+          <div class="momentBody">
+            <time datetime="2024-10">October 2024</time>
+            <h3>
+              <a href="/blogs/mit.html">Twenty months after our first class</a>
+            </h3>
+            <p>
+              Hatch Coding acquired Quantum Labs. What I remember most about those twenty months is
+              the scale of the classroom. More than 1,500 students had built things with us. I still
+              think the best test of a lesson is what people make after it ends.
+            </p>
+            <a href="/blogs/mit.html" class="readOn">
+              Read my essay on education
+            </a>
+          </div>
+          <a
+            href="/blogs/mit.html"
+            aria-label="Read my essay on education"
+            class="relic pageItem"
+            style="--twist:3deg"
+          >
+            <figure>
+              <span class="paperExcerpt">
+                <i>Jack Luo</i>
+                <b>How to get an MIT education outside of MIT</b>
+                <em>Prologue</em>
+                <span>What are five good things that happened today?</span>
+              </span>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2024-09">
+          <div class="momentBody">
+            <time datetime="2024-09">September 2024</time>
+            <h3>
+              <a href="#work/arkos">The part an assistant remembers</a>
+            </h3>
+            <p>
+              I worked on the backend of ARKOS, an open-source assistant at MIT SIPB. If I swap the
+              model, do I lose everything I’ve told it? We worked on separating the tools and the
+              memory from the model itself.
+            </p>
+            <a href="#work/arkos" class="readOn">
+              Open ARKOS
+            </a>
+          </div>
+          <a
+            href="#work/arkos"
+            aria-label="Open ARKOS"
+            class="relic printItem"
+            style="--twist:-2deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="arkos" alt="" />
+              <figcaption>MIT SIPB · ARKOS</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2024-06">
+          <div class="momentBody">
+            <time datetime="2024-06">June 2024</time>
+            <h3>
+              <a href="#work/vify-ai">A suspicious message</a>
+            </h3>
+            <p>
+              At the Berkeley AI Hackathon we built Vify.ai to help people look at a suspicious
+              message and decide what to do next. We made the top 15. Around then I was also
+              building alongside the fourth season of Buildspace Nights &amp; Weekends.
+            </p>
+            <a href="#work/vify-ai" class="readOn">
+              Open Vify.ai
+            </a>
+          </div>
+          <a
+            href="#work/vify-ai"
+            aria-label="Open Vify.ai"
+            class="relic printItem"
+            style="--twist:-3deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="vify-ai" alt="" />
+              <figcaption>Berkeley · Vify.ai</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2024-05">
+          <div class="momentBody">
+            <time datetime="2024-05">May 2024</time>
+            <h3>
+              <a href="#work/efficore">Four clocks in one building</a>
+            </h3>
+            <p>
+              The sun, the price of power, the cooling system and the work happening inside a data
+              center all run on different schedules. I co-founded Efficore to work out how they
+              might fit together. The partnership started in a loft in San Francisco.
+            </p>
+            <a href="#work/efficore" class="readOn">
+              See the energy model
+            </a>
+          </div>
+          <a
+            href="#work/efficore"
+            aria-label="See the energy model"
+            class="relic printItem"
+            style="--twist:4deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="efficore" alt="" />
+              <figcaption>Efficore · Energy model</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2024-03">
+          <div class="momentBody">
+            <time datetime="2024-03">March 2024</time>
+            <h3>
+              <a href="#cities/philadelphia">Pitching away from home</a>
+            </h3>
+            <p>
+              I made it to the finals of Penn’s pitch competition. I was the only finalist from
+              outside Penn. I also made the semifinals at Northwestern, and won first place at
+              Digitalized and CodeDay SF. The part of a pitch I like best is the first question from
+              the audience.
+            </p>
+            <a href="#cities/philadelphia" class="readOn">
+              Read the Philadelphia postcard
+            </a>
+          </div>
+          <a
+            href="#cities/philadelphia"
+            aria-label="Read the Philadelphia postcard"
+            class="relic cityItem"
+            style="--twist:-4deg"
+          >
+            <figure>
+              <span class="printCity" style="--x:100%;--y:100%"></span>
+              <figcaption>Philadelphia · Illustrated postcard</figcaption>
+            </figure>
+          </a>
+        </article>
+      </div>
+      <div class="yearBlock" id="y2023">
+        <h2>2023</h2>
+        <article class="moment" data-stamp="2023-10">
+          <div class="momentBody">
+            <time datetime="2023-10">October 2023</time>
+            <h3>
+              <a href="#shorts">Two reposts</a>
+            </h3>
+            <p>
+              Videos of me passed two million views on TikTok, mostly through reposts. The clips
+              ended up on other people’s accounts. That made me want to see how much I could
+              actually explain in one minute, so I started making short stories of my own.
+            </p>
+            <a href="#shorts" class="readOn">
+              Watch the two TikToks
+            </a>
+          </div>
+          <a
+            href="#shorts"
+            aria-label="Watch the two TikToks"
+            class="relic objectItem"
+            style="--twist:2deg"
+          >
+            <figure>
+              <span class="thing phone">
+                <span class="object">
+                  <span class="device">
+                    <span class="lens"></span>
+                    <span class="clip">
+                      <img data-src="original" alt="" />
+                      <span class="triangle"></span>
+                    </span>
+                    <b>Two reposts</b>
+                  </span>
+                </span>
+              </span>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2023-07">
+          <div class="momentBody">
+            <time datetime="2023-07">July 2023</time>
+            <h3>
+              <a href="#cities/san-francisco">Ten people, three weeks, one loft</a>
+            </h3>
+            <p>
+              I co-organized Q House in downtown San Francisco. We hosted evening talks and paired
+              residents with high school builders through Prodicity. My jobs included the lease, the
+              budget, the speakers and figuring out dinner. I also started writing Limbinal that
+              summer.
+            </p>
+            <a href="#cities/san-francisco" class="readOn">
+              Read my San Francisco postcard
+            </a>
+          </div>
+          <a
+            href="#cities/san-francisco"
+            aria-label="Read my San Francisco postcard"
+            class="relic cityItem"
+            style="--twist:3deg"
+          >
+            <figure>
+              <span class="printCity" style="--x:100%;--y:0%"></span>
+              <figcaption>San Francisco · Illustrated postcard</figcaption>
+            </figure>
+          </a>
+        </article>
+        <article class="moment" data-stamp="2023-02">
+          <div class="momentBody">
+            <time datetime="2023-02">February 2023</time>
+            <h3>
+              <a href="/blogs/mit.html">The first Quantum Labs class</a>
+            </h3>
+            <p>
+              We started an online AI education program where the students had to build their own
+              projects. There’s a wonderfully uncomfortable gap between following along with a
+              lesson and opening a blank file. I wanted to spend more time in that gap.
+            </p>
+            <a href="/blogs/mit.html" class="readOn">
+              Read about learning outside class
+            </a>
+          </div>
+          <a
+            href="/blogs/mit.html"
+            aria-label="Read about learning outside class"
+            class="relic pageItem"
+            style="--twist:-2deg"
+          >
+            <figure>
+              <span class="paperExcerpt">
+                <i>Jack Luo</i>
+                <b>How to get an MIT education outside of MIT</b>
+                <em>Take a walk with me.</em>
+                <span>What are five good things that happened today?</span>
+              </span>
+            </figure>
+          </a>
+        </article>
+      </div>
+      <div class="yearBlock" id="y2022">
+        <h2>2022</h2>
+        <article class="moment" data-stamp="2022-03">
+          <div class="momentBody">
+            <time datetime="2022-03">March 2022</time>
+            <h3>
+              <a href="#work/calendai">One sentence into a calendar</a>
+            </h3>
+            <p>
+              One of my first experiments with a language model was a Google Calendar extension. I
+              could describe a meeting in a sentence and check the proposed date, time and people
+              before it went on my calendar. I’m still working on versions of that idea.
+            </p>
+            <a href="#work/calendai" class="readOn">
+              Open Calend.ai
+            </a>
+          </div>
+          <a
+            href="#work/calendai"
+            aria-label="Open Calend.ai"
+            class="relic printItem"
+            style="--twist:-3deg"
+          >
+            <figure>
+              <img loading="lazy" data-src="calendai" alt="" />
+              <figcaption>Calend.ai · Early extension</figcaption>
+            </figure>
+          </a>
+        </article>
+      </div>
+      <div class="yearBlock" id="y2021">
+        <h2>2021</h2>
+        <article class="moment" data-stamp="2021-05">
+          <div class="momentBody">
+            <time datetime="2021-05">May 2021</time>
+            <h3>
+              <a href="#bike">First, clean the floor.</a>
+            </h3>
+            <p>
+              I was building an electric bike. The chainring wobbled. The throttle was too far from
+              my thumb. And before I could put back a screw I’d dropped, I had to clean the floor
+              well enough to find it. That last one got its own entry on my to-do list.
+            </p>
+            <a href="#bike" class="readOn">
+              Turn the chainring
+            </a>
+          </div>
+          <a
+            href="#bike"
+            aria-label="Turn the chainring"
+            class="relic objectItem"
+            style="--twist:4deg"
+          >
+            <figure>
+              <span class="thing wheelink">
+                <span class="object">
+                  <canvas width="800" height="800" id="miniGear" aria-hidden="true"></canvas>
+                </span>
+              </span>
+            </figure>
+          </a>
+        </article>
+      </div>
+      <div class="nextRead">
+        <button id="newest">Back to 2026</button>
+        <a href="#archive">Explore the archive</a>
+      </div>
+    </div>
+  </div>
+</section>

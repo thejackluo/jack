@@ -1,0 +1,74 @@
+{
+  "agent-school": {
+    "short": "Agent School",
+    "color": "#79223e",
+    "hook": "A Slack room where people and software can both pick up a task.",
+    "body": "I kept coming back to a practical question. If an agent gets stuck halfway through a job, where does a teammate step in? I started Agent School with shared Slack rooms where people can see the work, step in, and hand it back. Rolo and Jackipedia grew out of the same experiments."
+  },
+  "rolo": {
+    "short": "Rolo",
+    "color": "#194643",
+    "hook": "I remember a conversation about an introduction. I’ve forgotten the name.",
+    "body": "Suppose I met someone at a dinner months ago. I remember the conversation, the friend who introduced us and the promise I made. An address book wants the one fact I’m missing. Rolo searches the conversation itself, then shows me where that memory came from."
+  },
+  "weave": {
+    "short": "Weave",
+    "color": "#4a325f",
+    "hook": "I wanted a habit tracker that could tell the difference between a plan and a practice.",
+    "body": "A goal like learning Japanese can sit in a notebook for a year. In Weave you turn it into a small commitment you can finish today. A photo, a timer or a short reflection gives you a record of what you actually did."
+  },
+  "magk-excel": {
+    "short": "MAGK Excel",
+    "color": "#2f436f",
+    "hook": "When the next quarterly filing lands, the spreadsheet should already know what to do.",
+    "body": "We designed MAGK Excel for analysts who kept copying the same tables out of new reports. A request becomes a sequence of steps you can inspect, correct and run again. The useful part comes three months later, when the numbers change and the procedure still works."
+  },
+  "efficore": {
+    "short": "Efficore",
+    "color": "#384438",
+    "hook": "What should a solar battery do before the evening peak?",
+    "body": "A building has several clocks. Solar output peaks at noon, a cooling system reacts to heat and the electricity price changes by the hour. We built models to compare when to store, use or buy power under those competing demands."
+  },
+  "arkos": {
+    "short": "ARKOS",
+    "color": "#412941",
+    "hook": "What does an assistant keep when you swap out the model?",
+    "body": "I worked on the boundary between memory, tools and the model in an open-source assistant. Keeping them separate makes it possible to change how an agent reasons without throwing away the context it needs to be useful."
+  },
+  "asymmetry": {
+    "short": "Asymmetry",
+    "color": "#271c44",
+    "hook": "Somewhere in a friend’s network, two people have opposite halves of a problem.",
+    "body": "At a five-hour hackathon I coordinated four parallel coding sessions. We built agents that look for matching requests and offers across a network. The tricky part was deciding how little each party needed to reveal before an introduction was worth making."
+  },
+  "t-run": {
+    "short": "T Run",
+    "color": "#a12e36",
+    "hook": "Could I visit every station on the Boston T in a day?",
+    "body": "Sometimes the right transfer involves leaving the station and running. I built a route planner that compares a trip over the real rail network with a run on the streets above it. I can change a leg and see what happens to every connection after that."
+  },
+  "jackputer": {
+    "short": "Jackputer",
+    "color": "#483952",
+    "hook": "How far down can I follow a single bit?",
+    "body": "I built a computer from NAND gates and wrote a way to look inside it. Open the arithmetic logic unit, follow a wire, then open the chip at the other end. Each view comes from the same hardware description as the circuit."
+  },
+  "jackipedia": {
+    "short": "Jackipedia",
+    "color": "#325174",
+    "hook": "I wanted to follow a trail of ideas through my own writing.",
+    "body": "I like how a single Wikipedia page turns into an afternoon of reading. Jackipedia compiles Markdown into a searchable collection with links between related people and pieces. The pages are ordinary files I can keep editing."
+  },
+  "vify-ai": {
+    "short": "Vify.ai",
+    "color": "#254551",
+    "hook": "Which part of this message should make me suspicious?",
+    "body": "At a Berkeley hackathon we built a tool that checks messages, emails and websites for signs of a scam. I worked on the analysis pipeline. The part I cared about was getting from a warning to a concrete next step the reader could actually take."
+  },
+  "calendai": {
+    "short": "Calend.ai",
+    "color": "#392857",
+    "hook": "I kept retyping the same calendar details into separate boxes.",
+    "body": "One of my first language model projects lived inside Google Calendar. I could describe a meeting in one sentence, see the proposed fields, and correct them. The extension used past edits to inform the next draft."
+  }
+}

@@ -70,6 +70,7 @@ const { Content } = await entry.render();
 
             {entry.data.links.length > 0 && (
               <div class="project-links">
+                <a class="project-link-button" href={`/#work/${entry.slug}`}>Interactive preview</a>
                 {entry.data.links.map(link => {
                   const isGithub = link.url.includes('github.com');
                   return (
@@ -139,7 +140,7 @@ const { Content } = await entry.render();
 
             <div class="project-footer-content">
               <p>
-                Interested in this project? <a href="mailto:jack@hexahacks.com" class="a-underline">Let's chat</a>.
+                Interested in this project? <a href="mailto:jack@agentschool.io" class="a-underline">Let's chat</a>.
               </p>
             </div>
 

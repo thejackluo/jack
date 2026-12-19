@@ -1,0 +1,229 @@
+---
+import CommandPalette from '../components/CommandPalette.astro'
+import { getRoomProjects } from '../utils/room'
+import data from '../data/room.json'
+import '../styles/room/collection.css'
+import '../styles/room/evening.css'
+import '../styles/room/demo.css'
+import '../styles/room/concert.css'
+import Home from '../components/room/Home.astro'
+import Timeline from '../components/room/Timeline.astro'
+import Projects from '../components/room/Projects.astro'
+import Archive from '../components/room/Archive.astro'
+import Music from '../components/room/Music.astro'
+import Letters from '../components/room/Letters.astro'
+import Experiments from '../components/room/Experiments.astro'
+import QuickRead from '../components/room/QuickRead.astro'
+interface Props {
+  initial: 'home' | 'projects' | 'journey' | 'music' | 'archive' | 'experiments'
+}
+const { initial } = Astro.props
+const title =
+  initial === 'home'
+    ? 'Jack Luo'
+    : (initial === 'archive' ? 'Explore' : initial[0].toUpperCase() + initial.slice(1)) +
+      ' | Jack Luo'
+const projects = await getRoomProjects()
+const collection = JSON.stringify({ ...data, projects }).replace(/</g, '\\u003c')
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>{title}</title>
+    <meta
+      name="description"
+      content="I'm Jack Luo. I build software, write manga, take photographs and compose music."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" href="/media/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/assets/fonts/Elianto-Regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="canonical" href={new URL(Astro.url.pathname, 'https://jack-luo.com')} />
+    <script src="../scripts/room/index.js"></script>
+    <noscript>
+      <style is:inline>
+        header,
+        .scripted,
+        main > section:not(#quick) {
+          display: none !important;
+        }
+        #quick[hidden] {
+          display: block !important;
+        }
+        #quick a[href^='#'] {
+          display: none;
+        }
+        #quick {
+          padding-top: 3rem;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body data-room={initial} data-initial={initial}>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="idcard">
+        <a href="/" class="brand" aria-label="Jack Luo, home">
+          <span class="monogram" aria-hidden="true">
+            <b>J</b>L
+          </span>
+        </a>
+        <a class="handle" href="/resume.html" aria-label="Jack Luo’s résumé">
+          @thejackluo
+        </a>
+      </div>
+      <nav id="mainnav" aria-label="Main">
+        <a href="/journey/">Journey</a>
+        <a href="/projects/">Projects</a>
+        <a href="#archive">Explore</a>
+        <a href="#experiments">Experiments</a>
+        <a href="/writing/">Writing</a>
+        <button id="searchRoom">Search</button>
+      </nav>
+      <div class="utility">
+        <button id="sound" hidden aria-label="Pause Flow">
+          <span></span><b>013</b><i>Flow</i>
+        </button>
+        <a href="#quick" class="fast">
+          Quick read
+        </a>
+        <button id="menu" aria-expanded="false" aria-controls="mainnav">
+          Menu
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <button id="backStory" hidden>
+        Back to Journey
+      </button>
+      <Home initial={initial} />
+      <Timeline initial={initial} />
+      <Projects total={projects.length} initial={initial} />
+      <Archive initial={initial} />
+      <Music initial={initial} />
+      <Letters />
+      <Experiments initial={initial} />
+      <QuickRead projects={projects} />
+    </main>
+    <aside class="under">
+      <details id="hood">
+        <summary>Under the hood</summary>
+        <div class="tech">
+          <div>
+            <h3>The original site</h3>
+            <p>
+              I built the original with Astro, Next.js and Claude, hosted on Netlify. The writing
+              came from Markdown and Medium, and the music came from SoundCloud. My bookshelf and
+              status synced with Notion.
+            </p>
+          </div>
+          <div>
+            <h3>This edition</h3>
+            <p>
+              My essays, compositions, photographs and sketches are here alongside new illustrated
+              city prints. The books use my original reader. The spinning records and the chainring
+              use Canvas, and the cases use CSS perspective.
+            </p>
+            <p>
+              The piano follows the notes from my FL Studio projects. Where the recording differs
+              from the score, I estimate the pitches from the audio. Your place in the books stays in this browser.
+            </p>
+          </div>
+        </div>
+      </details>
+      <a href="https://github.com/thejackluo">Designed by Jack Luo</a>
+    </aside>
+    <nav id="osDock" class="scripted" aria-label="Dock">
+      <a href="#home" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>Home</span>
+      </a>
+      <a href="#journey" aria-label="Journey">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+        </svg>
+        <span>Journey</span>
+      </a>
+      <a href="#projects" aria-label="Projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>Projects</span>
+      </a>
+      <a href="/writing/" aria-label="Writing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+        <span>Writing</span>
+      </a>
+      <a href="#archive" aria-label="Explore">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+        </svg>
+        <span>Explore</span>
+      </a>
+      <a href="mailto:jack@agentschool.io" aria-label="Contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+          <polyline points="22,6 12,13 2,6" />
+        </svg>
+        <span>Contact</span>
+      </a>
+    </nav>
+    <footer>
+      <a href="mailto:jack@agentschool.io">jack@agentschool.io</a>
+      <a
+        href="https://calendly.com/jackluo/20-minute-meeting"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Book 20 minutes
+      </a>
+      <button class="scripted" id="busy">
+        Check availability
+      </button>
+      <button class="scripted" id="showLog">
+        Visits
+      </button>
+    </footer>
+    <dialog id="log">
+      <form method="dialog">
+        <div class="heading">
+          <h2>Visits</h2>
+          <button>Close</button>
+        </div>
+      </form>
+      <p>I estimate the original site had 25,102 views before I started measuring.</p>
+      <div id="counts" aria-live="polite"></div>
+      <p class="muted">
+        The table estimates distinct browsers each day using a date saved on your device. Draft
+        visits are excluded.
+      </p>
+    </dialog>
+    <dialog id="zoom">
+      <form method="dialog">
+        <button>Close</button>
+      </form>
+      <div></div>
+    </dialog>
+    <audio id="flow" preload="none" src="/assets/audio/013-flow.mp3"></audio>
+    <script is:inline type="application/json" id="collection" set:html={collection}></script>
+    <CommandPalette />
+  </body>
+</html>

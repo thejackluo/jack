@@ -1,6 +1,6 @@
 import ical from 'node-ical';
 
-// Returns only { busy, until } — the private ICS URL stays server-side and
+// Returns only the busy flag. The private ICS URL stays server-side and
 // event titles/details never leave this function. busy is null when no feed
 // could be read, so an outage shows "unknown" rather than a false "free".
 export default async () => {
@@ -17,8 +17,7 @@ export default async () => {
     return json({ busy: null });
   }
 
-  const until = spans.reduce((latest, [, e]) => (e > latest ? e : latest), null);
-  return json({ busy: spans.length > 0, until });
+  return json({ busy: spans.length > 0 });
 };
 
 // Events spanning `now` in one feed. Throws on fetch failure so all-dead

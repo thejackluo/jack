@@ -1,0 +1,55 @@
+---
+import type { RoomProject } from '../../utils/room'
+const { projects } = Astro.props as { projects: RoomProject[] }
+---
+
+<section id="quick" class="narrow" hidden>
+  <div class="heading">
+    <h1>Jack Luo</h1>
+    <a href="#home">Explore</a>
+  </div>
+  <div class="biog">
+    <div>
+      <p>
+        I’m the founder of <a href="https://agentschool.io">Agent School</a> and a computer science
+        student at Georgia Tech. I’m building Rolo to help people remember conversations and follow
+        through on promises.
+      </p>
+      <p>
+        I’ve lived in Singapore, Shanghai and the Bay Area. I write manga, photograph cities and
+        compose music at the piano.
+      </p>
+      <p>
+        <a href="mailto:jack@agentschool.io">jack@agentschool.io</a>
+      </p>
+      <p class="connections">
+        <a href="https://github.com/thejackluo">GitHub</a>{' '}
+        <a href="https://linkedin.com/in/thejackluo">LinkedIn</a>{' '}
+        <a href="https://calendly.com/jackluo/20-minute-meeting">Book 20 minutes</a>
+      </p>
+    </div>
+    <img data-src="a16" alt="Jack outside a blue door in New York" width="300" height="400" />
+    <noscript>
+      <img src="/gallery/a16.jpg" alt="Jack in New York" />
+    </noscript>
+  </div>
+  <div class="plain">
+    <h2>Projects</h2>
+    <ul>
+      {projects.map(p => (
+        <li>
+          <a href={'/projects/' + p.id + '/'}>{p.title}</a> <span>{p.hook}</span>
+        </li>
+      ))}
+    </ul>
+    <h2>Elsewhere</h2>
+    <p>
+      <a href="/liminal/">Liminal</a> and <a href="/vivarium/">Vivarium</a> are my two manga.{' '}
+      <a href="/writing/onism/">Onism</a> is an essay about getting the last seat at a piano
+      recital. Here’s my recording of <a href="/assets/audio/013-flow.mp3">013-flow</a>.
+    </p>
+    <p>
+      <a href="/writing/">Journal</a> · <a href="/gallery/">Gallery</a> · <a href="#press">Press</a>
+    </p>
+  </div>
+</section>

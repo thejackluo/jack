@@ -1,0 +1,264 @@
+{
+  "photos": {
+    "a12": [
+      "The Bund at Night",
+      "Aug 3, 2026",
+      "The Bund (Waitan), Shanghai"
+    ],
+    "a16": [
+      "No. 5, Blue Door",
+      "Oct 7, 2026",
+      "West Village / Washington Square, New York"
+    ],
+    "a19": [
+      "Gold Pyramid, Atlanta Night",
+      "Oct 12, 2026",
+      "Georgia Institute of Technology, Atlanta"
+    ],
+    "b01": [
+      "Raffles, in White",
+      "Aug 8, 2023",
+      "Raffles Hotel, Singapore"
+    ],
+    "b02": [
+      "Departure, Changi",
+      "Aug 11, 2023",
+      "Singapore / Changi"
+    ],
+    "b03": [
+      "The Wavy Tower",
+      "Nov 24, 2023",
+      "High Line, New York (520 West 28th Street)"
+    ],
+    "b04": [
+      "Totality, Vermont",
+      "Apr 8, 2024",
+      "Wheelock, Vermont"
+    ],
+    "b05": [
+      "Chicago, from the Air at Night",
+      "Nov 20, 2024",
+      "Chicago, from an airplane window"
+    ],
+    "b06": [
+      "LaSalle Street Bridge",
+      "Nov 21, 2024",
+      "Chicago Riverwalk, Chicago"
+    ],
+    "b07": [
+      "The Seagull at the Dylan",
+      "Apr 13, 2025",
+      "The Dylan, Midtown Manhattan, New York"
+    ],
+    "b08": [
+      "Northwestern, from Above",
+      "Jun 5, 2025",
+      "Northwestern University, Evanston, Illinois"
+    ],
+    "b09": [
+      "Reeds and Rust, Hudson River",
+      "Jul 4, 2025",
+      "Hudson River Park / Little Island, New York"
+    ],
+    "b10": [
+      "Oculus, Golden Hour",
+      "Jul 27, 2025",
+      "World Trade Center, New York"
+    ],
+    "b11": [
+      "The Walkway to Manhattan",
+      "Aug 8, 2025",
+      "Queensboro Bridge, Hunters Point, New York"
+    ],
+    "b13": [
+      "One World Trade, from Jersey City",
+      "Dec 19, 2025",
+      "Jersey City, New Jersey"
+    ],
+    "b14": [
+      "Ohio Street Beach",
+      "Jun 14, 2026",
+      "Lakefront Trail, Chicago"
+    ],
+    "b16": [
+      "West Bund Canopy",
+      "Aug 6, 2026",
+      "West Bund / Longhua, Shanghai"
+    ],
+    "b17": [
+      "Sri Mariamman Temple",
+      "Aug 8, 2026",
+      "Chinatown, Singapore"
+    ],
+    "b18": [
+      "Riverfront, Singapore",
+      "Aug 9, 2026",
+      "Asian Civilisations Museum, Singapore"
+    ]
+  },
+  "tracks": [
+    {
+      "id": "001",
+      "title": "Title",
+      "duration": 31.086,
+      "piano": false
+    },
+    {
+      "id": "002",
+      "title": "Angela",
+      "duration": 27.638,
+      "piano": false
+    },
+    {
+      "id": "004",
+      "title": "Dread and Ghost",
+      "duration": 81.792,
+      "piano": false,
+      "estimate": true
+    },
+    {
+      "id": "005",
+      "title": "Reunion",
+      "duration": 25.913,
+      "piano": false
+    },
+    {
+      "id": "006",
+      "title": "Motif 1",
+      "duration": 39.941,
+      "piano": false
+    },
+    {
+      "id": "007",
+      "title": "Mirrox",
+      "duration": 53.107,
+      "piano": false
+    },
+    {
+      "id": "008",
+      "title": "TBC",
+      "duration": 8.923,
+      "piano": true
+    },
+    {
+      "id": "010",
+      "title": "Imperfect",
+      "duration": 16.875,
+      "piano": false
+    },
+    {
+      "id": "011",
+      "title": "Mom",
+      "duration": 40.385,
+      "piano": false
+    },
+    {
+      "id": "012",
+      "title": "Reverence",
+      "duration": 18.941,
+      "piano": true
+    },
+    {
+      "id": "013",
+      "title": "Flow",
+      "duration": 132.864,
+      "piano": false
+    },
+    {
+      "id": "015",
+      "title": "Memory V3 Part 1",
+      "duration": 48.895,
+      "cloud": 2188678727,
+      "source": "015-memory-v3-part-1",
+      "estimate": true,
+      "art": "015-memory-v3-part-1"
+    },
+    {
+      "id": "kokoro-nanode",
+      "title": "Kokoro Nanode",
+      "duration": 145.504,
+      "art": "kokoro-nanode"
+    },
+    {
+      "id": "embellishment-of-life",
+      "title": "Embellishment of Life",
+      "duration": 148.698,
+      "art": "embellishment-of-life"
+    },
+    {
+      "id": "solace",
+      "title": "Solace",
+      "duration": 68.702,
+      "cloud": 1708640640,
+      "source": "solace",
+      "estimate": true,
+      "art": "solace"
+    },
+    {
+      "id": "memories-v2",
+      "title": "Memories V2",
+      "duration": 152.79,
+      "cloud": 711272974,
+      "source": "memories-v2",
+      "estimate": true
+    },
+    {
+      "id": "intersection",
+      "title": "Intersection",
+      "duration": 150.335,
+      "cloud": 701393638,
+      "source": "intersection",
+      "estimate": true
+    }
+  ],
+  "notes": [
+    [
+      "polyrhythm",
+      "PolyRhythm"
+    ],
+    [
+      "double_pendulum",
+      "Double Pendulum Challenge"
+    ],
+    [
+      "music_painting",
+      "Music Painting"
+    ],
+    [
+      "custom_chess",
+      "Custom Chess"
+    ],
+    [
+      "crazy_story_roulette",
+      "Crazy Story Roulette"
+    ],
+    [
+      "fidget_ball",
+      "Fidget Ball"
+    ],
+    [
+      "dual_lens_mixer",
+      "Dual Lens Mixer"
+    ],
+    [
+      "4d_hexa_blocker",
+      "4D Hexa Blocker"
+    ],
+    [
+      "lazer_maze",
+      "Laser Maze"
+    ],
+    [
+      "polygami",
+      "Polygami"
+    ],
+    [
+      "rejuiced_tug",
+      "Rejuiced Tug of Energy"
+    ],
+    [
+      "remote_gyro_ball",
+      "Remote Gyro Ball"
+    ]
+  ]
+}

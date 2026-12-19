@@ -323,20 +323,20 @@ html.ready body {
 }
 /* The cloth binding stays dark when the reader chooses white paper. */
 .ready [data-view="cover"] #paper {
-  --paper: #16282a;
+  --paper: #361c3a;
   --ink: #f9f1dd;
   --accent: #e1c293;
   --muted: #deccaf;
-  --ribbon: #a94029;
+  --ribbon: #b74c56;
   --line: #ad9469;
   color: var(--ink);
   border-radius: 4px 2px 2px 4px;
   background:
     linear-gradient(to right, #080d0f66, #ffffff0b 1.1%, #10191b22 2.6%, #0005 3.2%, #ffffff0c 3.7%, transparent 5.4%),
-    linear-gradient(118deg,#1b3030,#122325 87%);
+    linear-gradient(123deg,#73243b,#501b37 47%,#261b40 94%);
   box-shadow:
     inset 0 0 0 1px #080d0e50, inset 0 0 3px #ece2c04d,
-    2px 2px #d7cbb1, 3px 3px #887f6e, 4px 5px #ece4d5, 5px 6px #1b302e,
+    2px 2px #d7cbb1, 3px 3px #887f6e, 4px 5px #ece4d5, 5px 6px #391831,
     0 20px 48px -15px #0c1c203f;
 }
 .ready [data-view="cover"] #paper:before {
@@ -1224,4 +1224,34 @@ html:not(.ready) #cover { display: none }
     --muted: #333;
     --accent: #222;
   }
+}
+
+/* The light shifts across the paper as the reader progresses. */
+#journal:not([data-view='cover']) #paper {
+  background:
+    linear-gradient(100deg, #6f403808, transparent 10%, transparent 89%, #5b303007),
+    linear-gradient(136deg, transparent, rgb(198 124 60 / calc(.008 + .043 * var(--leaf-position,0)))),
+    var(--paper);
+}
+#journal:not([data-view='cover']) #paper::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: 0;
+  bottom: 0;
+  width: calc(7px + 11px * var(--leaf-position, 0));
+  aspect-ratio: 1;
+  background: linear-gradient(135deg,var(--paper),var(--line) 49%,transparent 52%);
+  box-shadow: -2px -2px 6px #28162a0f;
+}
+#paper .leaf-light {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 1%;
+  width: 34%;
+  background: linear-gradient(95deg,transparent,#68414e1a 42%,#fff5dd5c 55%,transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #paper { --leaf-position: .35 !important }
 }
