@@ -1,9 +1,9 @@
 // Only the music player adds this recording to its list, once the listener earns it.
 export const encore = {
-  id: 'chaos-6-3-astra',
-  title: 'Chaos 6.3 Astra',
+  id: 'chaos-and-abyss-movement-4',
+  title: 'Chaos and Abyss, Movement 4',
   duration: 106,
-  art: 'chaos-6-3-astra',
+  art: 'chaos-and-abyss-movement-4',
   transcription: true,
 }
 
