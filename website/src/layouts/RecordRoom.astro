@@ -222,6 +222,22 @@ const collection = JSON.stringify({ ...data, projects }).replace(/</g, '\\u003c'
       </form>
       <div></div>
     </dialog>
+    <dialog id="encoreGift" aria-labelledby="encoreTitle" aria-describedby="encoreMessage">
+      <div class="encoreCard">
+        <img id="encoreArt" width="160" height="160" alt="" />
+        <p id="encoreMessage">Oh, you’ve played a lot of music. Here’s a special song for you.</p>
+        <h2 id="encoreTitle"></h2>
+        <div class="encoreActions">
+          <button type="button" id="encorePlay">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+              <path d="M3 1 15 8 3 15Z" />
+            </svg>
+            Play now
+          </button>
+          <form method="dialog"><button>Maybe later</button></form>
+        </div>
+      </div>
+    </dialog>
     <audio id="flow" preload="none" src="/assets/audio/013-flow.mp3"></audio>
     <script is:inline type="application/json" id="collection" set:html={collection}></script>
     <CommandPalette />

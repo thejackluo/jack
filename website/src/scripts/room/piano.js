@@ -6,6 +6,7 @@ export async function loadRoll(id) {
   let notes,
     pedal = [],
     beats = [],
+    bars,
     systems = []
   if (id === '013') {
     const { left, right } = await import('../../data/013-flow.json')
@@ -25,10 +26,11 @@ export async function loadRoll(id) {
     notes = data.notes || data
     pedal = data.pedal || []
     beats = data.beats || []
+    bars = data.bars
     systems = data.systems || []
   }
   notes.sort((a, b) => a[0] - b[0])
-  const roll = { notes, pedal, beats, systems }
+  const roll = { notes, pedal, beats, bars, systems }
   cache.set(id, roll)
   return roll
 }
@@ -77,7 +79,18 @@ function firstVisible(notes, time) {
   return lo
 }
 
-export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, played, beats = []) {
+export function drawPiano(
+  canvas,
+  notes,
+  ms,
+  still,
+  id,
+  pedal,
+  full = false,
+  played,
+  beats = [],
+  bars
+) {
   const c = canvas.getContext('2d')
   const w = canvas.width,
     h = canvas.height
@@ -101,14 +114,15 @@ export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, pla
     }
   for (let i = 0; i < beats.length && beats[i] <= ms + horizon; i++) {
     if (beats[i] < ms || i === beats.length - 1) continue
-    const downbeat = i % 4 === 0
+    const measure = bars ? bars.indexOf(beats[i]) : i % 4 === 0 ? i / 4 : -1
+    const downbeat = measure >= 0
     const y = strike * (1 - (beats[i] - ms) / horizon)
     c.fillStyle = downbeat ? '#ffecd642' : '#ffecd616'
     c.fillRect(0, y, w, downbeat ? 2 : 1)
     if (downbeat && full && y < strike - 5) {
       c.font = Math.min(30, w * 0.03) + 'px Georgia, serif'
       c.fillStyle = '#ffecd6a6'
-      c.fillText(String(i / 4 + 1), w * 0.018, y - 6)
+      c.fillText(String(measure + 1), w * 0.018, y - 6)
     }
   }
   if (full && !still) {
