@@ -1,4 +1,5 @@
 ---
+import SiteIcons from '../components/SiteIcons.astro'
 interface Props {
   book: 'liminal' | 'vivarium'
 }
@@ -13,12 +14,7 @@ const title = book === 'liminal' ? 'Liminal' : 'Vivarium'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | Jack Luo</title>
     <meta name="description" content={'Read ' + title + ', a manga by Jack Luo.'} />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/assets/icons/favicon/favicon-32x32.png"
-    />
+    <SiteIcons />
     <link rel="stylesheet" href="/src/css/font.css" />
     <style is:global>
       *,
