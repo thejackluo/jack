@@ -16,7 +16,7 @@ export function notation(seekTo, reduce) {
 
   function load(id, data) {
     systems = data.systems
-    bars = data.beats.slice(0, -1).filter((_, i) => i % 4 === 0)
+    bars = data.bars || data.beats.slice(0, -1).filter((_, i) => i % 4 === 0)
     current = row = -1
     if (systems.length) {
       image.dataset.src = '/assets/audio/scores/' + id + '.svg'
@@ -64,7 +64,7 @@ export function notation(seekTo, reduce) {
     line.style.transform = 'translateX(' + -pan + 'px)'
   }
   new ResizeObserver(() => follow(at)).observe(panel)
-  back.onclick = () => current > 0 && seekTo(bars[current - 1] / 1000)
+  back.onclick = () => current > 0 && seekTo(current === 1 ? 0 : bars[current - 1] / 1000)
   next.onclick = () => current >= 0 && current + 1 < bars.length && seekTo(bars[current + 1] / 1000)
   return { load, follow }
 }

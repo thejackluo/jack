@@ -1,3 +1,4 @@
+import { encore, listenForEncore } from './encore'
 import { notation } from './notation'
 import { loadRoll, drawPiano, drawHalo, drawPhrases, palette } from './piano'
 import { instrument } from './duet'
@@ -38,6 +39,7 @@ export function listening(tracks, remember, reduce) {
   let notes = [],
     pedal = [],
     beats = [],
+    bars,
     frame = 0,
     inView = true,
     loading = null,
@@ -92,10 +94,10 @@ export function listening(tracks, remember, reduce) {
     const at = player.currentTime * 1000
     if (studio.open) {
       scoreStrip()
-      drawPiano(grand, notes, at, reduce.matches, track.id, pedal, true, duet.sounding, beats)
+      drawPiano(grand, notes, at, reduce.matches, track.id, pedal, true, duet.sounding, beats, bars)
     } else if (room() === 'music' && readingScore) sheet.follow(at)
     else if (room() === 'music' && !audioOnly)
-      drawPiano(roll, notes, at, reduce.matches, track.id, pedal, false, undefined, beats)
+      drawPiano(roll, notes, at, reduce.matches, track.id, pedal, false, undefined, beats, bars)
     else if (room() === 'home' && !player.paused && !reduce.matches)
       drawHalo(halo, notes, at, track.id)
     else return
@@ -137,6 +139,7 @@ export function listening(tracks, remember, reduce) {
       pedal = data.pedal
       $('#trackByline').textContent = 'Jack Luo · ' + describe()
       beats = data.beats
+      bars = data.bars
       sheet.load(track.id, data)
       $('#watchPiano').disabled = false
       showView()
@@ -153,6 +156,7 @@ export function listening(tracks, remember, reduce) {
   }
 
   function tick() {
+    countListen(track, player)
     const time = player.currentTime || 0,
       duration = track.duration
     seek.value = scrub.value = time
@@ -271,6 +275,7 @@ export function listening(tracks, remember, reduce) {
       notes = []
       pedal = []
       beats = []
+      bars = undefined
       readingScore = false
       sheet.load(track.id, { beats: [], systems: [] })
       $('#watchPiano').disabled = false
@@ -290,6 +295,7 @@ export function listening(tracks, remember, reduce) {
     $('#concertArtist').textContent =
       'Jack Luo' + (numbered(track) ? ' · ' + track.id : '') + (track.cloud ? ' · SoundCloud' : '')
     $('#liner').hidden = track.id !== '013'
+    $('#specialNote').hidden = track !== encore
     $('#trackFiles').hidden = !track.transcription
     if (track.transcription) {
       const base = '/assets/audio/' + track.id
@@ -319,9 +325,9 @@ export function listening(tracks, remember, reduce) {
     if (autoplay && player.paused && !player.streamPending) toggle()
   }
 
-  for (const t of ordered) {
+  function addTrack(t) {
     const i = tracks.indexOf(t)
-    if (t === ordered[local.length]) {
+    if (t.cloud && !list.querySelector('h3')) {
       const heading = document.createElement('h3')
       heading.textContent = 'On SoundCloud'
       list.append(heading)
@@ -334,7 +340,11 @@ export function listening(tracks, remember, reduce) {
     b.querySelector('b').textContent = t.title
     b.querySelector('time').textContent = clock(Math.round(t.duration))
     buttons.set(t, b)
-    list.append(b)
+    if (t === encore) {
+      b.firstChild.textContent = '✦'
+      b.classList.add('encoreTrack')
+      list.insertBefore(b, list.querySelector('h3'))
+    } else list.append(b)
     b.onclick = () => {
       if (t === track) toggle()
       else select(t, true)
@@ -343,6 +353,29 @@ export function listening(tracks, remember, reduce) {
         mix.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' })
         $('#play').focus({ preventScroll: true })
       }
+    }
+  }
+  ordered.forEach(addTrack)
+  const gift = $('#encoreGift')
+  const countListen = listenForEncore(tracks, announce => {
+    tracks.push(encore)
+    ordered.splice(local.length, 0, encore)
+    addTrack(encore)
+    if (!announce) return
+    $('#encoreTitle').textContent = encore.title
+    $('#encoreArt').src = '/gallery/shelf/albums/' + encore.art + '.webp'
+    gift.showModal()
+  })
+  $('#encorePlay').onclick = () => {
+    gift.close()
+    if (room() !== 'music') location.hash = 'music/' + encore.id
+    select(encore, true)
+    if (!studio.open) {
+      $('#music .mix').scrollIntoView({
+        block: 'center',
+        behavior: reduce.matches ? 'instant' : 'smooth',
+      })
+      $('#play').focus({ preventScroll: true })
     }
   }
   $('#playAll').onclick = () => {

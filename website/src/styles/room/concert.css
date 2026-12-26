@@ -507,3 +507,95 @@
     display: none;
   }
 }
+
+/* A fifth distinct listen opens the encore invitation over the current player. */
+#encoreGift {
+  width: min(25rem, 92vw);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #e6effc4a;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 0, #205067 0%, #161a33 56%, #27162f 100%);
+  box-shadow: 0 2rem 5rem #11091e66;
+  color: var(--cream);
+}
+#encoreGift::backdrop {
+  background: #100e20ac;
+  backdrop-filter: blur(7px);
+}
+.encoreCard {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: clamp(1.35rem, 5vw, 2.2rem) 1.25rem 1.75rem;
+}
+#encoreArt {
+  border-radius: 0.25rem;
+  box-shadow:
+    0 0 0 1px #98dcf257,
+    0 0.75rem 1.75rem #0a102c91;
+  width: min(11rem, 46vw, 28dvh);
+  height: auto;
+}
+#encoreMessage {
+  margin: 1.55rem 0 0.7rem;
+  max-width: 16em;
+  font:
+    italic 1.12rem/1.45 Georgia,
+    serif;
+  text-wrap: balance;
+  color: #d7e2ee;
+}
+#encoreTitle {
+  margin: 0;
+  font:
+    400 clamp(1.75rem, 7.6vw, 2.22rem) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  color: var(--cream);
+}
+.encoreActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  gap: 0.7rem;
+}
+.encoreActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.95rem;
+  font-size: 1rem;
+  border-radius: 2rem;
+  color: #e5e3ef;
+}
+.encoreActions button:hover {
+  background: #ffffff14;
+}
+.encoreActions button:focus-visible {
+  outline: 2px solid #b1e6ff;
+  outline-offset: 3px;
+}
+#encorePlay {
+  background: #d5f4ff;
+  color: #151632;
+  padding-inline: 1.25rem;
+}
+#encorePlay:hover {
+  background: #fffaf0;
+}
+#music #specialNote {
+  font:
+    italic 1.05rem/1.35 Georgia,
+    serif;
+  color: var(--wine);
+  margin: 0.5rem 0;
+}
+#music .encoreTrack:not(.selected) {
+  background: linear-gradient(100deg, #c0daed42, #e0c3d230);
+}
+#music .encoreTrack span:first-child {
+  color: var(--wine);
+}
