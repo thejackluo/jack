@@ -488,6 +488,8 @@ export function listening(tracks, remember, reduce) {
   return {
     pause: () => player.pause(),
     enter(id) {
+      // Keep bookmarks from the first edition behind the same five-listen unlock.
+      if (id === 'chaos-6-3-astra') id = encore.id
       inView = true
       const chosen = tracks.find(t => t.id === id)
       select(

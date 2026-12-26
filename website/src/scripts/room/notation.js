@@ -8,7 +8,8 @@ export function notation(seekTo, reduce) {
   const count = panel.querySelector('#barCount')
   const back = panel.querySelector('#barBack')
   const next = panel.querySelector('#barNext')
-  let systems = [],
+  let scoreUrl = '',
+    systems = [],
     bars = [],
     current = -1,
     row = -1,
@@ -19,13 +20,13 @@ export function notation(seekTo, reduce) {
     bars = data.bars || data.beats.slice(0, -1).filter((_, i) => i % 4 === 0)
     current = row = -1
     if (systems.length) {
-      image.dataset.src = '/assets/audio/scores/' + id + '.svg'
+      scoreUrl = '/assets/audio/scores/' + id + '.svg'
       image.style.height = 100 * systems.length + '%'
     }
   }
   function follow(ms) {
     if (!systems.length || panel.hidden) return
-    if (image.getAttribute('src') !== image.dataset.src) image.src = image.dataset.src
+    if (image.getAttribute('src') !== scoreUrl) image.src = scoreUrl
     at = ms
     const bar = Math.max(
       0,
