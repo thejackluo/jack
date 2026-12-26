@@ -280,3 +280,128 @@
   text-overflow: ellipsis;
   overflow: hidden;
 }
+
+/* The sleeve stays still in audio-only mode. Both views use the same controls. */
+.listeningModes,
+.listeningModes button,
+.recordFiles {
+  display: flex;
+  align-items: center;
+}
+.listeningModes {
+  gap: 1.4rem;
+  margin: 0.8rem 0 0.72rem;
+  border-bottom: 1px solid #77234038;
+}
+.listeningModes button {
+  gap: 0.45rem;
+  min-height: 44px;
+  font-weight: 530;
+  margin-bottom: -1px;
+  color: #665764;
+  border-bottom: 2px solid transparent;
+}
+.listeningModes button[aria-pressed='true'] {
+  color: var(--wine);
+  border-color: currentColor;
+}
+#music.audioOnly .platter,
+#music.audioOnly .wax,
+#music.audioOnly .portrait {
+  border-radius: 0.15rem;
+  animation: none;
+  transform: none;
+}
+#music.audioOnly .wax canvas {
+  display: none;
+}
+#music.audioOnly .portrait {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  box-shadow: none;
+}
+#music.audioOnly .playmark {
+  width: clamp(2.6rem, 14%, 3.75rem);
+  background: #210f27cd;
+}
+#music.audioOnly .platter:hover .playmark {
+  background: var(--wine);
+}
+#music .trackPosition {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+#music .trackPosition input {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+@supports (mask-image: url('')) {
+  #music.audioOnly .hasWave::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    mask: var(--wave) center / 100% 100% no-repeat;
+    background: linear-gradient(to right, var(--wine) var(--progress), #bc97a6 var(--progress));
+    pointer-events: none;
+  }
+  #music.audioOnly .hasWave input {
+    opacity: 0;
+    height: 3.4rem;
+  }
+  #music.audioOnly .hasWave:focus-within {
+    outline: 2px solid var(--wine);
+    outline-offset: 3px;
+  }
+}
+#trackFiles {
+  margin-block: 0.4rem 1rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #77234030;
+}
+.recordFiles {
+  column-gap: 1rem;
+  flex-wrap: wrap;
+  color: var(--wine);
+  font-weight: 550;
+}
+.recordFiles a {
+  padding-block: 0.55rem;
+}
+#trackFiles p {
+  margin-top: 0.16rem;
+  font-size: 0.87rem;
+  color: #615361;
+  line-height: 1.4;
+}
+@media (max-width: 790px) {
+  #music.audioOnly .studio .platter {
+    width: min(72vw, 35svh, 19rem);
+  }
+  #music .studio .platter {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 430px) and (max-height: 805px) {
+  #music .studio {
+    gap: 0.85rem;
+    padding-block: 0.3rem;
+  }
+  #music .studio .platter {
+    width: min(41vw, 18svh);
+  }
+  #music .listeningModes {
+    margin: 0.35rem 0;
+  }
+  #music #openPiano {
+    margin-top: 0.55rem;
+  }
+  #music #trackFiles {
+    margin-top: 0;
+    padding-top: 0.15rem;
+  }
+}

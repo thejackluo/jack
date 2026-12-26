@@ -165,6 +165,14 @@
       "piano": false
     },
     {
+      "id": "etude-op-8-no-4",
+      "title": "Étude, Op. 8 No. 4",
+      "duration": 144,
+      "art": "etude-op-8-no-4",
+      "transcription": true,
+      "featured": true
+    },
+    {
       "id": "015",
       "title": "Memory V3 Part 1",
       "duration": 48.895,
