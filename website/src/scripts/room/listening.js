@@ -23,7 +23,14 @@ export function listening(tracks, remember, reduce) {
   const room = () => document.body.dataset.room
   let track = tracks.find(t => t.id === '013'),
     player = audio
+  const featured = local.find(t => t.featured) || local[0]
+  const modes = document.querySelectorAll('.listeningModes button')
+  let audioOnly = false
+  try {
+    audioOnly = localStorage.getItem('jack-room-view') === 'audio'
+  } catch {}
   let notes = [],
+    pedal = [],
     frame = 0,
     inView = true,
     loading = null,
@@ -39,14 +46,37 @@ export function listening(tracks, remember, reduce) {
     drawPhrases(phrases, notes, track.duration * 1000, track.id)
   }
 
+  function showView() {
+    $('#music').classList.toggle('audioOnly', audioOnly)
+    for (const button of modes)
+      button.setAttribute('aria-pressed', String((button.dataset.view === 'audio') === audioOnly))
+    $('#openPiano').hidden = audioOnly || $('#watchPiano').disabled
+    $('#watchPiano').hidden = audioOnly
+  }
+  for (const button of modes) {
+    button.onclick = () => {
+      audioOnly = button.dataset.view === 'audio'
+      try {
+        localStorage.setItem('jack-room-view', button.dataset.view)
+      } catch {}
+      showView()
+      if (!audioOnly) {
+        inView = true
+        prepare()
+      }
+      draw()
+    }
+  }
+
   function draw() {
     cancelAnimationFrame(frame)
     if (document.hidden || (!inView && !studio.open)) return
     const at = player.currentTime * 1000
     if (studio.open) {
       scoreStrip()
-      drawPiano(grand, notes, at, reduce.matches, track.id, true, duet.sounding)
-    } else if (room() === 'music') drawPiano(roll, notes, at, reduce.matches, track.id)
+      drawPiano(grand, notes, at, reduce.matches, track.id, pedal, true, duet.sounding)
+    } else if (room() === 'music' && !audioOnly)
+      drawPiano(roll, notes, at, reduce.matches, track.id, pedal)
     else if (room() === 'home' && !player.paused && !reduce.matches) drawHalo(halo, notes, at)
     else return
     if (!player.paused && !reduce.matches) frame = requestAnimationFrame(draw)
@@ -67,6 +97,7 @@ export function listening(tracks, remember, reduce) {
   reduce.addEventListener('change', draw)
 
   function describe() {
+    if (track.transcription) return 'Solo piano · Transcription'
     return track.piano
       ? 'Piano render from my FL Studio project'
       : track.estimate
@@ -74,15 +105,17 @@ export function listening(tracks, remember, reduce) {
         : 'Original piano score'
   }
   async function prepare() {
-    if (loading === track || notes.length) return
+    if (loading === track || notes.length || (audioOnly && room() === 'music' && !studio.open))
+      return
     const requested = track
     loading = requested
     try {
       const data = await loadRoll(requested.id)
       if (requested !== track) return
-      notes = data
+      notes = data.notes
+      pedal = data.pedal
       $('#trackByline').textContent = 'Jack Luo · ' + describe()
-      $('#openPiano').hidden = false
+      $('#openPiano').hidden = audioOnly
       $('#watchPiano').disabled = false
     } catch {
       if (requested !== track) return
@@ -99,6 +132,11 @@ export function listening(tracks, remember, reduce) {
     const time = player.currentTime || 0,
       duration = track.duration
     seek.value = scrub.value = time
+    if (track.transcription)
+      seek.parentElement.style.setProperty(
+        '--progress',
+        Math.min(100, (100 * time) / duration) + '%'
+      )
     const spoken = clock(time) + ' of ' + clock(Math.round(duration))
     scrub.setAttribute('aria-valuetext', spoken)
     seek.setAttribute('aria-valuetext', spoken)
@@ -207,6 +245,8 @@ export function listening(tracks, remember, reduce) {
       audio.controls = false
       track = next
       notes = []
+      pedal = []
+      $('#watchPiano').disabled = false
       loading = null
       if (track.cloud) {
         player = stream(track, $('#stream'), sync, tick, finish)
@@ -223,11 +263,24 @@ export function listening(tracks, remember, reduce) {
     $('#concertArtist').textContent =
       'Jack Luo' + (numbered(track) ? ' · ' + track.id : '') + (track.cloud ? ' · SoundCloud' : '')
     $('#liner').hidden = track.id !== '013'
+    $('#trackFiles').hidden = !track.transcription
+    if (track.transcription) {
+      const base = '/assets/audio/' + track.id
+      $('#downloadAudio').href = base + '.mp3'
+      $('#downloadMidi').href = base + '.mid'
+      $('#downloadScore').href = base + '.pdf'
+      seek.parentElement.style.setProperty('--wave', 'url(' + base + '.svg)')
+    } else seek.parentElement.style.removeProperty('--wave')
+    seek.parentElement.classList.toggle('hasWave', !!track.transcription)
+    showView()
     $('#duration').textContent = $('#length').textContent = clock(Math.round(track.duration))
     seek.max = scrub.max = track.duration
     roll.setAttribute('aria-label', 'Piano roll for ' + title)
     grand.setAttribute('aria-label', 'Full piano roll for ' + title)
-    if (changed) changeLabel()
+    if (plate.dataset.record !== track.id) {
+      changeLabel()
+      plate.dataset.record = track.id
+    }
     if (room() === 'music') {
       remember('music/' + track.id, track.title)
       const url = '/music/#music/' + track.id
@@ -259,10 +312,7 @@ export function listening(tracks, remember, reduce) {
       if (t === track) toggle()
       else select(t, true)
       const mix = $('#music .mix')
-      if (
-        roll.getBoundingClientRect().top < 0 ||
-        roll.getBoundingClientRect().bottom > innerHeight
-      ) {
+      if (mix.getBoundingClientRect().top < 0 || mix.getBoundingClientRect().bottom > innerHeight) {
         mix.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' })
         $('#play').focus({ preventScroll: true })
       }
@@ -381,11 +431,12 @@ export function listening(tracks, remember, reduce) {
       inView = true
       const chosen = tracks.find(t => t.id === id)
       select(
-        chosen || (!player.currentTime && player.paused && !player.streamPending ? local[0] : track)
+        chosen || (!player.currentTime && player.paused && !player.streamPending ? featured : track)
       )
     },
     leave() {
       if (studio.open) studio.close()
+      if (room() === 'home' && !player.paused) prepare()
       inView = true
       draw()
     },

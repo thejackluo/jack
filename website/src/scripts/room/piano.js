@@ -3,7 +3,8 @@
 const cache = new Map()
 export async function loadRoll(id) {
   if (cache.has(id)) return cache.get(id)
-  let notes
+  let notes,
+    pedal = []
   if (id === '013') {
     const { left, right } = await import('../../data/013-flow.json')
     const ms = 1000 / 288
@@ -15,11 +16,15 @@ export async function loadRoll(id) {
   } else {
     const r = await fetch('/assets/audio/rolls/' + id + '.json')
     if (!r.ok) throw new Error('Missing piano cues')
-    notes = await r.json()
+    const data = await r.json()
+    // Older rolls contain only notes. Transcriptions may also have CC64 intervals in ms.
+    notes = data.notes || data
+    pedal = data.pedal || []
   }
   notes.sort((a, b) => a[0] - b[0])
-  cache.set(id, notes)
-  return notes
+  const roll = { notes, pedal }
+  cache.set(id, roll)
+  return roll
 }
 
 const ebony = i => [1, 3, 6, 8, 10].includes(i % 12)
@@ -61,7 +66,7 @@ function firstVisible(notes, time) {
   return lo
 }
 
-export function drawPiano(canvas, notes, ms, still, id, full = false, played) {
+export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, played) {
   const c = canvas.getContext('2d')
   const w = canvas.width,
     h = canvas.height
@@ -166,6 +171,16 @@ export function drawPiano(canvas, notes, ms, still, id, full = false, played) {
       }
     }
     c.globalAlpha = 1
+  }
+  if (pedal.length) {
+    const down = pedal.some(([on, off]) => ms >= on && ms < off)
+    const size = Math.min(w * 0.044, h * 0.11, 44)
+    c.save()
+    c.font = 'italic ' + size + 'px Georgia, serif'
+    c.fillStyle = down ? '#ffdbac' : '#fbeadd80'
+    c.fillText('Ped.', size * 0.6, size * 1.36)
+    if (down) c.fillRect(size * 0.6, size * 1.55, size * 1.75, size * 0.08)
+    c.restore()
   }
   // Play-along notes have their own colour even when the recorded part
   // happens to be sounding the same key.

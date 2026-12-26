@@ -1,5 +1,9 @@
 ---
+import { tracks } from '../../data/room.json'
 const { initial } = Astro.props
+const featured = tracks.find(track => track.featured)
+const label = featured?.title ?? '013 · Flow'
+const seconds = Math.round(featured?.duration ?? 132.864)
 ---
 
 <section id="music" class="narrow" hidden={initial !== 'music'}>
@@ -8,14 +12,15 @@ const { initial } = Astro.props
     <a href="#archive">Explore</a>
   </div>
   <div class="studio">
-    <button class="platter" data-spin aria-label="Play 013-flow">
+    <button class="platter" data-spin aria-label={`Play ${label}`}>
       <span class="wax">
         <canvas height="880" width="880" aria-hidden="true"></canvas>
         <img
-          src="/media/original.jpg"
+          src={featured?.art ? `/gallery/shelf/albums/${featured.art}.webp` : '/media/original.jpg'}
+          loading={initial === 'music' ? 'eager' : 'lazy'}
           width="320"
           height="320"
-          alt="Jack in a garden"
+          alt={featured?.art ? label + ' cover' : 'Jack in a garden'}
           class="portrait"
         />
       </span>
@@ -23,15 +28,31 @@ const { initial } = Astro.props
     </button>
     <div class="mix">
       <h2 id="trackTitle" aria-live="polite">
-        013 · Flow
+        {label}
       </h2>
-      <p id="trackByline">Jack Luo · Original recording</p>
-      <div id="liner">
+      <p id="trackByline">Jack Luo · {featured?.transcription ? 'Solo piano · Transcription' : 'Original recording'}</p>
+      <div id="liner" hidden={!!featured}>
         <h3>The last seat in Boston</h3>
         <p>
           I showed up ninety minutes early for a sold-out piano recital. Apparently everyone else
           had the same idea. I got the last standby seat and left wanting to play again.
         </p>
+      </div>
+      <div class="listeningModes" role="group" aria-label="Player view">
+        <button data-view="piano" aria-pressed="true">
+          <svg viewBox="0 0 22 16" width="21" height="16" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="1" y="1" width="20" height="14" rx="1"/>
+            <path d="M6 1v14m5-14v14m5-14v14"/>
+            <path d="M6 1v8m5-8v8m5-8v8" stroke-width="2.7"/>
+          </svg>
+          Piano
+        </button>
+        <button data-view="audio" aria-pressed="false">
+          <svg viewBox="0 0 22 16" width="21" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 7v2m4.5-5v8M11 1v14m4.5-10v6M20 7v2"/>
+          </svg>
+          Audio only
+        </button>
       </div>
       <button id="openPiano" aria-haspopup="dialog" aria-label="Open full-screen piano">
       <canvas
@@ -39,7 +60,7 @@ const { initial } = Astro.props
         width="1100"
         height="398"
         role="img"
-        aria-label="The two piano parts of 013-flow, synchronized to the music"
+        aria-label={`Piano roll for ${label}`}
       ></canvas>
       <span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V3H7 M13 3H17V7 M17 13V17H13 M7 17H3V13"/></svg></span>
       </button>
@@ -48,21 +69,35 @@ const { initial } = Astro.props
           Play
         </button>
         <span id="current">0:00</span>
-        <input
-          id="seek"
-          type="range"
-          min="0"
-          max="132.864"
-          step=".1"
-          value="0"
-          aria-label="Piano position in seconds"
-        />
-        <span id="duration">2:13</span>
+        <div class="trackPosition">
+          <input
+            id="seek"
+            type="range"
+            min="0"
+            max={featured?.duration ?? 132.864}
+            step=".1"
+            value="0"
+            aria-label="Playback position in seconds"
+          />
+        </div>
+        <span id="duration">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
       </div>
       <div class="trackNav">
         <button id="backTrack">Previous</button>
         <button id="watchPiano" aria-haspopup="dialog">Full-screen piano</button>
         <button id="nextTrack">Next</button>
+      </div>
+      <div id="trackFiles" hidden>
+        <div class="recordFiles">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/>
+          </svg>
+          <a id="downloadAudio" download>MP3</a>
+          <a id="downloadMidi" download>MIDI</a>
+          <a id="downloadScore" download>Sheet music (PDF)</a>
+        </div>
+        <p>Rendered with <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> samples by Alexander Holm
+          (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>).</p>
       </div>
       <div id="stream" hidden></div>
       <div class="subnav">
