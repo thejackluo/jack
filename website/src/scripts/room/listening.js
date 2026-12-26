@@ -1,4 +1,5 @@
-import { loadRoll, drawPiano, drawHalo, drawPhrases } from './piano'
+import { notation } from './notation'
+import { loadRoll, drawPiano, drawHalo, drawPhrases, palette } from './piano'
 import { instrument } from './duet'
 import { stream } from './stream'
 
@@ -25,12 +26,18 @@ export function listening(tracks, remember, reduce) {
     player = audio
   const featured = local.find(t => t.featured) || local[0]
   const modes = document.querySelectorAll('.listeningModes button')
-  let audioOnly = false
+  const sheet = notation(seekTo, reduce)
+  const sheetButton = $('[data-view="sheet"]')
+  const sheetView = $('#sheetView')
+  const keys = document.querySelectorAll('.handKey')
+  let audioOnly = false,
+    readingScore = false
   try {
     audioOnly = localStorage.getItem('jack-room-view') === 'audio'
   } catch {}
   let notes = [],
     pedal = [],
+    beats = [],
     frame = 0,
     inView = true,
     loading = null,
@@ -47,17 +54,28 @@ export function listening(tracks, remember, reduce) {
   }
 
   function showView() {
+    const view = audioOnly ? 'audio' : readingScore ? 'sheet' : 'piano'
     $('#music').classList.toggle('audioOnly', audioOnly)
+    $('#music').classList.toggle('readingScore', readingScore)
     for (const button of modes)
-      button.setAttribute('aria-pressed', String((button.dataset.view === 'audio') === audioOnly))
-    $('#openPiano').hidden = audioOnly || $('#watchPiano').disabled
-    $('#watchPiano').hidden = audioOnly
+      button.setAttribute('aria-pressed', String(button.dataset.view === view))
+    sheetButton.hidden = !track.transcription || $('#watchPiano').disabled
+    sheetView.hidden = !readingScore
+    $('#openPiano').hidden = view !== 'piano' || $('#watchPiano').disabled
+    $('#watchPiano').hidden = view !== 'piano'
+    const [left, right] = palette(track.id)
+    for (const key of keys) {
+      key.hidden = !notes[0]?.[4] || (!studio.contains(key) && view !== 'piano')
+      key.style.setProperty('--left-hand', left)
+      key.style.setProperty('--right-hand', right)
+    }
   }
   for (const button of modes) {
     button.onclick = () => {
       audioOnly = button.dataset.view === 'audio'
+      readingScore = button.dataset.view === 'sheet'
       try {
-        localStorage.setItem('jack-room-view', button.dataset.view)
+        localStorage.setItem('jack-room-view', audioOnly ? 'audio' : 'piano')
       } catch {}
       showView()
       if (!audioOnly) {
@@ -74,16 +92,18 @@ export function listening(tracks, remember, reduce) {
     const at = player.currentTime * 1000
     if (studio.open) {
       scoreStrip()
-      drawPiano(grand, notes, at, reduce.matches, track.id, pedal, true, duet.sounding)
-    } else if (room() === 'music' && !audioOnly)
-      drawPiano(roll, notes, at, reduce.matches, track.id, pedal)
-    else if (room() === 'home' && !player.paused && !reduce.matches) drawHalo(halo, notes, at)
+      drawPiano(grand, notes, at, reduce.matches, track.id, pedal, true, duet.sounding, beats)
+    } else if (room() === 'music' && readingScore) sheet.follow(at)
+    else if (room() === 'music' && !audioOnly)
+      drawPiano(roll, notes, at, reduce.matches, track.id, pedal, false, undefined, beats)
+    else if (room() === 'home' && !player.paused && !reduce.matches)
+      drawHalo(halo, notes, at, track.id)
     else return
     if (!player.paused && !reduce.matches) frame = requestAnimationFrame(draw)
   }
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
-      const surface = room() === 'home' ? halo : roll
+      const surface = room() === 'home' ? halo : readingScore ? sheetView : roll
       for (const e of entries)
         if (e.target === surface) {
           inView = e.isIntersecting
@@ -92,6 +112,7 @@ export function listening(tracks, remember, reduce) {
     })
     observer.observe(halo)
     observer.observe(roll)
+    observer.observe(sheetView)
   }
   document.addEventListener('visibilitychange', draw)
   reduce.addEventListener('change', draw)
@@ -115,12 +136,15 @@ export function listening(tracks, remember, reduce) {
       notes = data.notes
       pedal = data.pedal
       $('#trackByline').textContent = 'Jack Luo · ' + describe()
-      $('#openPiano').hidden = audioOnly
+      beats = data.beats
+      sheet.load(track.id, data)
       $('#watchPiano').disabled = false
+      showView()
     } catch {
       if (requested !== track) return
-      $('#openPiano').hidden = true
       $('#watchPiano').disabled = true
+      readingScore = false
+      showView()
       $('#trackByline').textContent = 'Piano unavailable. You can still listen.'
     } finally {
       if (loading === requested) loading = null
@@ -246,6 +270,9 @@ export function listening(tracks, remember, reduce) {
       track = next
       notes = []
       pedal = []
+      beats = []
+      readingScore = false
+      sheet.load(track.id, { beats: [], systems: [] })
       $('#watchPiano').disabled = false
       loading = null
       if (track.cloud) {

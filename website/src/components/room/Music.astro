@@ -47,12 +47,32 @@ const seconds = Math.round(featured?.duration ?? 132.864)
           </svg>
           Piano
         </button>
+        <button data-view="sheet" aria-pressed="false" hidden>
+          <svg viewBox="0 0 22 16" width="21" height="16" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M1 3h20M1 6h20M1 9h20M1 12h20M7 12V1h9v8"/>
+            <g fill="currentColor"><ellipse cx="5" cy="12" rx="2.4" ry="1.6"/><ellipse cx="14" cy="9" rx="2.4" ry="1.6"/></g>
+          </svg>
+          Score
+        </button>
         <button data-view="audio" aria-pressed="false">
           <svg viewBox="0 0 22 16" width="21" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
             <path d="M2 7v2m4.5-5v8M11 1v14m4.5-10v6M20 7v2"/>
           </svg>
           Audio only
         </button>
+      </div>
+      <div id="sheetView" hidden>
+        <div class="sheetWindow">
+          <div class="sheetLine">
+            <img id="engraving" alt="Piano score with right hand above and left hand below" />
+            <i aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="measureNav">
+          <button id="barBack" aria-label="Previous measure">←</button>
+          <span id="barCount"></span>
+          <button id="barNext" aria-label="Next measure">→</button>
+        </div>
       </div>
       <button id="openPiano" aria-haspopup="dialog" aria-label="Open full-screen piano">
       <canvas
@@ -64,6 +84,7 @@ const seconds = Math.round(featured?.duration ?? 132.864)
       ></canvas>
       <span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V3H7 M13 3H17V7 M17 13V17H13 M7 17H3V13"/></svg></span>
       </button>
+      <span class="handKey" hidden><span>Left hand</span><span>Right hand</span></span>
       <div class="transport">
         <button id="play" data-spin>
           Play
@@ -142,6 +163,7 @@ const seconds = Math.round(featured?.duration ?? 132.864)
     </div>
     <div class="performance">
       <canvas id="grand" role="img" aria-label="Synchronized piano roll"></canvas>
+      <span class="handKey" hidden><span>Left hand</span><span>Right hand</span></span>
     </div>
     <div id="duet" hidden>
       <div class="register">

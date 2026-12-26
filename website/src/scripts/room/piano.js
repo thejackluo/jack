@@ -4,15 +4,19 @@ const cache = new Map()
 export async function loadRoll(id) {
   if (cache.has(id)) return cache.get(id)
   let notes,
-    pedal = []
+    pedal = [],
+    beats = [],
+    systems = []
   if (id === '013') {
     const { left, right } = await import('../../data/013-flow.json')
     const ms = 1000 / 288
-    notes = [...left, ...right].flatMap(([t, k, d, v]) => {
-      const hit = [t * ms, k, d * ms, v]
-      // Match the bar-14 echo in the dedicated Flow player.
-      return t < 52 * 96 ? [hit] : [hit, [t * ms + 250, k, d * ms, v]]
-    })
+    notes = [...left.map(n => [...n, 'L']), ...right.map(n => [...n, 'R'])].flatMap(
+      ([t, k, d, v, hand]) => {
+        const hit = [t * ms, k, d * ms, v, hand]
+        // Match the bar-14 echo in the dedicated Flow player.
+        return t < 52 * 96 ? [hit] : [hit, [t * ms + 250, k, d * ms, v, hand]]
+      }
+    )
   } else {
     const r = await fetch('/assets/audio/rolls/' + id + '.json')
     if (!r.ok) throw new Error('Missing piano cues')
@@ -20,9 +24,11 @@ export async function loadRoll(id) {
     // Older rolls contain only notes. Transcriptions may also have CC64 intervals in ms.
     notes = data.notes || data
     pedal = data.pedal || []
+    beats = data.beats || []
+    systems = data.systems || []
   }
   notes.sort((a, b) => a[0] - b[0])
-  const roll = { notes, pedal }
+  const roll = { notes, pedal, beats, systems }
   cache.set(id, roll)
   return roll
 }
@@ -43,7 +49,12 @@ const tones = [
   ['#9ee3ce', '#ffdca2'],
   ['#e1affe', '#ffa89c'],
 ]
-const palette = id => tones[Array.from(id).reduce((v, x) => v + x.charCodeAt(0), 0) % tones.length]
+// Hand annotations survive crossings. Only legacy four-value cues fall back to register.
+const lane = (pitch, hand) => (hand === 'L' ? 0 : hand === 'R' ? 1 : Number(pitch >= 60))
+export const palette = id =>
+  id === 'etude-op-8-no-4'
+    ? ['#a9cbff', '#ffbf96']
+    : tones[Array.from(id).reduce((v, x) => v + x.charCodeAt(0), 0) % tones.length]
 
 // Seek directly to the earliest note that could still be ringing.
 const tails = new WeakMap()
@@ -66,7 +77,7 @@ function firstVisible(notes, time) {
   return lo
 }
 
-export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, played) {
+export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, played, beats = []) {
   const c = canvas.getContext('2d')
   const w = canvas.width,
     h = canvas.height
@@ -88,6 +99,18 @@ export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, pla
       c.fillStyle = '#ffe7cc18'
       c.fillRect((k.center - 0.5) * unit, 0, 1.5, strike)
     }
+  for (let i = 0; i < beats.length && beats[i] <= ms + horizon; i++) {
+    if (beats[i] < ms || i === beats.length - 1) continue
+    const downbeat = i % 4 === 0
+    const y = strike * (1 - (beats[i] - ms) / horizon)
+    c.fillStyle = downbeat ? '#ffecd642' : '#ffecd616'
+    c.fillRect(0, y, w, downbeat ? 2 : 1)
+    if (downbeat && full && y < strike - 5) {
+      c.font = Math.min(30, w * 0.03) + 'px Georgia, serif'
+      c.fillStyle = '#ffecd6a6'
+      c.fillText(String(i / 4 + 1), w * 0.018, y - 6)
+    }
+  }
   if (full && !still) {
     // Reflections slowly cross the sky even during a long pedal release.
     c.fillStyle = '#fff0cb'
@@ -101,7 +124,7 @@ export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, pla
   }
   const start = firstVisible(notes, ms)
   for (let i = start; i < notes.length; i++) {
-    const [on, midi, duration, v] = notes[i]
+    const [on, midi, duration, v, hand] = notes[i]
     if (on > ms + horizon) break
     const age = ms - on,
       remain = duration - age,
@@ -109,7 +132,7 @@ export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, pla
     if (!key || remain < -800) continue
     const x = key.center * unit,
       tw = unit * (key.black ? 0.47 : 0.71)
-    const accent = midi < 60 ? low : high
+    const accent = lane(midi, hand) ? high : low
     const y = strike * (1 + age / horizon)
     const top = Math.min(strike - 2, y - Math.max(unit * 0.45, (strike * duration) / horizon - 1.5))
     if (remain > 0 && y > 0) {
@@ -221,17 +244,23 @@ export function drawPiano(canvas, notes, ms, still, id, pedal, full = false, pla
 
 // A small halo for the front page. Each line corresponds to a piano key.
 // No microphone, analyser or idle animation loop is needed.
-export function drawHalo(canvas, notes, ms) {
+export function drawHalo(canvas, notes, ms, id) {
   const ctx = canvas.getContext('2d')
   const half = canvas.width / 2
   const energy = new Float32Array(88)
+  const hands = []
+  const colors = palette(id)
   for (let i = firstVisible(notes, ms); i < notes.length; i++) {
-    const [t, k, len, v] = notes[i]
+    const [t, k, len, v, hand] = notes[i]
     if (t > ms + 200) break
     if (ms > t + len + 320 || k < 21 || k > 108) continue
     const attack = Math.min(1, (ms - t + 200) / 200)
     const decay = Math.min(1, (t + len + 320 - ms) / 320)
-    energy[k - 21] = Math.max(energy[k - 21], attack * decay * (0.42 + (0.58 * v) / 127))
+    const power = attack * decay * (0.42 + (0.58 * v) / 127)
+    if (power > energy[k - 21]) {
+      energy[k - 21] = power
+      hands[k - 21] = hand
+    }
   }
   ctx.clearRect(0, 0, 2 * half, 2 * half)
   ctx.save()
@@ -243,7 +272,7 @@ export function drawHalo(canvas, notes, ms) {
     const n = energy[i] + 0.38 * ((energy[i - 1] || 0) + (energy[i + 1] || 0))
     const reach = half * 0.833 + Math.min(1, n) * half * 0.147
     ctx.globalAlpha = Math.min(0.94, 0.38 + n * 0.74)
-    ctx.strokeStyle = i < 39 ? '#d2aaff' : '#ffcf97'
+    ctx.strokeStyle = colors[lane(i + 21, hands[i])]
     ctx.beginPath()
     ctx.moveTo(Math.sin(a) * half * 0.815, -Math.cos(a) * half * 0.815)
     ctx.lineTo(Math.sin(a) * reach, -Math.cos(a) * reach)
@@ -252,8 +281,7 @@ export function drawHalo(canvas, notes, ms) {
   ctx.restore()
 }
 
-// A compact overview of the actual performance. Group note energy on either
-// side of middle C and mark rests instead of generating a random waveform.
+// Keep the two hands in the same lanes on the full-length overview.
 export function drawPhrases(canvas, notes, duration, id) {
   const c = canvas.getContext('2d')
   const w = canvas.width,
@@ -264,8 +292,8 @@ export function drawPhrases(canvas, notes, duration, id) {
   const lanes = [new Float32Array(count), new Float32Array(count)]
   const unit = w / count
   const colors = palette(id)
-  for (const [t, pitch, length, velocity] of notes) {
-    const layer = lanes[pitch < 60 ? 0 : 1]
+  for (const [t, pitch, length, velocity, hand] of notes) {
+    const layer = lanes[lane(pitch, hand)]
     const from = Math.max(0, Math.floor((count * t) / duration))
     const end = Math.min(count, Math.ceil((count * (t + length)) / duration))
     for (let j = from; j < end; j++) layer[j] += (velocity || 64) / (1 + 0.6 * (j - from))
