@@ -1,4 +1,5 @@
 ---
+import SiteIcons from '../components/SiteIcons.astro'
 import { getCollection } from 'astro:content'
 import SEO from '../components/SEO.astro'
 import gallery from '../data/gallery.json'
@@ -50,7 +51,7 @@ const json = JSON.stringify(collection).replaceAll('<', '\\u003c')
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#eeeae3" />
   <SEO title="Gallery - Jack Luo" description="Browse Jack Luo’s three-dimensional bookshelf of books, photographs, films, music and writing." />
-  <link rel="icon" type="image/png" href="/assets/icons/favicon/favicon-32x32.png" />
+  <SiteIcons />
   <link rel="preload" href="/gallery/shelf/fonts/newsreader.woff2" as="font" crossorigin />
   <link rel="preload" href="/gallery/shelf/fonts/dm-sans.woff2" as="font" crossorigin />
   <link rel="preload" href="/gallery/shelf/room.webp" as="image" media="(aspect-ratio > 1/1)" />

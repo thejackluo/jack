@@ -1,4 +1,5 @@
 ---
+import SiteIcons from '../components/SiteIcons.astro'
 import photos from '../data/journal-photos.json'
 import SEO from '../components/SEO.astro'
 import CommandPalette from '../components/CommandPalette.astro'
@@ -41,7 +42,7 @@ const prose = active ? (await Astro.slots.render('default'))
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <SEO title={title} description={description} />
-  <link rel="icon" type="image/png" href="/assets/icons/favicon/favicon-32x32.png" />
+  <SiteIcons />
   <link rel="preload" as="font" href="/gallery/shelf/fonts/newsreader.woff2" crossorigin />
   <link rel="preload" as="font" href="/gallery/shelf/fonts/dm-sans.woff2" crossorigin />
   <script is:inline>
