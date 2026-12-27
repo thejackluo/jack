@@ -120,6 +120,7 @@ export function listening(tracks, remember, reduce) {
   reduce.addEventListener('change', draw)
 
   function describe() {
+    if (track.originalAudio) return 'Original recording · Piano score'
     if (track.transcription) return 'Solo piano · Transcription'
     return track.piano
       ? 'Piano render from my FL Studio project'
@@ -297,6 +298,7 @@ export function listening(tracks, remember, reduce) {
     $('#liner').hidden = track.id !== '013'
     $('#specialNote').hidden = track !== encore
     $('#trackFiles').hidden = !track.transcription
+    $('#pianoCredit').hidden = !!track.originalAudio
     if (track.transcription) {
       const base = '/assets/audio/' + track.id
       $('#downloadAudio').href = base + '.mp3'

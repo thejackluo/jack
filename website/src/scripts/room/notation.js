@@ -28,9 +28,12 @@ export function notation(seekTo, reduce) {
     if (!systems.length || panel.hidden) return
     if (image.getAttribute('src') !== scoreUrl) image.src = scoreUrl
     at = ms
+    // Audio seeks can land just short of an attack. Keep the note, measure and
+    // system in sync even when reduced motion disables cursor interpolation.
+    const cueTime = ms + 10
     const bar = Math.max(
       0,
-      bars.findLastIndex(time => time <= ms + 10)
+      bars.findLastIndex(time => time <= cueTime)
     )
     if (bar !== current) {
       current = bar
@@ -40,7 +43,7 @@ export function notation(seekTo, reduce) {
     }
     const index = Math.max(
       0,
-      systems.findLastIndex(s => s[0][0] <= ms + 10)
+      systems.findLastIndex(s => s[0][0] <= cueTime)
     )
     const notes = systems[index]
     if (index !== row) {
@@ -51,7 +54,7 @@ export function notation(seekTo, reduce) {
     }
     const i = Math.max(
       0,
-      notes.findLastIndex(([time]) => time <= ms)
+      notes.findLastIndex(([time]) => time <= cueTime)
     )
     const [start, x] = notes[i]
     const [end, to] = notes[i + 1] || [systems[index + 1]?.[0][0] || start + 1, x]

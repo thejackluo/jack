@@ -185,13 +185,17 @@
       "id": "kokoro-nanode",
       "title": "Kokoro Nanode",
       "duration": 145.504,
-      "art": "kokoro-nanode"
+      "art": "kokoro-nanode",
+      "transcription": true,
+      "originalAudio": true
     },
     {
       "id": "embellishment-of-life",
       "title": "Embellishment of Life",
       "duration": 148.698,
-      "art": "embellishment-of-life"
+      "art": "embellishment-of-life",
+      "transcription": true,
+      "originalAudio": true
     },
     {
       "id": "solace",
