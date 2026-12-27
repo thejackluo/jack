@@ -27,7 +27,7 @@ async function check(file){
     assert.equal(result.headers.get('service-worker-allowed')||'/is4/','/is4/')
   }
   const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
-  assert.equal(digest(await result.arrayBuffer()),digest(read(file.split('?')[0])),file+' differs from this checkout')
+  assert.equal(digest(Buffer.from(await result.arrayBuffer())),digest(read(file.split('?')[0])),file+' differs from this checkout')
 }
 const files=[...new Set(['flight-kit.json','airplane-worker.js','site.webmanifest',
   ...[...html.matchAll(/(?:src|href)="([^"#]+[.](?:js|css)\?v=\d+)"/g)].map(m=>m[1]),
