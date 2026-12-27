@@ -61,3 +61,20 @@ test('A package rebuild keeps the offline installer local to the game',()=>{
   assert.ok(!shell.includes('https://jack-luo.com'))
   assert.ok(kit.assets.some(a=>a.file==='art/apple-touch-icon.png'))
 })
+
+test('Production verifier can compare fetch responses with the committed binary files',async t=>{
+  const seen=new Set()
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url.pathname==='/is4')return {ok:true,url:published.href,text:async()=>html}
+    assert.equal(url.origin,published.origin)
+    assert.ok(url.pathname.startsWith('/is4/'))
+    const file=url.pathname.slice('/is4/'.length)
+    seen.add(file)
+    const type=file==='site.webmanifest'?'application/manifest+json':file.endsWith('.js')?'application/javascript':'application/octet-stream'
+    return new Response(readFileSync(new URL(file,root)),{headers:{'content-type':type}})
+  })
+  await import('../tools/check-live.mjs')
+  for(const file of ['flight-kit.json','art/apple-touch-icon.png','game.js','airplane-worker.js','site.webmanifest']){
+    assert.ok(seen.has(file),file+' was skipped')
+  }
+})
