@@ -8,6 +8,8 @@ This repository contains multiple iterations and approaches to building my perso
 
 #### `website/` - Astro-based Website (v4.x)
 
+**Into Space 4** lives in this repository. [Play the game](https://jack-luo.com/is4) · [Player guide and controls](website/is4/README.md) · [Development and release guide](website/is4/AGENTS.md) · [Game source](website/public/is4/)
+
 The current production website built with Astro. This is the most stable and feature-complete version.
 
 - **Tech Stack**: Astro, Markdown content collections, SSG

@@ -1,0 +1,45 @@
+/* Interstage rack and portable copy */
+.garage nav button.cargo-tab{background:linear-gradient(#639c91,#397067 47%,#254b4a 50%,#406d60);color:#fff6d7;text-shadow:0 1px 1px #072e31}
+.garage nav button.cargo-tab:hover{filter:brightness(1.25)}
+dialog.payload-panel{width:min(780px,95vw)}
+.bay-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.64em}
+.bay-card,.craft-plate,.supply-guide>div{border:2px solid #222c40;border-radius:4px;box-shadow:inset 0 0 0 2px #a9bfca,0 2px #243549;background-color:#31475c;color:#fff6de}
+.bay-card{padding:.65em;display:grid;grid-template-columns:39% 1fr;gap:.72em;align-items:center}
+.bay-card.fitted{box-shadow:inset 0 0 0 3px #ffd361,0 2px #243549;background-color:#214f54}
+.bay-card h3{font:400 1.3em/1.16 Panel,Flight,sans-serif;margin:.2em 0 .24em;color:#ffda79;text-shadow:1px 2px #102435}
+.bay-card small,.supply-guide small{display:block;color:#d3e4e6;font-size:.76em;line-height:1.28}
+.bay-card p{font-size:.79em;line-height:1.38;margin:0;color:#fff6de}
+.bay-card canvas,.craft-plate canvas{background:radial-gradient(ellipse,#58758d66,#19293a77),repeating-linear-gradient(90deg,#d9fcff14 0 1px,transparent 1px 16px),repeating-linear-gradient(0deg,#d9fcff14 0 1px,transparent 1px 16px);display:block;width:100%;height:auto;max-width:260px;margin:auto;border:1px solid #182639;border-radius:4px}
+.bay-card button.button{display:flex;width:100%;padding:.34em .12em .52em;margin-top:.55em;min-height:43px;white-space:normal;font-size:.84em;line-height:1.1;border-width:2px}
+.bay-card button.button:disabled{opacity:.93}
+.craft-plate{margin:.4em auto 1em;max-width:265px}
+.supply-guide{display:grid;grid-template-columns:repeat(4,1fr);gap:.36em;margin-bottom:1em;text-align:center}
+.supply-guide>div{padding:.45em .1em .56em}
+.supply-guide canvas{display:block;width:clamp(45px,11vw,68px);height:auto;margin:auto}
+.supply-guide b{display:block;color:#ffdf86;font-size:.86em}
+.offline-panel h3{margin:1em auto 0}
+.offline-panel .button,.payload-panel .switches .button{white-space:normal;line-height:1.1;min-height:44px}
+#packStatus{min-height:3em}
+#deployButton{min-height:44px}
+#hud.ascent #deployButton{margin-right:5.7vh}
+@media(max-width:750px){
+  .bay-list{grid-template-columns:minmax(0,1fr)}
+  .bay-card{grid-template-columns:minmax(95px,35%) 1fr;font-size:16px}
+  .bay-card canvas{max-width:145px}
+  #hud.ascent #deployButton{margin-right:11vw}
+}
+@media(max-width:520px){
+  .garage nav:has(.cargo-tab):not(.racktabs){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .garage nav button.cargo-tab{font-size:13px}
+  .bay-card{padding:.55em;gap:.62em}
+  .bay-card p{font-size:.82em}
+  .supply-guide b{font-size:13px}
+  .offline-panel .switches{gap:.4em}
+}
+@media(max-height:480px){
+  #hud #instruments{display:flex;flex-direction:row;align-items:start;gap:6px}
+  #hud #instruments button{margin:0;min-height:41px}
+  #hud.ascent #instruments{right:10vh}
+}
+html[data-edition="offline"] #saves::after{content:"";width:.75em;height:.75em;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff7d9 6%,#a6f984 17%,#63c655 45%,#388932 80%);border:2px solid #192936;box-shadow:0 0 0 1px #cbd7d9}
+@media(max-width:620px){html[data-edition="offline"] #saves::after{position:absolute;right:-4px;top:-4px}}

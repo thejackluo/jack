@@ -1,0 +1,153 @@
+/* A bay for the permanent modifications and the removable program cards. */
+.garage.expanded footer{gap:.52em}
+.garage.expanded footer .button{min-width:0;font-size:.95em}
+.bay-link{background:linear-gradient(#61988b,#386960 46%,#244640 49%,#385e56);box-shadow:inset 0 0 0 .11em #cae4d8,inset 0 -.22em #142f31,0 .15em #242a33}
+.bay-link svg.sym,.socket svg.sym,.part-title svg.sym{stroke-width:1.75;stroke:#17202e;filter:drop-shadow(0 1px 0 #111829)}
+dialog.modbench{width:min(95vw,48em)}
+.modbench .bus{display:flex;align-items:center;justify-content:space-between;gap:.45em;background:linear-gradient(#162833,#283a43);color:#bfefd7;font-family:Panel,Arial,sans-serif;font-size:.96em;padding:.57em .82em;border:2px solid #242333;box-shadow:inset 1px 2px 3px #111820,0 1px white}
+.bank,.bank>span{display:inline-flex;align-items:center;gap:.49em;white-space:nowrap}
+.bank>span{gap:3px}
+.bank i{width:.74em;height:.8em;background:#142530;border:1px solid #071a28;box-shadow:0 1px #648980}
+.bank i.live{background:linear-gradient(#f0ffda,#8ceaa6 42%,#52b368)}
+.bench-grid{display:grid;grid-template-columns:55fr 45fr;gap:.68em;margin-top:.7em}
+.circuits{display:grid;grid-template-columns:1fr 1fr;gap:.52em;align-content:start}
+.circuit{display:grid;text-align:left;align-items:center;grid-template-columns:3em 1fr;column-gap:.6em;min-height:5.5em;padding:.54em .56em;border:2px solid #202936;background:linear-gradient(#526d85,#3c536c);box-shadow:inset 0 0 0 2px #8eacbf,0 2px #192334,0 3px #dce5ed;color:#f8f6e8;text-shadow:0 2px #222d3b;touch-action:pan-y}
+.circuit.installed{background:linear-gradient(#467563,#2e544a);box-shadow:inset 0 0 0 2px #90d8af,0 2px #152b33}
+.circuit:hover{filter:brightness(1.09)}
+.circuit[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffc44d,0 2px #303041;background:linear-gradient(#394b5e,#1f3144)}
+.modbench .socket{grid-column:1;grid-row:1/4;display:grid;place-items:center;aspect-ratio:1;background:repeating-linear-gradient(#20323e44 0 1px,transparent 1px 6px),linear-gradient(#5c83a5,#95b8c2);border:2px solid #162030;box-shadow:inset 1px 2px 4px #0e223c80,0 1px #f1f8ff66}
+.modbench .socket svg.sym{width:85%;height:85%}
+.part-name{align-self:end;font:700 .94em/1.1 Panel,Arial,sans-serif;overflow-wrap:anywhere;letter-spacing:-.02em}
+.part-cost{font:800 .91em Flight,Arial,sans-serif;color:#ffe291;grid-column:2}
+.circuit .bank{font-size:.77em;gap:.38em;color:#d4e5e6;align-self:start;grid-column:2}
+.modbench .readout{display:flex;flex-direction:column;background:#2c3c4c;color:#fff4d8;border:2px solid #1c2836;box-shadow:inset 0 0 0 2px #51677a,0 1px #fff;padding:1em}
+.part-title{display:flex;align-items:center;gap:.7em;border-bottom:1px solid #718394;padding-bottom:.62em}
+.part-title h3{font-size:1.36em;color:ivory;letter-spacing:-.025em}
+.part-title small{color:#ffdc81;font-size:.87em}
+.part-title svg.sym{width:3.65em;height:3.65em}
+.modbench .readout p{color:#e0e9f2;line-height:1.35;margin:.69em 0}
+.modbench .readout .blocker{color:#ffdc91;margin:.66em 0 0}
+.diffs{display:grid;gap:.25em;font-family:Flight,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.diffs div{display:grid;grid-template-columns:1fr auto auto;gap:.69em;padding:.32em .45em;font-size:.92em;background:#152733;box-shadow:inset 0 1px 1px #0a1623,0 1px #456174}
+.diffs s{text-decoration:none;color:#b8cbdc}
+.diffs .gain{color:#b4fa9b}
+.diffs .cost{color:#ffab97}
+.modbench p.bench-hint{margin:.75em 0 0;line-height:1.3;font-size:.96em}
+.modbench nav button{min-height:2.55em}
+.payslip{display:grid;grid-template-columns:1fr 1fr;column-gap:1.2em;row-gap:.14em;padding:.5em .7em;background:#eef0e1;border:2px solid #596777;box-shadow:inset 1px 1px 2px #60677866,0 1px #fff;margin:.5em 0;font-size:.9em;color:#293545;font-variant-numeric:tabular-nums}
+.payslip span{display:flex;align-items:baseline;gap:.42em}
+.payslip span:before{content:"";flex:1;order:1;border-bottom:1px dotted #929993}
+.payslip b{order:2;color:#1c6245}
+@media(max-width:740px){
+ .garage.expanded footer{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+ .garage.expanded footer .button,.modbench footer .button{font-size:14px;min-height:42px;padding-inline:.35em}
+ .garage.expanded footer .bay-link{grid-row:1}
+ .garage.modbench nav button{font-size:14px}
+ .bench-grid{grid-template-columns:1fr;gap:.7em}
+ .modbench .circuits{gap:.45em}
+ .circuit{font-size:14px;min-height:4.7em;grid-template-columns:2.38em 1fr;gap:.09em .43em}
+ .part-name{font-size:14px}
+ .circuit .bank{font-size:.74em}
+ .modbench .bus{font-size:14px;padding:.59em .55em}
+ .bus .bank i{width:.58em}
+ .modbench .readout{padding:.69em}
+ .modbench .readout p{font-size:14px;margin:.42em 0}
+ .part-title{padding-bottom:.36em}
+ .part-title svg.sym{width:2.6em;height:2.6em}
+ .part-title h3{font-size:1.14em}
+ .payslip{font-size:13px;column-gap:.7em;padding:.4em .5em}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .bench-grid{grid-template-columns:1.2fr 1fr}
+ .garage.expanded footer{display:flex}
+ .circuit{min-height:4.3em;grid-template-columns:2.3em 1fr}
+ .circuit .bank{display:none}
+}
+@media(max-width:355px){.modbench .bus .bank>span{display:none}.payslip{font-size:12px}}
+.diffs small{font-size:14px;color:#c5d6e2}
+.modbench .fit-note,.flight-perks,.flight-perks span,.precision-pay{display:flex;align-items:center;gap:.45em}
+.modbench .fit-note,.flight-perks,.precision-pay{margin-top:.6em;border:2px solid #293237;padding:.55em .65em;line-height:1.26;font-size:.95em;background:#1f4942;color:#deffdd;box-shadow:inset 0 1px #729595}
+.modbench .fit-note{font-size:14px}
+.modbench .switch-chip{margin-top:.55em;min-height:44px;font-size:14px;white-space:normal}
+.flight-perks{flex-wrap:wrap;column-gap:1em;font-size:14px}
+.flight-perks b{width:100%;font-family:Panel,Arial,sans-serif;color:#ffdf8d}
+.modbench .circuits{min-width:0}
+.modbench .readout{min-width:0}
+.modbench .diffs div{grid-template-columns:1fr auto auto;gap:.48em}
+.modbench .diffs b,.modbench .diffs s{white-space:nowrap;align-self:center}
+@media (max-width:760px){.modbench .diffs div{font-size:14px}}
+.prize-tag,.magnet-log,.course-log,.course-intro{display:flex;align-items:center;gap:.55em;font-size:.95em;line-height:1.28}
+.dossier .prize-tag{font-size:14px;color:#ffe08c;margin:.15em 0 .45em}
+.course-intro{margin:.75em 0 .45em;color:#202d41}
+.gate-sample{position:relative;display:grid;place-items:center;flex:none;width:4.7em;height:10px;border:2px solid #142e47;background:#69f1f8}
+.gate-sample i{width:45%;height:100%;background:#ffbf31;box-shadow:0 0 0 2px #623c20}
+.gate-sample:before,.gate-sample:after{content:'';position:absolute;top:-11px;width:10px;height:24px;
+border:2px solid #1f3240;border-radius:4px;background:linear-gradient(#fff0a1 0 13%,#313a45 13% 25%,#60dded 25% 75%,#313a45 75% 90%,#fff0a1 90%)}
+.gate-sample:before{left:-2px}.gate-sample:after{right:-2px}
+.course-log,.magnet-log{justify-content:space-between;margin:.42em 0;padding:.48em .62em;background:#1a3444;border:2px solid #162334;box-shadow:inset 0 1px #576f82;color:#ddf7ff}
+.course-log b{color:#ffdc79}
+.magnet-log{justify-content:flex-start}
+.precision-pay .sym{width:2.1em;height:2.1em}
+.precision-pay b{color:#ffdf89}
+@media (max-width:740px){.course-intro,.precision-pay,.course-log,.magnet-log{font-size:14px}}
+.retry-prize{display:flex;align-items:center;gap:.45em;justify-content:space-between;font-size:14px;margin:.55em 0;line-height:1.24}
+.retry-prize .button{min-height:44px;font-size:14px;padding-inline:.55em}
+.plate4:before{display:none}
+.patrol-art{width:100%;height:100%;display:block;background:linear-gradient(#2c5278,#90bdcf 60%,#ffe8bf)}
+.sky48{background:linear-gradient(#503d77,#be6871 62%,#ffb660)}
+.sky49{background:radial-gradient(#ffeacf 1px,transparent 1.4px) 25% 60%/49px 43px,radial-gradient(#bcd3ec 1px,transparent 1.2px) 75% 40%/31px 71px,linear-gradient(#111c35,#303970 64%,#6b93c1)}
+
+/* Keep the controls reachable during a long briefing or debrief. */
+.flight-brief .goal{gap:.65em}
+.flight-brief .goal span{flex:none;white-space:nowrap}
+.flight-options footer,.flight-brief footer,.recap footer{
+  position:sticky;bottom:0;z-index:1;
+  background:var(--panel);box-shadow:0 -1px #e6eced;
+  padding:.62em .62em .76em;margin:.68em -.62em -.65em
+}
+.flight-options footer .button,.flight-brief footer .button,.recap footer .button{min-height:44px}
+.flight-options section,.flight-brief section,.recap section{padding-bottom:.75em}
+@media (max-width:740px),(max-height:840px){
+  .flight-brief .test-card{display:flex;gap:.88em;align-items:center}
+  .flight-brief .brief-art{width:42%;height:auto;aspect-ratio:4/3;flex:none;margin-bottom:0}
+  .flight-brief .story h3{font-size:clamp(18px,5.6vw,24px)}
+  .flight-brief .story small{font-size:12px}
+  .flight-brief p{line-height:1.35;margin:.64em 0}
+  .flight-brief .goal{padding:.49em .6em;font-size:14px}
+  .flight-brief footer .button{font-size:16px;flex:1;min-width:0;padding-inline:.35em}
+}
+@media (max-height:520px) and (orientation:landscape){
+  dialog.flight-brief,dialog.recap{width:min(95vw,46em);max-height:96dvh}
+  .flight-brief .test-card{float:left;display:block;width:28%;margin-right:1em}
+  .flight-brief .brief-art{width:100%;margin-bottom:.5em;max-height:21dvh}
+  .flight-brief section>p{margin-top:0}
+  .flight-brief .course-log,.flight-brief .precision-pay,.flight-brief footer{clear:both}
+  .flight-brief footer,.recap footer{padding-top:.35em;padding-bottom:.5em}
+  .recap footer{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:365px){
+  .flight-brief .goal{flex-wrap:wrap;gap:.25em}
+  .flight-brief .test-card{gap:.5em}
+  .flight-brief .course-log{flex-wrap:wrap;gap:.2em}
+  .flight-brief footer .button{font-size:14px}
+}
+
+.tank-log{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em 1em;
+  margin-bottom:.72em;padding:.6em .8em;border:2px solid #172536;
+  background:#243949;color:#ecf7fb;font-size:15px;box-shadow:inset 0 2px #122435,0 1px #eff3ea
+}
+.tank-log>div,.tank-log>span{display:flex;justify-content:space-between;gap:.22em;flex-wrap:wrap}
+.tank-log b{color:#ffdc79}
+.tank-log i{
+  width:100%;height:9px;border:1px solid #101e2d;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#223142 calc(10% - 2px) 10%),
+    linear-gradient(90deg,#f9bc51 var(--level),#415363 var(--level))
+}
+.tank-log>div+div i{filter:hue-rotate(70deg)}
+@media(max-width:440px){
+  .tank-log{font-size:14px;gap:.46em .72em}
+  .tank-log>div span{width:100%}
+  .flight-options .switches{gap:.4em;margin-top:.7em}
+  .flight-options .switches button{min-height:44px;font-size:14px}
+}
