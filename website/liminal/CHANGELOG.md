@@ -1,0 +1,16 @@
+# Liminal release history
+
+[Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
+
+## 2026-12-27 · Volume I, Last Orders · 3.1
+
+First integrated release on jack-luo.com. The original manga moved from `/liminal/` to `/liminal/manga/`. Both editions link to one another. The room's manga reader still loads the original pages. The archive and command palette expose the new book separately.
+
+- Included the prologue and 14 chapters, 41,117 narrative words. The game covers 2,935 beats with 25 clues, nine optional traces, the hotel ticket, a bonus chapter and three outcomes. The spoiler-conscious encyclopedia contains 87 linked entries.
+- Integrated the illustrated reader, visual novel, save positions, cast, independent piano and environmental sound controls, personal HTML builder and EPUB source. Public release assets include 162 WebPs and 12 MP3s.
+- Added 38 portrait paintings and six close-ups. The breakfast egg, cooker, pan, book, noodles and hotel tray follow specific paragraphs. Portrait investigations have independent marker coordinates. Rotating preserves the current memory and slider position.
+- Added password-protected author access, private drafts, preview, publication, revision checks, history, export, credential change and sign-out. Only production uses the live store. Previous personal copies stay local. Import an export to transfer edits.
+- Preserved the `last-orders.3.` progress schema. Moving from a personal file or another domain starts separate browser progress. Reader publication does not rebuild the scripted game.
+- Added automated browser checks, a fixture for the private desk, a read-only live check and rebuild instructions. Release checks include an Astro build, multi-viewport story paths, the author API and UI, Chromium and WebKit layouts, and a clean EPUBCheck report.
+
+Future entries should identify the date, commit or pull request, routes affected, saved progress or author data implications, checks run and remaining work.

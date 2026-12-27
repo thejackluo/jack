@@ -1,0 +1,227 @@
+import endpoint, { handlerFor } from '../netlify/functions/liminal.mjs'
+import assert from 'node:assert/strict'
+import { randomUUID, randomBytes, scryptSync } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+
+// In-memory substitute for the strongly consistent store, including its
+// optimistic write conditions. The HTTP handler is the real function.
+const cache = new Map()
+const store = {
+  async get(k) {
+    return cache.get(k)?.data ?? null
+  },
+  async getWithMetadata(k) {
+    return cache.get(k) ?? null
+  },
+  async delete(k) {
+    cache.delete(k)
+  },
+  async setJSON(k, data, options = {}) {
+    if (
+      (options.onlyIfNew && cache.has(k)) ||
+      (options.onlyIfMatch && cache.get(k)?.etag !== options.onlyIfMatch)
+    )
+      return { modified: false }
+    const etag = randomUUID()
+    cache.set(k, { etag, data: structuredClone(data) })
+    return { modified: true, etag }
+  },
+}
+const secret = randomUUID(),
+  handler = handlerFor(store, secret)
+const url = 'https://edition.example/.netlify/functions/liminal'
+const send = (payload, cookie = '', origin = new URL(url).origin, fn = handler) =>
+  fn(
+    new Request(
+      url,
+      payload
+        ? {
+            method: 'POST',
+            headers: { origin, 'content-type': 'application/json', cookie },
+            body: JSON.stringify(payload),
+          }
+        : {}
+    )
+  )
+const published = async () => (await send()).json()
+const md = await readFile(new URL('../public/liminal/last-orders.md', import.meta.url), 'utf8')
+const book = md
+  .trim()
+  .split(/^# /m)
+  .slice(2)
+  .map(chunk => {
+    const [head, ...lines] = chunk.split('\n'),
+      [id, title, image] = head.split(' | ')
+    return { id, title, image, body: lines.join('\n').trim() }
+  })
+const login = { action: 'login', secret }
+assert.equal((await send(login, '', undefined, handlerFor(store, ''))).status, 503)
+assert.equal((await send(login, '', 'https://foreign.example')).status, 403)
+assert.equal((await send({ action: 'login', secret: 'incorrect' })).status, 401)
+assert.equal((await send({ action: 'open' })).status, 401)
+assert.equal((await send({ action: 'publish', revision: 0, book })).status, 401)
+const first = await send(login)
+assert.equal(first.status, 200)
+const set = first.headers.get('set-cookie')
+assert.match(set, /Secure; HttpOnly; SameSite=Strict/)
+const cookie = set.split(';')[0]
+const auth = (action, revision, b = book) => send({ action, revision, book: b }, cookie)
+assert.equal((await auth('save', 0, [{ ...book[0], image: 'out' }])).status, 400)
+const concurrent = await Promise.all([auth('save', 0), auth('save', 0)])
+assert.deepEqual(concurrent.map(r => r.status).sort(), [200, 409])
+assert.equal((await auth('save', 0)).status, 409)
+assert.deepEqual(await published(), { ok: true, published: null })
+assert.deepEqual((await (await auth('open')).json()).draft, book)
+assert.equal((await auth('publish', 1)).status, 200)
+book[0].body = 'Another private edit'
+assert.equal((await auth('save', 2)).status, 200)
+assert.notEqual((await published()).published[0].body, book[0].body)
+assert.equal((await (await auth('open')).json()).versions.length, 2)
+assert.equal((await auth('logout')).status, 200)
+assert.equal((await auth('save', 3)).status, 401)
+for (let i = 0; i < 8; i++)
+  assert.equal((await send({ action: 'login', secret: 'incorrect' })).status, 401)
+assert.equal((await send(login)).status, 429)
+console.log(
+  'Author API passed. Private saves, separate publication, concurrency, sign out, access checks and cooldown.'
+)
+
+// Provision a separate test-only verifier. Real credentials never enter CI.
+cache.clear()
+const salt = randomBytes(16).toString('hex')
+const initial =
+  salt +
+  '.' +
+  scryptSync(secret, salt, 32, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }).toString('hex')
+const controlled = handlerFor(store, undefined, initial)
+const call = (payload, session = '') => send(payload, session, undefined, controlled)
+const credentials = res => res.headers.get('set-cookie')?.split(';')[0]
+assert.equal((await call({ action: 'password', secret, next: randomUUID() })).status, 401)
+const one = credentials(await call(login)),
+  two = credentials(await call(login))
+assert.ok(one && two && one !== two)
+const rotate = { action: 'password', secret, next: randomUUID() }
+assert.equal((await call({ ...rotate, secret: 'incorrect' }, one)).status, 401)
+assert.equal((await call({ ...rotate, next: 'short' }, one)).status, 400)
+const rotated = await call(rotate, one)
+assert.equal(rotated.status, 200)
+assert.equal((await call({ action: 'open' }, credentials(rotated))).status, 200)
+assert.equal((await call({ action: 'open' }, two)).status, 401)
+assert.equal((await call({ action: 'publish', book, revision: 0 }, one)).status, 401)
+assert.equal((await call(login)).status, 401)
+assert.equal((await call({ action: 'login', secret: rotate.next })).status, 200)
+assert.equal((await published()).published, null)
+for (const [base, ctx] of [
+  ['https://example.com', 'production'],
+  ['https://jack-luo.com', 'deploy-preview'],
+]) {
+  const r = await endpoint(
+    new Request(base + '/.netlify/functions/liminal', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: base },
+      body: JSON.stringify(login),
+    }),
+    { deploy: { context: ctx } }
+  )
+  assert.equal(r.status, 403)
+}
+console.log('Credential rotation, stale sessions, guest access and preview isolation passed.')
+
+// Optional browser test of the public website build. No network or Live data.
+// A fixture origin lets Chromium enforce the same cookie and Origin rules.
+if (process.argv.includes('--browser')) {
+  const { chromium } = await import('playwright')
+  cache.clear()
+  const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || undefined })
+  const base = 'https://edition.example/liminal/'
+  const sessions = await Promise.all([browser.newContext(), browser.newContext()])
+  const errors = []
+  for (const session of sessions)
+    await session.route('**/*', async route => {
+      const req = route.request()
+      if (req.url() === url) {
+        const response = await controlled(
+          new Request(url, {
+            method: req.method(),
+            headers: await req.allHeaders(),
+            body: req.postData() || undefined,
+          })
+        )
+        return route.fulfill({
+          status: response.status,
+          headers: Object.fromEntries(response.headers),
+          body: await response.text(),
+        })
+      }
+      const filename = req.url().slice(base.length) || 'index.html'
+      if (req.url().startsWith(base) && /^(?:(?:art|score)\/)?[a-z0-9.-]+$/.test(filename))
+        return route.fulfill({
+          path: new URL('../dist/liminal/' + filename, import.meta.url).pathname,
+        })
+      await route.abort()
+    })
+  const newTab = async session => {
+    const p = await session.newPage()
+    p.setDefaultTimeout(6000)
+    p.on('pageerror', err => errors.push(err.message))
+    await p.goto(base)
+    return p
+  }
+  const action = (p, a) => p.locator(`button[data-action="${a}"]:visible`).first().click()
+  const checkReader = async expected => {
+    const p = await newTab(sessions[1])
+    await p.click('#read')
+    await p.waitForSelector('#prose p')
+    assert.equal(
+      (await p.locator('#prose p').first().textContent()).startsWith('Proof text'),
+      expected
+    )
+    await action(p, 'edit')
+    await p.waitForSelector('#secret')
+    assert.equal(await p.locator('#copy').inputValue(), '')
+    await p.close()
+  }
+  try {
+    const p = await newTab(sessions[0])
+    await action(p, 'edit')
+    await p.fill('#secret', secret)
+    await p.click('#login button[type=submit]')
+    await p.waitForSelector('#writer:visible')
+    assert.equal((await sessions[0].cookies())[0].httpOnly, true)
+    const tab = await newTab(sessions[0])
+    await action(tab, 'edit')
+    await tab.waitForSelector('#writer:visible')
+    await p.fill('#copy', 'Proof text')
+    await action(p, 'save')
+    await p.waitForFunction(() => document.querySelector('#saveState').textContent === 'Up to date')
+    await checkReader(false)
+    await tab.fill('#copy', 'Stale text')
+    await action(tab, 'save')
+    await tab.waitForSelector('#modal[open]')
+    assert.match(await tab.innerText('#modal'), /another tab/)
+    await action(p, 'publish')
+    await p.click('#confirmPub')
+    await p.waitForFunction(() => document.querySelector('#saveState').textContent === 'Up to date')
+    await checkReader(true)
+    await p.setViewportSize({ width: 390, height: 844 })
+    await action(p, 'password')
+    await p.fill('#oldPassword', secret)
+    await p.fill('#newPassword', rotate.next)
+    await p.fill('#repeatPassword', rotate.next)
+    await p.click('#changePass button[type=submit]')
+    await p.waitForSelector('#modal[open]', { state: 'hidden' })
+    await action(p, 'logout')
+    await p.waitForSelector('#title:visible')
+    await action(p, 'edit')
+    await p.waitForSelector('#secret')
+    await p.fill('#secret', rotate.next)
+    await p.click('#login button[type=submit]')
+    await p.waitForSelector('#writer:visible')
+    await action(p, 'logout')
+    await p.waitForSelector('#title:visible')
+    assert.deepEqual(errors, [])
+    console.log('Website UI passed. Two author tabs, anonymous access, publishing and logout.')
+  } finally {
+    await browser.close()
+  }
+}

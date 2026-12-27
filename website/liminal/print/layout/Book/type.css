@@ -1,0 +1,29 @@
+
+.insert { display:block; margin:1.45em auto; width:100%; height:auto; break-inside:avoid;page-break-inside:avoid }
+@page {margin:5%}
+body {font-family:serif;line-height:1.55;margin:0 auto;padding:0 3%;max-width:37em}
+h1,h2 {font-weight:normal;text-align:center;line-height:1.1;page-break-after:avoid;break-after:avoid}
+h1 {font-size:2em;margin:.4em auto .75em;letter-spacing:-.03em}
+h2 {font-size:1.3em;margin:0 0 .4em;text-align:left}
+p {margin:0;text-indent:1.18em;orphans:2;widows:2}
+.opener {margin:1.6em 0;page-break-inside:avoid}
+.label, .author {font: .75em/1.5 sans-serif;letter-spacing:.18em;text-indent:0;text-align:center;color:#98532e;text-transform:uppercase}
+p.first,.end p,p.ornament,.cast p {text-indent:0}
+p.ornament {margin:1.25em 0;text-align:center;font-size:.95em;color:#a86a41;letter-spacing:.7em}
+.plate {display:block;width:100%;height:auto;margin:1.4em auto 0}
+.cover {margin:0;padding:0;max-width:none;text-align:center}
+.cover img {display:block;max-height:99vh;max-width:100%;width:auto;height:auto;margin:0 auto}
+.title {margin-top:19%;text-align:center}
+.title h1{font-size:3.3em;letter-spacing:-.04em;margin-bottom:.1em}
+.title p{text-align:center;text-indent:0}
+.author{margin-top:3em;font-size:1em}
+.end p {margin:0 0 1em}
+.cast {page-break-inside:avoid;break-inside:avoid;margin:1.5em 0;clear:both;overflow:auto}
+.cast p{font-size:.92em;line-height:1.4}
+.cast img {float:left;width:28%;margin:.1em 1.1em .4em 0;background-color:#202935}
+nav ol {list-style-type:none;padding-left:4%}
+nav li{line-height:1.35;margin:0 0 1em}
+a{color:inherit;text-decoration:none}
+@media (prefers-color-scheme:dark) {.label,.author,p.ornament {color:#ebc99a}}
+
+.mention { border-bottom:1px dotted #90a1a3 } .cast {break-inside:avoid;clear:both;padding-top: 1em} .cast h2 {font-size:1.2em} .cast img{background-color:#d7e9ef} .cast .label {font-size:.75em}

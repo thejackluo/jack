@@ -124,6 +124,16 @@ const title = book === 'liminal' ? 'Liminal' : 'Vivarium'
         border-color: rgba(255, 255, 255, 0.6);
       }
 
+      .novel-link {
+        color: #ffe3b0;
+        text-decoration: none;
+        font-size: 13px;
+        padding: 12px 6px;
+        white-space: nowrap;
+      }
+      @media (max-width: 480px) {
+        #hud:has(.novel-link) #hud-title { display: none; }
+      }
       #hud-title {
         font-size: 0.85rem;
         letter-spacing: 0.18em;
@@ -489,6 +499,7 @@ const title = book === 'liminal' ? 'Liminal' : 'Vivarium'
         ← Journey
       </a>
       <span id="hud-title">{title}</span>
+      {book === 'liminal' && <a class="novel-link" target="_top" href="/liminal/">Read / play</a>}
       <button id="thumb-toggle" aria-label="Toggle thumbnails">
         Pages
       </button>
