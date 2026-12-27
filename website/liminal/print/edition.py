@@ -35,31 +35,78 @@ def opener(title):
 
 toc = []
 nwords = []
+# Describe the actual portrait plates, without revealing the meaning of a clue.
 alt = {
-    "tide": "A dim room slowly fills with water.",
-    "kitchen": "A little burgundy cat purse in the cool light of the kitchen.",
-    "wall-then": "A laughing girl looks over her shoulder as she runs down a sunlit street.",
-    "beach-then": "The coast in golden afternoon light.",
-    "room": "The bedroom looks out onto a deserted street.",
-    "lane": "A dark car in the rain on West Nine.",
-    "basement": "The old prep room below Gyudon no Sato.",
-    "park-then": "The playground in summer.",
-    "shop-then": "The restaurant as it was during the trials.",
-    "shop": "The restaurant after dark.",
-    "lamp": "A lighthouse on the edge of a black sea.",
-    "end": "A boy and his companion looking out across the water.",
-    "road-then": "The school road splits down the middle.",
-    "wall": "Candlelight among the photographs.",
-    "cafe": "A purple laptop between two crêpes.",
-    "lane-then": "The morning shift in West Nine.",
-    "kitchen-then": "Summer light falls over breakfast for two.",
-    "beach": "The sea beneath a broken sky.",
-    "road": "A wet pavement winding past the houses.",
-    "basement-then": "The old student laboratory in use.",
-    "room-then": "Sunlight returns to the room.",
+    "tide": "A yellow receiver dangles above the water in a flooded bedroom.",
+    "kitchen": "A burgundy cat purse sits beside an egg, two pieces of toast and a mug.",
+    "wall-then": "A girl in an orange dress looks back as she runs past a white fence.",
+    "beach-then": "A striped parasol beside the lifeguard tower on a sunny afternoon.",
+    "room": "The hands of a wall clock point down over the desk and the unmade bed.",
+    "lane": "A dark van waits in a rain-slick alley under a pink awning.",
+    "basement": "A monitor glows beside a large red switch in the dark.",
+    "park-then": "Two swings and a red bicycle in summer sunshine.",
+    "park": "One swing hangs beside two empty chains in the rain.",
+    "shop-then": "A camera and a steaming bowl share the counter by the window.",
+    "shop": "An upturned glass, pickled ginger and a strip of paper on the counter.",
+    "lamp": "A white lighthouse above the dark water and a small boat.",
+    "end": "Two diners, an empty stool between them, face the moonlit sea.",
+    "road-then": "A tennis ball rests in the roof gutter above the broken pavement.",
+    "wall": "Candlelight falls on photographs and a handwritten list.",
+    "cafe": "An open laptop and two crêpes on a table outside the café.",
+    "lane-then": "A bicycle wheel leans against a door with a white handprint.",
+    "kitchen-then": "Two glasses with striped straws beside a child's drawing of a cat.",
+    "beach": "A fallen parasol and the stumps of four wooden posts on the beach.",
+    "road": "Footprints on a wet pavement beside a white picket fence.",
+    "basement-then": "A sheet of paper above the red switch and the old computer.",
+    "room-then": "Summer light spills across a desk and an unmade bed.",
+    "bank": "Riverside houses seen from a flight of steps.",
+    "barber": "A red barber chair faces a mirror full of sand dunes.",
+    "station": "A luggage trolley at green ticket gates under a blank clock.",
+    "hotel": "Two beds, a yellow telephone and an open window overlooking the sea.",
+    "canal": "A tiny delivery cart waits under the railway by the canal.",
+    "central": "The twin towers across the water at sunset.",
+    "flat": "A curtain billows over a bed beside the elevated tracks.",
+    "suite": "Two silver covers on a table above the lights of Tokyo.",
+    "porch": "A paper grocery bag under a porch light.",
+    "office": "A pool of sunlight in the empty ticket office.",
+    "studio": "A bicycle, a desk and a lamp by the open door.",
+    "cottage": "A red bicycle and a pink slide by the yellow house.",
+    "school": "Milk cartons on a windowsill facing the schoolyard.",
+    "white": "A white door stands in shallow water beneath summer clouds.",
+    "halt": "A bench and a closed ticket window at dusk.",
+    "detail-breakfast": "A fried egg with two slices of toast and a steaming mug by the sink.",
+    "detail-cooker": "A rice cooker, tinned peaches and a pencil drawing of a spring and lever.",
+    "detail-pan": "Two eggs in a frying pan. One yolk has broken.",
+    "detail-king": "An open book shows an egg in an eggcup opposite a crown.",
+    "detail-noodles": "An egg yolk in a bowl of thin noodles, chopsticks laid across a rest.",
+    "detail-tray": "Two soft-boiled eggs and half a grapefruit on a tray between the beds.",
 }
+# Resolve the same ~ directives as the game and web reader. Long paragraphs may
+# share a still. Show that still once at the start of the continuous passage.
+script = here.parents[1] / "scripts/volume.lim"
+details = {}
+pending = None
+for row in (line.strip() for line in script.read_text().splitlines()):
+    if not row:
+        continue
+    if row.startswith("~"):
+        assert pending is None
+        pending = "detail-" + row[1:]
+        assert pending in alt, f"Describe the new illustration {pending}"
+    elif pending:
+        assert row[0] not in "#@^", f"Missing text for {pending}"
+        copy = re.sub(r"^[ryhskfabew][012]\|", "", row)
+        assert copy not in details, "Duplicated paragraph key"
+        details[copy] = pending
+        pending = None
+assert pending is None
+
 extras = {
-    1: [("He reached up and his fingers", "wall")],
+    1: [
+        ("Outside, the sky was the colour", "road"),
+        ("At Kare Park the tracks gave out.", "park"),
+        ("He reached up and his fingers", "wall"),
+    ],
     2: [("The girl let go and ran.", "road-then")],
     3: [("A girl was waving", "cafe"), ("Above the horizon", "beach")],
     5: [("In the mornings West Nine", "lane-then")],
@@ -106,37 +153,18 @@ def novel_fmt(s, num):
     return term.sub(note, fmt(s))
 
 
-base_opf = (bk / "volume.opf").read_text()
-for filename in re.findall('href="(art/[^"]+)"', base_opf):
-    f = bk / filename
-    if f.stem == "jacket":
-        shutil.copyfile(here / "jacket.jpg", f)
-        continue
-    if f.suffix == ".png" or f.stem in ["cassette", "cook", "grip", "cover"]:
-        subprocess.run(
-            ["convert", str(D / "art" / (f.stem + ".webp")), "-quality", "90", str(f)],
-            check=True,
-        )
-alt.update(
-    {
-        "bank": "Tall houses and a bridge along the river.",
-        "barber": "A red chair and a mirror overlooking the desert.",
-        "station": "Green gates and a trolley beneath a blank station clock.",
-        "hotel": "Two beds and a single telephone.",
-        "canal": "A service machine on the towpath.",
-        "central": "The twin towers in the morning light.",
-        "flat": "Curtains billowing over the tracks.",
-        "suite": "City lights through hotel glass.",
-        "porch": "A paper bag in the porch light.",
-        "office": "The old ticket office in the morning.",
-        "studio": "A marked-up card on the counter.",
-        "cottage": "The yellow house above the slide.",
-        "school": "Milk cartons outside the classrooms.",
-        "white": "A white door stands in shallow water.",
-        "halt": "The boarded-up railway station.",
-        "end": "Two patrons, with an empty stool between them, face the sea.",
-    }
-)
+# Encode already assembled game art for standard EPUB reading systems.
+# The small transparent portraits in footnotes need no full-size sprite copies.
+def encode(source, target):
+    args = ["convert", str(source)]
+    if target.suffix == ".png":
+        args.extend(["-resize", "256x288>"])
+    else:
+        quality = "89" if target.stem == "jacket" else "79"
+        args.extend(["-quality", quality, "-sampling-factor", "4:2:0"])
+    subprocess.run([*args, "-strip", str(target)], check=True)
+
+
 extras[2].insert(0, ("There were little islands of shade", "school"))
 extras[4] = [
     ("The fourth trip took most", "halt"),
@@ -149,7 +177,7 @@ extras[5].extend(
 )
 extras[8].append(("The boy who owned the internet lived", "cottage"))
 extras[9] = [("The man lived in a flat", "flat")]
-extras[10] = [("The first week at the Day Hotel", "hotel")]
+extras[10] = [("There was an excellent chance that somewhere", "hotel")]
 extras[11] = [("At ten that evening", "suite")]
 extras[13] = [("There was a porch light above a door", "porch")]
 extras[14][0:0] = [
@@ -160,6 +188,8 @@ extras[0] = [("The door came into focus", "white")]
 
 
 artKeys = set()
+illustrated = set()
+matched = set()
 
 
 def plate(key, late=False):
@@ -187,12 +217,21 @@ for n, part in enumerate(parts):
     )
     first = True
     for para in paras:
+        detail = details.get(para)
+        if detail and detail != previous:
+            titlepage += plate(detail, True)
+            first = True
+        if detail:
+            illustrated.add(para)
+        previous = detail
         if para == "* * *":
             titlepage += '<p class="ornament" role="separator">✧</p>'
             first = True
             continue
         for match, ill in extras.get(n, []):
             if match in para:
+                assert detail is None and (n, match) not in matched
+                matched.add((n, match))
                 titlepage += plate(ill, True)
                 first = True
         titlepage += (
@@ -202,6 +241,11 @@ for n, part in enumerate(parts):
     titlepage += "</section></body></html>"
     (bk / f"c{num}.xhtml").write_text(titlepage)
     toc.append((f"c{num}.xhtml", (num if n else "Prologue") + "　" + title))
+assert illustrated == set(details), (
+    "Recompile the manuscript before assembling the EPUB"
+)
+expected = {(n, match) for n, entries in extras.items() for match, _ in entries}
+assert expected == matched, f"Update illustration anchors {expected - matched}"
 toc += [("players.xhtml", "Field guide"), ("edition.xhtml", "About this edition")]
 print("chapter lengths", nwords, "total", sum(nwords), "plates", len(artKeys))
 nav = (bk / "contents.xhtml").read_text()
@@ -211,7 +255,7 @@ nav = (bk / "contents.xhtml").read_text()
     + nav[nav.index("</ol>") :]
 )
 oid = "bcf9294a-f251-58eb-b684-20559f71f77e"
-id = str(uuid.uuid5(uuid.NAMESPACE_URL, md))
+id = str(uuid.uuid5(uuid.NAMESPACE_URL, md + "\nPortrait edition 3.2"))
 ncx = (bk / "toc.ncx").read_text().replace(oid, id)
 (bk / "toc.ncx").write_text(
     ncx[: ncx.index("<navMap>") + 8]
@@ -231,10 +275,8 @@ opf = (
 )
 for key in sorted(artKeys):
     f = bk / "art" / f"{key}.jpg"
-    subprocess.run(
-        ["convert", str(D / "art" / f"{key}.webp"), "-quality", "91", str(f)],
-        check=True,
-    )
+    source = key if key.startswith("detail-") else "p-" + key
+    encode(D / "art" / f"{source}.webp", f)
     if f"art/{key}.jpg" not in opf:
         opf = opf.replace(
             "</manifest>",
@@ -261,11 +303,7 @@ for k in seen:
     if k in cast_ids:
         if k in ["r", "h", "k", "w", "y", "s", "f"]:
             fname = "art/" + k + "0.png"
-            if k in ["y", "w"]:
-                subprocess.run(
-                    ["convert", str(D / "art" / (photo + ".webp")), str(bk / fname)],
-                    check=True,
-                )
+            encode(D / "art" / (photo + ".webp"), bk / fname)
         else:
             fname = "art/" + photo + ".jpg"
         face = f'<img alt="" src="{fname}"/>'
@@ -282,24 +320,26 @@ gloss += "</body></html>"
 print("Linked notes", len(seen), "of", len(lex), "unseen", list(set(bykey) - set(seen)))
 for path in re.findall('href="(art/[^"]+)"', opf):
     if not (bk / path).exists():
-        subprocess.run(
-            [
-                "convert",
-                str(D / "art" / (P(path).stem + ".webp")),
-                "-quality",
-                "91",
-                str(bk / path),
-            ],
-            check=True,
-        )
+        f = bk / path
+        if f.stem == "jacket":
+            encode(here / "jacket.jpg", f)
+        else:
+            encode(D / "art" / (f.stem + ".webp"), f)
 (bk / "volume.opf").write_text(opf)
 for f in bk.glob("*.xhtml"):
     root = ET.parse(str(f))
     for link in root.xpath("//@src | //@href"):
         if not link.startswith("https:"):
             assert (bk / link.split("#")[0]).is_file(), link
-with zipfile.ZipFile(final / "Liminal-After-Rain.epub", "w", zipfile.ZIP_DEFLATED) as z:
-    z.writestr("mimetype", b"application/epub+zip", compress_type=zipfile.ZIP_STORED)
+with zipfile.ZipFile(
+    final / "Liminal-Last-Orders.epub", "w", zipfile.ZIP_DEFLATED
+) as z:
+    # Stable member dates keep repeated builds byte-identical on the same toolchain.
+    def write_member(name, data, method=zipfile.ZIP_DEFLATED):
+        entry = zipfile.ZipInfo(str(name), (2026, 12, 27, 0, 0, 0))
+        z.writestr(entry, data, compress_type=method)
+
+    write_member("mimetype", b"application/epub+zip", zipfile.ZIP_STORED)
     for path in sorted(out.rglob("*")):
         if path.is_file() and path.name != "mimetype":
-            z.write(path, path.relative_to(out))
+            write_member(path.relative_to(out).as_posix(), path.read_bytes())

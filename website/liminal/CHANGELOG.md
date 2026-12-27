@@ -2,6 +2,14 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2026-12-27 · Illustrated EPUB and mobile scene checks · 3.2
+
+- Added the [Volume I download](https://jack-luo.com/liminal/Liminal-Last-Orders.epub) to About and the reader’s Contents. The dated EPUB contains only published repository material. Desk publications still leave this snapshot unchanged.
+- Retained 41,117 narrative words and 87 linked notes. The reflowable book uses 43 distinct story illustrations across 46 placements. It includes the six close-ups and places each one alongside the relevant passage, even when a single illustration spans multiple paragraphs.
+- Corrected the two drinks in the kitchen and moved the tennis ball to the house gutter in both orientations. Updated their hit areas and opened the centers of clue markers to keep the illustrated objects visible.
+- Expanded the mobile checks to require the actual close-up resource. Substring searches previously allowed a different line to pass. Tests now check all 15 reader openings and each inline illustration. The EPUB check compares every paragraph, follows the notes and checks six page sizes. The live check verifies the attachment headers and the exact file bytes.
+- No change to manuscript text, the author store, game progress, the encyclopedia or bookmark formats.
+
 ## 2026-12-27 · Volume I, Last Orders · 3.1
 
 First integrated release on jack-luo.com. The original manga moved from `/liminal/` to `/liminal/manga/`. Both editions link to one another. The room's manga reader still loads the original pages. The archive and command palette expose the new book separately.

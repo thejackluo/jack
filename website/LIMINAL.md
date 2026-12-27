@@ -1,6 +1,6 @@
 # Liminal · Last Orders
 
-[Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/) · [Dated changes](liminal/CHANGELOG.md)
+[Read or play](https://jack-luo.com/liminal/) · [Illustrated EPUB](https://jack-luo.com/liminal/Liminal-Last-Orders.epub) · [Original manga](https://jack-luo.com/liminal/manga/) · [Dated changes](liminal/CHANGELOG.md)
 
 Jack Luo created the original characters, manga and early Limbinal manuscripts. This revised Volume I and its adaptation were developed with ChatGPT. The illustrations, music and sound beds were generated for this edition. The public edition has music and ambience. Voice recording is a local rehearsal tool in the personal edition.
 
@@ -30,7 +30,7 @@ Read the latest release entry, check `git status` and `git log -5 --oneline -- w
 | `public/liminal/art/`, `score/` | Runtime WebP and MP3 files. Six piano cues and six ambience tracks have independent levels. Puzzles also work muted. |
 | `netlify/functions/liminal.mjs` | Production-only author API and guest publication endpoint. |
 | `src/pages/liminal/manga.astro`, `src/layouts/Manga.astro` | Original manga and link back to the book. The room iframe still opens the manga. Check QuickRead, Archive, the command palette and `src/scripts/room/index.js` when moving routes. |
-| `liminal/print/` | EPUB generator, cover master, stylesheet and layout templates. Keep generated exports out of the public site. |
+| `liminal/print/` | EPUB generator, cover master, stylesheet and layout templates. Only the approved EPUB snapshot belongs in `public/liminal/`. Keep draft exports, the editorial guide and other generated output private. |
 
 ### Story changes
 
@@ -75,11 +75,18 @@ WEBKIT=1 node scripts/check-liminal-mobile.mjs /tmp/Liminal.html
 
 The author check uses an isolated store and browser fixture. It covers saved drafts, anonymous access, conflict handling, password changes and preview isolation. The story check traverses the game, clues, wrong answers, the ticket, optional scenes, three outcomes, reading, local editing and audio. The guide test uses synthetic microphone input. The mobile suite checks seven viewports and rotation. Test on a physical phone for final touch and hardware audio review.
 
-For an EPUB use Python 3 with `lxml`, ImageMagick's `convert` and EPUBCheck. The generator writes to the ignored `liminal/output/` by default. Inspect the first mentions and chapter artwork after changing the text.
+### Refresh the illustrated download
+
+The **About** and **Contents** links point to the public, dated release at `/liminal/Liminal-Last-Orders.epub`. It works without a login. Downloading it must not reveal author content or change the reading position. A desk publication updates the web reader independently of this snapshot.
+
+Use Python 3 with `lxml` and `PyMuPDF`, ImageMagick's `convert` and EPUBCheck. Recompile the approved story first. The builder uses the portrait `p-` scenes, note links and `~` cues and verifies the text anchors. Adjust `extras` and the descriptions in `liminal/print/edition.py` if scenes move. The check compares the entire text against the public Markdown, tests the field guide in both directions and measures illustration bounds in six page sizes. Update the package date, edition identifier, the date in `epubLink()` and the release log when cutting a new release.
 
 ```sh
 python3 liminal/print/edition.py
-epubcheck liminal/output/Liminal-After-Rain.epub
+epubcheck liminal/output/Liminal-Last-Orders.epub
+python3 liminal/print/check.py liminal/output/Liminal-Last-Orders.epub
+# For an approved public release, copy just the checked book.
+cp liminal/output/Liminal-Last-Orders.epub public/liminal/
 ```
 
 After a production release run `node scripts/check-liminal-live.mjs` from the exact deployed checkout. It checks routes, compares the delivered assets with Git, inspects guest JSON and requests the desk anonymously. `--get-only` skips the anonymous POST on networks that disallow it. No login or edits are performed. For rollback, revert the release through a reviewed Git change. For a prose-only correction, review History or an export in the desk and explicitly republish the intended text.

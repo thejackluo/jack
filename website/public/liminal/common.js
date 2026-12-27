@@ -388,8 +388,14 @@ actions.music = () => {
   }
 }
 
+// A dated copy of the public book. A private preview must never be exported here.
+function epubLink() {
+  if (off || window.LIMINAL_PERSONAL) return ''
+  return `<a class="row glass" href="./Liminal-Last-Orders.epub" download="Liminal-Last-Orders.epub">${icon('book')}<span>Download illustrated EPUB<small>Volume I · 27 December 2026</small></span></a>`
+}
+
 actions.about = () =>
   panel(
     'Last Orders',
-    `<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">Revised draft · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>`
+    `<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">Revised draft · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>${epubLink()}`
   )
