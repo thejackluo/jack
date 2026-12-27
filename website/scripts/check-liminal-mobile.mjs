@@ -38,18 +38,33 @@ try {
       )
     })
   }
+  const inserts = ['breakfast', 'cooker', 'pan', 'king', 'noodles', 'tray']
   async function seek(label) {
-    await p.evaluate(label => {
-      for (const [id, beats] of Object.entries(scenes)) {
-        const i = beats.findIndex(b => b.insert === 'detail-' + label || b.line.includes(label))
-        if (i >= 0) {
-          enter(id, i)
-          return
+    const still = inserts.includes(label) ? 'detail-' + label : null
+    await p.evaluate(
+      ({ label, still }) => {
+        for (const [id, beats] of Object.entries(scenes)) {
+          const i = beats.findIndex(b => (still ? b.insert === still : b.line.includes(label)))
+          if (i >= 0) {
+            enter(id, i)
+            return
+          }
         }
-      }
-      throw Error('Missing ' + label)
-    }, label)
+        throw Error('Missing ' + label)
+      },
+      { label, still }
+    )
     await pause()
+    if (still) {
+      const plate = p.locator('#scenery .scene:last-child img.insert')
+      assert.equal(await plate.getAttribute('data-still'), still)
+      assert(
+        await plate.evaluate(
+          (el, key) => el.src === new URL(art(key), document.baseURI).href && el.naturalWidth > 0,
+          still
+        )
+      )
+    }
   }
   async function fit() {
     const issues = await p.evaluate(() => {
@@ -91,15 +106,7 @@ try {
   ]) {
     await p.setViewportSize({ width, height })
     await p.waitForTimeout(110)
-    for (const key of [
-      'breakfast',
-      'cooker',
-      'pan',
-      'king',
-      'noodles',
-      'tray',
-      'Ryohashi. Long time no see.',
-    ]) {
+    for (const key of [...inserts, 'Ryohashi. Long time no see.']) {
       await seek(key)
       if (width === 390 || key === 'breakfast' || (width === 320 && key.startsWith('Ryo')))
         await shot(width + '-' + key.slice(0, 9))
@@ -172,6 +179,43 @@ try {
   await p.click('#game [data-action=home]')
   await p.click('#read')
   await p.waitForSelector('#prose')
+  // Exercise all 15 chapter openings and their illustration anchors, including
+  // the one cooker plate shared by two consecutive paragraphs.
+  const reader = await p.evaluate(async () => {
+    const plates = []
+    for (let i = 0; i < currentBook().length; i++) {
+      renderChapter(i)
+      const cover = document.querySelector('#frontispiece')
+      await cover.decode()
+      if (cover.naturalWidth !== 504 || getComputedStyle(cover).objectFit !== 'contain')
+        throw Error('Missing portrait opening in section ' + i)
+      for (const plate of document.querySelectorAll('#prose .readerInsert')) {
+        plate.loading = 'eager'
+        await plate.decode()
+        const para = plate.nextElementSibling
+        const text = paragraphs(currentBook()[i])[Number(para.dataset.p)]
+        const key = paragraphArt.get(text)
+        const box = plate.getBoundingClientRect()
+        if (
+          !key ||
+          plate.src !== new URL(art(key), document.baseURI).href ||
+          plate.naturalWidth !== 504 ||
+          getComputedStyle(plate).objectFit !== 'contain' ||
+          box.left < -1 ||
+          box.right > innerWidth + 1 ||
+          box.height > innerHeight - 112
+        )
+          throw Error('Reader insert does not fit section ' + i)
+        plates.push(key)
+      }
+    }
+    return { plates, count: currentBook().length }
+  })
+  assert.equal(reader.count, 15)
+  assert.deepEqual(
+    reader.plates,
+    inserts.map(k => 'detail-' + k)
+  )
   await p.evaluate(() => renderChapter(1))
   await p.waitForFunction(() => document.querySelector('#frontispiece')?.naturalWidth === 504)
   await shot('reader')

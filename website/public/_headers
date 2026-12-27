@@ -24,3 +24,7 @@
 
 /liminal/score/*
   Cache-Control: public, max-age=86400
+
+/liminal/Liminal-Last-Orders.epub
+  Content-Type: application/epub+zip
+  Content-Disposition: attachment; filename="Liminal-Last-Orders.epub"

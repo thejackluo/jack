@@ -265,12 +265,13 @@ actions.contents = () => {
   const b = currentBook()
   panel(
     'Contents',
-    b
-      .map(
-        (c, i) =>
-          `<button class="row ${idx === i ? 'chosen' : ''}" data-index="${i}"><small>${c.id === '00' ? '•' : esc(c.id)}</small><span>${esc(c.title)}</span><small>${Math.max(1, Math.round(words(c.body) / 215))} min</small></button>`
-      )
-      .join('') +
+    (preview ? '' : epubLink()) +
+      b
+        .map(
+          (c, i) =>
+            `<button class="row ${idx === i ? 'chosen' : ''}" data-index="${i}"><small>${c.id === '00' ? '•' : esc(c.id)}</small><span>${esc(c.title)}</span><small>${Math.max(1, Math.round(words(c.body) / 215))} min</small></button>`
+        )
+        .join('') +
       (!preview && marks.length
         ? '<h3 class="sectionLabel">Bookmarks</h3>' +
           marks

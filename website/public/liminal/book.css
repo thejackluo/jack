@@ -853,22 +853,38 @@ dialog[open] {
   background: none;
   animation: radar 2.25s ease-out infinite;
 }
+/* Outline each clue. Keep the object visible through the ring even once found. */
+#points button:before {
+  background: transparent;
+  box-shadow: 0 0 0 1px #16223899;
+}
 #points button span {
-  width: 11px;
-  height: 11px;
+  position: absolute;
+  top: 3px;
+  width: 8px;
+  height: 8px;
   transform: rotate(45deg);
   background: #fffad2;
   z-index: 1;
-  box-shadow: 0 0 12px 3px #ffd09687;
+  box-shadow:
+    0 0 0 1px #49381e99,
+    0 0 10px 2px #ffd09687;
 }
 #points .found:after {
   display: none;
 }
 #points .found svg {
   z-index: 1;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #0d202e;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  border-radius: 50%;
 }
 #points .found:before {
-  background: #0d202ecc;
   border-color: #abb9c5;
 }
 #points button:hover:before {

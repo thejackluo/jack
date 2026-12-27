@@ -33,14 +33,27 @@ for (const name of [
   'read.js',
   'book.css',
   'last-orders.md',
+  'Liminal-Last-Orders.epub',
   'art/detail-breakfast.webp',
+  'art/detail-cooker.webp',
+  'art/detail-king.webp',
+  'art/detail-noodles.webp',
+  'art/detail-pan.webp',
+  'art/detail-tray.webp',
   'art/p-kitchen.webp',
   'art/p-kitchen-then.webp',
+  'art/p-road-then.webp',
+  'art/road-then.webp',
+  'art/kitchen-then.webp',
   'art/kitchen.webp',
   'score/orders.mp3',
 ]) {
   const res = await request('/liminal/' + name)
   assert.equal(res.status, 200, name)
+  if (name.endsWith('.epub')) {
+    assert.match(res.headers.get('content-type') || '', /^application\/epub\+zip/i)
+    assert.match(res.headers.get('content-disposition') || '', /^attachment/i)
+  }
   assert.equal(
     digest(new Uint8Array(await res.arrayBuffer())),
     digest(await readFile(new URL(name, root))),
