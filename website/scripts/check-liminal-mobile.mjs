@@ -1,0 +1,188 @@
+// Run against the portable edition or the deployed site. Checks never edit the book.
+import { chromium, webkit } from 'playwright'
+import { pathToFileURL } from 'node:url'
+import assert from 'node:assert/strict'
+const arg = process.argv[2]
+const url = arg.startsWith('http') ? arg : pathToFileURL(arg).href
+const browser = await (process.env.WEBKIT ? webkit : chromium).launch({
+  executablePath: process.env.BROWSER_PATH || undefined,
+})
+try {
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  const shot = async name => {
+    if (process.env.LIMINAL_SHOTS)
+      await p.screenshot({ path: process.env.LIMINAL_SHOTS + '/' + name + '.png' })
+  }
+  const errors = []
+  p.on('pageerror', e => errors.push(e.message))
+  p.on('response', r => {
+    if (r.status() >= 400) errors.push(r.url() + ' ' + r.status())
+  })
+  await p.goto(url)
+  await p.waitForFunction(
+    () => typeof scenes !== 'undefined' && !!document.querySelector('#cover')?.naturalWidth
+  )
+  await shot('title')
+  await p.click('#play')
+  async function pause() {
+    await p.evaluate(async () => {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+      await Promise.all(
+        Array.from(document.querySelectorAll('#scenery .scene:not(.out) img,#sprites img')).map(
+          im => im.decode()
+        )
+      )
+    })
+  }
+  async function seek(label) {
+    await p.evaluate(label => {
+      for (const [id, beats] of Object.entries(scenes)) {
+        const i = beats.findIndex(b => b.insert === 'detail-' + label || b.line.includes(label))
+        if (i >= 0) {
+          enter(id, i)
+          return
+        }
+      }
+      throw Error('Missing ' + label)
+    }, label)
+    await pause()
+  }
+  async function fit() {
+    const issues = await p.evaluate(() => {
+      const out = []
+      const rec = el => el.getBoundingClientRect()
+      const image = $('#scenery .scene:last-child .insert') || $('#scenery .scene:last-child .now')
+      const artRect = rec(image)
+      const speak = rec($('#speak')),
+        text = rec($('#words'))
+      if (text.top < 0 || text.bottom > innerHeight || text.right > innerWidth + 1)
+        out.push('Text out of bounds')
+      if (
+        image.classList.contains('insert') &&
+        (artRect.bottom > speak.top + 2 ||
+          artRect.height < 80 ||
+          artRect.left < -2 ||
+          artRect.right > innerWidth + 2)
+      )
+        out.push('Detail under text')
+      if (
+        portraitCover.matches &&
+        (getComputedStyle(image).objectFit !== 'contain' || image.naturalWidth !== 504)
+      )
+        out.push('Portrait missing')
+      return out
+    })
+    assert.deepEqual(issues, [])
+  }
+  await pause()
+  await shot('door')
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [375, 667],
+    [430, 932],
+    [768, 1024],
+    [844, 390],
+    [1366, 800],
+  ]) {
+    await p.setViewportSize({ width, height })
+    await p.waitForTimeout(110)
+    for (const key of [
+      'breakfast',
+      'cooker',
+      'pan',
+      'king',
+      'noodles',
+      'tray',
+      'Ryohashi. Long time no see.',
+    ]) {
+      await seek(key)
+      if (width === 390 || key === 'breakfast' || (width === 320 && key.startsWith('Ryo')))
+        await shot(width + '-' + key.slice(0, 9))
+      await fit()
+    }
+    await p.evaluate(() => enter('field2'))
+    await pause()
+    await shot(width + '-kitchen')
+    const pins = await p.evaluate(async () => {
+      const issues = []
+      const marked = new Set()
+      for (const [i, c] of cases.entries()) {
+        enter('field' + i)
+        for (const place of c.sites) {
+          state.loc = place
+          survey()
+          await Promise.all(
+            Array.from(document.querySelectorAll('#scenery .scene:last-child img')).map(im =>
+              im.decode()
+            )
+          )
+          for (const t of [0, 1]) {
+            setTime(t)
+            const active = $$('#points button').filter(btn => !btn.hidden)
+            const img = $('#scenery .scene:last-child ' + (t ? '.past' : '.now'))
+            const r = img.getBoundingClientRect()
+            if (
+              portraitCover.matches &&
+              (img.naturalWidth !== 504 || Math.abs(r.width / r.height - 504 / 760) > 0.015)
+            )
+              issues.push(['misfit', place, t])
+            for (const b of active) {
+              const p = b.getBoundingClientRect()
+              const x = p.x + p.width / 2,
+                y = p.y + p.height / 2
+              marked.add(b.dataset.clue)
+              if (
+                x < r.left ||
+                x > r.right ||
+                y < r.top ||
+                y > r.bottom ||
+                document.elementFromPoint(x, y)?.closest('button') !== b
+              )
+                issues.push([b.dataset.clue, x, y])
+            }
+          }
+        }
+      }
+      return { issues, total: marked.size }
+    })
+    assert.deepEqual(pins.issues, [])
+    assert.equal(pins.total, 25)
+    console.log(width, height, 'all 25 pins and six paragraph inserts visible')
+  }
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.evaluate(() => {
+    enter('field2')
+    setTime(0.5)
+  })
+  await pause()
+  await p.setViewportSize({ width: 844, height: 390 })
+  await p.waitForFunction(
+    () => document.querySelector('#scenery .scene:last-child .past').naturalWidth > 1000
+  )
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.waitForFunction(
+    () => document.querySelector('#scenery .scene:last-child .past').naturalWidth === 504
+  )
+  assert.equal(await p.locator('#time').inputValue(), '50')
+  await p.click('#game [data-action=home]')
+  await p.click('#read')
+  await p.waitForSelector('#prose')
+  await p.evaluate(() => renderChapter(1))
+  await p.waitForFunction(() => document.querySelector('#frontispiece')?.naturalWidth === 504)
+  await shot('reader')
+  await p.locator('.readerInsert').first().scrollIntoViewIfNeeded()
+  await p
+    .locator('.readerInsert')
+    .first()
+    .evaluate(img => img.decode())
+  await shot('egg-reader')
+  assert.deepEqual(errors, [])
+  console.log('Rotation retained the slider. Reader and illustration inserts passed.')
+} finally {
+  await browser.close()
+}

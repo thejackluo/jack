@@ -1468,7 +1468,7 @@ function openManga(k) {
   $('#mangaRoom h1').textContent = title
   const frame = document.createElement('iframe')
   frame.title = title + ' manga reader'
-  frame.src = '/' + k + '/'
+  frame.src = k === 'liminal' ? '/liminal/manga/' : '/' + k + '/'
   frame.onload = () => {
     if (room === 'mangaRoom') {
       frame.contentWindow.focus()

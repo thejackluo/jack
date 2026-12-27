@@ -11,3 +11,16 @@
 
 /is4/flight-kit.json
   Cache-Control: no-cache
+
+/liminal/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  Cache-Control: public, max-age=0, must-revalidate
+
+/liminal/art/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/liminal/score/*
+  Cache-Control: public, max-age=86400

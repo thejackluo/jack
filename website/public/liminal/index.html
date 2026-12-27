@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/liminal/">
+  <link rel="canonical" href="https://jack-luo.com/liminal/">
+  <link rel="icon" type="image/webp" href="art/jacket.webp">
+  <meta property="og:image" content="https://jack-luo.com/liminal/art/cover.webp">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a24">
+  <meta name="description" content="Last Orders, a Liminal story by Jack Luo. Follow a lost call between a Tokyo restaurant and a street that loops. Read the novel or investigate both sides of a memory.">
+  <title>Liminal · Last Orders | Jack Luo</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+  <main>
+    <section id="title" class="view">
+      <img class="keyArt" id="cover" alt="" fetchpriority="high">
+      <div class="grain"></div>
+      <header class="top">
+        <a id="manga" class="glass bare" href="/liminal/manga/" target="_top"><i data-icon="left"></i> Manga</a>
+        <div class="right"><button class="glass bare" data-action="music" aria-label="Music room"><i data-icon="music"></i><span>Score</span></button><button class="glass bare sound" data-action="sound"></button></div>
+      </header>
+      <div class="jacket">
+        <div class="by small">Volume I　 ·　 Jack Luo</div>
+        <h1>Liminal</h1>
+        <div class="subtitle">Last Orders</div>
+        <div class="actions">
+          <button class="primary" id="play"><i data-icon="play"></i><span>Play visual novel</span></button>
+          <button class="secondary" id="read"><i data-icon="book"></i><span>Read light novel</span></button>
+        </div>
+        <div id="saveInfo"></div>
+        <div id="edition" class="small" hidden></div>
+      </div>
+      <footer class="homeFoot">
+        <button data-action="guide" class="guideOpen"><i data-icon="book"></i>Encyclopedia</button>
+        <button data-action="cast"><i data-icon="people"></i>The cast</button>
+        <button data-action="about"><i data-icon="info"></i>About</button>
+        <button data-action="edit"><i data-icon="pen"></i>Author</button>
+      </footer>
+    </section>
+    <section id="game" class="view" aria-label="Visual novel" hidden>
+      <div id="scenery" aria-hidden="true"></div>
+      <div id="sprites" aria-hidden="true"></div>
+      <div class="shade"></div>
+      <header class="top">
+        <button class="glass home" data-action="home" aria-label="Title screen"><i data-icon="left"></i><b>Liminal</b></button>
+        <div class="place"><span id="place"></span><small id="era"></small></div>
+        <div class="right">
+          <button data-action="guide" class="glass guideOpen" aria-label="Encyclopedia"><i data-icon="book"></i></button>
+          <button data-action="sound" class="glass sound"></button>
+          <button data-action="menu" class="glass" aria-label="Game menu"><i data-icon="menu"></i></button>
+        </div>
+      </header>
+      <div id="dialogue" hidden>
+        <button id="speak" aria-label="Advance dialogue">
+          <span id="who"></span>
+          <span id="words" aria-live="polite"></span>
+          <span class="nextMark"><i data-icon="right"></i></span>
+        </button>
+        <div class="historyControls">
+          <button id="prev" aria-label="Previous line"><i data-icon="left"></i>Back</button>
+          <button data-action="chapters" id="chapterJump" aria-label="Chapters">00</button><span id="progressDots"></span>
+          <button data-action="log">Log</button>
+          <button id="auto">Auto</button>
+          <button data-action="hide" aria-label="Hide dialogue"><i data-icon="eye"></i></button>
+        </div>
+      </div>
+      <div id="field" hidden>
+        <div id="sceneFrame">
+          <div id="points"></div>
+          <div id="exposure" hidden><button class="glass" data-action="trace"><i data-icon="audio"></i><span>Follow the sound</span></button></div>
+          <p id="detail"></p>
+        </div>
+        <div class="fieldBar">
+          <div class="task"><span id="goal"></span><button data-action="hint" aria-label="Show a hint"><i data-icon="help"></i></button></div>
+          <div id="shift">
+            <button data-era="0">Now</button>
+            <div class="timeline"><input id="time" type="range" min="0" max="100" step="1" value="0" aria-label="Liminal. Slide between present and memory"><span>Liminal</span></div>
+            <button data-era="1">Past</button>
+          </div>
+          <nav class="toolbelt">
+            <button data-action="map"><i data-icon="map"></i>Travel</button>
+            <button data-action="case" id="solve"><i data-icon="link"></i>Connect</button>
+            <button data-action="notes"><i data-icon="book"></i><span id="evidence">Notes</span></button>
+          </nav>
+        </div>
+      </div>
+      <div id="event" hidden></div>
+    </section>
+    <section id="reader" class="view paper" aria-label="Light novel" hidden>
+      <header class="readerBar">
+        <button data-action="home" aria-label="Title screen" class="home"><i data-icon="left"></i><b>Liminal</b></button>
+        <button data-action="contents" id="list"><i data-icon="list"></i><span></span></button>
+        <div class="right">
+          <button data-action="guide" class="guideOpen" aria-label="Encyclopedia"><i data-icon="book"></i></button>
+          <button data-action="find" aria-label="Find text"><i data-icon="search"></i></button>
+          <button data-action="mark" aria-label="Bookmark passage"><i data-icon="mark"></i></button>
+          <button data-action="typeset" aria-label="Reading settings">Aa</button>
+          <button data-action="edit" aria-label="Author desk"><i data-icon="pen"></i></button>
+        </div>
+      </header>
+      <div id="pages" tabindex="0"><article id="page"></article></div>
+      <footer class="readerFoot">
+        <button id="backChapter" aria-label="Previous chapter"><i data-icon="left"></i></button>
+        <input type="range" min="0" max="1000" value="0" id="scrub" aria-label="Position in chapter">
+        <span id="percent"></span><button id="nextChapter" aria-label="Next chapter"><i data-icon="right"></i></button>
+      </footer>
+    </section>
+    <section id="writer" class="view paper" hidden>
+      <header class="readerBar"><button data-action="closeEditor"><i data-icon="left"></i>Close</button><b>Author desk</b><button data-action="export"><i data-icon="download"></i>Export</button></header>
+      <div class="desk">
+        <div class="line deskAccess"><div id="editMode"></div><button data-action="password" id="password" hidden>Password</button></div>
+        <div class="line"><select id="bookSelect" aria-label="Edit chapter"></select><button data-action="add">+ Chapter</button><button data-action="versions" aria-label="Version history and import" title="Version history and import"><i data-icon="history"></i></button></div>
+        <div class="titling"><input id="chapterTitle" maxlength="120" placeholder="Chapter title" aria-label="Chapter title"><select id="plate" aria-label="Chapter illustration"></select></div>
+        <textarea id="copy" aria-label="Manuscript text" placeholder="Write here. Blank lines separate paragraphs. Use *italics* and * * * for scene breaks."></textarea>
+        <div class="line"><small id="editStats"></small><small id="saveState" role="status"></small></div>
+        <div class="line end"><button data-action="logout" id="logout">Sign out</button><button data-action="proof">Preview</button><button data-action="save" class="ink">Save draft</button><button data-action="publish" class="ink" id="publish">Publish</button></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="modalHeading"><div id="inside"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>JavaScript is required for this interactive edition. <a href="./last-orders.md">Read the manuscript</a>.</noscript>
+  <script src="common.js"></script>
+  <script src="volume.js"></script>
+  <script src="story.js"></script>
+  <script src="guide.js"></script>
+  <script src="play.js"></script>
+  <script src="read.js"></script>
+</body>
+</html>

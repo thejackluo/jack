@@ -1,0 +1,217 @@
+import { getStore } from '@netlify/blobs'
+import { createHash, randomBytes, timingSafeEqual, scrypt } from 'node:crypto'
+
+import { promisify } from 'node:util'
+
+// Only a salted verifier for a random 192-bit first password. The original never ships.
+// A rotation in the desk permanently supersedes it in the production store.
+const bootstrap =
+  '3321ba9559d705e7ccb93c9c5428cff0.d377a7623efa963ca698b6818e9de101f32a29531c22c1c05d0c20431927bb64'
+const derive = promisify(scrypt)
+async function verifier(secret, salt = randomBytes(16).toString('hex')) {
+  const digest = await derive(secret, salt, 32, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 })
+  return salt + '.' + digest.toString('hex')
+}
+
+const cookie = '__Host-liminal-author'
+const ttl = 60 * 60 * 3
+const hash = text => createHash('sha256').update(text).digest()
+const artwork =
+  /^(?:(?:room|beach|park|shop|basement|kitchen|wall|lane|cafe|road)(?:-then)?|end|cover|tide|lamp|white|bank|station|hotel|barber|halt|school|cottage|office|studio|flat|suite|central|canal|porch)$/
+const fields = ['id', 'title', 'image', 'body']
+const json = (payload, status = 200, headers = {}) =>
+  Response.json(
+    { ok: status < 400, ...payload },
+    {
+      status,
+      headers: {
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+        Vary: 'Cookie',
+        ...headers,
+      },
+    }
+  )
+function allowedBook(book) {
+  return (
+    Array.isArray(book) &&
+    book.length > 0 &&
+    book.length <= 80 &&
+    new Set(book.map(row => row?.id)).size === book.length &&
+    book.every(
+      row =>
+        row &&
+        Object.keys(row).length === 4 &&
+        fields.every(f => typeof row[f] === 'string' && row[f].trim()) &&
+        /^\d{2,3}$/.test(row.id) &&
+        artwork.test(row.image) &&
+        row.title.length <= 120 &&
+        !/[|\n\r]/.test(row.title) &&
+        row.body.length <= 75000 &&
+        !/^# /m.test(row.body)
+    ) &&
+    JSON.stringify(book).length < 385000
+  )
+}
+function cookieHeader(token, age) {
+  return {
+    'Set-Cookie':
+      cookie + '=' + token + '; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=' + age,
+  }
+}
+const conflict = () =>
+  json(
+    {
+      error:
+        'A newer version was saved in another tab. Export this draft, then reopen the author desk.',
+    },
+    409
+  )
+const wrong = () => json({ error: 'Sign in again.' }, 401)
+const view = b => ({
+  revision: b.revision || 0,
+  draft: b.draft || null,
+  versions: b.versions || [],
+})
+
+export function handlerFor(store, secret, initial = '') {
+  return async (req, context = {}) => {
+    if (req.method === 'GET') {
+      const data = await store.get('manuscript', { type: 'json' })
+      return json({ published: data?.published || null })
+    }
+    if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405)
+    if (
+      req.headers.get('origin') !== new URL(req.url).origin ||
+      !/^application\/json(?:;|$)/i.test(req.headers.get('content-type') || '')
+    )
+      return json({ error: 'Same-origin JSON required.' }, 403)
+    if (!secret && !initial)
+      return json(
+        {
+          error:
+            'Author access is not configured. Set LIMINAL_EDITOR_PASSWORD in the server environment.',
+        },
+        503
+      )
+    if (Number(req.headers.get('content-length')) > 1500000)
+      return json({ error: 'Request too large.' }, 413)
+    const input = await req.json().catch(() => null)
+    if (!input || typeof input.action !== 'string') return json({ error: 'Invalid request.' }, 400)
+    const { action } = input
+    const now = Date.now()
+    const token = (req.headers.get('cookie') || '')
+      .split(/;\s*/)
+      .find(s => s.startsWith(cookie + '='))
+      ?.slice(cookie.length + 1)
+    const hasToken = token && /^[a-f0-9]{64}$/.test(token)
+    if (action !== 'login' && !hasToken) return wrong()
+    const sessionKey = hasToken && 'session/' + hash(token).toString('hex')
+    if (action === 'logout') {
+      await store.delete(sessionKey)
+      return json({}, 200, cookieHeader('', 0))
+    }
+    const credential = secret ? null : await store.getWithMetadata('author', { type: 'json' })
+    const saved = credential ? credential.data.verifier : initial
+    const generation = hash(secret || saved).toString('hex')
+    const session = hasToken && (await store.get(sessionKey, { type: 'json' }))
+    if (
+      action !== 'login' &&
+      (!session || session.until <= now || session.generation !== generation)
+    ) {
+      if (session) await store.delete(sessionKey)
+      return wrong()
+    }
+    if (action === 'login' || action === 'password') {
+      const key = 'attempts/' + hash(context.ip || 'unknown').toString('hex')
+      const attempts = await store.getWithMetadata(key, { type: 'json' })
+      const record = attempts?.data?.until > now ? attempts.data : { n: 0, until: now + 600000 }
+      const cooldown = () => json({ error: 'Please wait before trying again.' }, 429)
+      if (record.n >= 8) return cooldown()
+      const reserved = await store.setJSON(
+        key,
+        { ...record, n: record.n + 1 },
+        attempts ? { onlyIfMatch: attempts.etag } : { onlyIfNew: true }
+      )
+      if (!reserved.modified) return cooldown()
+      const invalid = () => json({ error: 'Incorrect password.' }, 401)
+      if (typeof input.secret !== 'string' || !input.secret || input.secret.length > 2048)
+        return invalid()
+      const presented = secret ? input.secret : await verifier(input.secret, saved.split('.')[0])
+      if (!timingSafeEqual(hash(secret || saved), hash(presented))) return invalid()
+      let version = generation
+      if (action === 'password') {
+        if (secret)
+          return json({ error: 'This password is managed by the site owner in Netlify.' }, 403)
+        if (
+          typeof input.next !== 'string' ||
+          input.next.trim().length < 14 ||
+          input.next.length > 256 ||
+          input.next === input.secret
+        )
+          return json({ error: 'Use a different password of 14 to 256 characters.' }, 400)
+        const next = await verifier(input.next)
+        const written = await store.setJSON(
+          'author',
+          { verifier: next },
+          credential ? { onlyIfMatch: credential.etag } : { onlyIfNew: true }
+        )
+        if (!written.modified) return wrong()
+        version = hash(next).toString('hex')
+      }
+      const ticket = randomBytes(32).toString('hex')
+      await store.setJSON('session/' + hash(ticket).toString('hex'), {
+        until: now + ttl * 1000,
+        generation: version,
+      })
+      if (hasToken && session) await store.delete(sessionKey)
+      await store.delete(key)
+      if (action === 'password') return json({}, 200, cookieHeader(ticket, ttl))
+      const data = (await store.get('manuscript', { type: 'json' })) || {}
+      return json({ ...view(data), changeable: !secret }, 200, cookieHeader(ticket, ttl))
+    }
+    const current = await store.getWithMetadata('manuscript', { type: 'json' })
+    const previous = current?.data || { revision: 0 }
+    if (action === 'open') return json({ ...view(previous), changeable: !secret })
+    if (action !== 'publish' && action !== 'save')
+      return json({ error: 'Unsupported action.' }, 400)
+    if (previous.revision !== input.revision) return conflict()
+    if (!allowedBook(input.book))
+      return json({ error: 'Review chapter titles, text length and section numbers.' }, 400)
+    const versions = previous.draft
+      ? [{ when: now, book: previous.draft }, ...(previous.versions || [])].slice(0, 5)
+      : []
+    const next = {
+      revision: previous.revision + 1,
+      draft: input.book,
+      versions,
+      published: action === 'publish' ? input.book : previous.published || null,
+    }
+    const result = await store.setJSON(
+      'manuscript',
+      next,
+      current ? { onlyIfMatch: current.etag } : { onlyIfNew: true }
+    )
+    if (!result.modified) return conflict()
+    return json({ revision: next.revision, versions })
+  }
+}
+export default async function handle(request, context) {
+  try {
+    const { origin } = new URL(request.url)
+    const live = ['https://jack-luo.com', 'https://www.jack-luo.com'].includes(origin)
+    const deploy = context?.deploy?.context || process.env.CONTEXT
+    if (!live || (deploy && deploy !== 'production')) {
+      return request.method === 'GET'
+        ? json({ published: null })
+        : json({ error: 'Sign in on jack-luo.com to edit the manuscript.' }, 403)
+    }
+    const store = getStore({ name: 'liminal-live', consistency: 'strong' })
+    return await handlerFor(store, process.env.LIMINAL_EDITOR_PASSWORD, bootstrap)(request, context)
+  } catch {
+    return json(
+      { error: 'The manuscript service is unavailable. Export any open edits before leaving.' },
+      503
+    )
+  }
+}
