@@ -1,0 +1,146 @@
+/* Show the first flight as a single illustrated objective. */
+dialog.illustrated.early{width:min(96vw,45em)}
+.qualification{
+ display:grid;grid-template-columns:45fr 55fr;overflow:hidden;
+ background:#29384b;color:#f6f1dc;border:3px solid #222734;box-shadow:0 2px #e8eeee
+}
+.qualification .first-ascent{border-right:3px solid #222734;min-height:15em;container-type:size}
+.qualification .first-ascent:before{width:max(105%,119cqh)}
+.qualification .dossier-copy{padding:1.04em 1.15em}
+.qualification .callout{font:.81em Panel,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffdd85}
+.qualification .callout .sym{width:1.8em;height:1.8em;margin-right:.32em}
+.qualification h3{margin:.28em 0 .11em;font:1.92em Panel,Arial,sans-serif;letter-spacing:-.02em;text-shadow:0 2px #132338}
+.qualification p.objective{color:#e4edf5;margin:.2em 0 1.15em;line-height:1.36}
+.qualification .best-climb,.qualification .payout{display:flex;align-items:center;justify-content:space-between;font-size:.95em}
+.qualification .best-climb{margin-top:auto}
+.qualification progress{
+ display:block;width:100%;height:.89em;background:#142230;border:2px solid #161d28;
+ box-shadow:inset 0 2px 3px #070d15,0 1px #98a7af;margin:.38em 0 .86em;accent-color:#ffd14a
+}
+.qualification progress::-webkit-progress-bar{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#464e5b calc(10% - 2px) 10%)}
+.qualification progress::-webkit-progress-value{background:linear-gradient(#fff392,#efb040)}
+.qualification .payout{border-top:1px solid #748394;padding-top:.59em}
+
+/* The first few earned cards are large enough to stand on their own. */
+.solo.assignment-board{grid-template-columns:minmax(0,44fr) minmax(0,56fr)}
+.solo .assignment-grid{grid-template-columns:minmax(0,1fr)}
+.solo .assignment{aspect-ratio:1.32}
+.solo .dossier-art,.shortlist .dossier-art{display:none}
+.shortlist.assignment-board{display:flex;flex-direction:column}
+.shortlist .assignment-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.54em}
+.shortlist[data-total="2"] .assignment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shortlist .assignment{aspect-ratio:1.44}
+.shortlist[data-total="2"] .assignment{aspect-ratio:2}
+.shortlist .dossier{min-height:10em}
+.shortlist .dossier-copy,.solo .dossier-copy{padding:.86em 1em}
+.shortlist .dossier p,.solo .dossier p{font-size:.98em}
+.shortlist .mission-note,.solo .mission-note{display:block}
+@media(min-width:741px){
+ .assignment-board.compact{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+ .compact .assignment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .compact[data-total="4"] .assignment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compact .assignment{aspect-ratio:1.19}
+ .compact[data-total="4"] .assignment{aspect-ratio:1.47}
+}
+@media(max-width:740px){
+ .qualification{grid-template-columns:1fr}
+ .qualification .first-ascent{min-height:0;height:clamp(110px,22dvh,220px);border:0;border-bottom:3px solid #222734}
+ .qualification .dossier-copy{padding:.8em .92em}
+ .qualification h3{font-size:1.65em}
+ .qualification p.objective{margin-bottom:.79em}
+ .solo .assignment{aspect-ratio:2.1}
+ .shortlist .assignment{aspect-ratio:1.08}
+ .shortlist[data-total="2"] .assignment{aspect-ratio:1.48}
+ .shortlist .dossier-copy,.solo .dossier-copy{padding:.64em .75em}
+ .solo .dossier,.shortlist .dossier{max-height:32dvh;min-height:9em}
+ .early .dossier .callout{font-size:12px}
+ .logbook nav button:nth-child(-n+3):nth-last-child(-n+3):last-child,.logbook nav:not(:has(button:nth-child(4))) button{border-bottom:0}
+ .logbook nav:has(button:nth-child(4):last-child) button{flex-basis:48%!important;border-right:2px solid #292734}
+ .logbook nav:has(button:nth-child(4):last-child) button:nth-child(even){border-right:0}
+ .logbook nav:has(button:nth-child(4):last-child) button:nth-child(n+3){border-bottom:0}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .qualification{grid-template-columns:35fr 65fr}
+ .qualification .first-ascent{height:auto;min-height:0;border-right:3px solid #222734;border-bottom:0}
+ .qualification .dossier-copy{padding:.48em .67em}
+ .qualification h3{font-size:1.36em;margin:.2em 0}
+ .qualification p.objective{margin:.12em 0 .38em;font-size:.93em}
+ .shortlist.assignment-board{display:grid;grid-template-columns:56fr 44fr}
+ .shortlist .assignment,.shortlist[data-total="2"] .assignment,.solo .assignment{aspect-ratio:1.2}
+ .shortlist .assignment-grid,.solo .assignment-grid{align-content:center}
+ .solo .dossier,.shortlist .dossier{max-height:46dvh;min-height:0}
+ .early .dossier .mission-note{display:none}
+}
+
+/* Enlarge the first pair of options. Only display the next requirement. */
+.outfitting .rack-hint{
+ grid-column:1/-1;display:flex;align-items:center;gap:.45em;font-size:.92em;
+ padding:.69em .83em;background:linear-gradient(#414e60,#2e3b4e);color:#e2eef6;
+ border:2px solid #212a39;box-shadow:inset 0 1px #6b7786,0 1px #e5eee9
+}
+.outfitting .rack-hint b{color:#ffdc81;white-space:nowrap}
+.outfitting .rack-hint span{margin-left:auto;text-align:right}
+.outfitting .rack-hint .sym{flex:none}
+.outfitting .tile:focus-visible{outline:2px solid #fff4bc;outline-offset:0}
+@media(min-width:741px){
+ .outfitting .racks[data-ranks="1"] .tile,.outfitting .racks[data-ranks="2"] .tile{
+  display:flex;text-align:center;padding:.5em;gap:.15em
+ }
+ .outfitting .racks:is([data-ranks="1"],[data-ranks="2"]) .tile :is(span,small){align-self:center}
+ .outfitting .racks[data-ranks="1"] .tile canvas{width:100%;height:min(17dvh,9em)}
+ .outfitting .racks[data-ranks="2"] .tile canvas{width:100%;height:min(7.5dvh,4em)}
+ .outfitting .racks[data-ranks="3"] .tile canvas{height:min(9dvh,5em)}
+ .outfitting .assembly #ship{min-height:min(20dvh,12em)}
+}
+@media(max-width:740px){
+ .outfitting .racks{grid-template-columns:repeat(var(--ranks),minmax(0,1fr))}
+ .outfitting .racks[data-ranks="1"] .tier{display:grid;grid-template-columns:1.6em 1fr 1fr}
+ .outfitting .racks[data-ranks="1"] .tile canvas{width:100%;height:min(11dvh,6em)}
+ .outfitting .racks:is([data-ranks="1"],[data-ranks="2"],[data-ranks="3"]) .tile :is(span,small){font-size:14px}
+ .outfitting .rack-hint{padding:.38em .52em;font-size:13px}
+}
+
+/* Stamped enamel awards and segmented brass progress gauges. */
+.medal-switch{display:flex;gap:4px;padding:4px;margin:0 0 .58em;background:#1a293b;border:2px solid #142033;box-shadow:0 1px #fff}
+.medal-switch button{flex:1;min-height:43px;font:clamp(14px,1em,20px)/1.07 Panel,sans-serif;color:#f5fcfe;text-shadow:0 2px #122234;background:linear-gradient(#647d94,#334a62);border:1px solid #8b9db2}
+.medal-switch button[aria-pressed=true]{color:#2c2f39;text-shadow:0 1px #fff1ae;border-color:#ffe095;background:linear-gradient(#ffeebe,#e59829)}
+.career-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:53dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:7px;border:3px solid #232830;background:#1d2633;box-shadow:inset 0 0 0 2px #525f6a,0 1px 0 1px #e3e7e4;scrollbar-color:#abb9bf #293341;scrollbar-width:thin}
+.milestone{display:flex;align-items:center;text-align:left;gap:.6em;padding:.58em .76em .55em .47em;min-width:0;line-height:1.04;touch-action:pan-y;border:1px solid #101e2b;color:#f4faff;background:linear-gradient(100deg,#283b52 15%,#394f68 55%,#26374a);box-shadow:inset 0 2px #95a8bb,inset 0 -2px #141f2c,0 1px 0 #53657b}
+.milestone .ribbon{width:clamp(58px,8.8dvh,91px);flex:none;filter:drop-shadow(0 3px 1px #142135)}
+.rank-copy{flex:1;display:grid;gap:.27em;min-width:0}
+.rank-label,.rank-numbers{display:flex;align-items:center;justify-content:space-between;font:bold clamp(14px,.83em,18px)/1.12 Flight,Arial,sans-serif;color:#ccdeef;font-variant-numeric:tabular-nums;gap:4px}
+.rank-label b{color:#d0fda4;white-space:nowrap}
+.rank-label .sym{width:1em;height:1em}
+.rank-name{font:clamp(17px,1.12em,26px)/1.1 Panel,sans-serif;text-shadow:1px 2px #192532}
+.rank-rail{display:block;position:relative;background:#0b1a2a;border:2px solid #14202a;box-shadow:0 1px #7793a9;height:12px}
+.rank-rail i{display:block;height:100%;background:linear-gradient(#fff194,#ffa427)}
+.rank-rail:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#111c31a1 calc(10% - 2px) 10%)}
+.rank-numbers{color:#fbe2a5}
+.won .rank-rail i{background:linear-gradient(#c2fcb2,#44b476)}
+.milestone:focus-visible{outline:2px solid #ffcc50;outline-offset:-2px}
+@media (hover:hover){button.milestone:hover{box-shadow:inset 0 0 0 2px #ffd376;filter:brightness(1.09)}}
+.medal-art{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#688197,#1c344b)}
+.medal-art:before{display:none}
+.medal-art .ribbon{width:74%;height:76%;max-height:10em;transform:translateY(-10%);filter:drop-shadow(0 3px 2px #122438)}
+.dossier .medal-art .ribbon{transform:none}
+.goal-detail{width:min(96vw,34em)}
+.ladder{grid-template-columns:1fr}
+.ladder .rank-name{font:1em/1.2 Flight,Arial,sans-serif}
+.ladder .rank-label{font:1em/1.1 Panel,Arial,sans-serif;color:#ffe69a}
+.ladder .rank-label b{font:14px Flight,Arial,sans-serif}
+.personal-best{justify-content:flex-start;gap:.4em;color:#ffe196}
+@media(max-width:740px){
+ .career-goals{grid-template-columns:1fr;max-height:54dvh;padding:5px}
+ .milestone{font-size:16px;padding:.56em .65em .55em .35em;gap:.32em}
+ .milestone .ribbon{width:clamp(48px,17vw,72px)}
+ .medal-switch button{min-height:44px;font-size:14px}
+ .rank-label{flex-wrap:wrap}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .career-goals{max-height:40dvh}
+ .medal-board .career-goals{max-height:36dvh}
+ .medal-board nav,.medal-board .medal-switch{margin-bottom:5px}
+ .milestone .ribbon{width:46px}
+ .milestone{padding:.49em;gap:.4em}
+ .medal-switch button{min-height:34px}
+}

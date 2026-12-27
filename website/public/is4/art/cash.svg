@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="96" viewBox="-26 -24 52 48">
+ <defs>
+  <linearGradient id="notes" x2=".3" y2="1"><stop stop-color="#f8ffcb"/><stop offset="1" stop-color="#74bd9e"/></linearGradient>
+  <linearGradient id="strap" x2=".2" y2="1"><stop stop-color="#fffdd5"/><stop offset=".73" stop-color="#f4d492"/><stop offset=".76" stop-color="#b67733"/><stop offset="1" stop-color="#cea25d"/></linearGradient>
+ </defs>
+ <g transform="rotate(-18)" fill="none" stroke="#1b2832" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-20 -9L19 -9L21 14H-18Z" fill="#466954" stroke-width="2.9"/>
+  <path d="M-18 10H19M-17 12H20" stroke="#a2c999" stroke-width="1.1"/>
+  <path d="M-20 -14H19L20 8H-19Z" fill="url(#notes)" stroke-width="2.8"/>
+  <path d="M-16 -9Q-14 -9 -14 -11H12Q12 -9 15 -9L16 3Q13 3 13 5H-13Q-13 3 -16 3Z" fill="#347063" stroke="#2e5e50" stroke-width="1.2"/>
+  <g stroke="#c8e8ad" stroke-width="1.2">
+   <path d="M-15 -6H15M-15 0H15M-15 3H15" opacity=".6"/>
+   <circle cx="-11" cy="-3" r="2.7" fill="#78a67c"/>
+   <circle cx="11" cy="-3" r="2.7" fill="#78a67c"/>
+   <ellipse cx="0" cy="-3" rx="8" ry="8" stroke="#1b342d" stroke-width="1.5" fill="#8bb47f"/>
+  </g>
+  <path d="M-5 -14H4L5 14H-4Z" fill="url(#strap)" stroke-width="1.9"/>
+  <path d="M-4 8H4" stroke="#5d4631" stroke-width="1.8"/>
+  <path d="M-2.6 -11L-2 4" stroke="#fffce1" stroke-width="1.7"/>
+ </g>
+</svg>
