@@ -25,6 +25,7 @@ export async function getRoomProjects() {
         role: data.role.replaceAll(' — ', ' · '),
         stack: data.tech,
         image,
+        imageAlt: data.gallery[0]?.alt || data.title + ' screenshot',
         thumb: print ? '/media/' + id + '.webp' : image,
         links: data.links.map(({ label, url }) => [label, url]),
         short: print?.short ?? data.title,

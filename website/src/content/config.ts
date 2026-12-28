@@ -13,6 +13,11 @@ const blogs = defineCollection({
   }),
 });
 
+const projectCategory = z.enum([
+  'AI & Agents', 'Energy & Infrastructure', 'Security & Safety', 'Productivity',
+  'Community', 'Research', 'Games', 'Archive',
+]).default('Archive');
+
 const projects = defineCollection({
   type: 'content',
   schema: z.object({
@@ -24,7 +29,7 @@ const projects = defineCollection({
     startDate: z.date(),
     endDate: z.date().optional(),
     status: z.enum(['Ongoing', 'Completed', 'Archived']).default('Completed'),
-    category: z.enum(['AI & Agents', 'Energy & Infrastructure', 'Security & Safety', 'Productivity', 'Community', 'Research', 'Archive']).default('Archive'),
+    category: projectCategory,
     featured: z.boolean().default(false),
     youtube: z.string().optional(),
     video: z.object({ src: z.string(), poster: z.string().optional() }).optional(),
@@ -66,7 +71,7 @@ const projectTemplateSchema = z.object({
   startDate: z.string(),
   endDate: z.string().optional(),
   status: z.enum(['Ongoing', 'Completed', 'Archived']).default('Completed'),
-  category: z.enum(['AI & Agents', 'Energy & Infrastructure', 'Security & Safety', 'Productivity', 'Community', 'Research', 'Archive']).default('Archive'),
+  category: projectCategory,
   featured: z.boolean().default(false),
   gallery: z
     .array(
