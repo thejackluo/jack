@@ -197,9 +197,9 @@ function firstVisible() {
 // Do not attach a performance to reordered or rewritten paragraphs.
 const pageTrail = new SoundTrail(sceneAudio)
 const soundRows = new Map(
-  keyedRows.map(([, k, bed, fx, , layer, delay, v]) => [
+  keyedRows.map(([, k, bed, fx, , layer, delay, v, , echo]) => [
     k,
-    { k, bed: bed?.slice(4), fx, layer, delay, v },
+    { k, bed: bed?.slice(4), fx, layer, delay, v, echo },
   ])
 )
 let pageListening = false,
@@ -342,12 +342,13 @@ function renderChapter(i = 0, p = 0, match = false) {
       }
     }
     if (bookPlates[u]) {
-      const [name, alt] = bookPlates[u],
+      const [name, alt, still] = bookPlates[u],
         cut = new Image()
       cut.dataset.art = name
+      if (still) cut.classList.add('stillStreet')
       cut.src = sceneArt(name)
       cut.alt = alt
-      cut.className = 'readerInsert'
+      cut.classList.add('readerInsert')
       p.after(cut)
     }
     if (spotForBook[u]) {
@@ -359,8 +360,7 @@ function renderChapter(i = 0, p = 0, match = false) {
     }
   }
   for (const cut of page.querySelectorAll('img[data-still]')) {
-    if (cut.dataset.still === 'detail-ferry') cut.alt = 'The yellow ferry at Apple Steps in Avel.'
-    if (cut.dataset.still === 'detail-avel') cut.alt = 'A model of Avel folded from paper and card.'
+    cut.alt = insertDescriptions[cut.dataset.still] || ''
   }
   goTo(p, match)
   observeText(ch)

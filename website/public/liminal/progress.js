@@ -57,7 +57,7 @@ function migrateProgress(kind, old) {
     const [id,index] = item.split('.')
     return id+'.'+move(id,Number(index))
   })
-  return migrateGame41({...old, step, log})
+  return migrateGame42(migrateGame41({...old, step, log}))
 }
 
 // 4.0 to 4.1. Paragraphs stay in order. When a paragraph lost a screen,
@@ -93,9 +93,9 @@ const shorterScenes = {
 function revisedBeat(id,index) {
  if(!Object.hasOwn(scenes,id))return index
  const delta=shorterScenes[id]?.findLast(([start])=>index>=start)?.[1]||0
- return clamp(index+delta,0,scenes[id].length-1)
+ return clamp(index+delta,0,(lengths41[id] ?? scenes[id].length)-1)
 }
-function originalBeat(id,step){
+function beatBefore41(id,step){
  // Rehearsal takes were keyed by 4.0 screen number.
  let previous=step
  for(const [start,shift] of shorterScenes[id]||[]){
@@ -112,4 +112,66 @@ function migrateGame41(old) {
    return id+'.'+revisedBeat(id,Number(n))
  })
  return {...old,step,log}
+}
+
+// 4.1 to 4.2. Match by scene, manuscript ID and fragment. Extra fragments
+// have their own rehearsal keys. Never play a neighbouring paragraph’s take.
+const lengths41 = {"c01":111,"c01_1":82,"c02":214,"c03":28,"c04_1":220,"c05":111,"c05_1":136,"c06":201,"c07_1":139,"c08":178,"c09_1":97,"c10":34,"c10_1":90,"c10_2":92,"c11":182,"c12":138,"c12_1":80,"c13":21,"c14":204}
+const to42 = {
+  c01: [[49,-1],[66,-2],[81,-3],[99,-4]],
+  c01_1: [[8,-1],[12,-2],[17,-3]],
+  c02: [[57,-1],[58,-2],[143,-3]],
+  c03: [[9,-1]],
+  c04_1: [[35,-1],[166,0],[175,1],[192,2]],
+  c05: [[15,1]],
+  c05_1: [[72,-1]],
+  c06: [[119,1],[120,2],[141,1],[183,0]],
+  c07_1: [[24,-1],[117,-2]],
+  c08: [[9,1],[74,2]],
+  c09_1: [[40,-1],[80,-2],[81,-3]],
+  c10: [[10,1]],
+  c10_1: [[39,-1]],
+  c10_2: [[38,-1],[75,0]],
+  c11: [[84,1],[116,2],[117,3]],
+  c12: [[43,1],[122,0],[125,1]],
+  c12_1: [[15,-1],[66,0]],
+  c13: [[6,-1]],
+  c14: [[29,1]],
+}
+const to41 = {
+  c01: [[49,1],[65,2],[79,3],[96,4]],
+  c01_1: [[8,1],[11,2],[15,3]],
+  c02: [[57,2],[141,3]],
+  c03: [[9,1]],
+  c04_1: [[35,1],[165,null],[166,0],[175,null],[176,-1],[193,null],[194,-2]],
+  c05: [[15,null],[16,-1]],
+  c05_1: [[72,1]],
+  c06: [[119,null],[120,-1],[121,null],[122,-2],[143,-1],[184,0]],
+  c07_1: [[24,1],[116,2]],
+  c08: [[9,null],[10,-1],[75,null],[76,-2]],
+  c09_1: [[40,1],[79,3]],
+  c10: [[10,null],[11,-1]],
+  c10_1: [[39,1]],
+  c10_2: [[38,1],[74,null],[75,0]],
+  c11: [[84,null],[85,-1],[117,null],[118,-2],[119,null],[120,-3]],
+  c12: [[43,null],[44,-1],[123,0],[125,null],[126,-1]],
+  c12_1: [[15,1],[65,null],[66,0]],
+  c13: [[6,1]],
+  c14: [[29,null],[30,-1]],
+}
+function originalBeat(id, step) {
+  const offset = to41[id]?.findLast(([start]) => step >= start)?.[1]
+  return offset === null ? 'new42-' + step : beatBefore41(id, step + (offset || 0))
+}
+function migrateGame42(old) {
+  function position(id, i) {
+    if (!Object.hasOwn(scenes, id)) return i
+    const delta = to42[id]?.findLast(([start]) => i >= start)?.[1] || 0
+    return clamp(i + delta, 0, scenes[id].length - 1)
+  }
+  const log = (old.log || []).map(item => {
+    const [id, n] = item.split('.')
+    return id + '.' + position(id, Number(n))
+  })
+  return { ...old, step: position(old.id, old.step || 0), log }
 }

@@ -130,12 +130,13 @@ class SceneSound {
         })
     }
   }
-  effect(key, delay = 0, withVoice = false) {
+  effect(key, delay = 0, withVoice = false, echo = 0) {
     if (!this.ctx || !key) return
     // Keep a short tail under the next line, but cap the foreground mix.
     if (this.actions.size >= 3) {
       const oldest = this.actions.values().next().value
       oldest.node?.fade(0.1)
+      oldest.tail?.fade(0.1)
       this.actions.delete(oldest)
     }
     const entry = { key }
@@ -158,8 +159,11 @@ class SceneSound {
             clap: 0.8,
             bump: 0.73,
           }[key] || 1
-        entry.node = this.start(b, this.foley, level * (withVoice ? 0.58 : 1), delay)
-        await entry.node.done
+        const gain = level * (withVoice ? 0.58 : 1)
+        entry.node = this.start(b, this.foley, gain, delay)
+        // The returning steps share one action slot and are cancelled together on seek.
+        if (echo) entry.tail = this.start(b, this.foley, gain * 0.48, delay + echo)
+        await (entry.tail || entry.node).done
         this.actions.delete(entry)
       })
       .catch(e => {
@@ -167,7 +171,10 @@ class SceneSound {
       })
   }
   stopEffects() {
-    for (const e of this.actions) e.node?.fade(0.07)
+    for (const e of this.actions) {
+      e.node?.fade(0.07)
+      e.tail?.fade(0.07)
+    }
     this.actions.clear()
   }
   silence() {
@@ -264,7 +271,7 @@ class SoundTrail {
       .slice(jump ? n : Math.min(n, prev + 1), n + 1)
       .filter(x => jump || !this.recent.has(x.k) || now - this.recent.get(x.k) > 7500)
     const action = between.findLast(x => x.fx)
-    if (effects && action) sound.effect(action.fx, action.delay || 0, !!line.v || sound.speaking)
+    if (effects && action) sound.effect(action.fx, action.delay || 0, !!line.v || sound.speaking, action.echo)
     for (const x of between) {
       if (x.v || x.fx) this.recent.set(x.k, now)
       if (voice && x.v) sound.say(x.v, { append: true, delay: x === line ? delay : 0 })

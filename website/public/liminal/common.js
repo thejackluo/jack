@@ -52,7 +52,7 @@ const icon = n => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[
 $$('i[data-icon]').forEach(i => (i.outerHTML = icon(i.dataset.icon)))
 const storeKey = k =>
   k === 'case'
-    ? 'limbinal.s2.case'
+    ? 'limbinal.s3.case'
     : (['volume', 'air', 'sound', 'readingMusic', 'typeset'].includes(k)
         ? 'last-orders.2.'
         : 'limbinal.s1.') + k
@@ -61,9 +61,10 @@ const get = (k, f = null) => {
     const current = localStorage.getItem(storeKey(k))
     if (current !== null) return JSON.parse(current) ?? f
     if (k === 'case') {
-      const prior = JSON.parse(localStorage.getItem('limbinal.s1.case'))
+      const latest = JSON.parse(localStorage.getItem('limbinal.s2.case'))
+      const prior = latest || JSON.parse(localStorage.getItem('limbinal.s1.case'))
       if (prior) {
-        const moved = migrateGame41(prior)
+        const moved = migrateGame42(latest || migrateGame41(prior))
         put(k, moved)
         return moved
       }
@@ -491,6 +492,6 @@ actions.about = () =>
         ? ''
         : `<a class="row" href="./reader/">${icon('audio')}<span>Read with sound<small>Japanese dialogue, sound effects and optional subtitles</small></span></a>
     <a class="row" href="./after-rain.mp4">${icon('play')}<span>Watch the opening<small>1 min 49 sec</small></span></a>
-    <a class="row" href="./gallery/">${icon('eye')}<span>Art book<small>All 92 illustrations · Includes later locations</small></span></a>`
-    }<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Japanese dialogue uses original synthetic voices from Irodori TTS v5. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">After Rain · Web edition 4.1 · 28 December 2026 · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>${epubLink()}`
+    <a class="row" href="./gallery/">${icon('eye')}<span>Art book<small>All 95 illustrations · Includes later locations</small></span></a>`
+    }<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Japanese dialogue uses original synthetic voices from Irodori TTS v5. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">After Rain · Web edition 4.2 · 28 December 2026 · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>${epubLink()}`
   )

@@ -25,6 +25,19 @@ const checkImage = (id, paired = false) => {
   if (paired) assert(art[id === 'cover' ? 'jacket' : 'p-' + id], 'Missing portrait ' + id)
 }
 const plates = {}
+const insertDescriptions = {}
+const fieldCards = {}
+// Both readers use the same spoiler-safe copy and definition list.
+for (const [id, term] of Object.entries(terms)) {
+  if (!term.profile) continue
+  const facts = Object.entries(term.profile)
+  assert(term.im && facts.length > 0, 'Empty character card ' + id)
+  term.card = '<dl class="fieldCard">' + facts.map(([key, value]) =>
+    '<div><dt>' + escape(key) + '</dt><dd>' + escape(value) + '</dd></div>'
+  ).join('') + '</dl>'
+  fieldCards[id] = { intro: term.t, html: term.card }
+  delete term.profile
+}
 const chapters = [],
   game = [],
   prose = [],
@@ -80,7 +93,9 @@ for (const line of raw
   const md = row.replace(/^[ryhskfabew][012]?\|/, '')
   assert(!md.includes('|') && (md === '* * *' || (md.match(/\*/g) || []).length % 2 === 0), k)
   const { links, before = [], after = [], split, ...sound } = cues[k] || {}
-  const { v, fx, bed, layer, delay, ja } = sound
+  const { v, fx, bed, layer, delay, ja, still, echo } = sound
+  assert(!still || (!bed && !layer), 'Street has a background loop at ' + k)
+  assert(echo == null || (fx && echo > 0 && echo < 2), 'Invalid echo at ' + k)
   for (const key of [fx, bed, layer].filter(Boolean))
     assert(effects[key] > 0, 'Unknown sound ' + k + ' ' + key)
   assert(!layer || (bed && layer !== bed), 'Invalid second layer ' + k)
@@ -88,12 +103,15 @@ for (const line of raw
   assert(!v || (ja && sound.actor && sound.sec > 0), k)
   assert(!md.includes('“') || v, 'Dialogue needs a recording at ' + k)
   const spoken = split || (v ? [v] : [])
-  for (const im of [...before, ...after]) checkImage(im.im)
+  for (const im of [...before, ...after]) {
+    checkImage(im.im)
+    if (im.im.startsWith('detail-')) insertDescriptions[im.im] = im.alt
+  }
   const views = after.filter(p => !p.spot && !p.im.startsWith('detail-'))
   if (views.length) {
     assert.equal(views.length, 1, 'Only one full page plate per paragraph')
     checkImage(views[0].im, true)
-    plates[k] = [views[0].im, views[0].alt]
+    plates[k] = [views[0].im, views[0].alt, !!views[0].still]
   }
   prose.push(md)
   game.push([
@@ -105,6 +123,7 @@ for (const line of raw
     layer || null,
     delay || 0,
     v || null,
+    ...(still || echo ? [!!still, echo || 0] : []),
   ])
   const item = { k }
   if (md === '* * *') item.br = true
@@ -134,6 +153,10 @@ await writeFile(
     encoded(plates) +
     '\nconst gameExtras=' +
     encoded(extras) +
+    '\nconst fieldCards=' +
+    encoded(fieldCards) +
+    '\nconst insertDescriptions=' +
+    encoded(insertDescriptions) +
     '\n'
 )
 await writeFile(

@@ -2601,15 +2601,43 @@ dialog[open] {
 #replayLine.playing {color:#ffcd91;background:#ffcd911a;border-radius:50%}
 
 /* The two river views are wide. Keep the entire painting on a narrow phone. */
-#reader .readerInsert:is([data-still='detail-ferry'],[data-still='detail-avel']) {
+#reader .readerInsert:is([data-still='detail-ferry'],[data-still='detail-avel'],[data-still='detail-still'],[data-still='detail-cypress'],[data-still='detail-crossing']) {
   width: 100%;
   aspect-ratio: 3 / 2;
   max-height: 66dvh;
 }
-#scenery .scene:has(.insert:is([data-still='detail-ferry'],[data-still='detail-avel'])) img:not(.insert) {
+#scenery .scene:has(.insert:is([data-still='detail-ferry'],[data-still='detail-avel'],[data-still='detail-still'],[data-still='detail-cypress'],[data-still='detail-crossing'])) img:not(.insert) {
   filter: blur(7px) brightness(.42);
 }
-#scenery .scene .insert:is([data-still='detail-ferry'],[data-still='detail-avel']) {
+#scenery .scene .insert:is([data-still='detail-ferry'],[data-still='detail-avel'],[data-still='detail-still'],[data-still='detail-cypress'],[data-still='detail-crossing']) {
   max-width: 100%;
   filter: drop-shadow(0 6px 16px #08162170);
 }
+
+.fieldCard {
+  clear: both;
+  margin: 18px 0;
+  text-align: left;
+}
+.fieldCard div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(78px, 30%) 1fr;
+  gap: 14px;
+}
+.fieldCard dt {
+  font: 600 11px/1.5 var(--ui);
+  margin-top: 3px;
+  color: var(--gold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.fieldCard dd {
+  margin: 0;
+  font: 17px/1.45 var(--serif);
+  letter-spacing: normal;
+}
+.stillStreet { filter: grayscale(1) brightness(.93) }
+#game[data-still="true"] #scenery { filter: grayscale(1) brightness(.93) }

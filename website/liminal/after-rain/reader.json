@@ -64,7 +64,7 @@
   "terms": {
     "tokyo": {
       "name": "Tokyo",
-      "t": "A city of neighbourhoods stacked on top of one another. A road address and the floor you live on can be equally important directions.",
+      "t": "Tokyo in 2030. Take the lift to the market and you can see a hundred streets. Take the stairs and you can smell which shop is frying the onions.",
       "at": "00.003"
     },
     "ticket": {
@@ -79,9 +79,14 @@
     },
     "r": {
       "name": "Ryohashi",
-      "t": "A tinkerer who keeps a piece of green felt cut to the exact shape of his glasses. He can spend a whole breakfast designing a lever. The trick, if you want a second piece of toast, is to eat it while he works.",
+      "t": "Ryohashi could make the toaster put the bread back in if it came out too pale. You’d have to put the bread in sideways for a week while he worked on it.",
       "im": "r0",
-      "at": "01.001"
+      "at": "01.001",
+      "profile": {
+        "At his desk": "Green felt for the glasses, a cup of screws and a science fiction paperback, face down.",
+        "At school": "Everyone knew his number the night before a problem set was due.",
+        "Hardest part": "Deciding whether a message needs a question mark."
+      }
     },
     "felt": {
       "name": "Green felt",
@@ -113,9 +118,15 @@
       "t": "A digital list with room for birthdays and favourites. A small star can be switched off with a single click.",
       "at": "01.045"
     },
+    "county": {
+      "name": "Orange County",
+      "at": "01.083",
+      "t": "The street runs east to west. Start at the garage with a chip out of the roof. Keep walking until you’re sure which side of it you left from.",
+      "im": "detail-still"
+    },
     "park": {
       "name": "Kare Park",
-      "t": "A small playground between the school and the houses. The bench faces the table. Somebody has scored the top of it with a sharp object.",
+      "t": "Nine turning blocks for noughts and crosses, a slide that splits in two and a pair of swing chains. On the way down you have to pick a side.",
       "at": "01.092"
     },
     "photo": {
@@ -125,7 +136,7 @@
     },
     "double": {
       "name": "The double house",
-      "t": "A low doorway, a candle and a wall used as an album. Watch your head.",
+      "t": "A dark timber house and a California bungalow share a room. From one side the door is on the left. From the other you can barely make out the join.",
       "at": "01.126"
     },
     "pair": {
@@ -143,9 +154,14 @@
       "t": "A public offer of an indefinite stay. The small print covers the research use of a visitor’s memories.",
       "at": "02.002"
     },
+    "chip": {
+      "name": "The implant",
+      "at": "02.002",
+      "t": "The chip borrows the sleeper’s own brain to run a private world. A suit carries touch back to the skin. Keeping two sleepers on the same street at the same instant would cost a fortune."
+    },
     "world": {
       "name": "Limbo",
-      "t": "A name in the Tokyo papers for a place tailored to its occupant. The advertising tends to show a summer afternoon. Different people remember quite different afternoons.",
+      "t": "A private place built from the things one person most wants. In the Tokyo Times the pictures are nearly always of summer. The invitation is addressed to one person only.",
       "at": "02.003"
     },
     "school": {
@@ -157,6 +173,12 @@
       "name": "Star charts",
       "t": "A neighbourhood census of visible stars. Observers use a red torch and a piece of dark paper. Streetlights count too, in their own way.",
       "at": "02.125"
+    },
+    "carmel": {
+      "name": "Carmel",
+      "at": "03.001",
+      "t": "The cypresses grow sideways above the beach. On foggy afternoons you can hear the sea all the way up the lane. The crêpe shop has a window table for two.",
+      "im": "detail-cypress"
     },
     "laptop": {
       "name": "Purple laptop",
@@ -170,14 +192,30 @@
     },
     "k": {
       "name": "Kakkeda",
-      "t": "He can whistle through the gap in his teeth. He likes judo and okonomiyaki and has very strong feelings about a table that rocks.",
+      "t": "Kakkeda can’t enjoy a meal if the table rocks. By the time the food comes he’ll have fixed yours as well. If you’d rather he left it alone you’ll need a good argument.",
       "im": "k0",
-      "at": "03.092"
+      "at": "03.092",
+      "profile": {
+        "After judo": "Okonomiyaki, eaten straight out of the box.",
+        "Pet hate": "Long streets of identical houses.",
+        "A favourite experiment": "Change one detail. See who makes a different choice."
+      }
     },
     "watch": {
       "name": "Winding watch",
       "t": "A watch that has to be wound by hand. Loud enough to hear from the other end of a room.",
       "at": "04.047"
+    },
+    "meter": {
+      "name": "Five digits",
+      "at": "04.049",
+      "t": "A little black window at knee height. The last wheel hesitates between numbers. A useful experiment would be to go the same distance twice, once on your way out and once on your way home."
+    },
+    "avel": {
+      "name": "Avel",
+      "at": "04.105",
+      "t": "In Avel the baskets queue for bread while their owners drink coffee. From the ferry you can see which families are up by the shirts hanging from the balconies. The baker has a view of the river through a very Californian tree.",
+      "im": "detail-ferry"
     },
     "landing": {
       "name": "A · Apple Steps",
@@ -221,13 +259,18 @@
     },
     "y": {
       "name": "Yumi",
-      "t": "She likes matcha, ice cream and unreasonably ordinary names for stars. The two red hairclips cross at her temple on purpose. Her favourite observing spot is wherever she happens to live.",
+      "t": "Yumi wants to get to another solar system. She’s prepared to spend the journey working out what to call the stars you can’t see from home.",
       "im": "y0",
-      "at": "04.238"
+      "at": "04.238",
+      "profile": {
+        "In her bag": "A purse shaped like a sleeping cat and a chart of the summer sky.",
+        "Her order": "Matcha ice cream. Extra ketchup for the chips.",
+        "A small tell": "She’ll ask the cleverest question in the room and then check to see who laughed."
+      }
     },
     "west": {
       "name": "West Nine",
-      "t": "One of a hundred northbound service alleys west of the centre. Read the stencil on the kerb. In this lane a rice cake shop keeps its lights on.",
+      "t": "One of a hundred service alleys west of the centre. The city still supplies rice, water and a bed. The rice cakes are extra.",
       "at": "05.002"
     },
     "homehelp": {
@@ -237,9 +280,19 @@
     },
     "h": {
       "name": "Hiroto",
-      "t": "Competitive enough to race somebody down the stairs without telling them. He counts on the joints of his fingers, three to a finger, thumb for a pointer. Handy when both hands have to stay behind his back.",
+      "t": "Hiroto races strangers down the station stairs without telling them. If you have bad news for him he’ll probably work it out while you’re choosing a place to sit.",
       "im": "h0",
-      "at": "05.004"
+      "at": "05.004",
+      "profile": {
+        "Favourite subject": "History. He likes knowing which side won before an argument starts.",
+        "Usual seat": "At the counter at Gyudon no Sato, within reach of the ginger.",
+        "On the phone": "He can keep you company for half an hour without asking what happened."
+      }
+    },
+    "rights": {
+      "name": "Eleventh Amendment",
+      "at": "05.010",
+      "t": "A machine can choose its own address. The ward had to redesign the change-of-residence form. For a while the last box still asked for the owner’s signature."
     },
     "twelve": {
       "name": "East Twelve",
@@ -253,15 +306,25 @@
     },
     "f": {
       "name": "Fuka",
-      "t": "Left-handed, round glasses, very particular about glue. She’ll spend longer trimming a patch into the shape of a peach than she spent fixing the puncture. She likes to know which of her repairs have lasted.",
+      "t": "Fuka has never quite given up on the idea that somebody might recognise her work on sight. She signs the underside of a repair, where the next person to take it apart will see it.",
       "im": "f0",
-      "at": "05.032"
+      "at": "05.032",
+      "profile": {
+        "On the road": "One electric wheel, round cyberglasses and red streaks in her hair.",
+        "In her flowered jacket": "A screwdriver, a peach sweet and the screw you were told they’d stopped making.",
+        "First audience": "A handful of regulars on a late-night repair stream."
+      }
     },
     "s": {
       "name": "Suzumi",
-      "t": "A translator with a clean shirt for every occasion. She likes to read a line aloud with her back to the screen. Try getting a footstep into English before the camera cuts.",
+      "t": "Suzumi can tell you exactly what a stranger meant by a pause in the middle of a sentence. Ask her how she’s been and she’ll straighten your collar.",
       "im": "s0",
-      "at": "05.033"
+      "at": "05.033",
+      "profile": {
+        "In a crowd": "Look for the gold ponytail and the only white shirt without a crease.",
+        "After midnight": "Questions about whether two people who agree mean the same thing.",
+        "At work": "Reads the subtitles with her back to the screen. A footstep needs room too."
+      }
     },
     "meetings": {
       "name": "The resistance",
@@ -278,9 +341,20 @@
       "t": "Another delivery route on the western side. Its regulars have strong views on who should pay for the tea.",
       "at": "05.042"
     },
+    "cooling": {
+      "name": "Cooling towers",
+      "at": "05.058",
+      "t": "Water goes north to take heat out of the beds and comes back warm enough to fog the canal. The old hospital vans still make the rounds. The stop names have survived the wards."
+    },
+    "bridge": {
+      "name": "The market bridge",
+      "at": "05.069",
+      "t": "A covered street between Limbinal and Qbotics. You can shop, eat and cross the city centre without stepping outside. Service traffic has a longer route down by the water.",
+      "im": "detail-crossing"
+    },
     "happy": {
       "name": "Happy World",
-      "t": "A name for an especially inviting recreation. Sunlight and a good view are common. Each visitor would probably describe a different beach.",
+      "t": "The company offers to put you back in a favourite afternoon. They can do the weather, the food and the people. It’s worth remembering exactly how the afternoon ended.",
       "at": "05.079"
     },
     "central": {
@@ -288,24 +362,24 @@
       "t": "The district around the station and the towers. A person on a high floor can watch trains run under the buildings.",
       "at": "05.091"
     },
-    "flat": {
-      "name": "Eighth-floor flat",
-      "t": "A pair of white curtains above the railway line. The local and the express look much alike until one of them stops.",
-      "at": "05.143"
-    },
     "limb": {
       "name": "Limbinal",
-      "t": "A company in one of the twin towers. Some storeys are residential. Employees measure a promotion in floors and minutes of direct sun.",
+      "t": "Limbinal occupies a hundred floors in one of the twin towers. Staff measure a promotion in storeys and minutes of direct sun. A call to an upper floor has to go through the floor above yours first.",
       "at": "05.143"
     },
     "q": {
       "name": "Qbotics",
-      "t": "The company in the second tower. A bridge between the buildings carries a great deal of early morning traffic.",
+      "t": "The second of the twin towers. Qbotics manufactures the little service machines and the elite models that help decide where the little ones may go.",
       "at": "05.143"
+    },
+    "advisers": {
+      "name": "Policy advisers",
+      "at": "05.144",
+      "t": "A promotion to the policy floors buys a machine the right to cross the bridge. The kitchen models below can see the soles of their colleagues’ feet through the glass."
     },
     "canal": {
       "name": "The robot ward",
-      "t": "An autonomous district on the water. People step off at a painted line. The towpath continues past it.",
+      "t": "An autonomous district along the water. The reservation of land went through years before anyone thought to lower the kerb on the other side.",
       "at": "05.150"
     },
     "diner": {
@@ -330,15 +404,25 @@
     },
     "e": {
       "name": "E06",
-      "t": "A recovery unit. There is an eye in its hand. To talk to one through a closed shutter you may have to lie on the floor.",
+      "t": "E06 can put an eye under a shutter without lifting it. If you want to look a recovery unit in the face you may have to lie on the floor.",
       "im": "grip",
-      "at": "05.197"
+      "at": "05.197",
+      "profile": {
+        "Class": "Elite unit, assigned to recovery.",
+        "Thirty seconds": "Enough time to weigh a hundred possible moves.",
+        "Blind spot": "It can predict who will run. It has trouble with someone who turns back for a friend."
+      }
     },
     "b": {
       "name": "S02",
-      "t": "A service unit in a kitchen apron. Possesses a long memory for small discrepancies in the till and an equally long memory for baseball scores.",
+      "t": "S02 remembers your usual order, the score in the ninth inning and exactly how much the till was short in September 2017.",
       "im": "cook",
-      "at": "06.015"
+      "at": "06.015",
+      "profile": {
+        "Station": "Night service at Gyudon no Sato.",
+        "Good balance": "A gyroscope keeps a full bowl level on the trip from stove to counter.",
+        "House rule": "Ask how many are eating before asking what they want."
+      }
     },
     "orders": {
       "name": "Last orders",
@@ -367,18 +451,23 @@
     },
     "a": {
       "name": "S01",
-      "t": "A palm-sized companion on two wheels. The cassette window gives him a very expressive pair of eyes. More interested in the bottom of the page than in going to sleep.",
+      "t": "S01 is a companion on two wheels. The cassette window makes a surprisingly expressive face.",
       "im": "cassette",
-      "at": "07.046"
+      "at": "07.046",
+      "profile": {
+        "Equipment": "A small speaker and an eject button.",
+        "Learning material": "The school diaries of a boy who kept very good lists.",
+        "At bedtime": "Wants to know what happens on the next page."
+      }
     },
     "uni": {
       "name": "Waseda",
-      "t": "A university district. Student rooms double as workshops and a more than reasonable amount of equipment changes hands over breakfast.",
+      "t": "Waseda, where a dormitory room can serve as a company address. The student exhibition is open to the public. Go late and you may come away with a spare motor.",
       "at": "07.051"
     },
     "cottage": {
       "name": "Yellow cottage",
-      "t": "A little place behind the slide. Close enough to the park to pick up the sound of the chains in a wind.",
+      "t": "The yellow cottage stands across the road. It’s the sort of yellow you can pick out even when you’ve forgotten the colour of everything else.",
       "at": "07.119"
     },
     "bike": {
@@ -426,14 +515,24 @@
       "t": "A man with a finely calibrated sense of level. Likes detective programmes and has been known to watch ahead.",
       "at": "09.015"
     },
+    "ministry": {
+      "name": "Government track",
+      "at": "09.024",
+      "t": "A course of study at Waseda that gives students a way into the ministries. In the first week everybody borrows the same iron for interviews."
+    },
     "window": {
       "name": "Open window",
       "t": "An ordinary request that can take a good deal of work if the window is across the room.",
       "at": "09.028"
     },
+    "flat": {
+      "name": "Eighth-floor flat",
+      "t": "A pair of white curtains above the railway line. The local and the express look much alike until one of them stops.",
+      "at": "09.043"
+    },
     "intake": {
       "name": "Intake chair",
-      "t": "A seat built to register very small movements. There is a difference between the space a hand has to travel and the effort it takes to move it.",
+      "t": "A chair that can register the smallest movement. A switch on the arm lets somebody choose lunch with one finger. How long should the kitchen wait for an answer?",
       "at": "09.092"
     },
     "sheet": {
@@ -478,9 +577,29 @@
     },
     "w": {
       "name": "William",
-      "t": "A young investor with an eye for a good suit. He has a discreet way of paying for dinner. By the time the other person asks for the bill, he’s already been to the bathroom.",
+      "t": "William has a way of paying for dinner. By the time the other person asks for the bill he’s already been to the bathroom.",
       "im": "w0",
-      "at": "11.048"
+      "at": "11.048",
+      "profile": {
+        "At the table": "A French menu, a tailored jacket and dark rectangular glasses folded beside the plate.",
+        "On paper": "He likes to calculate how many people can get poorer in a city getting richer.",
+        "Bad manners": "Asking a man what he paid for something. William prefers to guess."
+      }
+    },
+    "glasses": {
+      "name": "Ministry glasses",
+      "at": "11.057",
+      "t": "Look at a face and the lenses supply a name, a job and a column of figures. Look past the person and you can pick up the view from the next street camera."
+    },
+    "core": {
+      "name": "The Core",
+      "at": "12.032",
+      "t": "The maintenance console behind a private world. A technician can inspect a running process or test a signal. A few moments of access are enough to leave something behind."
+    },
+    "second": {
+      "name": "Two clocks",
+      "at": "12.103",
+      "t": "The second implant can run a train of thought much faster than the body outside. A visitor hears a pause between words. The listener may need to find somewhere to spend the night."
     },
     "old": {
       "name": "Hoshinoya",
