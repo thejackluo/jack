@@ -44,7 +44,7 @@ try {
       )
     })
   }
-  const inserts = ['breakfast', 'cooker', 'pan', 'king', 'noodles', 'tray']
+  const inserts = ['breakfast', 'cooker', 'pan', 'ferry', 'king', 'noodles', 'tray', 'avel']
   async function seek(label) {
     const still = inserts.includes(label) ? 'detail-' + label : null
     await p.evaluate(
@@ -94,7 +94,9 @@ try {
         portraitCover.matches &&
         (getComputedStyle(image).objectFit !== 'contain' ||
           image.naturalWidth < 400 ||
-          image.naturalHeight <= image.naturalWidth)
+          (['detail-ferry','detail-avel'].includes(image.dataset.still)
+            ? image.naturalHeight >= image.naturalWidth
+            : image.naturalHeight <= image.naturalWidth))
       )
         out.push('Portrait missing')
       return out
