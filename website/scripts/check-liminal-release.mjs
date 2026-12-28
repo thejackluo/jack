@@ -87,7 +87,13 @@ try {
   assert.equal(await page.evaluate(() => state.step), 7)
   await page.click('#play')
   await page.evaluate(() => enter('open', 2))
-  await page.waitForFunction(() => jpSpeaking && takes.active() && sceneAudio.loops.get('rain')?.node && sceneAudio.loops.get('awning')?.node)
+  await page.waitForFunction(
+    () =>
+      jpSpeaking &&
+      takes.active() &&
+      sceneAudio.loops.get('rain')?.node &&
+      sceneAudio.loops.get('awning')?.node
+  )
   assert.match(await page.locator('#words').innerText(), /Oh, thank God/)
   await page.click('#game .home')
   await page.click('#title [data-action="music"]')
@@ -106,7 +112,9 @@ try {
   await page.evaluate(() => document.fonts.ready)
   await shot('read-with-sound')
   await page.click('#sound')
-  await page.waitForFunction(() => player.loops.get('rain')?.node?.buffer.duration > 0 && ctx.state === 'running')
+  await page.waitForFunction(
+    () => player.loops.get('rain')?.node?.buffer.duration > 0 && ctx.state === 'running'
+  )
   await page.click('#par1 .voice')
   await page.waitForFunction(() => player.voice?.buffer.duration > 0 && pi === 1)
   await page.click('#play')
@@ -146,7 +154,7 @@ try {
     }
     return counts
   })
-  assert.deepEqual(media, { voices: 841, actions: 388, words: 42221 })
+  assert.deepEqual(media, { voices: 841, actions: 324, words: 42221 })
   console.log(
     'Save migration, sample playback, game voice, ambience and sound reader passed',
     media

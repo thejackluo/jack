@@ -4,7 +4,28 @@ const apiPath = '/.netlify/functions/liminal'
 // The cue arrays follow precisely the compiled paragraph order, including breaks.
 const keyedRows = volumeLines.filter(r => r[1])
 const audioForBook = Object.fromEntries(keyedRows.filter(r => r[4].length).map(r => [r[1], r[7]]))
-const spotForBook = {"01.036":"obj2","03.022":"obj9","04.161":"obj28","05.060":"obj22","06.016":"cook","06.129":"obj12","07.030":"obj13","07.048":"cassette","08.021":"obj3","08.042":"obj11","08.118":"obj4","09.021":"obj7","09.096":"obj6","10.116":"obj10","11.004":"grip","11.042":"obj5","12.078":"obj8","12.100":"obj1","13.150":"obj0","14.009":"cassette"}
+const spotForBook = {
+  '01.036': 'obj2',
+  '03.022': 'obj9',
+  '04.161': 'obj28',
+  '05.060': 'obj22',
+  '06.016': 'cook',
+  '06.129': 'obj12',
+  '07.030': 'obj13',
+  '07.048': 'cassette',
+  '08.021': 'obj3',
+  '08.042': 'obj11',
+  '08.118': 'obj4',
+  '09.021': 'obj7',
+  '09.096': 'obj6',
+  10.116: 'obj10',
+  11.004: 'grip',
+  11.042: 'obj5',
+  12.078: 'obj8',
+  '12.100': 'obj1',
+  '13.150': 'obj0',
+  14.009: 'cassette',
+}
 const bookKeys = []
 for (const row of volumeLines) {
   if (row[0].startsWith('# ')) bookKeys.push([])
@@ -12,7 +33,9 @@ for (const row of volumeLines) {
 }
 const header = '# Limbinal\n## Last Orders\n### Volume I · A novel by Jack Luo · Revised draft\n'
 const chapterArt = [
-  'hand', 'threshold', 'double',
+  'hand',
+  'threshold',
+  'double',
   'cover',
   ...['wall', 'lane', 'kitchen', 'road', 'cafe'].flatMap(n => [n, n + '-then']),
   'end',
@@ -173,10 +196,17 @@ function firstVisible() {
 }
 // Do not attach a performance to reordered or rewritten paragraphs.
 const pageTrail = new SoundTrail(sceneAudio)
-const soundRows = new Map(keyedRows.map(([, k, bed, fx, , layer, delay, v]) =>
-  [k, { k, bed: bed?.slice(4), fx, layer, delay, v }]
-))
-let pageListening = false, pageLine = -1, pageTimer, pageNodes = [], pageRows = []
+const soundRows = new Map(
+  keyedRows.map(([, k, bed, fx, , layer, delay, v]) => [
+    k,
+    { k, bed: bed?.slice(4), fx, layer, delay, v },
+  ])
+)
+let pageListening = false,
+  pageLine = -1,
+  pageTimer,
+  pageNodes = [],
+  pageRows = []
 function resetPageSound(stop = true) {
   clearTimeout(pageTimer)
   pageTrail.reset()
@@ -189,15 +219,30 @@ function resetPageSound(stop = true) {
 }
 function seekPage(paragraph) {
   clearTimeout(pageTimer)
-  if (view !== 'reader' || !pageListening || !enabled || !pageNodes.length ||
-      document.hidden || modal.open || preview) return
-  const n = paragraph ? pageNodes.indexOf(paragraph) : readingLine(
-    pageNodes, pages.getBoundingClientRect().top, pages.clientHeight, pages.scrollTop < 18,
-    pages.scrollTop + pages.clientHeight >= pages.scrollHeight - 4
+  if (
+    view !== 'reader' ||
+    !pageListening ||
+    !enabled ||
+    !pageNodes.length ||
+    document.hidden ||
+    modal.open ||
+    preview
   )
+    return
+  const n = paragraph
+    ? pageNodes.indexOf(paragraph)
+    : readingLine(
+        pageNodes,
+        pages.getBoundingClientRect().top,
+        pages.clientHeight,
+        pages.scrollTop < 18,
+        pages.scrollTop + pages.clientHeight >= pages.scrollHeight - 4
+      )
   if (n < 0 || (!paragraph && n === pageLine)) return
   pageTrail.move(pageRows, n, pageLine, {
-    direct: !!paragraph || pageLine < 0, voice: get('japaneseDub', true), effects: get('foleyOn', true)
+    direct: !!paragraph || pageLine < 0,
+    voice: get('japaneseDub', true),
+    effects: get('foleyOn', true),
   })
   pageLine = n
 }
@@ -271,7 +316,7 @@ function renderChapter(i = 0, p = 0, match = false) {
     .map((text, j, lines) =>
       text === '* * *'
         ? '<div class="break" role="separator">✧</div>'
-        : `${paragraphArt.has(text) && paragraphArt.get(text) !== paragraphArt.get(lines[j - 1]) ? `<img class="readerInsert" alt="" loading="lazy" src="${art(paragraphArt.get(text))}">` : ''}<p data-p="${j}">${formatted(text)}</p>`
+        : `${paragraphArt.has(text) && paragraphArt.get(text) !== paragraphArt.get(lines[j - 1]) ? `<img class="readerInsert" data-still="${paragraphArt.get(text)}" alt="" loading="lazy" src="${art(paragraphArt.get(text))}">` : ''}<p data-p="${j}">${formatted(text)}</p>`
     )
     .join('')}</div>
   <div class="after"><button id="onward">${idx === b.length - 1 ? 'Return to title' : 'Next　·　' + esc(b[idx + 1].title)} ${icon('right')}</button></div>`
@@ -279,27 +324,43 @@ function renderChapter(i = 0, p = 0, match = false) {
   stopNote()
   // A desk publication can reorder or rewrite chapters. Never attach a stale
   // performance to new prose on the strength of its paragraph number alone.
-  const bundled = baseBook.findIndex(base=>base.id===ch.id && base.body===ch.body)
-  const available=!preview && bundled>=0
+  const bundled = baseBook.findIndex(base => base.id === ch.id && base.body === ch.body)
+  const available = !preview && bundled >= 0
   resetPageSound(!available)
-  $('#pageSound').hidden=!available
-  pageNodes=available?Array.from(page.querySelectorAll('p[data-p]')):[]
-  pageRows=[]
-  for(const p of pageNodes){
-    const u=bookKeys[bundled][+p.dataset.p]
+  $('#pageSound').hidden = !available
+  pageNodes = available ? Array.from(page.querySelectorAll('p[data-p]')) : []
+  pageRows = []
+  for (const p of pageNodes) {
+    const u = bookKeys[bundled][+p.dataset.p]
     pageRows.push(soundRows.get(u))
     if (audioForBook[u]) {
-      p.dataset.say=audioForBook[u]
-      p.title='Tap for Japanese dialogue'
-      p.tabIndex=0
-      p.onkeydown=e=>{if(e.target===p&&e.key==='Enter')p.click()}
+      p.dataset.say = audioForBook[u]
+      p.title = 'Tap for Japanese dialogue'
+      p.tabIndex = 0
+      p.onkeydown = e => {
+        if (e.target === p && e.key === 'Enter') p.click()
+      }
     }
-    if(bookPlates[u]){
-      const [name,alt]=bookPlates[u], cut=new Image()
-      cut.dataset.art=name;cut.src=sceneArt(name);cut.alt=alt;cut.className='readerInsert'
+    if (bookPlates[u]) {
+      const [name, alt] = bookPlates[u],
+        cut = new Image()
+      cut.dataset.art = name
+      cut.src = sceneArt(name)
+      cut.alt = alt
+      cut.className = 'readerInsert'
       p.after(cut)
     }
-    if(spotForBook[u]){const cut=new Image();cut.src=art(spotForBook[u]);cut.className='readerProp';cut.alt='';p.after(cut)}
+    if (spotForBook[u]) {
+      const cut = new Image()
+      cut.src = art(spotForBook[u])
+      cut.className = 'readerProp'
+      cut.alt = ''
+      p.after(cut)
+    }
+  }
+  for (const cut of page.querySelectorAll('img[data-still]')) {
+    if (cut.dataset.still === 'detail-ferry') cut.alt = 'The yellow ferry at Apple Steps in Avel.'
+    if (cut.dataset.still === 'detail-avel') cut.alt = 'A model of Avel folded from paper and card.'
   }
   goTo(p, match)
   observeText(ch)
@@ -308,7 +369,8 @@ portraitCover.addEventListener('change', () => {
   if (view === 'reader' && $('#frontispiece')) {
     const anchor = firstVisible()
     $('#frontispiece').src = sceneArt(currentBook()[idx].image)
-    for(const plate of page.querySelectorAll('.readerInsert[data-art]'))plate.src=sceneArt(plate.dataset.art)
+    for (const plate of page.querySelectorAll('.readerInsert[data-art]'))
+      plate.src = sceneArt(plate.dataset.art)
     if (anchor > 0) requestAnimationFrame(() => goTo(anchor))
   }
 })
@@ -367,7 +429,10 @@ actions.contents = () => {
   const b = currentBook()
   panel(
     'Contents',
-    (preview || personal ? '' : `<a class="row" href="./reader/">${icon('audio')}<span>Read with sound<small>After Rain · Recorded edition</small></span></a>` + epubLink()) +
+    (preview || personal
+      ? ''
+      : `<a class="row" href="./reader/">${icon('audio')}<span>Read with sound<small>After Rain · Recorded edition</small></span></a>` +
+        epubLink()) +
       b
         .map(
           (c, i) =>

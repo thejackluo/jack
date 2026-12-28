@@ -81,21 +81,31 @@ for (const line of raw
   assert(!md.includes('|') && (md === '* * *' || (md.match(/\*/g) || []).length % 2 === 0), k)
   const { links, before = [], after = [], split, ...sound } = cues[k] || {}
   const { v, fx, bed, layer, delay, ja } = sound
-  for(const key of [fx,bed,layer].filter(Boolean)) assert(effects[key]>0,'Unknown sound '+k+' '+key)
-  assert(!layer || (bed && layer!==bed),'Invalid second layer '+k)
-  assert(delay==null || (fx && delay>=0 && delay<5),'Invalid delay '+k)
+  for (const key of [fx, bed, layer].filter(Boolean))
+    assert(effects[key] > 0, 'Unknown sound ' + k + ' ' + key)
+  assert(!layer || (bed && layer !== bed), 'Invalid second layer ' + k)
+  assert(delay == null || (fx && delay >= 0 && delay < 5), 'Invalid delay ' + k)
   assert(!v || (ja && sound.actor && sound.sec > 0), k)
   assert(!md.includes('“') || v, 'Dialogue needs a recording at ' + k)
   const spoken = split || (v ? [v] : [])
   for (const im of [...before, ...after]) checkImage(im.im)
-  const views=after.filter(p=>!p.spot&&!p.im.startsWith('detail-'))
-  if(views.length){
-    assert.equal(views.length,1,'Only one full page plate per paragraph')
-    checkImage(views[0].im,true)
-    plates[k]=[views[0].im,views[0].alt]
+  const views = after.filter(p => !p.spot && !p.im.startsWith('detail-'))
+  if (views.length) {
+    assert.equal(views.length, 1, 'Only one full page plate per paragraph')
+    checkImage(views[0].im, true)
+    plates[k] = [views[0].im, views[0].alt]
   }
   prose.push(md)
-  game.push([row, k, bed ? 'die-' + bed : null, fx || null, spoken, layer || null, delay || 0, v || null])
+  game.push([
+    row,
+    k,
+    bed ? 'die-' + bed : null,
+    fx || null,
+    spoken,
+    layer || null,
+    delay || 0,
+    v || null,
+  ])
   const item = { k }
   if (md === '* * *') item.br = true
   else {
@@ -120,7 +130,8 @@ await writeFile(
   new URL('volume.js', root),
   '// Generated from scripts/volume.lim and liminal/after-rain/\nconst volumeLines=' +
     encoded(game) +
-    '\nconst bookPlates=' + encoded(plates) +
+    '\nconst bookPlates=' +
+    encoded(plates) +
     '\nconst gameExtras=' +
     encoded(extras) +
     '\n'

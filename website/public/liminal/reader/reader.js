@@ -656,7 +656,7 @@ function settings() {
 function about() {
   panel(
     'Limbinal',
-    '<span class="mini" style="margin-top:0">Last Orders &nbsp; / &nbsp; Volume I</span><p class="desc">The first drop struck her just under the eye. She put her tongue to the corner of her mouth to see if it was salt, and laughed.</p><p>Jack Luo · After Rain edition · December 2026</p><p>From the original manga, early manuscripts and story notes by Jack Luo. The prologue and first five chapters revisit the manga. This recording follows one route home. <a href="../">Return to the visual novel and live text.</a></p><p>Revised prose and Japanese adaptation developed with ChatGPT. Original synthetic voices from Irodori TTS v5. Artwork and environmental sound created with OpenAI tools, with additional effects from the original voice studio.</p><p>Read silently or choose sound. English narration stays on the page. <a download href="../Limbinal.epub">Illustrated EPUB</a> · <a download href="../Limbinal-Sound.epub">Sound EPUB</a></p><p>Tap the wave beside a line to hear Japanese. The field guide remembers the entries you’ve reached on this device.</p><div class="chooser">' +
+    '<span class="mini" style="margin-top:0">Last Orders &nbsp; / &nbsp; Volume I</span><p class="desc">The first drop struck her just under the eye. She put her tongue to the corner of her mouth to see if it was salt, and laughed.</p><p>Jack Luo · After Rain · Web edition 4.1 · December 2026</p><p>From the original manga, early manuscripts and story notes by Jack Luo. The prologue and first five chapters revisit the manga. This recording follows one route home. <a href="../">Return to the visual novel and live text.</a></p><p>Revised prose and Japanese adaptation developed with ChatGPT. Original synthetic voices from Irodori TTS v5. Artwork and environmental sound created with OpenAI tools, with additional effects from the original voice studio.</p><p>Read silently or choose sound. English narration stays on the page. <a download href="../Limbinal.epub">Illustrated EPUB (4.0)</a> · <a download href="../Limbinal-Sound.epub">Sound EPUB (4.0)</a></p><p>Tap the wave beside a line to hear Japanese. The field guide remembers the entries you’ve reached on this device.</p><div class="chooser">' +
       button('toc', 'Contents') +
       button('close', 'Close') +
       '</div>'
@@ -835,7 +835,7 @@ for (const type of ['wheel', 'touchmove'])
   window.addEventListener(
     type,
     e => {
-      if (!e.ctrlKey && !e.target.closest?.('#deck,#toolbar')) manualScroll()
+      if (!e.ctrlKey) manualScroll()
     },
     { passive: true }
   )

@@ -2599,3 +2599,17 @@ dialog[open] {
 #pageSound[aria-pressed='true'],#prose .playing::before {color:var(--accent)}
 #pageSound svg {width:18px;height:18px}
 #replayLine.playing {color:#ffcd91;background:#ffcd911a;border-radius:50%}
+
+/* The two river views are wide. Keep the entire painting on a narrow phone. */
+#reader .readerInsert:is([data-still='detail-ferry'],[data-still='detail-avel']) {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: 66dvh;
+}
+#scenery .scene:has(.insert:is([data-still='detail-ferry'],[data-still='detail-avel'])) img:not(.insert) {
+  filter: blur(7px) brightness(.42);
+}
+#scenery .scene .insert:is([data-still='detail-ferry'],[data-still='detail-avel']) {
+  max-width: 100%;
+  filter: drop-shadow(0 6px 16px #08162170);
+}
