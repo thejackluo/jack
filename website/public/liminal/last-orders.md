@@ -1,10 +1,10 @@
-# Liminal
+# Limbinal
 ## Last Orders
 ### Volume I · A novel by Jack Luo · Revised draft
 
-# 00 | After rain | tide
+# 00 | After rain | white
 
-When the first drop hit her cheek she laughed.
+The first drop struck her just under the eye. She put her tongue to the corner of her mouth to see if it was salt, and laughed.
 
 “Oh, thank God.”
 
@@ -12,15 +12,21 @@ She had forgotten the word for it. She knew a great many things about it, includ
 
 “Rain.”
 
-There was something indecent about saying a word out loud here. It travelled such a long way.
+She disliked the way the word went on without her. Somewhere a long way off a much smaller girl was saying the end of it.
 
-Ahead of her, she thought, there was a light. Everything in every direction was white, including the ground, if that was what she was walking on. She could establish that it was ground by sitting on it. She could establish that she was moving by the pain in her left heel. The light was a little whiter than the rest and sometimes, if she looked away, she could see the outline of a door.
+She tried walking quietly. It made no difference. Her left shoe rubbed a little place on her heel quite raw. Once she sat down to see if there was anything under her and got a shock when she hit the ground.
+
+The ground was white. So was the sky. A little way ahead of her there was a whiter place which, if she looked well to one side of it, had a door in it.
 
 She had a fairly good idea who would be on the other side. She’d been working out what to say to him.
 
 The first version was splendid. She’d given him both barrels and he’d had the decency to stand there and listen. In subsequent versions she’d let him get a word in. It had been downhill from there.
 
 Now she thought she might simply ask to use his telephone.
+
+She could remember his number perfectly. It was her own she’d had trouble with the last time somebody asked. She had put down the number of the place where her mother used to work, extension and all. If you got through to Accounts they’d give her a shout and she’d come to the phone still laughing at whatever they’d been talking about.
+
+For a while, going along, she let herself imagine getting through to Accounts.
 
 She put a hand out to catch the rain.
 
@@ -30,7 +36,7 @@ She flattened it against her thigh. Of the five small squares across the bottom 
 
 She tucked it against the side of her foot, inside her shoe.
 
-Black.
+The next drop was black.
 
 A pool the size of a ten-yen piece formed in the cup of her palm. Where the water spilled over, a line appeared down the inside of her wrist. She could see the fine hairs on her arm, the little white burn from a baking sheet. She turned her hand over, delighted. She’d been having some difficulty seeing the ends of herself.
 
@@ -40,6 +46,10 @@ She took her shoes off. She wedged the yellow slip well down into the toe of the
 
 One thing her mother had taught her about getting caught in a heavy shower was to take care of your shoes. You could get the rest of yourself dry quite easily. Shoes took days. She hooked two fingers through the heels and started to run.
 
+There was a difference, now, between the rain at her feet and the rain ahead. The first made a loose, untidy splashing. Ahead of her it had found some small hollow thing to fall on. A thin, bright sound, very fast. She altered course a little and it came clear.
+
+Somebody ought to take the empty milk box in.
+
 The door came into focus. A small square of frosted glass. A brass letter slot. One of those awful round American knobs you couldn’t turn with wet hands.
 
 She knew that door.
@@ -48,19 +58,27 @@ She’d gone to it on the last night of summer with a bag of things to give back
 
 Her father had been sitting in the car at the kerb, making an elaborate business of finding a station on the radio to give her a little privacy.
 
+The car had a bad speaker on the passenger side. Anything with a man talking low would set it off. Her father would put the heel of his hand against the grille and hold it there, sometimes all the way home, and if she offered to do it he’d say his arm was quite comfortable, thank you.
+
+She could have turned round. They could have driven home like that.
+
+She filled her lungs.
+
 “Hey!”
 
 The rain was up to her knees. She banged the heel of her hand on the glass. Behind it a line of light appeared low down, a warm, domestic yellow. Someone upstairs had turned on a lamp.
 
 “Hey, can you hear me?”
 
-She listened.
+For a moment she could hear the water filling her shoes.
 
-On the other side of the door, much nearer than she’d expected, a little clock was going tick, tick, tick.
+Beyond the glass a small piece of metal struck wood. A second later it did it again. She knew the funny, expensive little noise it made. He’d once spent nearly a fortnight getting a clock to do that.
 
-She had an idea. It involved getting rid of the shoes. She was briefly, absurdly sorry about this.
+To reach the glass with her knuckle she’d have to let go of the shoes. She tried hanging them by their laces from her teeth. The left one slipped.
 
-She let them go, put her ear to the glass and tapped in the gaps.
+She let them go. With her ear flat against the pane she fitted two light taps into the space between the ticks. She waited out a longer space. One more.
+
+She kept her knuckle there, ready to feel the answer.
 
 By the time the water reached her mouth she’d heard the clock stop.
 
@@ -80,6 +98,10 @@ He had a perfectly good place to put them. There was a little patch of green fel
 
 He’d fallen asleep reading again.
 
+Most mornings he could tell how far he’d got by the part of his face that hurt. A line from the bridge of his nose to the corner of his mouth meant he’d been lying on his side. The little hollow behind his ear meant he’d put the book down, taken his glasses off quite sensibly and then rolled over on them.
+
+Today he appeared to have read a considerable distance on his back.
+
 One of the arms was bent. He held the frames up to the window, closed one eye and straightened the arm a little at a time with his thumb. He put them on. The room tilted a few degrees to the right.
 
 “Close enough.”
@@ -88,13 +110,17 @@ His computer was running. The fan on the graphics card made a dry little whirrin
 
 He picked up the lighter book. A girl with a sword, having just declared her intention to kill the king, was going to considerable trouble to secure a position in the royal kitchens. He had about forty pages left. He got back under the covers.
 
-Three lines down he stopped.
+Three lines down he found he was holding his breath.
 
 The clock on the table read 08:55:23.
 
-He waited for the little noise it made between three and four.
+He waited for the little noise it made between three and four. Somewhere inside the computer the fan ran down. In the sudden quiet he heard a soft, rather wet intake of breath.
+
+He let his own out, very slowly.
 
 It was an oak case with a brushed metal face and six red digits. The noise was an affectation. Inside the case a tiny solenoid lifted a piece of brass once a second and let it fall against the wood. He knew because he’d put it there. The first week he’d owned the clock, the silence of the numbers changing had kept him awake.
+
+For the first few nights he’d had the brass hitting the metal plate. At two in the morning it had sounded as though a very small person were losing a great deal of money in a slot machine. He’d moved it half an inch to the left.
 
 He put the book down.
 
@@ -110,9 +136,21 @@ He took the clock in both hands. From under the floor came two light taps, a pau
 
 The clock advanced to twenty-four.
 
+He set it on the patch of felt. At twenty-five the brass came down with its usual comfortable little knock.
+
+At twenty-six he put his ear to the floor.
+
+He was still there when the minute changed. By then the only thing he’d learnt was that he could hear his stomach remarkably well through the floorboards.
+
 * * *
 
-Breakfast was a fried egg with the lid put on the pan for the last thirty seconds so the top went a delicate, opaque white. Two pieces of toast, one for the egg and one for the pan. On days when he had a good deal of work to do he made coffee. On other days he made coffee and took it back upstairs.
+He’d been standing over the frying pan with the lid in his hand, waiting for the very last thirty seconds. Put it on too soon and the yolk went hard. Leave it off and you got that little patch of clear jelly where the white met the yellow.
+
+The first drop of water he tipped in under the lid made a tremendous row. He stood over the pan with the shell in one hand. For a moment, above the spitting of the fat, he’d heard a chair drag back across the tiles.
+
+There were rubber caps on three of the feet of the stool. He looked under the counter. He’d been quite meaning to do something about the fourth.
+
+By the time he got back to the pan a fine white veil had begun to creep across the yolk. He slid the egg onto a plate beside two pieces of toast, one for the egg and one for the pan. On days when he had a good deal of work to do he made coffee. On other days he made coffee and took it back upstairs.
 
 He liked the kitchen at this hour. From the stool at the end of the counter he could see all the way down the street to the pizza place. One of the red letters in the sign had been dying for as long as he could remember. In the mornings, before the light got too strong, he could sometimes see it make a valiant attempt to be as bright as the others.
 
@@ -140,9 +178,13 @@ He ate a corner of toast. He put it down. He got up and approached the counter f
 
 The cat was asleep.
 
-Its eyes had been embroidered in gold thread, two little curves with three lashes apiece. One ear had been mended in a slightly different shade of red. Hanging from the zip was a tiny acrylic girl in a space helmet, one hand raised in greeting. The tip of her thumb had broken off.
+Its eyes had been embroidered in gold thread, two little curves with a few little stitches for lashes. One ear had been mended in a slightly different shade of red. Hanging from the zip was a tiny acrylic girl in a space helmet, one hand raised in greeting. The tip of her thumb had broken off.
 
 Ryohashi picked the purse up by its strap.
+
+He settled the strap across the back of his hand. A small piece of metal struck the buckle twice. His thumb went straight to the place where it would stop it.
+
+He moved his thumb away.
 
 He owned a fair number of objects for which he could offer no satisfactory explanation. In the garage there was the front half of a car. In a box under his bed there were thirty-six identical plastic spoons, individually wrapped. He’d once found a pair of tap shoes in a kitchen drawer. Given a little time, he could usually reconstruct the sequence of events that had led to a purchase. The spoons, for instance, had been the only way to bring an order up to the minimum for free shipping.
 
@@ -177,6 +219,12 @@ He clicked it again, quickly.
 “Sorry.”
 
 He sat with a hand on the mouse.
+
+He clicked on the cake in the same row. The computer offered to remind him a day in advance, a week in advance or on the day itself. He picked a week. It opened a little box for the name of the event.
+
+After some thought he typed Buy something.
+
+In the time it took the box to disappear he’d got as far as wondering whether the person would prefer to go out somewhere instead.
 
 It was a strange thing to have done. He was trying to decide which part of it was strange when the progress bar on his other screen moved from ninety-six to ninety-seven per cent and an invoice appeared in his inbox.
 
@@ -242,6 +290,14 @@ He followed them out and back.
 
 There was a wide view from the middle of the road. You could see the backs of the houses reflected in the upper windows of the houses opposite them. From the pavement you couldn’t see the backs at all.
 
+It was fairly easy to work out where the rain had stopped. Water was still ticking off the corrugated roof of the first garage. The second had a pigeon picking at a crust so dry that flakes of it came off and blew down the drive.
+
+On the far side of the road the trees were full of cicadas. He took two steps towards them and stopped. The sheer quantity of noise that had been going on, apparently the whole time he’d been standing here, made him feel slightly foolish.
+
+He took two steps back.
+
+One last drop fell off the garage.
+
 He stood there for a moment longer than he needed to.
 
 He’d brought an umbrella. There was very little use for it. The rain seemed to have fallen everywhere a minute or two before he arrived. The leaves on the orange trees were wet and absolutely still. When he put a hand up and shook a branch the drops came down in a cold shower on his head. He laughed and looked round to see whether she’d seen him do it.
@@ -255,6 +311,8 @@ There was a yellow slide with a split down one side, a row of nine revolving blo
 He tried the slide. His trousers got wet.
 
 For the first time that morning he seriously considered opening the purse. There might be an address in it. There might be a photograph. He held the zip between finger and thumb and imagined the owner coming round the corner just in time to see him going through her things.
+
+The little astronaut hung upside down. He righted her.
 
 He let go.
 
@@ -272,9 +330,15 @@ Nothing.
 
 He went back to the park at a run. For eight or nine glorious strides somebody ran with him. Then he reached the slide and the second set of footsteps went on for another second and a half without him.
 
-An echo. A very long one.
+An echo. A long one, and in considerably better shoes.
 
 He tried it from the other direction. He tried clapping. He walked slowly backwards, clapping at each paving stone, until he’d established to his satisfaction that the echo began and ended at the two boundaries of a single property.
+
+On the last trip he stopped with his hands an inch apart. It took some doing to stop them there. His palms itched.
+
+The clap came anyway.
+
+He tried to persuade himself he’d done it very softly.
 
 He put his hands down.
 
@@ -331,6 +395,8 @@ At the very bottom of the wall, almost hidden by the curve of a print coming loo
 She’d turned to look back. One arm had gone out for balance. She was laughing so hard her eyes were almost shut. There was a patch of sunlight on her shoulder so bright that the dress had lost all its detail there.
 
 He lifted the curling print out of the way.
+
+In the corner of the print, below the hem of the dress, a grey triangle stuck up into the picture. His first thought was to be annoyed with whoever had got in the way. Then he knew it was his knee.
 
 A peculiar happiness came over him. His shoulders dropped. He became aware of a muscle in his jaw that had been working quite hard, possibly for years.
 
@@ -416,6 +482,10 @@ She crouched down beside him, examined the bottom row of photographs and seemed 
 
 She took his hand. He nearly pulled it out of hers. He’d felt fear and hunger since breakfast, and the considerable pleasure of scratching a mosquito bite. He’d been quite unprepared for the temperature of somebody else’s fingers.
 
+Her little finger was cold. The other three had got quite warm in his hand. On the way across the room she adjusted her grip without looking down, the way you might shift a bag that had been cutting into your fingers for the last half mile.
+
+He found that more alarming than being taken by the hand in the first place.
+
 At the outer door she stopped.
 
 “Are those yours?”
@@ -430,9 +500,17 @@ She peeled the sticker off her foot, stuck it on the wall and put the shoes on w
 
 Outside, she took his hand again.
 
+With her other hand she reached back and tried the handle. He recognised the quick, guilty tugs. He’d been doing it to his own door every morning for as long as he could remember.
+
 * * *
 
 They passed the same empty patch of ground three times before he worked up the courage to tell her.
+
+On the first circuit a cicada had started up somewhere in the weeds. By the time they reached the patch a second time it had gathered an astonishing amount of support. On the third, at precisely the point where his foot came down on the lid of a water meter, the whole lot stopped.
+
+The girl stopped too. He felt the slight pull in his arm.
+
+She was looking down at the water meter.
 
 “I know. I’m trying to get us round to the front of the school.”
 
@@ -468,6 +546,8 @@ There were little islands of shade along the front of the classrooms. Someone ha
 
 The jet caught him just below the eye.
 
+The girl made a noise rather like a sneeze and turned her face away.
+
 She had his glasses off him before he got his head up. She held them by the bridge and used the tail of her shirt to dry the lenses, working from the centre in little circles. Beyond her he could just make out two pale shapes on the classroom wall.
 
 “You knew it did that.”
@@ -493,6 +573,10 @@ She handed the glasses back. The shapes resolved into a pair of paper plates pai
 He opened his mouth.
 
 A girl in a blue cardigan had been given permission to go home early. He could see the empty place where her lunch box had been on a shelf. He had a sense of rank injustice about this.
+
+He knew exactly how to get a lunch box off that shelf without waking anybody up at nap time. Press the loose end of the aluminium catch with your thumb. Lift the handle with the other hand. Keep the whole thing against your stomach till you were out in the hall.
+
+He could have done it in the dark.
 
 “I think I went here.”
 
@@ -556,9 +640,23 @@ He sat beside her.
 
 This time they both laughed.
 
+On the other side of the door something shifted. They sat very still, shoulders touching. For a little while he had the distinct impression that two people on the other side were trying to do the same thing.
+
+Then she gave his knee a small push with hers and he got up.
+
 * * *
 
 There was a vending machine that sold milk in little cartons at the end of the school drive. They discovered that you could get two out of it if you pushed the buttons at exactly the same time. It took them five attempts. The girl lined up the surplus cartons on the windowsill of the caretaker’s office for the other children.
+
+It took him until the last carton to realise she was turning all the little folded spouts to the right.
+
+“You’ve done this before.”
+
+“I was milk monitor.”
+
+“For how long?”
+
+“A day. I was very good.”
 
 He watched her do it. They were the only people he’d seen all day. He supposed it was possible that somewhere in the building a whole class was sitting very quietly waiting for the bell.
 
@@ -600,6 +698,8 @@ She considered it.
 
 “I had a really good time.”
 
+He was absurdly grateful to the two children on the blanket. He hoped one of them had had the sense to take a second blanket, for underneath. The grass at the park was always wet by the time the stars came out.
+
 He was still enjoying the way she’d said it when he noticed the distance between them.
 
 They were walking at arm’s length now. She’d moved over to the outside edge of the pavement. He went to step across to her and she squeezed his hand hard.
@@ -639,6 +739,8 @@ Her other foot came forward.
 In the instant before she went over he remembered the first syllable of her name.
 
 The road shut.
+
+Something gave a little pop, like a thumb coming out of a wet bottle. From under the kerb ran a trickle of white.
 
 For a moment the houses on either side turned on their foundations, very slowly, presenting to him in succession their front doors, the narrow passage down the side where the bins lived, their back gardens. Then everything was still.
 
@@ -690,6 +792,8 @@ He picked it up.
 
 People shifted their chairs a few inches this way and that to let him through. He excused himself, apologised for bumping a man’s elbow, got the strap of his bag caught on a chair, excused himself again. All the way to the table he was breathing in that splendid hot smell of batter coming off an iron.
 
+At the end of the queue somebody stepped on a metal strip set into the floor. A bell rang in the kitchen. The next person took the trouble to step over it. So did the next. By the time he reached her, half a dozen people had made a very small jump for no reason any of them could have given.
+
 She’d got them a table by the window. On the other side of the glass a bus drew up, let a single old woman off and went away. A row of people sitting on a bench behind it were revealed, eating fried chicken out of a bag.
 
 “They’re still there,” she said.
@@ -697,6 +801,14 @@ She’d got them a table by the window. On the other side of the glass a bus dre
 “How many have they missed?”
 
 “That’s four.”
+
+On the bench outside, one of the men opened the bag and peered down into it. They watched him turn it inside out over his knee.
+
+“They’ll get the next one,” she said.
+
+“What if they’re just having lunch?”
+
+She looked genuinely put out. Apparently they’d been in the middle of a fairly good story.
 
 She put a crêpe in front of him. Mint chocolate. He’d been looking forward to it all afternoon.
 
@@ -719,6 +831,10 @@ She angled the screen of a little purple laptop towards him. The battery indicat
 The screen went dark.
 
 In the glass where the rabbit had been he caught a glimpse of himself leaning forward, his mouth already shaping the answer.
+
+For the fraction of a second he’d been able to see the two of them in the screen, she’d been looking at his mouth.
+
+He’d forgotten how much he’d wanted to know what he was going to say.
 
 A chain twisted above his head and gave a short metallic squeak.
 
@@ -743,6 +859,8 @@ Instead he lay down on the slide with his heels dug into the sand at the foot of
 He’d done this before. He used to come here on days when he’d finished his work early and lie on the slide until the streetlights came on. Afterwards he’d go home, wash a cup of rice, get out a piece of fish to thaw in the sink. Some nights he’d take a whole book into the bath with him and come out with the pads of his fingers sore.
 
 He’d been happy. He was pretty sure of that. He tried to get back into the exact state of mind in which a man could be looking forward to thawing a piece of fish.
+
+The left chain gave a little double click as the seat came forward. He counted seven of them before he opened his eyes. The seat had lost almost all its swing. It was still clicking twice.
 
 For about a minute he managed it.
 
@@ -773,6 +891,10 @@ Under the pad of his forefinger, a little way inside the brass, was a patch of c
 The sound came through first.
 
 Hundreds of small stones, rolling over one another.
+
+He turned the knob back a little way. The noise thinned to a trickle. He did it again, this time with his ear against the cool metal. At a particular angle he could pick out the soft knock of one stone travelling alone for a foot or two after all the others had settled.
+
+He stayed there for three waves.
 
 Then the door swung in and the Pacific came up over his shoes.
 
@@ -842,6 +964,8 @@ Her hand opened slowly. The sand went down between her fingers.
 
 “That was a pretty good answer, though.”
 
+She’d been drawing a line with her heel, advancing it an inch or two between waves. He drew a shorter one beside it. They went on talking with their eyes on the water. Each of them knew exactly which line was going to go first.
+
 She said she’d been getting the question a lot lately. At school they’d been given a sheet with a box for the thing you wanted to be and three lines for the steps you were taking to get there. She’d put down astronomer. She’d been able to fill in the lines very easily. She was troubled by how little she’d minded when a teacher gave her somebody else’s sheet back by mistake.
 
 “It took me till I got home to notice. There was a whole other life in my bag. I could have done all those things.”
@@ -899,6 +1023,8 @@ He could feel her pulse against the ball of his thumb. He began, in a kind of te
 At five his sight went grey around the edges. At eight there was nothing in the world except his two hands and her saying please, please, in a small surprised voice.
 
 He came to with his cheek on wet sand.
+
+A small piece of shell lay just beyond the little finger of his right hand. He gave himself the job of touching it. It took him a long time to get there.
 
 * * *
 
@@ -971,6 +1097,8 @@ He started to explain about the voice. Halfway through the explanation he realis
 “I can’t,” he said.
 
 She picked a broken shell out of the sand and pressed it into the top of a little mound she’d made.
+
+From up by the steps a little boy was calling for somebody to watch him jump. Ryohashi had been hearing him for some time. He’d thought, quite unreasonably, that once somebody went over and watched, it might be possible for the two of them to get up and go.
 
 “I want to go home.”
 
@@ -1090,7 +1218,13 @@ Near the end, listening back, he heard himself start a sentence with *If you see
 
 He made a copy for his phone.
 
-In the kitchen he put a pan on the stove, cooked two eggs, ruined the first by trying to turn it before the edges were set and ate them both standing up. He filled a bottle at the sink. There was a length of clean cotton tape in the drawer with the batteries. He put it in his pocket with a tube of ointment.
+In the kitchen he put a pan on the stove, cooked two eggs and ruined the first by trying to turn it before the edges were set.
+
+He ate the ruined one standing over the sink. He put the second one on a warm plate. By the time he’d done the washing up a thin skin had formed over the yolk, the exact shape of the kitchen window. He tipped the egg onto his toast and ate it too.
+
+He left the other fork out. There was some limit to the number of times he was prepared to wash an unused fork in a day.
+
+He filled a bottle at the sink. There was a length of clean cotton tape in the drawer with the batteries. He put it in his pocket with a tube of ointment.
 
 He lifted the purse. He’d woken with it cutting into his wrist and hung it over the back of the chair.
 
@@ -1172,6 +1306,10 @@ The fourth trip took most of the night.
 
 He’d decided to wait by the railway tracks until a train came by. He brought a blanket, the novel, a bag of salty crackers and his map. When he got cold he walked up and down the platform reading by the light of the drinks machine.
 
+The drinks machine had an audience of small pale moths. Whenever the compressor stopped, one would work its way in behind the strip that showed the prices. There it would spend a fairly energetic half hour making a shadow the size of a hand.
+
+He kept his place with a finger and rubbed a little clear patch in the mist on the glass. He was on his third moth when he got to the part about the soup.
+
 The girl with the sword got the job. The king, who’d been ill since chapter two, was on a liquid diet. He laughed so hard he had to put the book down.
 
 He reached for his phone.
@@ -1183,6 +1321,12 @@ It was a small thing. He could have finished the book quite happily without tell
 The screen went black. That was how he happened to see the train.
 
 It was running along the reflection of his shoulder, drawing a fine yellow line across the glass. He turned. The tracks in front of him were empty. He looked in the phone. Carriage after carriage went by with all the windows lit. In the last one, a little boy in striped pyjamas had his nose pressed so hard against the window that Ryohashi could see the two flat white places on either side of the tip.
+
+It took him a moment to notice what was wrong with the sound. He could hear a zip being pulled very slowly round a suitcase. A woman was having some difficulty getting the last inch of it shut.
+
+He moved the phone away from his ear. The zip went on sticking. He brought it back.
+
+Now he could hear the wheels.
 
 The small face went past the edge of the phone.
 
@@ -1203,6 +1347,10 @@ Below his right foot a man sneezed.
 By the time Ryohashi got a grip on the rail and turned over on his stomach the narrow balcony was empty.
 
 He lay quite flat. A small white towel, pinned to a line by two red pegs, was twisting in the wind.
+
+From somewhere underneath him came a second sneeze, much smaller than the first, the sneeze of a man who knows somebody else is in the building.
+
+Ryohashi lay with his cheek against the boards for another five minutes, smiling.
 
 The morning smelled of cut apples.
 
@@ -1259,6 +1407,8 @@ In the other mirror, the little one propped against the jar of combs, the barber
 At C the buildings came down to the river on long concrete legs. There were public baths on the ground floor and, directly above them, three badminton courts. You could get to the roof by walking straight down a shopping street on the other side of the hill. He climbed the mesh stairs on the outside, stopping every few steps to keep a rally going.
 
 As long as he didn’t put his head above the level of the sill the players carried on. There were four of them, two in white, a terrifying old woman in black and somebody’s dad in his socks. He could see the whole match in the glass of the building opposite.
+
+When the shuttle came down the first time, he heard the little click against the strings after he’d seen it leave the racket. By the third rally he could follow the game with his eyes shut. He had a favourite. The man in his socks took an extra step after every shot and there was a faint squeal of bare skin where his big toe had worked its way out.
 
 At nineteen all, he discovered he urgently needed the bathroom. He stood it for another twelve points.
 
@@ -1322,6 +1472,8 @@ One room, two beds. On the nearer one a book lay face down in a puddle of sun. O
 
 The room had a smell he knew from the afternoons of his childhood when he’d been allowed to stay home from school. Hot dust on the blinds. The faint medicinal smell of a freshly opened box of tissues. He’d come in prepared to talk quite fast. He sat down on the edge of the nearer bed instead.
 
+He’d had a speech ready at the door. None of it was any use to him once he saw that whoever lay in the other bed had folded the top of the sheet into a point and tucked the point into the gap between the mattress and the wall. He did that. It kept the sheet off your mouth.
+
 Very cautiously, so as not to lose the place, he lifted the book.
 
 *Chapter Two. In which His Majesty refuses an egg.*
@@ -1373,6 +1525,8 @@ There was a wet patch in the shape of a thumb on the inside cover of his book. A
 He was fairly certain he’d left someone in a locked room.
 
 He drew a little square round the D.
+
+With the point of the pencil he tried to put a small person in the square. He’d drawn it too small. He rubbed out the square.
 
 He woke to the rustle of a delivery van passing on the far side of his bedroom window. He’d slept five hours. He had no memory of the walk home.
 
@@ -1514,6 +1668,10 @@ He looked at the woman. She was holding the trolley still with her hip. The fing
 
 It took the three of them twenty minutes to get everybody downstairs.
 
+The machine on the bottom step put out a thin, jointed arm. For an awful moment Hiroto thought it was going to ask to shake hands. It picked a piece of white thread off the old woman’s skirt and wound it up into a minute, tidy ball.
+
+She held out her hand for it without looking round.
+
 The old unit had been a home help. The woman’s husband had died in March. Since then the machine had been in every morning at six to turn him over in bed. She’d had the bed taken away. Now it went to the place where the bed had been and made a terrible racket trying to get its arms under the floor.
 
 “They want him to sign for the cancellation,” the woman told Hiroto. “I sent them the certificate. They sent me a very nice letter and a link to the same form.”
@@ -1539,6 +1697,16 @@ He started to go.
 He closed his eyes.
 
 “Six it is.”
+
+While the porter was finding a place to plug it in, Hiroto got out his phone. It was easier to put six o’clock in a calendar if you had something to put beside it. He tried the old woman’s name. It occurred to him he hadn’t asked for it. He turned back to the little row of lights.
+
+“What should I put you down as?”
+
+There was a faint, industrious clicking. The porter bent to look.
+
+The lights spelt out the name of the woman’s husband.
+
+He put them both down for six.
 
 Outside, his phone showed sixteen missed calls. Halfway up the first flight he had the exquisite pleasure of believing Fuka was going to give him hell.
 
@@ -1634,6 +1802,12 @@ The ad faded. For a second Hiroto saw his face, dark and unshaven, superimposed 
 
 Below it, in the little space where the price ought to have been, the name of the package. *Happy World.* The red canoe had a brown stain half an inch above the waterline. For reasons he didn’t care to examine, this was the bit that made him want to go.
 
+He reached up and put his finger to the stain. A little circle ran out from the end of his finger and reached the reeds. There was another canoe, upside down in the grass, with its bottom patched in three places. A man just out of sight of the camera was working on something with a hammer.
+
+Hiroto waited for him to miss.
+
+The picture started again. Same stain, same hammer. A little red fish came up to the surface of the lake to see about the circle he’d made. This time he’d kept his hands in his pockets.
+
 He took out his electric cigarette.
 
 “Do you think she went in?”
@@ -1652,11 +1826,17 @@ They watched two delivery units negotiate a right of way over a broken storm dra
 
 He kept expecting her to come round the corner. He had a picture of her taken from the back in which her jacket was sticking out over a large object she’d tucked into her waistband. It had turned out to be a toaster. He’d used a more recent one for the posters. He looked at the one with the toaster a great deal.
 
+The one time he’d asked her about it she’d sent him a picture of two pieces of toast standing up in a dish rack. He’d made the mistake of asking about the dish rack.
+
 “Do you remember who told us about Yumi?”
 
 He did. It had been him.
 
 In high school Yumi used to call him from the bus on the way home. She sat in the very back row and told him things she didn’t want to tell Ryohashi. He’d known about her mother for nearly a fortnight before the rest of them. When the call came from Central, years later, he’d gone down the list of names in much the same order as before. It had been a relief to have an order.
+
+On the bus there’d been a little bell you could ring to get off. When he heard it he’d start trying to wind things up. There’d be a sigh of air, the doors would shut and Yumi would go straight on with what she’d been saying.
+
+Once he’d kept her talking through five of those. He’d found out from her father afterwards that she’d been sitting at the terminus while the driver ate a pear.
 
 “You gave me ten minutes to get somewhere I could sit down. I’ve always been grateful for that.”
 
@@ -1761,6 +1941,10 @@ He used to live up there.
 When he’d been moved to the twenty-eighth floor at Limbinal, he’d been given a booklet explaining the advantages of the move. A shorter journey to work. A laundry cupboard in the bathroom. Between four and five in the afternoon, sunlight. The first thing he’d done was get the bed up against the window so he could lie on his side and see right over the landing of the bridge to Qbotics.
 
 In the morning an extraordinary population of small machines passed under his nose. Hundreds of commuters, in a great variety of shapes, getting to work. Some went in little groups, a line of very small ones in the lee of a big one. Some got up late and went like hell. For a year and a half it was the best thing about mornings.
+
+At first he’d thought they travelled in silence. One morning a building manager came to see about a leak and took the glass out of the window. Hiroto had had to go and shut the bedroom door to hear himself on the phone.
+
+He could pick out the floor polishers, of course. The surprise was the crowd of little ones. Each time one pulled out to pass it gave a quick double chirp. A moment later the machine it had passed gave a much softer one, as if to say the length of you is safely past the front of me now. You can come back in.
 
 One day he’d rung Fuka to come up and see.
 
@@ -1871,6 +2055,10 @@ The next line took so long to appear that he had time to hear the car door openi
 The kitchen printer came back to life and asked them for a bowl of rice.
 
 Hiroto heard the saw go across the paper. He knew the sound well enough to know the blade needed changing. As a student he’d spent two summers tearing the last little corner off every order that came down to the prep room.
+
+There were two noises to the cut. A short, ugly one as the blade went out, a much lighter one on the way home. He’d had an evening once when it had failed to come back. For the next three hours he’d been taking orders with a pair of nail scissors attached to the handle of the fridge by a length of string.
+
+His hand had gone out for them now.
 
 On the monitor, white letters jumped in their green afterglow.
 
@@ -2022,6 +2210,10 @@ She’d called twice. In the country where her parents were working it was early
 
 She’d said of course. She’d been quite indignant at the suggestion she might have to think about which one.
 
+Her father had hung up. She’d stuck the phone under her chin and gone on talking while she got her books out. If you held a phone to your face and laughed, you could stay quite a long time in a restaurant without ordering anything. The trick was to leave spaces for the other person to be funny.
+
+She’d had to stop when she caught herself telling him about the maths test.
+
 At half past ten the man came over with a broom.
 
 “You’re going to have to lift your feet.”
@@ -2048,9 +2240,19 @@ She sat up very straight.
 
 “By quite a bit,” she said.
 
+He held a hand level with the top of her head and walked it over to the mark beside the till. In order to get it under the mark he had to go down the last three feet of the counter with his knees bent. He was a man who had some difficulty getting down and a great deal getting up.
+
+She put her face very close to the noodles. Her nose had begun to run.
+
 When the last customer had gone he let her stand by the sink and dry glasses. The old woman who did the books came in, looked her over and went away. Ten minutes later she came back with a clean blouse and a folding mattress.
 
 Fuka had thought herself very clever about hiding the mattress in the space above the basement. Each week when she got it down on Sunday night the sheet smelled of the old woman’s soap.
+
+There was a particular noise the woman made when she wanted to come in. She wore a wedding ring. Two little raps with the ring against the pipe, then she’d come up the ladder backwards with a mug in each hand. She’d get her shoulders through the gap and stop there, waiting for Fuka to take one.
+
+For a long time Fuka had believed that was how the woman climbed ladders.
+
+Years later, when the fluorescent tube above the till went, she saw her go up one facing perfectly the right way, both hands free, light as a cat.
 
 The following spring she went home. She kept the job. By then she could tell, on the way in, whether the stock needed more sugar.
 
@@ -2066,6 +2268,8 @@ She’d been counting on that broom when she got into the duct.
 
 “I put it away.”
 
+There was a click, a little close metallic sound she felt in her front teeth. The hook had been tight even when she’d fitted it. You had to push it the wrong way first. She’d shown the machine once.
+
 A length of varnished wood came up between the slats of the grille. She took hold of the hinge and felt, on the side she couldn’t see, the two turns of masking tape she’d put there to keep the pin from slipping out.
 
 She’d been reasonably certain, for the last eighteen hours, that she was going to die. There’d been a bad half hour on the roof of the depot, a worse one in the back of the van. It was the feel of that dry little band of tape under her thumb that nearly did for her.
@@ -2077,6 +2281,10 @@ She did.
 “Both, if you can manage it.”
 
 “I am lifting them, you stupid bloody thing.”
+
+For a second she could see exactly what a ridiculous sight she must be from below. Two filthy soles rising very obediently into the dark.
+
+She wanted the old man to have seen it.
 
 She used the hook to pull the other catch and pushed down. The grille swung free.
 
@@ -2272,11 +2480,17 @@ He turned round.
 
 He’d been doing that quite a lot.
 
+He filled the second bowl to the same level as the first, covered it and put it in the fridge. In the morning the rice had set quite solid. It came away from the bowl in a neat white dome, half a peach in the middle like the yolk of an egg.
+
+He ate it cold. It was appalling. He went upstairs and put a line through one of his conclusions about the girl.
+
 That night he took his bedding into the workroom and slept on the floor next to the battery. He woke several times, thinking he’d heard somebody clearing their throat.
 
 He drew the outline of a head on a sheet of paper. He gave the head a little square where the ear went, a square where he supposed the part that wanted things ought to be, a very large square in the middle for all the things that got in the way. He connected the squares with arrows. By three in the morning there were so many lines going back into the ear that he had to start again.
 
 He spent much of the following day getting the thing to recognise the difference between a question and the fan on the graphics card. For a few minutes just after lunch they were getting on beautifully. He unplugged the microphone. Their conversation continued.
+
+For some time he was unable to bring himself to break them up. It had taken a very considerable interest in the fan.
 
 It was late by the time he was satisfied that if he went downstairs the thing would have the good sense to miss him.
 
@@ -2312,6 +2526,12 @@ It skidded on the lifeline on his right palm. He adjusted his thumb. For a momen
 
 They spent ten minutes on this.
 
+The machine was much more difficult to please than he’d expected. If he began to turn his hand too early it stopped and waited for him to get it level again. Once he did the whole thing rather well and it went quietly round the other way.
+
+It was on the other way round that he noticed his hand was shaking. He put his elbow on the desk. The machine backed down the slope of his palm and came to rest in the hollow of his wrist.
+
+He could feel each separate tooth of the gears through his skin.
+
 At sixteen it had taken him three months of evenings, according to the old notebook on his desk, to design something that could get over the metal strip between the carpet and the bathroom floor. There were pages of calculations. A lot of anxious stuff about the relative merits of two kinds of rubber. Halfway down a page, in a box drawn very firmly with a ruler, the words *Don’t help him*.
 
 The wheels slowed.
@@ -2331,6 +2551,16 @@ He caught it against his stomach.
 He got the wastepaper basket out of the way. He put a cushion on the floor, thought about the box in the book, then left the cushion where it was.
 
 By the sixth jump he’d begun to recognise the little accelerating whine three inches from the edge. It would occur to him, long afterwards, that there’d been something very like it in the sound of a girl’s shoes coming up behind him.
+
+By the seventh he could get the sound out of it by moving his hand three inches nearer. He tried moving his hand away. The machine sat on the edge and looked down.
+
+“I’m here.”
+
+“I know. Move your thumb.”
+
+He did. The machine jumped.
+
+There was a quite unnecessary amount of room on either side of his thumb. He wondered how long it had been giving him something to do.
 
 “Did we tell Yumi?”
 
@@ -2392,6 +2622,10 @@ He sat back on his heels.
 
 He turned the page. S01 read in silence, travelling from left to right in a series of small jerky movements, backing up at the end of each line. At the bottom of the page he stopped.
 
+He’d expected the motor to run at a steady speed along a line of print. It hurried in the middle and slowed as it came to the edge. Once, halfway down, it went all the way back and did two lines over again at a very respectable walking pace.
+
+He bent his head to look. It was the bit where the king, waking from a little doze in the garden, found that someone had taken the trouble to put a folded handkerchief over the part of his head that was getting sunburnt.
+
 Ryohashi waited.
 
 “Please.”
@@ -2450,7 +2684,7 @@ A small hard sound came out of it. Then another, almost straight away. Then a th
 
 He picked up the little photograph by one corner. S01 rolled backwards and knocked his plastic body against the window three times.
 
-It got the rhythm wrong.
+It got the rhythm wrong. The long wait came first. Then the last two knocks almost on top of one another.
 
 The sun came out.
 
@@ -2506,6 +2740,10 @@ The boy who owned the internet lived in the little yellow house behind the slide
 
 The signal reached exactly to the second swing. On the forward stroke a page would load. On the way back you got the little dinosaur.
 
+We found this out on a Monday. By Thursday, without a word being said about it, we’d stopped using the first swing. Whoever got there early would sit on the ground with one arm through the chain of the second, twisting the seat round and round until the other one came.
+
+I can still put a hand on a piece of hot metal and feel that summer go all the way up my arm.
+
 Yumi was the first person to work out you could just sit still.
 
 On a good day you could get a whole afternoon out of a single packet. The arrangement broke down in July when his mother, who’d been under the impression that her sons were eating the snacks she gave them, found the one of them who was in business trying to force a shoebox full of little foil bags under a heating vent.
@@ -2520,6 +2758,10 @@ Behind me a woman was waiting with a baby asleep on her shoulder.
 
 I bought the mug.
 
+The handle came away in the dishwasher a few days later. My mother had very strong views on the sort of glue you could use on a thing that went near somebody’s mouth. We stood in the hardware aisle reading the little cards. I would have paid quite a lot of money at that point to have her ask who the girl was and get it over with.
+
+She asked me if I intended to put the mug in the microwave.
+
 I had forgotten, until this minute, waking up every single morning of my last year of high school and having to find something else to drink out of whenever Yumi came round.
 
 This was the last summer before our last year of high school. She had a laptop with a crack running diagonally down the display. On it we played an old browser game about a lighthouse. It was meant for two people in different houses. We’d open it in two windows and put a cereal box down the middle so neither of us could see the other’s half.
@@ -2529,6 +2771,18 @@ One of you was in a boat in the fog. The other one lived in the lighthouse and h
 It was an extremely bad way of telling a person from a cliff. I wrote a program to do it that afternoon.
 
 After that, neither of us wanted to play.
+
+We sat there another ten minutes listening to the clack the space bar made every time my program sent a signal. Then Yumi picked the laptop up by the two front corners and held it over my knees.
+
+“Go on, then.”
+
+“What?”
+
+“Ask it if it wants half my sandwich.”
+
+There was an excellent answer to that. There was probably even a research fellowship in it. At sixteen I had the good sense to close the lid.
+
+She gave me the smaller half.
 
 For about a week we went on meeting up at the swing anyway.
 
@@ -2557,6 +2811,16 @@ She trimmed a little square off the top of a building with the blade of a pencil
 “Sorry about your mall.”
 
 Before we went home we each picked something of the other person’s to put on our side. I took the balcony. She took a machine that made soft ice cream in two flavours. The twist was free.
+
+She also put a tiny gold dot in the river just downstream from the bridge. I could see her working on it out of the corner of my eye. It took a surprising amount of time. When I had a proper look the dot had developed a roof and a row of little seats.
+
+It was a ferry.
+
+“You can walk across in a minute.”
+
+“I know.”
+
+She was colouring in a second one going the other way.
 
 Then she put her finger down on a building I’d drawn in the very middle of the bridge.
 
@@ -2641,6 +2905,10 @@ I looked through the holes. At first I couldn’t see a thing. Then, very faintl
 Before I could call out, a woman came up the street with a spaniel on a lead and the porch light came back on.
 
 I could hear Yumi laughing all the way down the hill.
+
+I wish I could say what her laugh sounded like. I could get a bus out to that street tomorrow and show you the square of pavement where I stood to hear it. I could tell you which way the spaniel turned when it had finished having a row with the hedge. If you played me ten girls laughing I’d have to ask you to play them again.
+
+I’ve got a very good recording of the dog.
 
 At the end of August a moving truck came for the family in the yellow house. I went out to take a picture of the truck and got the back of somebody’s knee instead. It was only when I turned over the print, years later, that I realised what a good photograph I’d taken of practically everything else.
 
@@ -2760,7 +3028,11 @@ There was the owner with a dishcloth over one shoulder, his wife polishing the s
 
 On the sound track, a much younger Kakkeda was saying, “You can take as long as you like, Dad.”
 
+Somebody just out of shot was clearing the tables. You could hear the chopsticks going into the cutlery tub in pairs, an uneven wooden rattle, then the clumsy rush of a whole handful being tipped in at once.
+
 His father’s hand lay curled on his trouser leg. Each time the skin on the back of it tightened, the fingers curled a little further in.
+
+Suzumi touched the space bar. Hiroto went on seeing the fingers move for an instant after the picture stopped. She let it run on.
 
 There was a cut to Yumi sitting in the basement with a little red button under her index finger.
 
@@ -2769,6 +3041,8 @@ Back upstairs. A slip of paper came out of the printer. S02 set a bowl of plain 
 *He got to order for himself for the first time in three years,* the yellow letters said.
 
 The film ended.
+
+The light on the projector stayed on. The little scratch on the wall over the sink made a very fine white line across the middle of the black screen.
 
 In April of the year they made the film, Hiroto had gone to Ryohashi’s room at Waseda to borrow an iron and found him sitting on the floor with a stranger’s big toe in his hand.
 
@@ -2836,6 +3110,10 @@ Kakkeda did. He sat down, stood up again almost immediately and shut the window.
 
 The relief on the man’s face embarrassed everybody. They ate in a silence that was punctuated, once, by a small sharp intake of breath from the boy on the stool.
 
+It was the first time any of them had heard the trains with the window shut. A very respectable distance away, a pleasant enough thing to have in the background of an afternoon.
+
+Hiroto put his plate down on his knees. While he was watching, the crease between the old man’s eyebrows slowly came out.
+
 On the train home he told Hiroto they’d had a system for this. Left eyebrow for the window, right for the light, both for yes. On bad days it took everything his father had to get the left one up at all.
 
 “We keep finding out he’s been asking for the same thing since breakfast.”
@@ -2885,6 +3163,14 @@ She had to press the key quite hard to get it to move again.
 On the back of the second slip, somebody had written *Sorry*.
 
 Hiroto knew the handwriting. The owner used that curious squared-off last stroke on every notice in the shop. He even put it on the little sign asking people to please take their umbrellas home.
+
+Hiroto went back to the part where S02 put the bowl down. He listened with his eyes shut. A pair of chopsticks, another pair, a great untidy handful. He let the film run through to the shot of the empty bowl.
+
+Two, two, then the handful again.
+
+He turned the sound down. For a moment he’d been extraordinarily angry with whoever had done it. Then he remembered himself, earphones on, sitting up in bed at three in the morning looking for a clean bit of restaurant noise to put over the place where somebody had said his name.
+
+He went back through the file until he found it. He’d called it room, good.
 
 “He sent the first one back?”
 
@@ -2990,6 +3276,12 @@ He put the back of his hand against her shoulder. She leaned on it for precisely
 
 “I thought if we got the grant we could fix it,” she said. “And I really wanted the job.”
 
+He opened his mouth to tell her about the chopsticks. For once he knew, exactly, what the first part of the sentence ought to be.
+
+“I did the sound.”
+
+She slid the keyboard over to his side.
+
 Outside, something made a short scratching sound against the shutter.
 
 Fuka was following the wire from the red button. It led into a little socket on the back of the terminal. Beside it, under a flap of yellowing tape, was a second socket.
@@ -3048,6 +3340,14 @@ She took the red clip out of her hair and fastened it to the top of the page. Un
 
 She looked forward to it all week.
 
+For the first few appointments she made a point of dressing properly. She’d wash her hair the night before, lay out the blue cardigan, take it off the chair in the morning to find the chair had left a ridge across the back of it. One week, with an entire afternoon to herself and nothing else she especially wanted to do, she darned a hole in the elbow.
+
+The next Tuesday the hole was back.
+
+She turned the sleeve inside out. Under the hole was a perfect little square of blue darning. She put the blunt end of the needle through one of the loops and drew the thread out, inch by inch, till she had quite a good length of it.
+
+For the next few weeks she kept a small blue ball of Tuesdays in the drawer by her bed.
+
 One day she’d got as far as the white place where the rain began.
 
 She’d gone through the door of her room carrying her shoes by the heels. Or she’d walked for a long time first, got to a door and taken off her shoes there. Each time she thought about it she got a different answer. She could remember very clearly being pleased when the water gave her back the outline of her hand.
@@ -3098,6 +3398,10 @@ In the ten minutes before the first train one would light up.
 
 She borrowed the circular mirror from the washstand and hung it by its handle on the window catch. Now she could read the board backwards from either bed.
 
+The angle mattered. Lying on her side, she could watch both lights and the dark patch underneath where the train came out. She could hear it coming a long time before it appeared. If she got down and went to the window to see it better she missed it altogether.
+
+She had once seen a man leaning out of the window of the last carriage to shake the crumbs out of a napkin. For nearly a month she kept a packet of crackers on the sill in case he came back.
+
 If she lay in the bed by the door, the D on the left lit up. If she moved to the one under the window the light changed sides. If she moved very fast, for a little while both were on at once.
 
 Going out of the door put out both lights.
@@ -3134,6 +3438,8 @@ He’d moved the book. The end of the cord was sliding off the mattress.
 
 “Wait.”
 
+It took all the air she had. He was so close she could see a bit of cotton coming loose from the cuff between his teeth. She had time to be angry with him about that, too.
+
 She reached for the telephone. He lunged for the door.
 
 “It’s all right. I’ve got it.”
@@ -3149,6 +3455,8 @@ She came up in her own room with nearly a foot of cold water over her head.
 * * *
 
 She was angry with him for days. For the first time in months she fell asleep thinking up insults.
+
+On the fourth morning she found a dark hair caught in the binding of the book, just where he’d put his thumb when he lifted it. She sat down beside it. The relief of having someone in particular to be angry with was so great she had to get up again and walk the length of the corridor.
 
 She wrote him a letter on a sheet of paper she’d taken from the hotel. She was out of envelopes. There was a fold her mother used to do that tucked one corner into another and left a flap for the address. You started with the paper the wrong way up. She got it wrong three times and on the fourth attempt, running her nail down the fold, she felt a ridge.
 
@@ -3236,6 +3544,8 @@ She could usually get a bit further if she stayed interested in a person. She sa
 
 By the time he’d shown her how the baggage system worked, the beach had extended another fifty metres.
 
+On the way back to the cooler he lifted one foot high over an invisible obstruction, then the other. Yumi got up and followed, lifting her feet in just the same way. It seemed rather bad manners to sit in the middle of a runway.
+
 And there, sitting on the stairs of a lifeguard tower that had been gone since the April storms, was Ryohashi.
 
 He’d taken his glasses off to clean them and tucked one arm of the frames into his mouth. A silver thread ran from the earpiece to his lip. She had such an immediate and undignified desire to put her arms around him that she had to turn back to the little boy and ask a question about parking.
@@ -3265,6 +3575,10 @@ He’d put the battery on the lid of the sandwich box, balanced a little coil of
 “Would you happen to have a magnet?”
 
 She’d had to get up and walk away from him for a minute. She’d spent the whole bus ride wondering how she was going to tell him. He’d spent it taking apart a little electric fan in his lap and then left the important bit on the bus.
+
+She sat with her feet in a little trough of cold water until her pulse had got back down out of her ears. A woman was rinsing sand out of a child’s swimsuit. She would rinse it and shake it, and every time she turned it inside out there was a little more sand.
+
+Yumi could have watched her do it all afternoon. She was afraid, in fact, that she might.
 
 He found her by the water. His hands were full of the things she’d left under the umbrella.
 
@@ -3434,6 +3748,10 @@ He still had the gap. It was a surprise how much pleasure this gave Hiroto.
 
 On the counter upstairs a glass fell over. They all heard it roll in a long, diminishing circle. Then the sound came again through the speaker, half a second late.
 
+Hiroto, who had spent a good part of the winter taking the rattle out of that speaker, heard the rattle. It came in quite sweetly just as the rim of the glass began to settle.
+
+He had his hand halfway to the loose screw when he understood.
+
 “Which one of you is in the shop?” Kakkeda asked.
 
 “None of us.”
@@ -3454,6 +3772,10 @@ She’d worked here when she was fifteen. They’d paid her in cash and let her 
 
 They used to turn a glass over to hold a seat. Everybody knew what it meant. People who’d never been in the shop before learnt it in the first five minutes. It had survived two changes of ownership and the retirement of the last human employee.
 
+One Sunday, at ten to nine, a man in a white vest had come in, turned over a glass, drunk a cup of water and gone straight out. She’d risen on her toes to see what he was up to. At the crossing, a small boy with the white number of a charity race pinned to his vest had been waiting for him. They’d set off together at a trot.
+
+They’d been the best part of two hours over the five kilometres. The boy had the seat he’d been saving.
+
 The glass turned itself over.
 
 She sat down on the next stool.
@@ -3467,6 +3789,12 @@ The little order button under the counter sank into its housing and came back up
 She went into the kitchen, came out with a bottle of peach soda and poured a little into her own glass. The vending machine in the corner had stopped stocking it when she left for college. S02 still ordered a case every spring. She’d found the first one entirely by accident, in the cupboard under the sink, with a little paper label that said *WHEN*.
 
 She set the bottle between the two places.
+
+A bead of soda gathered where the glass touched the counter. Fuka wiped it away with a finger. The last of the bubbles had come up out of the scratch at the bottom of her glass when she heard a very small sound beside her.
+
+It went on. She bent down to look along the counter.
+
+Under the lip of the upturned tumbler, in the little there was of the water left, a bubble as big as a pinhead was trying to get out.
 
 “Take your time.”
 
@@ -3520,6 +3848,10 @@ Kakkeda felt his stomach contract.
 
 He remembered the girl, outraged at the turnstile. She’d had a piece of fluorescent orange string round her wrist. He could’ve told you precisely how she’d held it up to the attendant.
 
+The string was long enough for an adult. He’d wound the loose end round and round her wrist and she’d held very still for him to make a knot. Halfway through the tunnel she had put her hand up into his. He remembered having to let go to get his phone out when William rang from the steps.
+
+He couldn’t remember whether he’d taken it again.
+
 “She has a lovely memory of going round the aquarium with me. Apparently we went through a tunnel together and a ray came over the top and you could see its mouth working. It looked like your father trying to whistle.”
 
 “I can have a look at her record.”
@@ -3543,6 +3875,10 @@ His father had been a terrible restaurant customer. He could get an enormous amo
 *Go on.*
 
 One at a time they tried to get the table to rock.
+
+His sister favoured sudden little jabs from underneath. He’d lean on one elbow, study the menu, let his whole weight gradually come to bear on the corner nearest him. His father, who knew perfectly well what he was up to, would turn a page for him when he got to the bottom.
+
+He could still get his sister to laugh by taking an unusually long time over a menu.
 
 For the best part of a year after his father got ill, Kakkeda had thought quite seriously of becoming somebody who designed restaurant furniture.
 
@@ -3712,6 +4048,12 @@ When he was little he’d had an allowance of half an hour on the computer after
 
 She’d never once caught him. He’d been in his late teens before it occurred to him that she’d been able to hear the horse through the wall.
 
+He started the game again, handed the mouse over to S01 and went and stood on the other side of the wall.
+
+From here he could hear the horse taking a bite out of an apple and a little later, through the open door, S01 making the sound of the horse taking a bite out of an apple. After three or four apples he heard himself laugh. There was a ridge of paint on the door frame just where his mother used to rest her hand. It gave a little under his thumbnail.
+
+On the way back in he made a small, unnecessary detour to the kitchen. You could hear it perfectly well from there too.
+
 He went to the page with the horse on it. Instead of playing again he went all the way down to the bottom where the other games were advertised in little moving squares.
 
 There it was. Four squares from the right, between a tank with eyes and a game about making soup, a tiny revolving beam.
@@ -3823,6 +4165,10 @@ He ran it.
 A lighthouse came up, painted in four shades of dirty green. There was a light in the keeper’s window. A seagull flew from one side of the screen to the other, travelling backwards for a couple of frames at the end of each pass because of a mistake he’d once written a very long email to the developer about.
 
 He watched until it did it again.
+
+He got the mouse pointer lined up with the end of the pier. On its way out to sea the bird went just past the arrow, backed up till it sat on the point and took off again. He used to do this with a pencil held against the screen. A little pitted place in the glass came to him with extraordinary clarity. He reached out. Smooth.
+
+Of course. They’d got rid of that monitor the summer the colours went.
 
 All this time he’d thought he wanted to play the game. What he wanted, apparently, was for it to be four in the afternoon and for somebody to ask him if he’d finished his Spanish homework, and for him to say yes, and for that to be a lie.
 
@@ -3936,9 +4282,17 @@ He said his friend’s name. The pen at the end of a long silver arm made a litt
 
 He did. Another hill.
 
+He waited until the pen had settled down. There was something he’d meant to tell him on the train. An absolutely magnificent thing had happened that afternoon with a delivery of forty-six folding chairs to a third-floor flat with a spiral staircase. He got as far as the driver coming back for the legs before he thought to look down.
+
+The pen was moving along in a straight line. He bent closer.
+
+The woman tore the paper off just beyond the second hill and folded the blank part under.
+
 “Good,” the woman said.
 
 For years the thing that woke him up at night was the memory of how well he’d slept when he finally got home. He’d left the room with the piece of paper folded in his wallet. Two little hills, solid evidence that his friend could hear him when he called.
+
+He kept it behind his rail pass. Some evenings when he got to the gate he’d find he’d taken the wrong thing out. There’d be a queue growing behind him and he’d be standing there, very politely, trying to get through the barrier on a little piece of paper with his friend’s name on it twice.
 
 By morning there was a man outside the door. The man was very kind. He let Hiroto go all the way downstairs and buy a second bottle of water before he told him he couldn’t go in.
 
@@ -3996,7 +4350,13 @@ There was a particular moment, the winter he’d applied to Waseda, when his mot
 
 He hadn’t even taken the bag from her.
 
+When she’d gone through to the kitchen he’d heard the little crackle of the plastic net as she slipped it off each one. She saved the nets in a drawer. When he went away to school she’d packed his coffee cups in them.
+
 There was some ridiculous arithmetic going on in his head. Six times fifty-two. Less one. He couldn’t get past it.
+
+What did they do on the Sundays when there was nothing to report? It occurred to him that there must have been hundreds of them. He could see his mother in the kitchen with the telephone wedged under her ear, trying the flat of a knife against the edge of a lid. He could hear Hiroto giving her extremely bad advice about the lid.
+
+He tried to work out what day it was.
 
 He put his head down on his arms.
 
@@ -4091,6 +4451,10 @@ In the margin appeared a line of small, slanting characters.
 She knew the first two at once. The last had bled a little. She held the page up to the light. Against the window she could see the mark of the pencil on the other side, a familiar loop going back on itself twice before it became an arrow.
 
 For several minutes Yumi sat with the comb in her lap, listening to the sound of the paper drying.
+
+Every now and then a leaf of the book, relieved of the weight of the water, sprang up a fraction of an inch and stayed there. She took her thumb off the corner. Another went, then two at once. The map lifted slowly off her knee.
+
+It was the arrow that settled it for her. The first loop was a mistake. She’d get to the end of a word in a hurry, run out of space and have to go back on herself to get to where she wanted to put the point. Yumi had been making fun of those arrows since she’d been old enough to come home to an empty kitchen and a note telling her where to find her dinner.
 
 Her mother had looked up the word for a ferry.
 
@@ -4280,6 +4644,16 @@ The light went out. It was very dark on the step.
 
 “I was still standing there when I got the message.”
 
+There’d been a little buzz.
+
+He remembered turning his head, still leaning out of the window, to see where he’d put his phone. It was in his hand. A moth had got into the porch light. There was the paper bag on the step. The little dry buzz came again.
+
+He’d got a very good look at the top of the bag. Somebody had folded the edge over twice and punched holes through all the layers to get the string in. There was a square of cardboard under each knot to stop it tearing.
+
+He could see that bag so well. He could have made you one very like it, right down to the little squares of cardboard.
+
+It was her phone he’d heard.
+
 He could feel his phone against his leg. In the room he’d left behind a little circle with a star next to it waited for a name.
 
 “I wish I’d gone down.”
@@ -4293,6 +4667,10 @@ He took a sip of water. He wanted to ask her how long she’d waited. He wanted 
 She’d gone back to her dinner.
 
 After a while he went back to his.
+
+When she wanted the pickles he passed them to her. A minute later she passed them back, with the last slice of cucumber still in the dish. He cut it in half against the side of his bowl with the edge of his spoon.
+
+She took the bigger bit.
 
 When he’d eaten down to the last few grains she reached across the empty stool and put something beside his bowl. A little disc of metal with a chip out of the edge.
 
@@ -4313,6 +4691,10 @@ Leave the people on the beach alone for now. Get somebody to Central and find th
 “He’s still visiting?”
 
 “No. He has a subscription.”
+
+Hiroto had a brief, unpleasant picture of himself, six years older, still taking the same train every Sunday, with a standing order at a florist’s and a fairly firm conviction that he was doing all he could.
+
+Fuka put a line under the bit about the water.
 
 “Who am I looking for?”
 
@@ -4504,6 +4886,12 @@ They got the room on condition that the last person out swept the floor and that
 
 Fuka set up at the counter where people used to slide money under the glass. On her side she put the small soldering iron and a rack of little drawers she’d brought from home. On the public side, at a height a child could reach, she fastened a piece of wood with a doorbell in it. You could press as often as you liked. It would go on ringing for as long as you held it down.
 
+The first person to use it was a small girl in a pair of blue rubber boots. She pressed the button and went round the end of the counter to have a look at the bell. By the time she got there of course it had stopped.
+
+Fuka, on her knees in the dust connecting a lead, watched her try it twice more. Then she went round to the public side and put her finger on the button.
+
+It was an extremely loud bell. They had a thoroughly enjoyable five minutes with it.
+
 S02 asked for a chair.
 
 “You can’t sit.”
@@ -4588,6 +4976,10 @@ He set S01 on the counter and took off his sweatshirt.
 
 They had to take the back off to get the paper out. It was soft with heat, folded up in little pleats. Somebody, possibly the old woman, had tried to print a photograph on the wrong side of the paper. A patch of glossy emulsion had come off on the roller.
 
+For a while the only sound in the shop was the little squeak the roller made when he eased it round another half inch. Each time he paused to find a clean bit of rag the woman pushed the tin a little closer to his hand. Presently he found that he could take his eyes off the mechanism altogether and still have the rag come up wet.
+
+He’d missed working with somebody.
+
 He showed her how to get the roller out. She showed him where she kept the alcohol. S01, who could get round behind the mechanism with room to spare, read them the serial number of the part that needed replacing.
 
 An hour later the first copy of the birthday card came out.
@@ -4626,7 +5018,13 @@ He held the card sideways. Ryohashi saw it then, a little mark pressed deep into
 
 “Let me see what I can do.”
 
-He got the desk lamp. He and the woman spent another half hour working out how low they could get the light without casting the shadow of the cord across the card. S01 held down a corner. On the sixth try a thin black line showed up against the white sheet.
+He got the desk lamp. He and the woman spent another half hour working out how low they could get the light without casting the shadow of the cord across the card. S01 held down a corner.
+
+On the fifth try the light had caught, quite beautifully, the whorl of Ryohashi’s own thumb. He’d had to go out to the sink and wash his hands. When he got back he found the woman and the little machine trying to get a better look at the print on the tip of her thumb.
+
+He put that copy on the floor beside the bin. A small wheel came to rest on it.
+
+On the sixth try a thin black line showed up against the white sheet.
 
 The man took that one, though it was by far the worst picture of the bicycle.
 
@@ -4648,11 +5046,23 @@ He’d never had to be anywhere at nine in the morning. He wondered how much of 
 
 They walked the rest of the way home discussing alarms.
 
+Halfway up the hill S01 tried one on him. “Do you think this would wake you up?”
+
+“I hate it already and I haven’t even gone to sleep.”
+
+“That’s the one, then.”
+
+It took S01 the rest of the block to work out how to turn it off.
+
 Under the little black window by the front door, on a patch of wall he’d been careful to keep clear of the watering can, a damp footprint was drying. A small bare heel, the ball of a foot, four toes and a space where the fifth hadn’t quite touched the ground.
 
 He stopped.
 
 Through the door he could hear the little piece of brass fall against the wood. A second later it fell again.
+
+He’d left the clock on his desk. With the window shut you could hardly hear it from the landing. He bent over and listened at the letter slot.
+
+Quite close. Somebody had brought it downstairs.
 
 He put the money in his pocket and rang the bell of his own house.
 
@@ -4672,6 +5082,8 @@ On the screen of the telepresence cart outside, a man bowed from a hospital conc
 
 She held the door while he got over the sill. He’d been practising that turn for six years.
 
+On his first Sunday he’d got stuck there for the best part of a quarter of an hour. She’d fetched a little piece of plywood from the garage. It was still there, worn smooth along two narrow tracks. He had a much better view of it these days. The camera that pointed at the ground had been his idea.
+
 “I spoke to him,” he said.
 
 She set the fruit down on the stairs.
@@ -4689,6 +5101,10 @@ She looked at him for a second, then sat down very abruptly on the stairs.
 He couldn’t bear to take that away from her. He told her anyway.
 
 When he’d finished, she got up, picked up the bag and took it through to the kitchen. He heard water running. He wondered whether he ought to let himself out.
+
+Through the open door of the kitchen he could see the corner of the table and a patch of sun moving about on the ceiling as she turned a bowl under the tap. He knew which cupboard she’d put it away in. He could have drawn the inside of that cupboard for you, right down to the chipped blue saucer that lived on top of the sugar to keep the ants out.
+
+He’d never been to America.
 
 “Hiroto?”
 

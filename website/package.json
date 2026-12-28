@@ -8,6 +8,9 @@
     "lib": "public/lib"
   },
   "scripts": {
+    "liminal:prepare": "node scripts/compile-liminal.mjs && node scripts/liminal-assets.mjs",
+    "prebuild": "npm run liminal:prepare",
+    "predev": "npm run liminal:prepare",
     "dev": "astro dev",
     "build": "astro build",
     "postbuild": "node scripts/cache-journal-photos.mjs",
@@ -34,7 +37,9 @@
   "dependencies": {
     "@netlify/blobs": "^11.1.9",
     "astro": "^5.13.9",
-    "node-ical": "^0.27.6"
+    "fflate": "0.8.2",
+    "node-ical": "^0.27.6",
+    "sharp": "0.34.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.8.2",

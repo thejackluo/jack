@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Limbinal · Color script</title>
+<style>@font-face{font-family:Title;src:url(../fonts/CormorantGaramond_400Regular.woff) format('woff');font-display:swap;font-style:normal}
+@font-face{font-family:UI;src:url(../fonts/Inter_400Regular.woff) format('woff');font-display:swap;font-style:normal}
+
+*{box-sizing:border-box}
+:root{--paper:#faf8f1;--ink:#282623;--sub:#645e52;--rust:#9e4121;--line:#d7cfc1}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.42 UI,sans-serif;-webkit-font-smoothing:antialiased}
+header,main{width:min(94vw,1730px);margin:auto}
+header,nav,footer,.strip,.tags,.key,.bar,.pair,dialog .top{display:flex;align-items:center;gap:16px}
+header{height:76px;border-bottom:1px solid var(--line)}
+#logo{font:42px/.94 Title,serif;letter-spacing:-.045em}
+.key{flex:1;gap:19px}
+.key span{border-left:1px solid var(--line);padding:3px 0 3px 18px}
+.meta,small,#seq,header span,.key span,footer label{font:10.5px/1.5 UI,sans-serif;text-transform:uppercase;letter-spacing:.175em}
+#seq,header span,.meta{color:var(--rust)}
+a,button,select{color:inherit;background:none;border:none;border-radius:0;font:inherit;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;touch-action:manipulation}
+button:hover,a:hover{color:var(--rust)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+header button{padding:8px 0;gap:8px}
+header i{font-size:19px;font-style:normal}
+.bar{justify-content:space-between;margin:clamp(16px,3.5vh,46px) 0 17px;flex-wrap:wrap}
+#name{font:clamp(39px,4.5vw,76px)/1.02 Title,serif;margin:0;letter-spacing:-.04em}
+.tags{margin-bottom:7px;gap:17px;align-items:center;color:var(--sub)}
+nav{gap:10px}
+#switch{display:flex;gap:0;border-bottom:1px solid var(--line)}
+#switch button{padding:0 14px;color:var(--sub);border-bottom:2px solid transparent}
+#switch button[aria-pressed=true]{color:var(--ink);border-color:var(--rust)}
+#other{margin-right:14px;color:var(--rust);font-size:13px}
+#other span{font-size:18px;margin-right:9px}
+.pair{height:min(54vh,37vw);gap:1.15vw;justify-content:center}
+.plate{position:relative;width:100%;height:100%;overflow:hidden;padding:0;background:#eee9df}
+#left{flex:1}
+#right{width:23%}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.plate small{position:absolute;bottom:10px;right:12px;background:#161915b8;color:white;line-height:1;padding:8px 11px;pointer-events:none;letter-spacing:.13em;font-size:10px}
+[hidden]{display:none!important}
+.pair[data-mode=single]{height:min(58vh,57vw)}
+.pair[data-mode=single] .plate{width:100%;background:transparent}
+.pair[data-mode=single] .plate small{display:none}
+footer{padding:9px 0;justify-content:space-between;border-bottom:1px solid var(--line);font-size:13px}
+footer button{padding:0 2px;font-size:22px;width:41px}
+footer a{gap:7px;color:var(--sub)}
+#caption{flex:1;color:var(--sub);line-height:1.55}
+.strip{overflow-x:auto;padding:15px 0 18px;gap:9px;scrollbar-width:thin;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.thumb{min-width:118px;width:118px;height:67px;position:relative;padding:2px;border:1px solid transparent;scroll-snap-align:center;overflow:hidden}
+.thumb img{object-fit:cover}
+.thumb[aria-current=true]{border:2px solid var(--rust)}
+.thumb span{position:absolute;inset:auto auto 4px 4px;color:white;background:#141411a9;font:9px UI;padding:3px 6px}
+dialog{margin:auto;border:none;width:100vw;max-width:none;max-height:none;height:100dvh;padding:10px 16px 16px;background:#151514;color:#faf6ef}
+dialog::backdrop{background:#151514}dialog .top{height:50px;justify-content:space-between}
+dialog button{font-size:24px;min-width:44px;color:white}
+dialog .top span{flex:1;text-align:center}dialog img{height:calc(100% - 52px)}
+#listing{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px 15px;padding:25px 0 50px}
+#listing button{display:block;text-align:left;padding:0}#listing img{aspect-ratio:1.78;object-fit:contain;background:#eeeae0;height:auto}#listing span{display:block;padding-top:7px}
+#listing b{font:10px UI;color:var(--rust);margin-right:11px}
+@media(max-width:760px){
+ header,main{width:91vw}header{height:62px;gap:8px}.key{gap:12px}.key span{padding-left:10px;font-size:9px}
+ #logo{font-size:32px}header .meta{display:none}header button{font-size:12px;gap:5px}
+ .bar{align-items:flex-start;gap:7px;margin:20px 0 12px}nav{width:100%;justify-content:space-between;gap:0;flex-wrap:wrap;flex-direction:row-reverse}
+ .tags{gap:17px;margin-bottom:4px}#name{font-size:clamp(34px,8.7vw,44px)}
+ #switch button{font-size:12px;padding:0 10px;min-height:39px}
+ #other{font-size:12px;margin-right:0}#other span{margin-right:4px}
+ .pair{height:auto;flex-direction:column;gap:10px}
+ #left{flex:none;width:100%;height:44vw}#right{width:100%;height:min(34svh,82vw)}
+ .pair[data-mode=single]{height:auto}
+ .pair[data-mode=single] .plate{height:min(52svh,122vw);width:100%}
+ .plate small{font-size:8px;right:4px;bottom:5px;padding:5px;letter-spacing:.09em}
+ footer{display:grid;grid-template-columns:32px 1fr 32px;gap:10px;padding:9px 0 5px}footer button{width:32px}
+ #caption{text-align:center;line-height:1.35;font-size:12px;min-height:30px}
+ footer a{grid-column:2;min-height:30px;font-size:12px}
+ #listing{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 10px}#listing span{font-size:12px}
+ .thumb{width:91px;min-width:91px;height:54px}.strip{gap:6px}
+}
+@media(max-width:360px){#switch button{padding:0 6px}#other{font-size:11px}.key span{display:none}}
+</style>
+<header><div class="key"><div id="logo"><a style="color:inherit;text-decoration:none" href="../" aria-label="Return to Limbinal">Limbinal</a></div><span>Color script</span></div><span class="meta">Volume I　 /　 Jack Luo</span><button id="index"><i>▦</i> All scenes</button></header>
+<main>
+<div id="listing" hidden></div>
+<section id="review">
+<div class="bar"><div><div class="tags"><small id="seq"></small><small id="part"></small></div>
+<h1 id="name"></h1></div>
+<nav><button id="other"></button><div id="switch"><button data-view="both">Both</button><button data-view="wide">Wide</button><button data-view="portrait">Portrait</button></div></nav></div>
+<div class="pair" id="pair">
+<button class="plate" id="left"><img alt=""><small>Wide</small></button>
+<button class="plate" id="right"><img alt=""><small>Portrait</small></button>
+</div>
+<footer><button id="prev" aria-label="Previous painting">←</button><div id="caption" aria-live="polite"></div><button id="next" aria-label="Next painting">→</button><a id="save" download>Save artwork ↓</a></footer>
+<div id="rail" class="strip"></div>
+</section>
+<dialog id="focus"><div class="top"><a download id="saveBig">Save ↓</a><span></span><button aria-label="Close" id="close">×</button></div><img alt=""></dialog>
+</main>
+
+<script>
+'use strict'
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const records=[["00","The far side","white"],["00","The next drop","hand"],["00","Someone upstairs","threshold"],["01","Green felt","room"],["01","Summer holiday","room-then"],["01","Eight fifty-five","kitchen"],["01","The other straw","kitchen-then"],["01","Breakfast","detail-breakfast"],["01","A lever and a spring","detail-cooker"],["01","The school road","road"],["01","After the bell","road-then"],["01","Kare Park","park"],["01","August","park-then"],["01","Six feet of living room","double"],["01","The photograph room","wall"],["01","A print coming loose","wall-then"],["02","Milk monitor","school"],["03","The window table","cafe"],["03","Over the station","cafe-then"],["03","April","beach"],["03","August on the coast","beach-then"],["04","An extra fork","detail-pan"],["04","A vending machine","halt"],["04","The Apple Steps","bank"],["04","A little off the back","barber"],["04","No hands","station"],["04","His Majesty refuses an egg","detail-king"],["05","West Nine","lane"],["05","Tuesday morning","lane-then"],["05","Twenty-eight floors","central"],["05","The towpath","canal"],["06","The old prep room","basement"],["06","The observer","basement-then"],["06","A little after eleven","detail-noodles"],["08","The yellow house","cottage"],["09","Plain rice","shop-then"],["09","Before the curtains close","flat"],["10","No clock","tide"],["10","The Day Hotel","hotel"],["10","The second tray","detail-tray"],["11","The last seat","shop"],["11","Room service","suite"],["12","Heavy Weather","lamp"],["13","A moth at the door","porch"],["14","Somewhere between","end"],["14","The ticket office","office"],["14","The print shop","studio"],["I","Last Orders","cover"]],alt={"room-then":"Light blows in with the curtain. A pendulum clock hangs above the desk.","detail-cooker":"A tin of peaches beside a rice cooker. A pencil lies on a sketch of the latch.","cafe":"Two crêpes and a purple laptop at the window. A yellow bus passes in the distance.","lane":"Through the rain a peach lantern lights the storefront and the dark van outside.","basement":"A moth flies through a shaft of light above a chipped red switch and an old terminal.","beach":"An umbrella in red and yellow lies on its side beside four stumps in the rain.","bank":"A striped red apple rests at the foot of the stairs, a step away from the green river.","cottage":"The red bike lies by the slide. A bank of pink clouds has come through the garden fence.","hotel":"Twin beds and a yellow phone face an open window.","halt":"A vending machine lights the empty bench and a shuttered ticket window.","central":"Two towers stand over the railway line against a vermilion sky.","canal":"A red delivery cart on a wet path under the viaduct.","porch":"Amber light on a white front door, a milk box and a paper bag.","studio":"A red bicycle, desk lamp and printer beside the open door.","office":"Raking sunlight falls across an empty ticket office.","white":"A door with a square of frosted glass stands by itself in shallow water.","hand":"A black drop lands in an open hand. A fine thread of ink crosses the wrist.","threshold":"At the surface of the rising black water, a thin line of amber shows through the glass.","room":"Green stripes on the bedspread. On the bedside table the clock reads 08:55:23.","kitchen":"After the rain, sunlight falls on toast, a fried egg and coffee by a garden window.","kitchen-then":"A sketch of a sleeping cat, a red pencil and two empty glasses with striped straws.","detail-breakfast":"Two pieces of toast and a fried egg beside a mug of black coffee.","road":"Two rows of houses after a shower. Footprints run along the pavement beside a white fence.","road-then":"A wire sags over a broken road. Against the grey of the house a tennis ball is bright green.","park":"A single swing on a rust-red frame. Rain stipples the water under the empty chain.","park-then":"The park in August. Two swings and a small red bicycle on the grass.","double":"A dark timber house and a white bungalow share the same patch of ground.","wall":"On a dark wall, a candle picks out a cluster of photographs and a list.","wall-then":"A girl in a tangerine dress laughs over her shoulder as she runs past a white fence.","school":"Three green and white milk cartons on a school windowsill in the sun.","lamp":"Four shades of green. A small boat floats offshore in the beam of a lighthouse.","shop":"An upturned glass and the curl of an order ticket beneath a red pendant lamp.","shop-then":"A bowl of plain rice and a camera with a red strap sit on the counter."}
+const file = id => '../art/' + id + '.webp'
+let n=0,mode='both'
+const length=records.length
+const num=i=>String(i).padStart(2,'0')
+const light=$('#focus')
+function download(link,id){link.href=file(id);link.download='Limbinal-'+id+'.webp'}
+function show(i){
+ n=(i+length)%length
+ const [part,name,id]=records[n],tall=id==='cover'?'jacket':'p-'+id
+ const single=id.startsWith('detail-'), wide=single||mode!=='portrait',two=!single&&mode==='both'
+ $('#pair').dataset.mode=two?'both':'single'
+ $('#left').hidden=!wide;$('#right').hidden=single||mode==='wide'
+ for(const [side,key]of [['left',id],['right',tall]]){
+  if($('#'+side).hidden)continue
+  const img=$('#'+side+' img');img.src=file(key);img.dataset.key=key;img.alt=alt[id]||name
+  $('#'+side).ariaLabel='Enlarge '+name+(two?(side==='left'?' in landscape':' in portrait'):'')
+ }
+ $('#switch').hidden=single
+ $$('#switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)))
+ $('#name').textContent=name
+ $('#seq').textContent=num(n+1)+'　/　'+length
+ $('#part').textContent=part==='00'?'Prologue':part==='I'?'Book cover':'Chapter '+Number(part)
+ $('#caption').textContent=alt[id]||name
+ const then=id.endsWith('-then'),other=records.findIndex(r=>r[2]===(then?id.slice(0,-5):id+'-then'))
+ $('#other').hidden=other<0
+ $('#other').innerHTML='<span>⇄</span> '+(then?'Present':'Past')
+ $('#other').onclick=()=>show(other)
+ download($('#save'),wide?id:tall)
+ $('#save').textContent=(single?'Save detail':wide?'Save wide':'Save portrait')+' ↓'
+ $$('.thumb').forEach((el,j)=>el.setAttribute('aria-current',String(j===n)))
+ const thumb=$$('.thumb')[n],rail=$('#rail')
+ rail.scrollLeft=thumb.offsetLeft-rail.offsetLeft-rail.clientWidth/2+thumb.clientWidth/2
+}
+function list(open){$('#listing').hidden=!open;$('#review').hidden=open;$('#index').innerHTML=open?'← Back':'<i>▦</i> All scenes';window.scrollTo(0,0)}
+for(const [i,[chapter,name,id]]of records.entries()){
+ const el=document.createElement('button')
+ el.className='thumb';el.ariaLabel=name;el.innerHTML='<img loading="lazy" alt=""><span>'+num(i+1)+'</span>';el.querySelector('img').src='../thumbs/'+id+'.webp'
+ el.onclick=()=>show(i);$('#rail').append(el)
+ const row=document.createElement('button');row.innerHTML='<img loading="lazy" alt=""><span><b>'+num(i+1)+'</b>'+name+'</span>'
+ row.querySelector('img').src='../thumbs/'+id+'.webp'
+ row.onclick=()=>{list(false);show(i)};$('#listing').append(row)
+}
+$('#index').onclick=()=>{const open=$('#listing').hidden;list(open);if(!open)show(n)}
+for(const el of $$('#switch button'))el.onclick=()=>{mode=el.dataset.view;show(n)}
+$('#prev').onclick=()=>show(n-1);$('#next').onclick=()=>show(n+1)
+for(const el of $$('.plate'))el.onclick=()=>{
+ const im=el.querySelector('img')
+ $('#focus img').src=im.src;$('#focus img').alt=im.alt;$('#focus .top span').textContent=records[n][1]
+ download($('#saveBig'),im.dataset.key);light.showModal()
+}
+$('#close').onclick=()=>light.close()
+$('#focus img').onclick=()=>light.close()
+document.addEventListener('keydown',e=>{
+ if(light.open||$('#review').hidden)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(n+(e.key==='ArrowLeft'?-1:1))}
+})
+show(0)
+</script></html>

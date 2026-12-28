@@ -268,7 +268,7 @@ const lexicon = [
     'Objects',
     'room',
     '08:55:23|eight fifty-five and twenty-three',
-    'The reading on a little wooden clock. Three hands, a loud movement, a second just wide enough to put a sound in.',
+    'The reading on a little wooden clock. Six red digits. A piece of brass falls against the wood once a second. Ryohashi put it there himself.',
     'house',
   ],
   [

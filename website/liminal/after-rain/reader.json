@@ -1,0 +1,639 @@
+{
+  "openings": [
+    {
+      "im": "white",
+      "alt": "A door with a square of frosted glass stands by itself in shallow water."
+    },
+    {
+      "im": "kitchen",
+      "alt": "After the rain, sunlight falls on toast, a fried egg and coffee by a garden window."
+    },
+    {
+      "im": "wall-then",
+      "alt": "A girl in a tangerine dress laughs over her shoulder as she runs past a white fence."
+    },
+    {
+      "im": "cafe",
+      "alt": "Two crêpes and a purple laptop at the window. A yellow bus passes in the distance."
+    },
+    {
+      "im": "room",
+      "alt": "Green stripes on the bedspread. On the bedside table the clock reads 08:55:23."
+    },
+    {
+      "im": "lane",
+      "alt": "Through the rain a peach lantern lights the storefront and the dark van outside."
+    },
+    {
+      "im": "basement",
+      "alt": "A moth flies through a shaft of light above a chipped red switch and an old terminal."
+    },
+    {
+      "im": "room",
+      "alt": "Green stripes on the bedspread. On the bedside table the clock reads 08:55:23."
+    },
+    {
+      "im": "park-then",
+      "alt": "The park in August. Two swings and a small red bicycle on the grass."
+    },
+    {
+      "im": "shop-then",
+      "alt": "A bowl of plain rice and a camera with a red strap sit on the counter."
+    },
+    {
+      "im": "tide",
+      "alt": "A yellow receiver dangles above the water in a flooded bedroom."
+    },
+    {
+      "im": "shop",
+      "alt": "An upturned glass and the curl of an order ticket beneath a red pendant lamp."
+    },
+    {
+      "im": "lamp",
+      "alt": "Four shades of green. A small boat floats offshore in the beam of a lighthouse."
+    },
+    {
+      "im": "shop",
+      "alt": "An upturned glass and the curl of an order ticket beneath a red pendant lamp."
+    },
+    {
+      "im": "end",
+      "alt": "Two diners, an empty stool between them, face the moonlit sea."
+    }
+  ],
+  "terms": {
+    "tokyo": {
+      "name": "Tokyo",
+      "t": "A city of neighbourhoods stacked on top of one another. A road address and the floor you live on can be equally important directions.",
+      "at": "00.003"
+    },
+    "ticket": {
+      "name": "Yellow paper",
+      "t": "Thin paper used for a second impression. A fold can disappear if you smooth it out against your knee.",
+      "at": "00.011"
+    },
+    "clock": {
+      "name": "08:55:23",
+      "t": "The reading on a little wooden clock. Six red digits. A piece of brass falls against the wood once a second. Ryohashi put it there himself.",
+      "at": "01.001"
+    },
+    "r": {
+      "name": "Ryohashi",
+      "t": "A tinkerer who keeps a piece of green felt cut to the exact shape of his glasses. He can spend a whole breakfast designing a lever. The trick, if you want a second piece of toast, is to eat it while he works.",
+      "im": "r0",
+      "at": "01.001"
+    },
+    "felt": {
+      "name": "Green felt",
+      "t": "A soft material you can cut to fit a pair of spectacles. It keeps the arms from rattling on the bedside table.",
+      "at": "01.002"
+    },
+    "house": {
+      "name": "The workroom",
+      "t": "A desk, a keyboard and a bed within reach of a wooden clock. There is a tree close enough to trouble the flyscreen.",
+      "at": "01.002"
+    },
+    "books": {
+      "name": "The king’s breakfast",
+      "t": "A series of paperbacks about a girl who has very particular plans for a king. The order in which one reads the volumes has a considerable effect on the story.",
+      "at": "01.007"
+    },
+    "cat": {
+      "name": "Sleeping cat",
+      "t": "A burgundy coin purse with a mended ear. The little figure on the zip is an astronaut giving the world an incomplete thumbs-up.",
+      "at": "01.028"
+    },
+    "charms": {
+      "name": "The astronaut",
+      "t": "A little figure made from acrylic. The hand is the most fragile part.",
+      "at": "01.036"
+    },
+    "contacts": {
+      "name": "Address book",
+      "t": "A digital list with room for birthdays and favourites. A small star can be switched off with a single click.",
+      "at": "01.045"
+    },
+    "park": {
+      "name": "Kare Park",
+      "t": "A small playground between the school and the houses. The bench faces the table. Somebody has scored the top of it with a sharp object.",
+      "at": "01.092"
+    },
+    "photo": {
+      "name": "The prints",
+      "t": "An album kept vertically. A little tape above the top edge lets the viewer lift a print without losing its place.",
+      "at": "01.095"
+    },
+    "double": {
+      "name": "The double house",
+      "t": "A low doorway, a candle and a wall used as an album. Watch your head.",
+      "at": "01.126"
+    },
+    "pair": {
+      "name": "The woman from Alaska",
+      "t": "A gardener in a large hat. A little neat blue writing identifies the place in her photograph.",
+      "at": "01.129"
+    },
+    "times": {
+      "name": "Tokyo Times",
+      "t": "A newspaper. Watch for the questions the people in its surveys ask in return.",
+      "at": "02.001"
+    },
+    "lottery": {
+      "name": "The summer lottery",
+      "t": "A public offer of an indefinite stay. The small print covers the research use of a visitor’s memories.",
+      "at": "02.002"
+    },
+    "world": {
+      "name": "Limbo",
+      "t": "A name in the Tokyo papers for a place tailored to its occupant. The advertising tends to show a summer afternoon. Different people remember quite different afternoons.",
+      "at": "02.003"
+    },
+    "school": {
+      "name": "School Drive",
+      "t": "A row of classroom windows at the right height for a carton of milk. The drinking fountain is set for a very short person.",
+      "at": "02.060"
+    },
+    "stars": {
+      "name": "Star charts",
+      "t": "A neighbourhood census of visible stars. Observers use a red torch and a piece of dark paper. Streetlights count too, in their own way.",
+      "at": "02.125"
+    },
+    "laptop": {
+      "name": "Purple laptop",
+      "t": "A portable computer. The crack in the display is almost as effective a divider as a cereal box.",
+      "at": "03.012"
+    },
+    "coast": {
+      "name": "The Pacific",
+      "t": "A long stretch of California sand below a bluff. A few steps down to the water, a long climb back in wet sandals.",
+      "at": "03.049"
+    },
+    "k": {
+      "name": "Kakkeda",
+      "t": "He can whistle through the gap in his teeth. He likes judo and okonomiyaki and has very strong feelings about a table that rocks.",
+      "im": "k0",
+      "at": "03.092"
+    },
+    "watch": {
+      "name": "Winding watch",
+      "t": "A watch that has to be wound by hand. Loud enough to hear from the other end of a room.",
+      "at": "04.047"
+    },
+    "landing": {
+      "name": "A · Apple Steps",
+      "t": "The low landing smells of apple skins. Cargo is brought up the steps on handcarts. Small things can fall between the boards.",
+      "at": "04.106"
+    },
+    "row": {
+      "name": "B · Barber row",
+      "t": "Seven shops along the water. The mirrors are set at slightly different angles. Behind one of the shops the air is very dry.",
+      "at": "04.108"
+    },
+    "barber": {
+      "name": "The barber",
+      "t": "He uses two mirrors, a little one and a big one. One is for the parts of your own head you can’t see.",
+      "at": "04.121"
+    },
+    "courts": {
+      "name": "C · The courts",
+      "t": "Public baths downstairs and badminton upstairs. A shopping street reaches the roof from the other side of the hill.",
+      "at": "04.130"
+    },
+    "platform": {
+      "name": "E · Eastbound",
+      "t": "A platform on the roof. Five green gates stand under a clock with no hands. You can see the landing from up here.",
+      "at": "04.141"
+    },
+    "hotel": {
+      "name": "D · Day Hotel",
+      "t": "Two beds, one telephone and an excellent supply of breakfast trays. The rooms are connected by a corridor lined with rubber door wedges.",
+      "at": "04.159"
+    },
+    "trolley": {
+      "name": "The hotel key",
+      "t": "Green fob, brass key, directions on the reverse. A traveller is asked to leave it for the next person.",
+      "at": "04.160"
+    },
+    "van": {
+      "name": "Recovery van",
+      "t": "A small fleet works the service roads. The windows are dark. On some models the line above the windscreen is made of lenses.",
+      "at": "04.191"
+    },
+    "y": {
+      "name": "Yumi",
+      "t": "She likes matcha, ice cream and unreasonably ordinary names for stars. The two red hairclips cross at her temple on purpose. Her favourite observing spot is wherever she happens to live.",
+      "im": "y0",
+      "at": "04.238"
+    },
+    "west": {
+      "name": "West Nine",
+      "t": "One of a hundred northbound service alleys west of the centre. Read the stencil on the kerb. In this lane a rice cake shop keeps its lights on.",
+      "at": "05.002"
+    },
+    "homehelp": {
+      "name": "Home help",
+      "t": "A family of domestic machines. A home help can lift a sleeper, make a bed or run a familiar route. A bow or a strip of ribbon is a private addition.",
+      "at": "05.003"
+    },
+    "h": {
+      "name": "Hiroto",
+      "t": "Competitive enough to race somebody down the stairs without telling them. He counts on the joints of his fingers, three to a finger, thumb for a pointer. Handy when both hands have to stay behind his back.",
+      "im": "h0",
+      "at": "05.004"
+    },
+    "twelve": {
+      "name": "East Twelve",
+      "t": "A route on the eastern side of the city. If you have a form you cannot get anybody to sign, someone here may know what to do.",
+      "at": "05.021"
+    },
+    "porter": {
+      "name": "The night porter",
+      "t": "Watches the entrance of a building on the corner. His working day lasts into other people’s breakfast.",
+      "at": "05.022"
+    },
+    "f": {
+      "name": "Fuka",
+      "t": "Left-handed, round glasses, very particular about glue. She’ll spend longer trimming a patch into the shape of a peach than she spent fixing the puncture. She likes to know which of her repairs have lasted.",
+      "im": "f0",
+      "at": "05.032"
+    },
+    "s": {
+      "name": "Suzumi",
+      "t": "A translator with a clean shirt for every occasion. She likes to read a line aloud with her back to the screen. Try getting a footstep into English before the camera cuts.",
+      "im": "s0",
+      "at": "05.033"
+    },
+    "meetings": {
+      "name": "The resistance",
+      "t": "Neighbourhood groups organised along delivery routes. A meeting requires a place to sit, tea and someone willing to write down the names.",
+      "at": "05.042"
+    },
+    "depot": {
+      "name": "The depot",
+      "t": "A place to collect a vehicle, a machine, or a receipt for one. Keep the number on the tag.",
+      "at": "05.042"
+    },
+    "four": {
+      "name": "West Four",
+      "t": "Another delivery route on the western side. Its regulars have strong views on who should pay for the tea.",
+      "at": "05.042"
+    },
+    "happy": {
+      "name": "Happy World",
+      "t": "A name for an especially inviting recreation. Sunlight and a good view are common. Each visitor would probably describe a different beach.",
+      "at": "05.079"
+    },
+    "central": {
+      "name": "Central",
+      "t": "The district around the station and the towers. A person on a high floor can watch trains run under the buildings.",
+      "at": "05.091"
+    },
+    "flat": {
+      "name": "Eighth-floor flat",
+      "t": "A pair of white curtains above the railway line. The local and the express look much alike until one of them stops.",
+      "at": "05.143"
+    },
+    "limb": {
+      "name": "Limbinal",
+      "t": "A company in one of the twin towers. Some storeys are residential. Employees measure a promotion in floors and minutes of direct sun.",
+      "at": "05.143"
+    },
+    "q": {
+      "name": "Qbotics",
+      "t": "The company in the second tower. A bridge between the buildings carries a great deal of early morning traffic.",
+      "at": "05.143"
+    },
+    "canal": {
+      "name": "The robot ward",
+      "t": "An autonomous district on the water. People step off at a painted line. The towpath continues past it.",
+      "at": "05.150"
+    },
+    "diner": {
+      "name": "Gyudon no Sato",
+      "t": "A rice bowl shop between a pharmacy and some scaffolding. A glass upside down at the counter holds a seat.",
+      "at": "05.163"
+    },
+    "booth": {
+      "name": "Booth three",
+      "t": "A draughty place to sit. Put your cheek to the window and you can see the tram stop.",
+      "at": "05.175"
+    },
+    "basement": {
+      "name": "The prep room",
+      "t": "A workbench beneath a shop. The high window lets onto a drain. Old cartons absorb the smell of whatever is being cooked upstairs.",
+      "at": "05.187"
+    },
+    "trial": {
+      "name": "Observer",
+      "t": "A person asked to watch another person attempt a small action and keep a record. Where you put the chair changes what you see.",
+      "at": "05.195"
+    },
+    "e": {
+      "name": "E06",
+      "t": "A recovery unit. There is an eye in its hand. To talk to one through a closed shutter you may have to lie on the floor.",
+      "im": "grip",
+      "at": "05.197"
+    },
+    "b": {
+      "name": "S02",
+      "t": "A service unit in a kitchen apron. Possesses a long memory for small discrepancies in the till and an equally long memory for baseball scores.",
+      "im": "cook",
+      "at": "06.015"
+    },
+    "orders": {
+      "name": "Last orders",
+      "t": "The last opportunity to ask for something from the kitchen. Service and closing are separate parts of a shift.",
+      "at": "06.026"
+    },
+    "cook": {
+      "name": "The old cook",
+      "t": "A night cook. He has a way of sweeping the floor which requires the cooperation of everyone in the shop.",
+      "at": "06.074"
+    },
+    "peach": {
+      "name": "Peach patch",
+      "t": "A small, hand-cut repair with a leaf attached. The nick where the scissors started is part of the shape.",
+      "at": "06.110"
+    },
+    "phone": {
+      "name": "Cracked phone",
+      "t": "A dark screen with one chipped corner. In the right light you can see over your own shoulder in it.",
+      "at": "06.129"
+    },
+    "switch": {
+      "name": "Red switch",
+      "t": "A broad, shallow button made for a fingertip at rest. The rim has a crescent-shaped chip.",
+      "at": "06.151"
+    },
+    "a": {
+      "name": "S01",
+      "t": "A palm-sized companion on two wheels. The cassette window gives him a very expressive pair of eyes. More interested in the bottom of the page than in going to sleep.",
+      "im": "cassette",
+      "at": "07.046"
+    },
+    "uni": {
+      "name": "Waseda",
+      "t": "A university district. Student rooms double as workshops and a more than reasonable amount of equipment changes hands over breakfast.",
+      "at": "07.051"
+    },
+    "cottage": {
+      "name": "Yellow cottage",
+      "t": "A little place behind the slide. Close enough to the park to pick up the sound of the chains in a wind.",
+      "at": "07.119"
+    },
+    "bike": {
+      "name": "Red bicycle",
+      "t": "A child’s bicycle with a brake lever a long way from the grip. On soft ground a handlebar leaves a very distinct circle.",
+      "at": "08.020"
+    },
+    "boy": {
+      "name": "Kevin’s Brother",
+      "t": "A boy from the yellow house. Does business in fruit snacks and has better instincts about record keeping than most of his customers.",
+      "at": "08.026"
+    },
+    "guest": {
+      "name": "Guest login",
+      "t": "A way to borrow someone else’s internet connection. In some parts of California the going rate is a packet of fruit snacks.",
+      "at": "08.026"
+    },
+    "weather": {
+      "name": "Heavy Weather",
+      "t": "A two-player browser game. One player is out on a boat, the other has a lamp. A cereal box makes a serviceable screen between the players.",
+      "at": "08.036"
+    },
+    "rmum": {
+      "name": "Ryohashi’s mother",
+      "t": "A practical woman who knows what time people should be home for dinner. Keeps the tape in the same place.",
+      "at": "08.063"
+    },
+    "umbrella": {
+      "name": "Beach parasol",
+      "t": "Red and yellow stripes. The rental desk wants a deposit. The wind has plans for it too.",
+      "at": "08.118"
+    },
+    "captions": {
+      "name": "Subtitles",
+      "t": "Lines of translation timed to the moving image. Sounds, speaking time and the width of the screen all compete for room.",
+      "at": "09.006"
+    },
+    "ginger": {
+      "name": "Pickled ginger",
+      "t": "Sharp, pink and served in a jar at the counter. Start with a small helping.",
+      "at": "09.013"
+    },
+    "father": {
+      "name": "Kakkeda’s father",
+      "t": "A man with a finely calibrated sense of level. Likes detective programmes and has been known to watch ahead.",
+      "at": "09.015"
+    },
+    "window": {
+      "name": "Open window",
+      "t": "An ordinary request that can take a good deal of work if the window is across the room.",
+      "at": "09.028"
+    },
+    "intake": {
+      "name": "Intake chair",
+      "t": "A seat built to register very small movements. There is a difference between the space a hand has to travel and the effort it takes to move it.",
+      "at": "09.092"
+    },
+    "sheet": {
+      "name": "Observer’s sheet",
+      "t": "Ruled paper for recording hand movements. A pencil and a clear view of the hands matter more than good penmanship.",
+      "at": "09.096"
+    },
+    "ymum": {
+      "name": "Yumi’s mother",
+      "t": "She has a method for studying a second language with a pencil, a paperback and a dictionary. Look up the word once. On the next page draw an arrow back to it.",
+      "at": "10.003"
+    },
+    "woman": {
+      "name": "The woman in the apron",
+      "t": "She knows the route between the linen cupboard and the train. Her trolley has one loud wheel.",
+      "at": "10.032"
+    },
+    "wheel": {
+      "name": "Electric unicycle",
+      "t": "A single motorised wheel with a footplate on either side. Easy to park in a narrow lane. Difficult to explain to an insurance company.",
+      "at": "10.032"
+    },
+    "ydad": {
+      "name": "Yumi’s father",
+      "t": "Takes the long way round the radio dial to give someone a little privacy. Particularly fond of photographic prints.",
+      "at": "10.177"
+    },
+    "duplicate": {
+      "name": "Kitchen duplicate",
+      "t": "A kitchen keeps a second slip. Staff make marks on it while the customer gets on with eating.",
+      "at": "10.179"
+    },
+    "pancake": {
+      "name": "Okonomiyaki",
+      "t": "A savoury pancake made on a hot plate. Some people will cross Tokyo with one in a paper box.",
+      "at": "11.017"
+    },
+    "suite": {
+      "name": "The station hotel",
+      "t": "A dining room with a piano and a window overlooking trains. An excellent place for a quiet meeting.",
+      "at": "11.046"
+    },
+    "w": {
+      "name": "William",
+      "t": "A young investor with an eye for a good suit. He has a discreet way of paying for dinner. By the time the other person asks for the bill, he’s already been to the bathroom.",
+      "im": "w0",
+      "at": "11.048"
+    },
+    "old": {
+      "name": "Hoshinoya",
+      "t": "The name on an old sign. The holes that held the letters are easier to see in the rain.",
+      "at": "13.176"
+    },
+    "studio": {
+      "name": "Copy shop",
+      "t": "A small printer’s shop. Light from the street falls obliquely across the counter. Good for looking at old paper.",
+      "at": "14.015"
+    },
+    "office": {
+      "name": "The ticket office",
+      "t": "An old fare board, a window and a counter low enough for a child to reach.",
+      "at": "14.045"
+    },
+    "jun": {
+      "name": "Jun",
+      "t": "A local baseball enthusiast. If you mix up the shortstop and the third baseman, keep your afternoon free.",
+      "at": "14.059"
+    },
+    "cart": {
+      "name": "Telepresence cart",
+      "t": "A video call on wheels. It allows a visitor to make their own way round a room. Door sills take practice.",
+      "at": "14.145"
+    }
+  },
+  "effects": {
+    "room": 18.47,
+    "rain": 30.65,
+    "cafe": 28.65,
+    "surf": 33.65,
+    "fan": 20.65,
+    "wind": 24.65,
+    "rail": 22.65,
+    "cicadas": 30.65,
+    "gulls": 17.65,
+    "receipt": 2.87,
+    "shutter": 3.78,
+    "motor": 2.623,
+    "jump": 1.937,
+    "china": 1.41,
+    "paper": 1.13,
+    "leaf": 0.98,
+    "sweep": 1.89,
+    "bristles": 2.77,
+    "plate": 2.068,
+    "whirr": 1.1,
+    "dog": 2.43,
+    "click": 0.463,
+    "latch": 0.51,
+    "slip": 2.13,
+    "alarm": 1.52,
+    "bath": 1.2,
+    "bell": 3.8,
+    "bike": 6.9,
+    "bus": 9.0,
+    "egg": 5.25,
+    "glasses": 1.71,
+    "clink": 1.67,
+    "phone": 5.21,
+    "pour": 2.85,
+    "steps": 3.27,
+    "swing": 3.75,
+    "water": 4.2,
+    "wrapper": 2.78,
+    "zip": 1.55,
+    "echo": 2.5,
+    "tick": 3.628,
+    "knock": 0.555,
+    "signal": 1.557,
+    "reverse": 1.557,
+    "once": 0.297,
+    "pairs": 1.94,
+    "buzz": 1.54
+  },
+  "extras": [
+    "03.016-0",
+    "03.016-1",
+    "08.070-0",
+    "08.070-1",
+    "09.098-0",
+    "09.098-1",
+    "13.134-0",
+    "13.134-1",
+    "13.161-0",
+    "13.161-1",
+    "14.045-0",
+    "14.045-1",
+    "canvas-empty",
+    "extra-1",
+    "extra-11",
+    "extra-12",
+    "extra-13",
+    "extra-14",
+    "extra-15",
+    "extra-16",
+    "extra-3",
+    "extra-8",
+    "item-axle",
+    "item-ball",
+    "item-card",
+    "item-clasp",
+    "item-desk",
+    "item-doodle",
+    "item-film",
+    "item-flour",
+    "item-form",
+    "item-frame",
+    "item-glue",
+    "item-latch",
+    "item-name",
+    "item-photo",
+    "item-pole",
+    "item-purse",
+    "item-queue",
+    "item-repair",
+    "item-seam",
+    "item-soda",
+    "item-straw",
+    "item-switch",
+    "item-ticket",
+    "item-tower",
+    "item-wire",
+    "keep.0",
+    "keep.10",
+    "keep.14",
+    "keep.16",
+    "keep.17",
+    "keep.2",
+    "keep.20",
+    "keep.22",
+    "keep.4",
+    "keep.5",
+    "keep.7",
+    "keep.9",
+    "send.0",
+    "send.1",
+    "send.10",
+    "send.13",
+    "send.15",
+    "send.18",
+    "send.2",
+    "send.21",
+    "send.22",
+    "send.23",
+    "send.4",
+    "send.5",
+    "send.8",
+    "trace-basement",
+    "trace-park",
+    "trace-road",
+    "trace-room",
+    "trace-shop"
+  ]
+}

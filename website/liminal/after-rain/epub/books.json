@@ -1,0 +1,43 @@
+{
+  "Limbinal.epub": {
+    "bytes": 25213402,
+    "sha256": "04d7a2e6fe6537f87f33727be065faba65b1ff13977b908ab042d3ec8eb29636",
+    "parts": [
+      "plates-00.part",
+      "plates-01.part",
+      "plates-02.part",
+      "plates-03.part",
+      "illustrated-00.part"
+    ]
+  },
+  "Limbinal-Sound.epub": {
+    "bytes": 122482333,
+    "sha256": "ec019823fe18bb3433b1a213a5fa6f46a5d700e29539691281871ddcecd77380",
+    "parts": [
+      "plates-00.part",
+      "plates-01.part",
+      "plates-02.part",
+      "plates-03.part",
+      "sound-00.part",
+      "sound-01.part",
+      "sound-02.part",
+      "sound-03.part",
+      "sound-04.part",
+      "sound-05.part",
+      "sound-06.part",
+      "sound-07.part",
+      "sound-08.part",
+      "sound-09.part",
+      "sound-10.part",
+      "sound-11.part",
+      "sound-12.part",
+      "sound-13.part",
+      "sound-14.part",
+      "sound-15.part",
+      "sound-16.part",
+      "sound-17.part",
+      "sound-18.part",
+      "sound-19.part"
+    ]
+  }
+}

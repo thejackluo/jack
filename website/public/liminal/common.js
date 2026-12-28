@@ -53,10 +53,20 @@ $$('i[data-icon]').forEach(i => (i.outerHTML = icon(i.dataset.icon)))
 const storeKey = k =>
   (['volume', 'air', 'sound', 'readingMusic', 'typeset'].includes(k)
     ? 'last-orders.2.'
-    : 'last-orders.3.') + k
+    : 'limbinal.s1.') + k
 const get = (k, f = null) => {
   try {
-    return JSON.parse(localStorage.getItem(storeKey(k))) ?? f
+    const current = localStorage.getItem(storeKey(k))
+    if (current !== null) return JSON.parse(current) ?? f
+    if (['case','lex','newLex'].includes(k) && !off && !window.LIMINAL_PERSONAL) {
+      const saved = JSON.parse(localStorage.getItem('last-orders.3.'+k))
+      if (saved != null) {
+        const migrated = migrateProgress(k, saved)
+        put(k, migrated)
+        return migrated
+      }
+    }
+    return f
   } catch {
     return f
   }
@@ -82,6 +92,7 @@ function toast(s) {
   toastTimer = setTimeout(() => ($('#toast').hidden = true), 3300)
 }
 function panel(title, body, wide = false, cb = null) {
+  stopNote()
   stopAuto()
   afterClose = cb
   modal.className = wide ? 'wide' : ''
@@ -91,6 +102,7 @@ function panel(title, body, wide = false, cb = null) {
   inside.querySelector('button').focus({ preventScroll: true })
 }
 function dismiss() {
+  stopNote()
   if (!modal.open) return
   modal.close()
   const done = afterClose
@@ -110,6 +122,7 @@ document.addEventListener('click', e => {
   if (btn && !btn.disabled) actions[btn.dataset.action]?.(btn)
 })
 function show(id) {
+  stopNote()
   takes.stop()
   dismiss()
   stopAuto()
@@ -122,10 +135,10 @@ function show(id) {
   document.body.dataset.view = id
   document.title =
     {
-      title: 'Liminal · Last Orders',
-      reader: 'Last Orders · Light novel',
+      title: 'Limbinal · Last Orders',
+      reader: 'Limbinal · Light novel',
       writer: 'Author desk',
-      game: 'Last Orders · Visual novel',
+      game: 'Limbinal · Visual novel',
     }[id] + ' | Jack Luo'
 }
 actions.home = () => {
@@ -156,6 +169,7 @@ const tracks = {
   sunday: ['A Table by the Door', 'Sundays'],
 }
 const weather = {
+  'die-rain':'Rain on the sill','die-rail':'Passing trains','die-room':'A room after dark','die-surf':'Pacific tide','die-fan':'A computer fan','die-wind':'Trees in the wind','die-cafe':'Afternoon in the café','die-gulls':'The shore','die-cicadas':'Summer cicadas',
   rain: 'Rain on the sill',
   room: 'Through the floor',
   night: 'Night traffic',
@@ -177,8 +191,8 @@ function roomSound(place, past = false) {
 let ctx,
   musicGain = 1,
   enabled = get('sound', true),
-  volume = get('volume', 0.62),
-  airVolume = get('air', 0.34),
+  volume = get('volume', 0.37),
+  airVolume = get('air', 0.31),
   air = null,
   active = 'street',
   started = false,
@@ -202,6 +216,7 @@ async function wakeMusic() {
     toast('Tap the speaker to enable sound.')
   }
 }
+let jpSpeaking = false
 function mix() {
   if (!started) return
   if (enabled) {
@@ -218,8 +233,8 @@ function mix() {
       !on
         ? 0
         : id === air
-          ? airVolume * (id === 'bowls' ? 0.53 : id === 'park' ? 0.8 : 1)
-          : volume * musicGain,
+          ? airVolume * (jpSpeaking ? .58 : 1) * (id === 'bowls' ? 0.53 : id === 'park' ? 0.8 : 1)
+          : volume * musicGain * (jpSpeaking ? 0.44 : 1),
       now,
       !enabled ? 0.018 : on ? 0.29 : 0.38
     )
@@ -248,7 +263,7 @@ async function ensureCue(id) {
   if (!id || bank[id]) return
   const t = (bank[id] = {})
   try {
-    const path = 'score/' + id + '.mp3'
+    const path = id.startsWith('die-') ? 'audio/' + id.slice(4) + '.mp3' : 'score/' + id + '.mp3'
     let raw
     if (off) {
       const data = atob(asset(path).split(',')[1]),
@@ -313,7 +328,7 @@ document.addEventListener('visibilitychange', () => {
 })
 actions.sound = () => {
   enabled = !enabled
-  if (!enabled) takes.stop()
+  if (!enabled) {takes.stop();stopNote()}
   put('sound', enabled)
   audioButtons()
   if (enabled) {
@@ -326,7 +341,7 @@ actions.music = () => {
   const saved = { track: active, level: musicGain }
   panel(
     'Music room',
-    `<p class="muted">Six original piano pieces. Select a title to listen on its own.</p><div id="playlist">${Object.entries(
+    `<button class="row" data-action="samples">${icon('audio')}Voices &amp; effects</button><p class="muted">Six original piano pieces. Select a title to listen on its own.</p><div id="playlist">${Object.entries(
       tracks
     )
       .map(
@@ -336,6 +351,9 @@ actions.music = () => {
       .join('')}</div>
     <div class="line"><button class="sound" data-action="sound"></button><label for="volume">Piano</label><input id="volume" aria-label="Piano volume" type="range" min="0" max="100" value="${Math.round(volume * 100)}"></div>
     <div class="line"><label for="air">Ambience</label><input id="air" aria-label="Ambient volume" type="range" min="0" max="100" value="${Math.round(airVolume * 100)}"></div>
+    <div class="line"><label><input id="jpOn" type="checkbox" ${get("japaneseDub",true) ? "checked" : ""}> Japanese voices</label><input id="jpVol" type="range" min="0" max="100" aria-label="Japanese voice volume" value="${Math.round(100*get("jpVolume",0.78))}"></div>
+    <div class="line"><label><input id="foleyOn" type="checkbox" ${get('foleyOn',true)?'checked':''}> Story effects</label><input type="range" min="0" max="100" id="foleyVol" aria-label="Story effects volume" value="${Math.round(100*get('foleyVolume',.53))}"></div>
+    <p class="muted">Japanese dialogue throughout Volume I and both alternate endings. Tap the speaker beside a clue to hear the person who left it. Synthetic voices by Irodori TTS v5.</p>
     <p class="muted" id="roomtone">${weather[air] || 'Each place has its own sound.'}</p>`,
     false,
     () => {
@@ -345,6 +363,10 @@ actions.music = () => {
     }
   )
   audioButtons()
+  $('#foleyOn').onchange=e=>{put('foleyOn',e.target.checked); if(!e.target.checked)stopActionSound()}
+  $('#foleyVol').oninput=e=>{const v=+e.target.value/100;put('foleyVolume',v);if(actionSound)actionSound.volume=v}
+  $('#jpOn').onchange = e => { put('japaneseDub', e.target.checked); if (!e.target.checked) takes.stop(true) }
+  $('#jpVol').oninput = e => { put('jpVolume', +e.target.value / 100) }
   const mark = () =>
     $$('[data-track]').forEach(b =>
       b.classList.toggle('chosen', b.dataset.track === active && enabled && started)
@@ -391,11 +413,14 @@ actions.music = () => {
 // A dated copy of the public book. A private preview must never be exported here.
 function epubLink() {
   if (off || window.LIMINAL_PERSONAL) return ''
-  return `<a class="row glass" href="./Liminal-Last-Orders.epub" download="Liminal-Last-Orders.epub">${icon('book')}<span>Download illustrated EPUB<small>Volume I · 27 December 2026</small></span></a>`
+  return `<a class="row glass" href="./Limbinal.epub" download="Limbinal.epub">${icon('book')}<span>Illustrated EPUB<small>After Rain · 25 MB</small></span></a>
+     <a class="row glass" href="./Limbinal-Sound.epub" download="Limbinal-Sound.epub">${icon('audio')}<span>Sound EPUB<small>Japanese dialogue · 117 MB · Requires media overlays</small></span></a>`
 }
 
 actions.about = () =>
   panel(
-    'Last Orders',
-    `<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">Revised draft · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>${epubLink()}`
+    'Limbinal · After Rain',
+    `${off || window.LIMINAL_PERSONAL ? '' : `<a class="row" href="./reader/">${icon('audio')}<span>Read with sound<small>Japanese dialogue, sound effects and optional subtitles</small></span></a>
+    <a class="row" href="./after-rain.mp4">${icon('play')}<span>Watch the opening<small>1 min 49 sec</small></span></a>
+    <a class="row" href="./gallery/">${icon('eye')}<span>Art book<small>All 90 illustrations · Includes later locations</small></span></a>`}<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Japanese dialogue uses original synthetic voices from Irodori TTS v5. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">After Rain edition · 28 December 2026 · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>${epubLink()}`
   )

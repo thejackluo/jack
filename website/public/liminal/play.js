@@ -95,6 +95,8 @@ function paint(box) {
   const place = box.dataset.where
   const base = box.querySelector('.now')
   const memory = box.querySelector('.past')
+  base.onload=pan
+  if(memory) memory.onload=pan
   base.src = sceneArt(place)
   if (memory) memory.src = sceneArt(place + '-then')
   box.style.setProperty('--wash', `url("${base.src}")`)
@@ -114,6 +116,10 @@ portraitCover.addEventListener('change', () => {
 window.addEventListener('resize', frameDialogue)
 function stage(place, past, cue, insert = '') {
   const [name, now, then, defaultCue] = places[place]
+  game.dataset.tone = ['white','hand','threshold'].includes(place) || (place==='road' && past>=.5)
+    ? 'ink' : ['shop','wall','lane'].includes(place) ? 'ember'
+      : ['lamp','basement'].includes(place) ? 'glass'
+        : ['tide','beach','hotel','end'].includes(place) ? 'sea' : 'paper'
   const key = place + '-' + (state.id.startsWith('field') ? 'field' : 'story') + insert
   const host = $('#scenery')
   if (key !== background) {
@@ -150,6 +156,21 @@ function stage(place, past, cue, insert = '') {
       box.append(second)
     }
     paint(box)
+    if((place==='room'||place==='kitchen')&&state.id.startsWith('field')){
+      const cat=new Image()
+      cat.src=art('obj2');cat.alt='';cat.className='foundCat'
+      box.append(cat)
+      if(place==='kitchen'){
+        const note=new Image()
+        note.className='fridgeNote';note.src=art('obj13');note.alt=''
+        box.append(note)
+      }
+    }
+    if(place==='park' && state.id.startsWith('field')){
+      const pc=new Image()
+      pc.className='guestComputer';pc.src=art('obj8');pc.alt=''
+      box.append(pc)
+    }
     if (insert) {
       const plate = new Image()
       plate.src = art(insert)
@@ -172,9 +193,10 @@ function stage(place, past, cue, insert = '') {
       ? active
       : cue || (past >= 0.5 && !['road', 'lane', 'cafe'].includes(place) ? 'salt' : defaultCue)
   const level =
-    (cue === 'hush' ? 0.06 : place === 'white' ? 0.32 : 0.81) *
+    (cue === 'hush' ? 0.06 : ['white','hand','threshold'].includes(place) ? 0.32 : 0.81) *
     (1 - 0.91 * Math.sin(Math.PI * past) ** 4)
-  const bed = roomSound(place, past >= 0.5)
+  const storyBeat=scenes[state.id]?.[state.step]
+  const bed = storyBeat?.ref ? storyBeat.ambience : roomSound(place, past >= 0.5)
   if (track !== active || musicGain !== level || bed !== air) {
     air = bed
     changeTrack(track, level)
@@ -340,43 +362,52 @@ function survey() {
     'ready',
     c.pair.every(k => state.seen.includes(k))
   )
-  pan()
   setTime(state.then)
+  pan()
 }
-// Percentages are measured on the separate 504 × 760 portrait paintings.
+// Anchor percentages refer to each portrait or landscape painting before fitting.
 // The frame and both eras have the same bounds, including during a drag.
 const portraitPins = {
-  clasp: [27, 67],
-  latch: [85, 33],
-  doodle: [34, 79],
-  straw: [73, 64],
-  seam: [62, 86],
-  ball: [38, 46],
-  wire: [65, 52],
-  glue: [29, 42],
-  pole: [83, 11],
-  queue: [35, 49],
-  axle: [81, 56],
-  repair: [52, 69],
-  flour: [35, 51],
-  switch: [25, 60],
-  form: [24, 44],
-  ticket: [75, 59],
-  film: [65, 59],
-  soda: [31, 63],
-  purse: [80, 69],
-  desk: [29, 51],
-  frame: [40, 62],
-  photo: [86, 72],
-  name: [16, 68],
-  card: [72, 63],
-  tower: [29, 40],
+  name: [13, 66],
+  tower: [24, 48],
+  switch: [27, 60],
+  form: [42, 38],
+  desk: [13, 64],
+  card: [78, 68],
+  queue: [28, 53],
+  axle: [79, 65],
+  repair: [47, 74],
+  flour: [35, 54],
+  purse: [50, 78],
+  clasp: [19, 76],
+  latch: [91, 35],
+  doodle: [26, 86],
+  straw: [65, 76],
+  seam: [66, 85],
+  ball: [39, 48],
+  wire: [61, 56],
+  glue: [24, 54],
+  pole: [27, 19],
+  frame: [59, 57],
+  photo: [78, 79],
+  ticket: [84, 64],
+  soda: [25, 62],
+  film: [64, 63],
 }
 function pan() {
   if (field.hidden || view !== 'game') return
   for (const b of points.children) {
     const id = b.dataset.clue
-    const [x, y] = portraitCover.matches ? portraitPins[id] : clues[id].slice(2, 4)
+    const tall=portraitCover.matches
+    let [x,y] = tall ? portraitPins[id] : clues[id].slice(2,4)
+    // Locate the point on the actual painted rectangle, accounting for letterboxing.
+    // The two eras in this one frame can have slightly different aspect ratios.
+    const sprite=$('#scenery .scene:last-child '+(clues[id][1]?'.past':'.now'))
+    if(sprite?.naturalWidth && points.clientWidth && points.clientHeight){
+      const ratio=(sprite.naturalWidth/sprite.naturalHeight)/(points.clientWidth/points.clientHeight)
+      x=50+(x-50)*Math.min(ratio,1)
+      y=50+(y-50)*Math.min(1/ratio,1)
+    }
     b.style.left = 'clamp(23px, ' + x + '%, calc(100% - 23px))'
     b.style.top = 'clamp(23px, ' + y + '%, calc(100% - 23px))'
   }
@@ -449,7 +480,7 @@ function collect(k, fromBook = false) {
     title,
     `<img class="itemArt evidenceArt" src="${art(typeof image === 'number' ? 'obj' + image : image)}" alt="">
     <p class="muted">${places[p][0]} · ${places[p][1 + t]}</p>
-    <p>${desc}</p><p class="aside"><small class="small">${cast[who[0]][0]}</small><br>“${quote}”</p>
+    <p>${desc}</p><p class="aside"><small class="small">${cast[who[0]][0]}</small><br>“${quote}”${listenTo('item-'+k)}</p>
     <div class="line"><button class="soft" data-action="notes">${icon('book')} Notes</button>
     <button class="ink" data-action="dismiss">Return ${icon('right')}</button></div>`
   )
@@ -562,7 +593,7 @@ function radio() {
   const gaps = state.signals[state.round]
   const labels = gaps.map(i => (i ? 'long' : 'short'))
   const description = labels.join(' · ')
-  const times = [0, gaps[0] ? 0.88 : 0.25, (gaps[0] ? 0.88 : 0.25) + (gaps[1] ? 0.88 : 0.25)]
+  const times = [0, gaps[0] ? 1.005 : 0.255, (gaps[0] ? 1.005 : 0.255) + (gaps[1] ? 1.005 : 0.255)]
   eventBox.innerHTML = `<section class="eventCard transmitter"><span class="small kicker">Heavy Weather &nbsp; / &nbsp; ${state.round + 1} of 2</span><h2>The second player</h2>
   <div class="pulses" aria-label="Incoming gaps, ${description}"><i></i><span style="flex:${1 + gaps[0] * 2}">${labels[0]}</span><i></i><span style="flex:${1 + gaps[1] * 2}">${labels[1]}</span><i></i></div>
   <p>The boat sends three knocks. Reply with the two gaps in reverse, so the sailor knows you’re not an echo.</p>
@@ -803,7 +834,7 @@ actions.trace = b => {
   discover([name, a, c].join(' · '), '')
   panel(
     name,
-    `<div class="small kicker">Between years　${state.traces.length} / ${Object.keys(scraps).length}</div><p>${a}</p><p>${c}</p>
+    `<div class="small kicker">Between years　${state.traces.length} / ${Object.keys(scraps).length}</div><p>${a}</p><p>${c}${listenTo('trace-'+k)}</p>
    <div class="line"><button class="soft" data-action="dismiss">Return</button>${state.traces.length === Object.keys(scraps).length ? '<button class="ink" data-action="extra">Player three</button>' : '<button class="ink" data-action="notes">Field notes</button>'}</div>`
   )
 }
@@ -811,7 +842,7 @@ actions.extra = () => {
   discover(thirdPlayer.join(' · '), '')
   panel(
     'Player three',
-    `<img class="fullArt" src="${art('park-then')}" alt=""><p class="small kicker">An extra scene　/　Sunday</p>${thirdPlayer.map(p => '<p>' + esc(p) + '</p>').join('')}<button class="ink" data-action="dismiss">Return</button>`,
+    `<img class="fullArt" src="${art('park-then')}" alt=""><p class="small kicker">An extra scene　/　Sunday</p>${thirdPlayer.map((p,i) => '<p>' + esc(p) + listenTo('extra-'+i) + '</p>').join('')}<button class="ink" data-action="dismiss">Return</button>`,
     true
   )
 }
@@ -966,7 +997,7 @@ function perform(beat, n) {
     actor = beat.who[0]
   let key = look(beat, n),
     role = actor
-  const prop = !beat.insert && !key && closeUp(text)
+  const prop = !beat.insert && !key && (beat.propKey||closeUp(text))
   // Let the other person's reaction last for a short line of stage direction.
   const prior = scenes[state.id]?.[state.step - 1]
   if (
@@ -1121,17 +1152,85 @@ function drawCast(host, name, kind, role, beat, n, prop) {
 }
 
 // Optional local actor takes. No microphone session starts from gameplay.
+var notePlayer,noteBtn;
+function stopNote(){
+ if(notePlayer){notePlayer.pause();notePlayer.removeAttribute('src');notePlayer.load();notePlayer=null}
+ noteBtn?.classList.remove('playing');noteBtn=null
+}
+function listenTo(key){
+ return localJapan[key]?'<button type="button" class="notePlay" data-jp="'+key+'" aria-label="Listen in Japanese">'+icon('audio')+'</button>':''
+}
+const recording = id => asset('audio/' + id + '.mp3')
+const localJapan = Object.fromEntries([...volumeLines.flatMap(row => row[4] || []), ...gameExtras].map(id=>[id,recording(id)]))
+function playNote(ids,btn){
+ const same=noteBtn===btn&&notePlayer&&!notePlayer.paused
+ stopNote();if(same)return
+ if(!enabled || !get('japaneseDub',true)){toast('Enable sound and Japanese voices in the music room.');return}
+ takes.stop()
+ noteBtn=btn;btn.classList.add('playing')
+ const queue=ids.split(',')
+ const step=()=>{
+   const id=queue.shift()
+   if(!id){stopNote();return}
+   const el=notePlayer=new Audio(localJapan[id]);el.volume=get('jpVolume',.78)
+   el.onended=()=>{if(notePlayer===el)step()}
+   el.play().catch(()=>{if(notePlayer===el)stopNote()})
+ }
+ step()
+}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-jp]')
+ if(btn)playNote(btn.dataset.jp,btn)
+ const p=e.target.closest('#prose [data-say]')
+ if(p&&!e.target.closest('[data-term]')&&!getSelection().toString())playNote(p.dataset.say,p)
+})
+
+const oneShots = {'keep.8':'click','keep.18':'signal','send.6':'receipt','send.11':'latch','send.19':'click','send.25':'phone'}
+let actionSound=null
+function stopActionSound(){
+ if(!actionSound)return
+ actionSound.pause()
+ actionSound.removeAttribute('src')
+ actionSound.load()
+ actionSound=null
+}
+function playActionSound(id){
+ const foley=scenes[state.id]?.[state.step]?.fxKey || oneShots[id]
+ if(!foley||!get('foleyOn',true)||!enabled||view!=='game'||modal.open||talk.hidden)return
+ const a=actionSound=new Audio(recording(foley))
+ a.volume=get('foleyVolume',.53)*(scenes[state.id]?.[state.step]?.localVoice?.62:1)
+ a.onended=()=>{if(actionSound===a)actionSound=null}
+ a.play().catch(()=>{if(actionSound===a)actionSound=null})
+}
+actions.samples = () => {
+ dismiss()
+ takes.stop()
+ const win=document.createElement('dialog'),f=document.createElement('iframe'),back=document.createElement('button')
+ win.style.cssText='max-width:100%;width:100%;height:100%;max-height:100%;padding:0;border:0;background:#f8f6ef;border-radius:0;overflow:hidden;inset:0;margin:0'
+ back.textContent='‹　Return to Limbinal'
+ back.style.cssText='display:block;width:100%;height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;background:#162944;text-align:left;color:white;border:0;border-radius:0;font:500 14px system-ui'
+ back.onclick=()=>win.close()
+ f.title='Limbinal · Compare voices and effects'
+ f.style.cssText='width:100%;height:calc(100% - 44px - env(safe-area-inset-top));display:block;border:0;background:#f8f6ef'
+ win.append(back,f);document.body.appendChild(win)
+ const wasPlaying=ctx?.state==='running'
+ if(wasPlaying)ctx.suspend()
+ win.onclose=()=>{win.remove();if(wasPlaying&&enabled)ctx?.resume();document.querySelector(view==='game'?'#game [data-action=menu]':'#title [data-action=music]')?.focus({preventScroll:true})}
+ win.showModal()
+ if(off) f.srcdoc=off.samples
+ else f.src='./samples/'
+}
 const takes = (() => {
   let db,
     current,
     url,
     epoch = 0,
-    refs = new Set(get('takeKeys', []))
+    refs = new Set(off || window.LIMINAL_PERSONAL ? get('takeKeys', []) : [])
   const key = () => state.id + '.' + state.step
   function open() {
     if (!db)
       db = new Promise((resolve, reject) => {
-        const r = indexedDB.open('liminal-last-orders-03', 1)
+        const r = indexedDB.open('limbinal-sound-01', 1)
         r.onupgradeneeded = () => r.result.createObjectStore('lines')
         r.onsuccess = () => resolve(r.result)
         r.onerror = () => reject(r.error)
@@ -1153,8 +1252,10 @@ const takes = (() => {
       txn.onabort = () => reject(txn.error)
     })
   }
-  function stop() {
+  function stop(keepEffects=false) {
+    if(keepEffects!==true)stopActionSound()
     epoch++
+    if (jpSpeaking) { jpSpeaking=false; mix() }
     if (current) {
       current.pause()
       current = null
@@ -1167,19 +1268,24 @@ const takes = (() => {
   async function tap() {
     stop()
     const id = key()
-    if (!refs.has(id) || !enabled || view !== 'game' || !get('voicesOn', true)) return
+    const here=scenes[state.id]?.[state.step]
+    const dub=here?.memory===0&&state.sketch==='empty'?'canvas-empty':(here?.ref ? here.localVoice : id)
+    playActionSound(id)
+    if ((!refs.has(id) && (!get('japaneseDub',true) || !localJapan[dub])) || !enabled || view !== 'game' || !get('voicesOn', true)) return
     const ticket = epoch
     try {
-      const clip = await withLine(id)
+      const clip = refs.has(id) ? await withLine(id) : localJapan[dub]
       if (ticket !== epoch || !clip || modal.open || talk.hidden) return
-      current = new Audio((url = URL.createObjectURL(clip)))
-      current.volume = get('takeVolume', 0.91)
+      current = new Audio(typeof clip === 'string' ? clip : (url = URL.createObjectURL(clip)))
+      current.volume = typeof clip === 'string' ? get('jpVolume', 0.78) : get('takeVolume', 0.91)
+      current.onended = () => { if (ticket === epoch && jpSpeaking) { jpSpeaking = false; mix() } }
+      if (typeof clip === 'string') { jpSpeaking = true; mix() }
       await current.play()
     } catch {
-      if (ticket === epoch) toast('Use the rehearsal room to check this take.')
+      if (ticket === epoch) { stop(true); toast('Tap the previous line, then advance to replay the voice.') }
     }
   }
-  const active = () => current && !current.ended && !current.paused
+  const active = () => (current && !current.ended && !current.paused) || (actionSound && !actionSound.ended && !actionSound.paused)
   const directions = {
     r: 'Start the thought before the breath. Leave the joke a fraction late.',
     y: 'One person beside you. Let the last syllable land without a smile if it hurts.',
@@ -1249,7 +1355,7 @@ const takes = (() => {
       const ext =
         { mpeg: 'mp3', mp4: 'm4a', 'x-wav': 'wav' }[item.type.split('/')[1].split(';')[0]] ||
         item.type.split('/')[1].split(';')[0].replace(/\W/g, '')
-      $('#downloadTake').download = 'Liminal-' + id + '.' + ext
+      $('#downloadTake').download = 'Limbinal-' + id + '.' + ext
       $('#useTake').disabled = true
       audio.onloadedmetadata = () => {
         if (!abandoned) $('#useTake').disabled = false
@@ -1336,5 +1442,5 @@ const takes = (() => {
   return { tap, stop, active }
 })()
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) takes.stop()
+  if (document.hidden){takes.stop();stopNote()}
 })

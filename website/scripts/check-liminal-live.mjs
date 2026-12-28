@@ -2,12 +2,15 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-const site = 'https://jack-luo.com'
+const site = process.env.LIMINAL_ORIGIN || 'https://jack-luo.com'
+const production = site === 'https://jack-luo.com'
+if (!production && !/^https:\/\/deploy-preview-\d+--jackluo\.netlify\.app$/.test(site))
+  throw Error('Unknown site')
 const root = new URL('../public/liminal/', import.meta.url)
 const api = '/.netlify/functions/liminal'
 async function request(path, options) {
   const res = await fetch(site + path, {
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(150000),
     ...options,
   })
   assert.equal(new URL(res.url).origin, site, path)
@@ -20,7 +23,9 @@ async function page(path, expected) {
   console.log('OK', path)
 }
 await page('/liminal', /id="play"/)
-await page('/liminal/', /id="read"/)
+await page('/liminal/', /<h1>Limbinal<\/h1>/)
+await page('/liminal/reader/', /Read with sound/)
+await page('/liminal/gallery/', /All scenes/)
 await page('/liminal/novel/', /id="play"/)
 await page('/liminal/manga/', /data-book="liminal"/)
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -33,7 +38,19 @@ for (const name of [
   'read.js',
   'book.css',
   'last-orders.md',
-  'Liminal-Last-Orders.epub',
+  'Limbinal.epub',
+  'Limbinal-Sound.epub',
+  'progress.js',
+  'audio/00.002.mp3',
+  'audio/14.045-1.mp3',
+  'audio/cicadas.mp3',
+  'audio/signal.mp3',
+  'reader/reader.js',
+  'reader/book.js',
+  'after-rain.mp4',
+  'art/p-hand.webp',
+  'art/threshold.webp',
+  'art/double.webp',
   'art/detail-breakfast.webp',
   'art/detail-cooker.webp',
   'art/detail-king.webp',
@@ -61,6 +78,10 @@ for (const name of [
   )
   console.log('Matches checkout', name)
 }
+const legacy = await request('/liminal/Liminal-Last-Orders.epub')
+assert.equal(new URL(legacy.url).pathname, '/liminal/Limbinal.epub')
+assert.equal(legacy.status, 200)
+await legacy.body?.cancel()
 const guest = await request(api)
 assert.equal(guest.status, 200)
 assert.match(guest.headers.get('cache-control') || '', /no-store/i)
@@ -73,7 +94,7 @@ if (!process.argv.includes('--get-only')) {
     redirect: 'error',
     body: JSON.stringify({ action: 'open' }),
   })
-  assert.equal(denied.status, 401)
+  assert.equal(denied.status, production ? 401 : 403)
   assert.equal((await denied.json()).ok, false)
   console.log('Guest cannot open the author desk.')
 }
