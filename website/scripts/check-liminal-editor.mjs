@@ -154,7 +154,7 @@ if (process.argv.includes('--browser')) {
         })
       }
       const filename = req.url().slice(base.length) || 'index.html'
-      if (req.url().startsWith(base) && /^(?:(?:art|score)\/)?[a-z0-9.-]+$/.test(filename))
+      if (req.url().startsWith(base) && /^(?:(?:art|score|audio|fonts)\/)?[a-zA-Z0-9_.-]+$/.test(filename))
         return route.fulfill({
           path: new URL('../dist/liminal/' + filename, import.meta.url).pathname,
         })

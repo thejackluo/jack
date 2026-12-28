@@ -189,7 +189,7 @@ const clues = {
     1,
     24,
     76,
-    11,
+    8,
     'A guest account',
     'One guest login survives on an old laptop. KEVINSBROTHER. The Wi-Fi from the yellow house reached exactly to the forward end of the swing.',
     'r2',
@@ -370,6 +370,9 @@ const thirdPlayer = [
 ]
 
 Object.assign(places, {
+  hand: ['After rain', 'A drop of ink', 'Before the first knock', 'table'],
+  threshold: ['The door', 'Light behind the glass', 'Before the first knock', 'table'],
+  double: ['The double house', 'On the step', 'Two addresses', 'street'],
   white: ['After rain', 'A door in the distance', 'Before the first knock', 'table'],
   kitchen: ['The kitchen', 'Limbo · 08:55', 'Before school · California', 'street'],
   wall: ['The double house', 'The photograph room', 'The last print · August', 'street'],
@@ -562,7 +565,7 @@ cases.push(
     goal: 'Identify something made by Fuka.',
     miss: 'The receipt for the cakes doesn’t prove that she got in the car.',
     hints: [
-      'Read the display in the black car.',
+      'Inspect the recovery van outside the shop.',
       'Go back to Tuesday. Look for a repair in a very particular shape.',
       'Connect Recovery van to Wheel by the counter.',
     ],
@@ -650,7 +653,7 @@ function cuts(line) {
     sectionOf[id] = ch
     scenes[id] = []
   }
-  for (const row of volumeLines) {
+  for (const [row, ref, ambience, fxKey, spoken] of volumeLines) {
     if (row.startsWith('# ')) {
       const [n, title, artKey] = row.slice(2).split(' | ')
       id = n === '00' ? 'open' : 'c' + n
@@ -716,8 +719,14 @@ function cuts(line) {
         )
         if (!prose.slice(1, -1).includes('”') && prose.endsWith('”')) prose = prose.slice(1, -1)
       }
-      for (const line of cuts(prose))
+      const fragments = cuts(prose)
+      let sayAt=fragments.findIndex(part=>part.includes('“'))
+      if (sayAt<0) sayAt=0
+      if (spoken.length > 1) sayAt = Math.max(0,fragments.length - spoken.length)
+      for (const [fragment,line] of fragments.entries())
         scenes[id].push({
+          ref,ambience,propKey:fragment===fragments.length-1?({"01.036":"obj2","03.022":"obj9","04.161":"obj28","05.060":"obj22","06.129":"obj12","07.030":"obj13","08.021":"obj3","08.042":"obj11","08.118":"obj4","09.021":"obj7","09.096":"obj6","10.116":"obj10","11.042":"obj5","12.078":"obj8","12.100":"obj1","13.150":"obj0"})[ref]:null,fxKey:fragment === 0 ? fxKey : null,
+          localVoice:spoken[fragment-sayAt],
           ...loc,
           who,
           line,
@@ -853,7 +862,7 @@ const closeups = {
 for (const [key, id] of Object.entries(closeups)) clues[key][4] = id
 const positions = {
   clasp: [31, 74],
-  latch: [87, 35],
+  latch: [93, 26],
   straw: [46, 62],
   doodle: [26, 77],
   wire: [75, 57],
@@ -875,7 +884,7 @@ const positions = {
   name: [15, 74],
   card: [47, 77],
   tower: [21, 42],
-  purse: [88, 85],
+  purse: [55, 81],
   desk: [14, 66],
 }
 for (const [id, [x, y]] of Object.entries(positions)) {

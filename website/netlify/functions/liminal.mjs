@@ -17,7 +17,7 @@ const cookie = '__Host-liminal-author'
 const ttl = 60 * 60 * 3
 const hash = text => createHash('sha256').update(text).digest()
 const artwork =
-  /^(?:(?:room|beach|park|shop|basement|kitchen|wall|lane|cafe|road)(?:-then)?|end|cover|tide|lamp|white|bank|station|hotel|barber|halt|school|cottage|office|studio|flat|suite|central|canal|porch)$/
+  /^(?:(?:room|beach|park|shop|basement|kitchen|wall|lane|cafe|road)(?:-then)?|hand|threshold|double|end|cover|tide|lamp|white|bank|station|hotel|barber|halt|school|cottage|office|studio|flat|suite|central|canal|porch)$/
 const fields = ['id', 'title', 'image', 'body']
 const json = (payload, status = 200, headers = {}) =>
   Response.json(

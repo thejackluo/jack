@@ -25,6 +25,14 @@
 /liminal/score/*
   Cache-Control: public, max-age=86400
 
-/liminal/Liminal-Last-Orders.epub
+/liminal/Limbinal.epub
   Content-Type: application/epub+zip
-  Content-Disposition: attachment; filename="Liminal-Last-Orders.epub"
+  Content-Disposition: attachment; filename="Limbinal.epub"
+
+/liminal/Limbinal-Sound.epub
+  Content-Type: application/epub+zip
+  Content-Disposition: attachment; filename="Limbinal-Sound.epub"
+
+/liminal/audio/*
+  Content-Type: audio/mpeg
+  Cache-Control: public, max-age=3600, must-revalidate

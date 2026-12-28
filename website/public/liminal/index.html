@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <base href="/liminal/">
-  <link rel="canonical" href="https://jack-luo.com/liminal/">
   <link rel="icon" type="image/webp" href="art/jacket.webp">
+  <link rel="canonical" href="https://jack-luo.com/liminal/">
   <meta property="og:image" content="https://jack-luo.com/liminal/art/cover.webp">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111a24">
-  <meta name="description" content="Last Orders, a Liminal story by Jack Luo. Follow a lost call between a Tokyo restaurant and a street that loops. Read the novel or investigate both sides of a memory.">
-  <title>Liminal · Last Orders | Jack Luo</title>
+  <meta name="theme-color" content="#22221f">
+  <meta name="description" content="Last Orders, a Limbinal story by Jack Luo. Follow a lost call between a Tokyo restaurant and a street that loops. Read the novel or investigate both sides of a memory.">
+  <title>Limbinal · Last Orders | Jack Luo</title>
   <link rel="stylesheet" href="book.css">
 </head>
 <body>
@@ -22,14 +22,14 @@
         <div class="right"><button class="glass bare" data-action="music" aria-label="Music room"><i data-icon="music"></i><span>Score</span></button><button class="glass bare sound" data-action="sound"></button></div>
       </header>
       <div class="jacket">
-        <div class="by small">Volume I　 ·　 Jack Luo</div>
-        <h1>Liminal</h1>
+        <div class="by small">Jack Luo　 ·　 日本語音声</div>
+        <h1>Limbinal</h1>
         <div class="subtitle">Last Orders</div>
         <div class="actions">
           <button class="primary" id="play"><i data-icon="play"></i><span>Play visual novel</span></button>
           <button class="secondary" id="read"><i data-icon="book"></i><span>Read light novel</span></button>
         </div>
-        <div id="saveInfo"></div>
+        <div class="jpHint"><a href="./reader/" id="listen"><i data-icon="audio"></i>Read with sound</a></div><div id="saveInfo"></div>
         <div id="edition" class="small" hidden></div>
       </div>
       <footer class="homeFoot">
@@ -44,7 +44,7 @@
       <div id="sprites" aria-hidden="true"></div>
       <div class="shade"></div>
       <header class="top">
-        <button class="glass home" data-action="home" aria-label="Title screen"><i data-icon="left"></i><b>Liminal</b></button>
+        <button class="glass home" data-action="home" aria-label="Title screen"><i data-icon="left"></i><b>Limbinal</b></button>
         <div class="place"><span id="place"></span><small id="era"></small></div>
         <div class="right">
           <button data-action="guide" class="glass guideOpen" aria-label="Encyclopedia"><i data-icon="book"></i></button>
@@ -76,7 +76,7 @@
           <div class="task"><span id="goal"></span><button data-action="hint" aria-label="Show a hint"><i data-icon="help"></i></button></div>
           <div id="shift">
             <button data-era="0">Now</button>
-            <div class="timeline"><input id="time" type="range" min="0" max="100" step="1" value="0" aria-label="Liminal. Slide between present and memory"><span>Liminal</span></div>
+            <div class="timeline"><input id="time" type="range" min="0" max="100" step="1" value="0" aria-label="Limbinal. Slide between present and memory"><span>Limbinal</span></div>
             <button data-era="1">Past</button>
           </div>
           <nav class="toolbelt">
@@ -90,7 +90,7 @@
     </section>
     <section id="reader" class="view paper" aria-label="Light novel" hidden>
       <header class="readerBar">
-        <button data-action="home" aria-label="Title screen" class="home"><i data-icon="left"></i><b>Liminal</b></button>
+        <button data-action="home" aria-label="Title screen" class="home"><i data-icon="left"></i><b>Limbinal</b></button>
         <button data-action="contents" id="list"><i data-icon="list"></i><span></span></button>
         <div class="right">
           <button data-action="guide" class="guideOpen" aria-label="Encyclopedia"><i data-icon="book"></i></button>
@@ -125,6 +125,7 @@
   <script src="common.js"></script>
   <script src="volume.js"></script>
   <script src="story.js"></script>
+  <script src="progress.js"></script>
   <script src="guide.js"></script>
   <script src="play.js"></script>
   <script src="read.js"></script>

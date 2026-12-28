@@ -2281,7 +2281,7 @@ dialog[open] {
   color: #ffceb1;
 }
 
-/* Each phone background is painted at 504 by 760. Reserve the dialogue below it.
+/* Each phone background is a separate composition. Reserve the dialogue below it.
    Only the decorative wash fills any space around the actual painting. */
 #game {
   --picture-height: 66dvh;
@@ -2473,3 +2473,124 @@ dialog[open] {
     height: calc(var(--picture-height) - var(--hdr));
   }
 }
+@media(max-height:550px){.jpHint{display:none}}  .grain { display:none!important }
+#sprites .prop,#sprites .machine,.itemArt,.article .prop,.castBtn img,.evidenceArt,.lexicon-thumb:is(img),[data-note] img,.evidence img {background:transparent!important;box-shadow:none!important;border:none!important;object-fit:contain!important;border-radius:0!important}
+#sprites .machine,#sprites .prop,.evidenceArt,.article .prop{filter:drop-shadow(1px 8px 11px #06153048)!important}
+.itemArt.evidenceArt{max-height:34dvh} .notePlay{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;height:38px;min-width:38px;background:none;border:0;color:#ffcc90;margin-inline:6px;cursor:pointer}
+.notePlay svg{height:20px;width:20px}
+.notePlay.playing{color:#92e0fa}
+#reader .readerInsert {object-fit:contain!important;background:transparent!important;box-shadow:none!important}
+#reader .readerProp{display:block;width:min(180px,50%);height:auto;max-height:30vh;object-fit:contain;margin:1.55em auto}
+#prose [data-say]{cursor:pointer}
+#prose [data-say]::before{content:'▷';color:var(--ink,#c98652);position:absolute;left:-18px;font:13px/2.5 sans-serif;opacity:.72}
+#prose p{position:relative}
+@media (max-width:560px){#prose [data-say]::before{left:-15px;font-size:11px}}
+#game .scene[data-where=kitchen] img.foundCat {width:16%;left:27%;top:80%}
+@media (max-aspect-ratio:4/5){#game .scene[data-where=kitchen] img.foundCat{width:30%;left:19%;top:76%}}
+#game .scene img.foundCat {position:absolute;inset:auto;left:50%;top:81%;width:21%;height:auto;transform:translate(-50%,-50%);opacity:calc(1 - var(--past,0));filter:drop-shadow(2px 6px 6px #08163577);object-fit:contain;pointer-events:none}
+@media (max-aspect-ratio:4/5){#game .scene img.foundCat{width:34%;top:78%}}@font-face{font-family:RainTitle;src:url(fonts/CormorantGaramond_400Regular.woff) format('woff');font-display:swap}
+/* See fonts/cormorant-garamond.txt for the OFL. */
+/* Only the frame changes with each room. The two paintings can dissolve freely. */
+:root{--dark:#1b1b19;--cream:#fffaf0;--gold:#ffcd91}
+#title{color:#252521;background:#faf9f4}
+#title .keyArt{animation:none;object-position:67% center}
+#title:before{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#16150fbe,transparent 15%)}
+#title .top,#title .glass,#title .jacket,#title h1{color:#24241f;text-shadow:none}
+#title .glass{background:#fffef7c9;border-color:#44352245}
+#title .glass:hover{background:#fff1dd}
+#title .homeFoot{color:#fffaf2}
+#title .by{color:#813c21}
+#title h1{font:400 min(13.5vw,20dvh)/.96 'RainTitle',Georgia,serif;letter-spacing:-.051em}
+#title .subtitle{font:400 clamp(12px,1.35vw,20px)/1.2 var(--ui);color:#79371d}
+#title .subtitle:before,#title .subtitle:after{background:#a75330}
+#title .primary{color:#fdfbf6;background:#272a25}
+#title .secondary{color:#262721;background:#fffdf6ee;border-color:#504a3729}
+#title .primary:hover{background:#713818}
+#title .secondary:hover{background:#ffe5bf}
+#title .jacket{left:8%;top:46%;max-width:48vw}
+#title .actions{width:min(320px,90%);margin-top:5dvh}
+#title .jpHint button,#title #saveInfo{color:#25251f!important;border:0!important;text-shadow:none!important;background:#fffff1dc!important;border-radius:3px!important;padding:5px 12px!important}
+#title #saveInfo:empty{display:none}
+#title #saveInfo{margin-top:5px}
+#game{--floor:#1f211d;background:var(--floor);transition:background .8s ease}
+#game[data-tone=ink]{--floor:#141414}
+#game[data-tone=ember]{--floor:#261b16}
+#game[data-tone=glass]{--floor:#14241d}
+#game[data-tone=sea]{--floor:#0d1b2b}
+#game #words{text-shadow:0 1px 5px #14110dbd}
+#game #dialogue{background:none}
+#game:not(.investigate):not(.decision) .shade{background:linear-gradient(to bottom,#17161389,transparent 18%,transparent 48%,color-mix(in srgb,var(--floor) 65%,transparent) 68%,var(--floor) 94%)}
+#game.investigate .shade{background:linear-gradient(to bottom,var(--floor),transparent var(--hdr),transparent calc(100% - var(--tools)),var(--floor))}
+#game.investigate .scene img{object-fit:contain}
+#game.clean .shade{opacity:0}
+#game .scene[data-where=lamp] img{image-rendering:pixelated}
+#reader .readerInsert[data-art]{display:block;width:100%;height:auto;max-height:62dvh;margin:2em auto}
+@media(max-aspect-ratio:4/5) {
+ #title .keyArt{object-position:54% 50%}
+ #title:before{background:linear-gradient(to top,#171916ef,#231c15aa 13%,transparent 32%)}
+ #title .jacket{display:contents}
+ #title .top{top:max(env(safe-area-inset-top),8px)}
+ #title .top .glass{min-height:38px;height:38px}
+ #title .by{display:none}
+ #title .jacket h1,#title .subtitle,#title .actions,#title .jpHint,#title #saveInfo{position:absolute;margin:0;left:50%;transform:translateX(-50%);text-align:center}
+ #title .jacket h1{top:calc(max(env(safe-area-inset-top),8px) + 42px);font-size:min(22vw,10.7dvh)}
+ #title .subtitle{top:calc(max(env(safe-area-inset-top),8px) + 47px + min(22vw,10.7dvh));width:57%;font-size:min(3.55vw,1.95dvh);gap:12px;white-space:nowrap}
+ #title .actions{bottom:calc(var(--safe) + 101px);gap:8px;width:min(81vw,328px)}
+ #title .actions button{min-height:clamp(41px,6.1dvh,53px);padding:7px 19px}
+ #title .jpHint{bottom:calc(var(--safe) + 53px);width:100%}
+ #title .jpHint button{color:#fffdf7!important;background:none!important;text-shadow:0 1px 4px #000!important}
+ #title #saveInfo{bottom:calc(var(--safe) + 218px);font-size:11px;white-space:nowrap}
+ #title .homeFoot{bottom:var(--safe);left:5%;right:5%}
+ #game:not(.investigate):not(.decision) .shade{background:linear-gradient(to bottom,#1514127d,transparent 16%,transparent calc(var(--picture-height) - 48px),var(--floor) calc(var(--picture-height) + 2px))}
+}
+@media(min-aspect-ratio:4/5) and (max-height:550px) and (orientation:landscape){
+ #title .jacket{left:6%;top:50%}
+ #title .jacket h1{font-size:16dvh}
+ #title .actions{margin-top:3dvh;gap:6px;width:min(245px,41vw)}
+ #title #saveInfo{display:none}
+ #title .homeFoot{bottom:5px;gap:12px;left:auto}
+ #title .homeFoot button{font-size:12px}
+}
+
+#game .top .glass{background:#171717ab}
+#game .top .place{text-shadow:0 1px 2px #000,0 0 5px #0009}
+#game .top #era{letter-spacing:.025em;color:#ffe5b5}
+#game.investigate #scenery{background:var(--floor)}
+#game .scene[data-where=kitchen] img.fridgeNote{position:absolute;pointer-events:none;opacity:calc(1 - var(--past,0));width:5.5%;height:auto;left:94%;top:28%;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:none}
+@media(max-aspect-ratio:4/5){#game .scene[data-where=kitchen] img.fridgeNote{display:none}}
+@media(min-aspect-ratio:4/5){
+ #game:not(.investigate):not(.decision) .shade{background:linear-gradient(to bottom,#101110c2,transparent 18%,transparent 50%,color-mix(in srgb,var(--floor) 71%,transparent) 68%,var(--floor) 94%)}
+}
+@media(max-aspect-ratio:4/5){
+ #game:not(.investigate):not(.decision) .shade{background:linear-gradient(to bottom,#11110fd9,transparent 18%,transparent calc(var(--picture-height) - 48px),var(--floor) calc(var(--picture-height) + 2px))}
+}
+@media(max-width:360px){
+ #title .homeFoot{gap:10px}
+ #title .homeFoot button{font-size:11px}
+ #game .top .place{left:39%;max-width:38%}
+ #game .top #place{font-size:15.5px}
+}
+/* Keep wide stills intact on squarer screens, especially the three seats. */
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:23/15) and (min-height:551px) {
+ #game:not(.investigate):not(.decision) .scene[data-where=end] .now,
+ #game:not(.investigate):not(.decision) .scene[data-where=double] .now,
+ #game:not(.investigate):not(.decision) .scene[data-where=wall] :is(.now,.past){
+   height:var(--picture-height);object-fit:contain
+ }
+ #game:not(.investigate):not(.decision) .scene:is([data-where=end],[data-where=double],[data-where=wall]):before{
+   content:'';position:absolute;inset:-22px;background:var(--wash) center/cover no-repeat;
+   filter:blur(22px) brightness(.4)
+ }
+}
+@media(min-aspect-ratio:4/5) and (max-height:550px) and (orientation:landscape){
+ #title #saveInfo:not(:empty){display:block;font-size:10px;position:fixed;white-space:nowrap}
+ #title #saveInfo button{min-height:25px}
+}
+#game .scene[data-where=park] img.guestComputer{position:absolute;inset:auto;left:11%;top:76%;width:9%;height:auto;transform:translate(-50%,-50%);opacity:var(--past,0);filter:drop-shadow(2px 3px 3px #1a191663);pointer-events:none}
+@media(max-aspect-ratio:4/5){#game .scene[data-where=park] img.guestComputer{left:13%;top:66%;width:21%}}
+
+
+#title .jpHint a{display:inline-flex;align-items:center;gap:9px;min-height:41px;color:#282821;background:#fffef4d9;padding:4px 15px;border-radius:3px;text-decoration:none;font:500 14px/1.4 var(--ui);text-shadow:none}
+#title .jpHint a:hover{text-decoration:underline}
+#title .jpHint svg{width:17px;height:17px}
+@media(max-aspect-ratio:4/5){#title .jpHint a{color:#fffef4;background:transparent;text-shadow:0 1px 3px #171714}}

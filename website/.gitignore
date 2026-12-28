@@ -130,3 +130,9 @@ dist
 .pnp.*
 
 /.astro
+
+# Rebuilt from the approved release in liminal/after-rain/ by liminal-assets.mjs
+/public/liminal/audio/
+/public/liminal/thumbs/
+/public/liminal/Limbinal.epub
+/public/liminal/Limbinal-Sound.epub

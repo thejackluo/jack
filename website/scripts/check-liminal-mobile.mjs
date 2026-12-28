@@ -86,7 +86,7 @@ try {
         out.push('Detail under text')
       if (
         portraitCover.matches &&
-        (getComputedStyle(image).objectFit !== 'contain' || image.naturalWidth !== 504)
+        (getComputedStyle(image).objectFit !== 'contain' || image.naturalWidth < 400 || image.naturalHeight <= image.naturalWidth)
       )
         out.push('Portrait missing')
       return out
@@ -130,12 +130,13 @@ try {
           )
           for (const t of [0, 1]) {
             setTime(t)
+            pan()
             const active = $$('#points button').filter(btn => !btn.hidden)
             const img = $('#scenery .scene:last-child ' + (t ? '.past' : '.now'))
             const r = img.getBoundingClientRect()
             if (
               portraitCover.matches &&
-              (img.naturalWidth !== 504 || Math.abs(r.width / r.height - 504 / 760) > 0.015)
+              (img.naturalWidth < 400 || img.naturalHeight <= img.naturalWidth || getComputedStyle(img).objectFit !== 'contain')
             )
               issues.push(['misfit', place, t])
             for (const b of active) {
@@ -169,11 +170,11 @@ try {
   await pause()
   await p.setViewportSize({ width: 844, height: 390 })
   await p.waitForFunction(
-    () => document.querySelector('#scenery .scene:last-child .past').naturalWidth > 1000
+    () => document.querySelector('#scenery .scene:last-child .past').naturalWidth > document.querySelector('#scenery .scene:last-child .past').naturalHeight
   )
   await p.setViewportSize({ width: 390, height: 844 })
   await p.waitForFunction(
-    () => document.querySelector('#scenery .scene:last-child .past').naturalWidth === 504
+    () => document.querySelector('#scenery .scene:last-child .past').naturalHeight > document.querySelector('#scenery .scene:last-child .past').naturalWidth
   )
   assert.equal(await p.locator('#time').inputValue(), '50')
   await p.click('#game [data-action=home]')
@@ -187,11 +188,15 @@ try {
       renderChapter(i)
       const cover = document.querySelector('#frontispiece')
       await cover.decode()
-      if (cover.naturalWidth !== 504 || getComputedStyle(cover).objectFit !== 'contain')
+      if (cover.naturalHeight <= cover.naturalWidth || cover.naturalWidth < 400 || getComputedStyle(cover).objectFit !== 'contain')
         throw Error('Missing portrait opening in section ' + i)
       for (const plate of document.querySelectorAll('#prose .readerInsert')) {
         plate.loading = 'eager'
         await plate.decode()
+        if (plate.dataset.art) {
+          if (plate.src !== new URL(sceneArt(plate.dataset.art),document.baseURI).href) throw Error('Missing inset '+plate.dataset.art)
+          continue
+        }
         const para = plate.nextElementSibling
         const text = paragraphs(currentBook()[i])[Number(para.dataset.p)]
         const key = paragraphArt.get(text)
@@ -199,7 +204,7 @@ try {
         if (
           !key ||
           plate.src !== new URL(art(key), document.baseURI).href ||
-          plate.naturalWidth !== 504 ||
+          plate.naturalWidth < 480 ||
           getComputedStyle(plate).objectFit !== 'contain' ||
           box.left < -1 ||
           box.right > innerWidth + 1 ||
@@ -217,7 +222,7 @@ try {
     inserts.map(k => 'detail-' + k)
   )
   await p.evaluate(() => renderChapter(1))
-  await p.waitForFunction(() => document.querySelector('#frontispiece')?.naturalWidth === 504)
+  await p.waitForFunction(() => document.querySelector('#frontispiece')?.naturalWidth >= 480)
   await shot('reader')
   await p.locator('.readerInsert').first().scrollIntoViewIfNeeded()
   await p

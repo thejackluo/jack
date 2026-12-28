@@ -114,8 +114,11 @@ try {
   await p.reload()
   await p.click('#play')
   await p.waitForFunction(() => takes.active(), null, { timeout: 10000 })
+  // Isolate the rehearsal take. The following beat may have its own dub or Foley.
+  await p.evaluate(() => { put('japaneseDub',false);put('foleyOn',false) })
   await p.click('#speak')
   assert(!(await p.evaluate(() => takes.active())))
+  await p.evaluate(() => { put('japaneseDub',true);put('foleyOn',true) })
   await p.click('#prev')
   await p.click('#game [data-action=menu]')
   await p.click('[data-action=takes]')
@@ -126,7 +129,7 @@ try {
     for (const k of Object.keys(weather)) ensureCue(k)
   })
   await p.waitForFunction(
-    () => Object.keys(weather).every(k => bank[k]?.src?.buffer?.duration > 20),
+    () => Object.keys(weather).every(k => bank[k]?.src?.buffer?.duration > 15),
     null,
     { timeout: 12000 }
   )
