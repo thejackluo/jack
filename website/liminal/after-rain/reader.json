@@ -181,7 +181,7 @@
     },
     "landing": {
       "name": "A · Apple Steps",
-      "t": "The low landing smells of apple skins. Cargo is brought up the steps on handcarts. Small things can fall between the boards.",
+      "t": "In Avel the ferry waits while a bowl sits upside down on the landing. The market boys use it to collect bruised apples between crossings.",
       "at": "04.106"
     },
     "row": {
@@ -555,7 +555,22 @@
     "reverse": 1.557,
     "once": 0.297,
     "pairs": 1.94,
-    "buzz": 1.54
+    "buzz": 1.54,
+    "quay": 20.35,
+    "awning": 28.4,
+    "paving": 5.25,
+    "foot": 0.93,
+    "run": 4.51,
+    "stairs": 3.05,
+    "sand": 3.58,
+    "tin": 0.86,
+    "bump": 1.08,
+    "keys": 3.06,
+    "cycle": 4.55,
+    "clap": 0.7,
+    "cart": 4.3,
+    "fare": 2.58,
+    "tower": 5.94
   },
   "extras": [
     "03.016-0",

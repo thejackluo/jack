@@ -52,7 +52,7 @@ if (process.argv.includes('--private-site')) {
       '<script src="common.js">',
       () => '<script>window.LIMINAL_EMBEDDED=' + embedded + '</script><script src="common.js">'
     )
-  for (const f of ['common', 'volume', 'story', 'progress', 'guide', 'play', 'read']) {
+  for (const f of ['sound', 'common', 'volume', 'story', 'progress', 'guide', 'play', 'read']) {
     const js = await read(f + '.js')
     html = html.replace('<script src="' + f + '.js"></script>', () => '<script>' + js + '</script>')
   }

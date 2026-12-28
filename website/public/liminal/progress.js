@@ -52,10 +52,39 @@ function migrateProgress(kind, old) {
   if (kind === 'marks') return old.map(page)
   if (kind === 'read') return page(old)
   if (kind !== 'case') return old
-  const step = scenes[old.id] ? Math.min(scenes[old.id].length-1,move(old.id, old.step)) : old.step
+  const step = scenes[old.id] ? move(old.id, old.step) : old.step
   const log = (old.log || []).map(item => {
     const [id,index] = item.split('.')
     return id+'.'+move(id,Number(index))
   })
-  return {...old, step,log}
+  return migrateGame41({...old, step, log})
+}
+
+// 4.0 to 4.1. Paragraphs stay in order. When a paragraph lost a screen,
+// an old save on that screen resumes at its last remaining fragment.
+const shorterScenes = {
+
+}
+function revisedBeat(id,index) {
+ if(!Object.hasOwn(scenes,id))return index
+ const delta=shorterScenes[id]?.findLast(([start])=>index>=start)?.[1]||0
+ return clamp(index+delta,0,scenes[id].length-1)
+}
+function originalBeat(id,step){
+ // Rehearsal takes were keyed by 4.0 screen number.
+ let previous=step
+ for(const [start,shift] of shorterScenes[id]||[]){
+   if(previous<start)break
+   if(step<start+shift)return 'new-'+step
+   previous=step-shift
+ }
+ return previous
+}
+function migrateGame41(old) {
+ const step=revisedBeat(old.id,old.step||0)
+ const log=(old.log||[]).map(item=>{
+   const [id,n]=item.split('.')
+   return id+'.'+revisedBeat(id,Number(n))
+ })
+ return {...old,step,log}
 }

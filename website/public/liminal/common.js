@@ -50,7 +50,7 @@ const icons = {
 }
 const icon = n => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[n]}"/></svg>`
 $$('i[data-icon]').forEach(i => (i.outerHTML = icon(i.dataset.icon)))
-const storeKey = k =>
+const storeKey = k => k === 'case' ? 'limbinal.s2.case' :
   (['volume', 'air', 'sound', 'readingMusic', 'typeset'].includes(k)
     ? 'last-orders.2.'
     : 'limbinal.s1.') + k
@@ -58,6 +58,14 @@ const get = (k, f = null) => {
   try {
     const current = localStorage.getItem(storeKey(k))
     if (current !== null) return JSON.parse(current) ?? f
+    if(k==='case'){
+      const prior=JSON.parse(localStorage.getItem('limbinal.s1.case'))
+      if(prior){
+        const moved=migrateGame41(prior)
+        put(k,moved)
+        return moved
+      }
+    }
     if (['case','lex','newLex'].includes(k) && !off && !window.LIMINAL_PERSONAL) {
       const saved = JSON.parse(localStorage.getItem('last-orders.3.'+k))
       if (saved != null) {
@@ -122,13 +130,15 @@ document.addEventListener('click', e => {
   if (btn && !btn.disabled) actions[btn.dataset.action]?.(btn)
 })
 function show(id) {
+  if(view==='reader')resetPageSound()
+  sceneAudio.stop()
   stopNote()
   takes.stop()
   dismiss()
   stopAuto()
   view = id
   if (id !== 'game') {
-    air = null
+    air = secondAir = null
     mix()
   }
   $$('.view').forEach(el => (el.hidden = el.id !== id))
@@ -193,7 +203,7 @@ let ctx,
   enabled = get('sound', true),
   volume = get('volume', 0.37),
   airVolume = get('air', 0.31),
-  air = null,
+  air = null, secondAir = null,
   active = 'street',
   started = false,
   playingSolo = false
@@ -209,6 +219,8 @@ async function wakeMusic() {
   if (!enabled) return
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)()
+    sceneAudio.attach(ctx)
+    updateSceneLevels()
     if (ctx.state !== 'running') await ctx.resume()
     started = true
     mix()
@@ -217,14 +229,36 @@ async function wakeMusic() {
   }
 }
 let jpSpeaking = false
+const sceneAudio=new SceneSound(async key=>{
+ const path=asset('audio/'+key+'.mp3')
+ if(off)return Uint8Array.from(atob(path.split(',')[1]), c=>c.charCodeAt(0)).buffer
+ const r=await fetch(path)
+ if(!r.ok)throw Error('Missing audio '+key)
+ return r.arrayBuffer()
+}, speaking=>{
+ jpSpeaking=speaking
+ if(!speaking)clearNote()
+ $('#replayLine').classList.toggle('playing',speaking&&!modal.open)
+ mix()
+},(key,e)=>{
+ console.warn('Recording unavailable',key,e)
+ toast('That recording could not load. Tap the speaker to retry.')
+})
+function updateSceneLevels(){
+ sceneAudio.levels(get('jpVolume',0.88),airVolume,get('foleyVolume',0.64))
+}
 function mix() {
   if (!started) return
-  if (enabled) {
-    ensureCue(active)
-    if (air && !playingSolo) ensureCue(air)
+  const piano=enabled&&(playingSolo||view!=='writer'&&(view!=='reader'||get('readingMusic',false)))
+  const location=enabled&&!playingSolo&&air&&!air.startsWith('die-')?air:null
+  if(piano)ensureCue(active)
+  if(location)ensureCue(location)
+  if(view==='game'){
+    if(enabled&&!playingSolo&&air?.startsWith('die-'))sceneAudio.room(air.slice(4),secondAir)
+    else sceneAudio.room()
   }
-  for (const [id, t] of Object.entries(bank)) {
-    const on = enabled && (id === active || (id === air && !playingSolo))
+  for(const [id,t] of Object.entries(bank)){
+    const on=(id===active&&piano)||id===location
     if (!t.gain) continue
     const g = t.gain.gain,
       now = ctx.currentTime
@@ -322,18 +356,19 @@ document.addEventListener('visibilitychange', () => {
   } else if (
     enabled &&
     started &&
-    (!['reader', 'writer'].includes(view) || get('readingMusic', false))
+    view !== 'writer'
   )
     ctx?.resume().catch(() => {})
 })
 actions.sound = () => {
   enabled = !enabled
-  if (!enabled) {takes.stop();stopNote()}
+  if (!enabled) {if(view==='reader')resetPageSound();takes.stop();stopNote();sceneAudio.stop()}
   put('sound', enabled)
   audioButtons()
   if (enabled) {
     wakeMusic()
     if (started) mix()
+    if(view==='game'&&!talk.hidden&&!modal.open)takes.tap()
   }
   mix()
 }
@@ -352,8 +387,8 @@ actions.music = () => {
     <div class="line"><button class="sound" data-action="sound"></button><label for="volume">Piano</label><input id="volume" aria-label="Piano volume" type="range" min="0" max="100" value="${Math.round(volume * 100)}"></div>
     <div class="line"><label for="air">Ambience</label><input id="air" aria-label="Ambient volume" type="range" min="0" max="100" value="${Math.round(airVolume * 100)}"></div>
     <div class="line"><label><input id="jpOn" type="checkbox" ${get("japaneseDub",true) ? "checked" : ""}> Japanese voices</label><input id="jpVol" type="range" min="0" max="100" aria-label="Japanese voice volume" value="${Math.round(100*get("jpVolume",0.78))}"></div>
-    <div class="line"><label><input id="foleyOn" type="checkbox" ${get('foleyOn',true)?'checked':''}> Story effects</label><input type="range" min="0" max="100" id="foleyVol" aria-label="Story effects volume" value="${Math.round(100*get('foleyVolume',.53))}"></div>
-    <p class="muted">Japanese dialogue throughout Volume I and both alternate endings. Tap the speaker beside a clue to hear the person who left it. Synthetic voices by Irodori TTS v5.</p>
+    <div class="line"><label><input id="foleyOn" type="checkbox" ${get('foleyOn',true)?'checked':''}> Story effects</label><input type="range" min="0" max="100" id="foleyVol" aria-label="Story effects volume" value="${Math.round(100*get('foleyVolume',.64))}"></div>
+    <p class="muted">Japanese dialogue throughout Volume I and both alternate endings. Clues speak when you find them. Tap the speaker to replay a line or open Log to hear an earlier line. Synthetic voices by Irodori TTS v5.</p>
     <p class="muted" id="roomtone">${weather[air] || 'Each place has its own sound.'}</p>`,
     false,
     () => {
@@ -363,10 +398,10 @@ actions.music = () => {
     }
   )
   audioButtons()
-  $('#foleyOn').onchange=e=>{put('foleyOn',e.target.checked); if(!e.target.checked)stopActionSound()}
-  $('#foleyVol').oninput=e=>{const v=+e.target.value/100;put('foleyVolume',v);if(actionSound)actionSound.volume=v}
+  $('#foleyOn').onchange=e=>{put('foleyOn',e.target.checked); if(!e.target.checked)sceneAudio.stopEffects()}
+  $('#foleyVol').oninput=e=>{const v=+e.target.value/100;put('foleyVolume',v);updateSceneLevels()}
   $('#jpOn').onchange = e => { put('japaneseDub', e.target.checked); if (!e.target.checked) takes.stop(true) }
-  $('#jpVol').oninput = e => { put('jpVolume', +e.target.value / 100) }
+  $('#jpVol').oninput = e => { put('jpVolume', +e.target.value / 100); updateSceneLevels() }
   const mark = () =>
     $$('[data-track]').forEach(b =>
       b.classList.toggle('chosen', b.dataset.track === active && enabled && started)
@@ -401,6 +436,7 @@ actions.music = () => {
   $('#air').oninput = e => {
     airVolume = e.target.value / 100
     put('air', airVolume)
+    updateSceneLevels()
     if (playingSolo && view === 'game') {
       playingSolo = false
       changeTrack(saved.track, saved.level)
@@ -422,5 +458,5 @@ actions.about = () =>
     'Limbinal · After Rain',
     `${off || window.LIMINAL_PERSONAL ? '' : `<a class="row" href="./reader/">${icon('audio')}<span>Read with sound<small>Japanese dialogue, sound effects and optional subtitles</small></span></a>
     <a class="row" href="./after-rain.mp4">${icon('play')}<span>Watch the opening<small>1 min 49 sec</small></span></a>
-    <a class="row" href="./gallery/">${icon('eye')}<span>Art book<small>All 90 illustrations · Includes later locations</small></span></a>`}<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Japanese dialogue uses original synthetic voices from Irodori TTS v5. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">After Rain edition · 28 December 2026 · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>${epubLink()}`
+    <a class="row" href="./gallery/">${icon('eye')}<span>Art book<small>All 92 illustrations · Includes later locations</small></span></a>`}<p>In Tokyo, a kitchen printer receives an order from a woman who’s been missing for years. In Limbo, a boy has just walked past his own house for the sixth time.</p><p>Volume I begins with the knock at Ryohashi’s door. Both editions include a prologue and fourteen chapters. The visual novel adds five investigations, a hotel ticket puzzle, a signal puzzle and three endings. Open the game menu to jump to a chapter. The encyclopedia grows from words on the page or in dialogue. Tap a marked word in the reader to look it up.</p><p>Based on Jack Luo’s manga, his <em>Limbinal</em> manuscripts and character notes. New prose and adaptation developed with ChatGPT. Japanese dialogue uses original synthetic voices from Irodori TTS v5. Original illustrations and piano score and environmental sounds created for this edition with OpenAI’s image and audio tools.</p><p class="muted">After Rain edition · 28 December 2026 · Contains confinement, coercion and a recollection of physical restraint. Progress stays in this browser.</p>${epubLink()}`
   )

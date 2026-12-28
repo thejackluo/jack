@@ -727,7 +727,7 @@ const lexicon = [
     'Places',
     'bank',
     'Apple Steps|river steps|landing stage|letter A at the bottom',
-    'The low landing smells of apple skins. Cargo is brought up the steps on handcarts. Small things can fall between the boards.',
+    'In Avel the ferry waits while a bowl sits upside down on the landing. The market boys use it to collect bruised apples between crossings.',
     'row courts',
   ],
   [
@@ -944,7 +944,7 @@ function mapFragment() {
               : `<circle cx="${x}" cy="${y}" r="4" fill="#7f918d"/>`
           })
           .join('')
-        return `<section class="route"><header>${i ? 'Delivery routes · west to east' : 'River district · by foot'}</header><svg viewBox="0 0 565 134" aria-hidden="true"><path d="${i ? 'M439 -12 L443 47 L485 78 L480 152' : 'M-10 114Q130 87 165 105T356 93T590 108'}"  stroke="#a5d7df" stroke-width="23" fill="none"/><path d="${i ? 'M42 88 H162 L205 46 H402 L462 84 H522' : 'M42 74L162 45L282 97L402 55L522 78'}"  fill="none" stroke="#1c5864" stroke-dasharray="4 4" stroke-width="2"/>${marks}</svg><div class="stops">${route.map(id => (unlocked.has(id) ? `<button data-article="${id}">${entries.get(id)[1]}</button>` : '<span></span>')).join('')}</div></section>`
+        return `<section class="route"><header>${i ? 'Delivery routes · west to east' : 'Avel · on foot'}</header><svg viewBox="0 0 565 134" aria-hidden="true"><path d="${i ? 'M439 -12 L443 47 L485 78 L480 152' : 'M-10 114Q130 87 165 105T356 93T590 108'}"  stroke="#a5d7df" stroke-width="23" fill="none"/><path d="${i ? 'M42 88 H162 L205 46 H402 L462 84 H522' : 'M42 74L162 45L282 97L402 55L522 78'}"  fill="none" stroke="#1c5864" stroke-dasharray="4 4" stroke-width="2"/>${marks}</svg><div class="stops">${route.map(id => (unlocked.has(id) ? `<button data-article="${id}">${entries.get(id)[1]}</button>` : '<span></span>')).join('')}</div></section>`
       })
       .join('') || '<p>The first route will appear when you find its streets.</p>'
   )

@@ -51,7 +51,7 @@ const cfg = {
   voice: 0.92,
   space: 0.3,
   foley: 0.64,
-  auto: true,
+  auto: false,
   c: 0,
   p: 0,
   pins: [],
@@ -85,6 +85,8 @@ const hue = {
   kakkeda: '#b86465',
 }
 const locationNames = {
+  awning: 'Rain on the awning',
+  quay: 'Birds by the river',
   wind: 'Leaves',
   rain: 'Rain',
   cafe: 'Café',
@@ -96,6 +98,19 @@ const locationNames = {
   gulls: 'Seafront',
 }
 const shown = {
+  foot: 'A footfall',
+  paving: 'Footsteps',
+  run: 'Running',
+  sand: 'Sand',
+  stairs: 'The stairs',
+  tin: 'Enamel',
+  cycle: 'Bicycle',
+  fare: 'Two bells',
+  bump: 'A thud',
+  tower: 'The clock tower',
+  cart: 'Cart wheels',
+  keys: 'Keys',
+  clap: 'A clap',
   fx: 'Sound effect',
   pairs: 'Cutlery',
   signal: 'Three taps',
@@ -143,26 +158,29 @@ let ci = cfg.c,
   mode = cfg.auto,
   done = false,
   inMotion = 0,
-  last = 0,
   afterPanel = false,
-  changing = false
+  panelAuto = false
 let ctx,
-  master,
-  envBus,
-  fxBus,
-  voiceBus,
-  amb,
-  ambName = '',
-  token = 0,
-  weather = 0,
   timeout,
-  finish,
-  current,
-  foley,
   progress,
-  bad = false
-const cache = new Map(),
-  silent = 'A quiet moment'
+  token = 0,
+  bad = false,
+  lines = []
+const silent = 'A quiet moment'
+const player = new SceneSound(
+  async key => {
+    const res = await fetch('../audio/' + encodeURIComponent(key) + '.mp3')
+    if (!res.ok) throw Error('Missing recording ' + key)
+    return res.arrayBuffer()
+  },
+  ui,
+  (key, err) => {
+    console.warn('Playback', key, err)
+    bad = true
+    ui()
+  }
+)
+const trail = new SoundTrail(player)
 function write() {
   try {
     localStorage.setItem(storage, JSON.stringify(cfg))
@@ -266,6 +284,7 @@ function build(n, at, focus = true) {
     x.setAttribute('role', 'button')
     x.setAttribute('aria-label', 'View full illustration. ' + x.alt)
   })
+  lines = $$('#bodytext p[data-p]')
   inMotion = Date.now() + 650
   window.scrollTo(0, 0)
   setLine(pi, false)
@@ -312,217 +331,152 @@ function ui() {
       ? 'Chapter complete'
       : !playing
         ? 'Sound paused'
-        : line.v
+        : line.v && cfg.voice
           ? who
-          : line.fx
+          : line.fx && cfg.foley
             ? named
-            : locationNames[line.bed] || silent
+            : locationNames[line.layer] || locationNames[line.bed] || silent
+  $('#now').title =
+    'Replay here · ' +
+    [line.bed, line.layer]
+      .filter(Boolean)
+      .map(k => locationNames[k])
+      .join(' + ')
+  $('#now').classList.toggle('voicing', playing && player.speaking && !!cfg.voice)
   $('#now small').textContent =
     pi +
     1 +
     ' / ' +
     active.length +
     '  ·  ' +
-    (playing ? (mode ? 'Following text' : 'Tap any line') : 'Tap to play here')
+    (playing ? (mode ? 'Auto pace' : 'Scroll to read') : 'Tap to play here')
   $('#pin').innerHTML = icon('pin', cfg.pins.includes(line.k))
   $('#pin').ariaLabel = cfg.pins.includes(line.k) ? 'Remove bookmark' : 'Save bookmark'
   $('#play').innerHTML = icon(playing ? 'pause' : 'play')
   $('#play').ariaLabel = playing ? 'Pause' : 'Play'
-  $('#mode').textContent = mode ? 'Auto' : 'Manual'
-  $('#mode').ariaLabel = mode ? 'Change to manual reading' : 'Follow automatically'
+  $('#mode').textContent = mode ? 'Auto' : 'Scroll'
+  $('#mode').ariaLabel = mode ? 'Auto pace. Switch to scroll' : 'Scroll pace. Follow automatically'
   bar.style.width = (100 * (pi + 1)) / active.length + '%'
   $('#rack [data-cmd=prev]').disabled = !pi
 }
 function adjust() {
-  if (!ctx) return
-  const t = ctx.currentTime
-  voiceBus.gain.setTargetAtTime(cfg.voice, t, 0.025)
-  fxBus.gain.setTargetAtTime(cfg.foley, t, 0.025)
-  envBus.gain.setTargetAtTime(cfg.space, t, 0.065)
+  player.levels(cfg.voice, cfg.space, cfg.foley)
 }
-function wake() {
+async function wake() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)()
-    master = ctx.createGain()
-    master.gain.value = 0.93
-    master.connect(ctx.destination)
-    envBus = ctx.createGain()
-    fxBus = ctx.createGain()
-    voiceBus = ctx.createGain()
-    ;[envBus, fxBus, voiceBus].forEach(b => b.connect(master))
+    player.attach(ctx)
     adjust()
-    let pulse = ctx.createBufferSource()
-    pulse.buffer = ctx.createBuffer(1, 1, ctx.sampleRate)
-    pulse.connect(master)
-    pulse.start()
   }
-  return ctx.state === 'running' ? Promise.resolve() : ctx.resume()
+  if (ctx.state !== 'running') await ctx.resume()
 }
-function decode(key) {
-  if (!key) return Promise.resolve(null)
-  if (cache.has(key)) return cache.get(key)
-  const task = fetch('../audio/' + encodeURIComponent(key) + '.mp3')
-    .then(response => {
-      if (!response.ok) throw Error('Missing sound ' + key)
-      return response.arrayBuffer()
-    })
-    .then(buffer => ctx.decodeAudioData(buffer))
-    .catch(err => {
-      cache.delete(key)
-      throw err
-    })
-  cache.set(key, task)
-  if (cache.size > 16) cache.delete(cache.keys().next().value)
-  return task
-}
-function quiet(src, time = 0.06) {
-  if (!src) return
-  try {
-    const t = ctx.currentTime,
-      g = src.level.gain
-    g.cancelScheduledValues(t)
-    g.setValueAtTime(g.value, t)
-    g.linearRampToValueAtTime(0, t + time)
-    src.stop(t + time + 0.025)
-  } catch {}
-}
-function source(buffer, bus, wait = 0, loop = false, fade = 0.009, gain = 1) {
-  const s = ctx.createBufferSource(),
-    l = ctx.createGain()
-  s.buffer = buffer
-  s.loop = loop
-  s.connect(l)
-  l.connect(bus)
-  s.level = l
-  const at = ctx.currentTime + wait
-  l.gain.setValueAtTime(0, at)
-  l.gain.linearRampToValueAtTime(gain, at + fade)
-  s.start(at)
-  s.onended = () => {
-    s.disconnect()
-    l.disconnect()
-  }
-  return s
-}
-async function room(name) {
-  if (name === ambName) return
-  const seq = ++weather
-  ambName = name
-  quiet(amb, name ? 0.85 : 0.19)
-  amb = null
-  if (!name) return
-  const b = await decode(name)
-  if (seq !== weather || !playing) return
-  amb = source(b, envBus, 0, true, name === 'cicadas' ? 0.15 : 0.85)
-}
-function halt(reset = false) {
+function cancelPace() {
   ++token
   clearTimeout(timeout)
-  clearTimeout(finish)
-  quiet(current)
-  quiet(foley)
-  current = foley = null
-  if (reset) {
-    playing = false
-    room(null)
-    ui()
-  }
+  clearTimeout(progress)
+}
+function halt() {
+  cancelPace()
+  trail.reset()
+  playing = false
+  ui()
 }
 function failed(e) {
   console.warn('Playback', e)
   bad = true
-  halt(true)
+  halt()
 }
 function advance() {
   if (pi + 1 >= active.length) {
     done = true
-    halt(true)
-    inMotion = Date.now() + 580
-    $('#endnav').scrollIntoView({ block: 'center', behavior: 'smooth' })
+    halt()
+    inMotion = Date.now() + 650
+    $('#endnav').scrollIntoView({
+      block: 'center',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
     return
   }
-  run(pi + 1)
+  run(pi + 1, true, 'auto')
 }
-async function run(n, focus = true, one = false) {
-  if (!active[n]) return
-  halt()
+function schedule(wait) {
   const seq = token
+  const next = () => {
+    if (seq !== token || !playing || !mode || m.open || big.open) return
+    if (player.speaking) timeout = setTimeout(next, 100)
+    else advance()
+  }
+  clearTimeout(timeout)
+  timeout = setTimeout(next, wait)
+}
+function duration(x) {
+  const items = ch[ci].items
+  let margin = 0
+  for (let j = items.indexOf(x) + 1; j < items.length && !items[j].t; j++)
+    margin += items[j].spot ? 0.95 : 1.55
+  const before = x.t.indexOf('“') > 0 ? x.t.split('“')[0].trim().split(/\s+/).length : 0
+  const delay = Math.min(4.5, 0.12 + (before * 47) / cfg.pace)
+  const wait =
+    1000 *
+    (margin +
+      Math.max(
+        1.7,
+        0.54 + (x.t.trim().split(/\s+/).length * 60) / cfg.pace,
+        x.v && cfg.voice ? delay + x.sec + 0.62 : 0,
+        x.fx && cfg.foley ? Math.min(4.35, (x.delay || 0) + effects[x.fx] + 0.2) : 0
+      ))
+  return { wait, delay }
+}
+async function run(n, focus = true, how = 'seek') {
+  if (!active[n]) return
+  cancelPace()
+  const seq = token,
+    previous = pi,
+    x = active[n]
   playing = true
-  bad = false
-  done = false
+  done = bad = false
   setLine(n, focus)
-  const x = active[n]
+  try {
+    await wake()
+    if (seq !== token || !playing) return
+    const { delay, wait } = duration(x)
+    trail.move(active, n, previous, {
+      direct: how === 'seek',
+      delay: how === 'auto' ? delay : 0,
+      voice: cfg.voice > 0,
+      effects: cfg.foley > 0,
+    })
+    if (mode) schedule(wait)
+  } catch (e) {
+    if (seq === token) failed(e)
+  }
+}
+// A single sample in quiet mode does not turn on the soundtrack.
+async function previewSound(n) {
+  halt()
+  const seq = token,
+    x = active[n]
+  setLine(n, false)
   try {
     await wake()
     if (seq !== token) return
-    await Promise.all([room(x.bed), decode(x.v), decode(x.fx)])
-    if (seq !== token) return
-    const [v, z] = await Promise.all([decode(x.v), decode(x.fx)])
-    if (seq !== token) return
-    const before = x.t.indexOf('“') > 0 ? x.t.split('“')[0].trim().split(/\s+/).length : 0
-    let delay = one || !mode ? 0.035 : Math.min(4.5, 0.12 + (before * 47) / cfg.pace)
-    adjust()
-    if (v) {
-      current = source(v, voiceBus, delay)
-      const t = ctx.currentTime + delay
-      envBus.gain.cancelScheduledValues(t)
-      envBus.gain.setTargetAtTime(cfg.space * (cfg.voice > 0 ? 0.49 : 1), t, 0.08)
-      envBus.gain.setTargetAtTime(cfg.space, t + v.duration, 0.2)
-    }
-    if (z)
-      foley = source(
-        z,
-        fxBus,
-        one ? 0 : { '00.030': 1.68, 13.153: 1.62, 14.137: 1.35, 14.141: 1.1 }[x.k] || 0,
-        false,
-        0.005,
-        v ? 0.69 : 1
-      )
-    const dur = Math.max(
-      1.7,
-      0.54 + (x.t.trim().split(/\s+/).length * 60) / cfg.pace,
-      v ? delay + v.duration + 0.62 : 0,
-      z ? Math.min(4.35, z.duration + 0.2) : 0
-    )
-    if (one) {
-      finish = setTimeout(
-        () => {
-          if (seq === token) halt(true)
-        },
-        1000 * Math.max((v?.duration || 0) + 0.29, (z?.duration || 0) + 0.3, 1.4)
-      )
-      return
-    }
-    if (mode) {
-      const between = ch[ci].items,
-        idx = between.indexOf(x)
-      let margin = 0
-      for (let j = idx + 1; j < between.length && !between[j].t; j++)
-        margin += between[j].spot ? 0.95 : 1.55
-      if (active[n + 1]?.v) decode(active[n + 1].v).catch(() => {})
-      timeout = setTimeout(
-        () => {
-          if (seq === token && playing && mode) advance()
-        },
-        1000 * (dur + margin)
-      )
-    }
+    if (x.fx && cfg.foley) player.effect(x.fx, x.delay, !!x.v)
+    if (x.v && cfg.voice) player.say(x.v)
   } catch (e) {
-    if (token === seq) failed(e)
+    if (seq === token) failed(e)
   }
 }
 function openAt(n, pos, withSound = playing) {
-  halt(true)
+  halt()
   if (m.open) {
     afterPanel = false
     m.close()
   }
-  if (withSound) wake().catch(failed)
   build(n, pos)
-  if (withSound) run(pos, !!pos)
+  if (withSound) run(pi, !!pos)
 }
 function home() {
-  halt(true)
+  halt()
   red.hidden = true
   start.hidden = false
   welcome()
@@ -531,17 +485,23 @@ function home() {
 function panel(title, content, resume = true) {
   if (!m.open) {
     afterPanel = resume && playing
-    halt(true)
+    panelAuto = mode
+    clearTimeout(timeout)
+    clearTimeout(progress)
   }
   $('.dtop h2').textContent = title
   $('.panel').innerHTML = content
   if (!m.open) m.showModal()
   m.scrollTop = 0
 }
-m.addEventListener('close', () => {
-  if (afterPanel && !red.hidden) run(pi, false)
+function leavePanel() {
+  if (afterPanel && playing && !red.hidden && mode) {
+    if (!panelAuto) align(pi)
+    schedule(duration(line).wait)
+  }
   afterPanel = false
-})
+}
+m.addEventListener('close', leavePanel)
 m.addEventListener('click', e => {
   if (
     e.target === m &&
@@ -687,7 +647,7 @@ function settings() {
       '<span class="mini">Pace</span>' +
       box('Follow the text automatically', 'auto') +
       slider('<span id="tempo">' + cfg.pace + ' words/min</span>', 'pace', 120, 390, 15) +
-      '<p>Tap a scene to see the full illustration. Switch between Wide and Portrait to see both drawings.</p><p>Read the English narration between the Japanese lines. Tap any paragraph to move the sound there. Scrolling pauses automatic playback so you can take your time.</p><div class="chooser">' +
+      '<p>Tap a scene to see the full illustration. Switch between Wide and Portrait to see both drawings.</p><p>Read the English narration between the Japanese lines. Tap any paragraph to move the sound there. Scroll at your own pace. The sound follows the paragraph about a third of the way down the screen. Choose Auto for hands-free reading. A swipe returns to Scroll and leaves the sound on.</p><div class="chooser">' +
       button('about', 'Credits') +
       button('close', 'Done') +
       '</div>'
@@ -716,7 +676,7 @@ $('.panel').addEventListener('input', e => {
   if (k === 'sub') align(pi, true)
 })
 function toggle() {
-  if (playing) halt(true)
+  if (playing) halt()
   else run(pi)
 }
 function jumpTo(k) {
@@ -819,8 +779,12 @@ function cmd(op) {
     case 'mode':
       cfg.auto = mode = !mode
       write()
-      if (playing) run(pi, false)
-      else ui()
+      clearTimeout(timeout)
+      if (playing && mode) {
+        align(pi)
+        schedule(duration(line).wait)
+      }
+      ui()
       break
   }
 }
@@ -830,7 +794,9 @@ document.addEventListener('click', e => {
   if (b?.dataset.cmd && b.dataset.cmd !== 'hear') return cmd(b.dataset.cmd)
   if (e.target.classList.contains('plate')) {
     afterPanel = playing
-    halt(true)
+    panelAuto = mode
+    clearTimeout(timeout)
+    clearTimeout(progress)
     const target = big.querySelector('img')
     target.dataset.art = e.target.dataset.im
     target.alt = e.target.alt
@@ -847,37 +813,52 @@ document.addEventListener('click', e => {
   const p = e.target.closest('p[data-p]')
   if (!p || window.getSelection().toString()) return
   const n = +p.dataset.p
-  if (b || playing) run(n, false, !playing && mode)
+  if (playing) run(n, false)
+  else if (b) previewSound(n)
   else {
     setLine(n, false)
     $('#par' + n).classList.add('here')
   }
 })
-big.onclose = () => {
-  if (afterPanel) run(pi, false)
-  afterPanel = false
-}
+big.onclose = leavePanel
 function manualScroll() {
   if (red.hidden || m.open || big.open) return
   inMotion = 0
-  if (playing && mode) halt(true)
+  if (playing && mode) {
+    mode = cfg.auto = false
+    clearTimeout(timeout)
+    ui()
+    write()
+  }
 }
-window.addEventListener('wheel', manualScroll, { passive: true })
-window.addEventListener('touchmove', manualScroll, { passive: true })
+for (const type of ['wheel', 'touchmove'])
+  window.addEventListener(
+    type,
+    e => {
+      if (!e.ctrlKey && !e.target.closest?.('#deck,#toolbar')) manualScroll()
+    },
+    { passive: true }
+  )
 window.addEventListener(
   'scroll',
   () => {
-    if (Date.now() < inMotion || red.hidden || m.open || big.open || playing) return
+    if (Date.now() < inMotion || red.hidden || m.open || big.open) return
+    manualScroll()
     clearTimeout(progress)
     progress = setTimeout(() => {
-      if (Date.now() < inMotion || playing || red.hidden || m.open || big.open) return
-      const point = Math.max(94, innerHeight * 0.34)
-      let i = 0
-      for (; i < active.length - 1 && $('#par' + i).getBoundingClientRect().bottom < point; i++) {}
-      if (scrollY < 18) i = 0
-      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) i = active.length - 1
-      if (i !== pi) setLine(i, false)
-    }, 135)
+      if (Date.now() < inMotion || red.hidden || m.open || big.open) return
+      const i = readingLine(
+        lines,
+        64,
+        innerHeight - 145,
+        scrollY < 18,
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 5
+      )
+      if (i === pi) return
+      done = false
+      if (playing) run(i, false, 'scroll')
+      else setLine(i, false)
+    }, 145)
   },
   { passive: true }
 )
@@ -926,8 +907,8 @@ document.addEventListener('keydown', e => {
   }
 })
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && playing) halt(true)
+  if (document.hidden) halt()
 })
-window.addEventListener('pagehide', () => halt(true))
+window.addEventListener('pagehide', () => halt())
 prefs()
 welcome()

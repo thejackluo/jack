@@ -1,10 +1,9 @@
 'use strict'
 const personal = !!(off || window.LIMINAL_PERSONAL)
 const apiPath = '/.netlify/functions/liminal'
-const bookPlates = {"00.015":["hand","A black drop lands in an open hand. A fine thread of ink crosses the wrist."],"00.025":["threshold","At the surface of the rising black water, a thin line of amber shows through the glass."],"01.009":["room","Green stripes on the bedspread. On the bedside table the clock reads 08:55:23."],"01.108":["double","A dark timber house and a white bungalow share the same patch of ground."]}
 // The cue arrays follow precisely the compiled paragraph order, including breaks.
 const keyedRows = volumeLines.filter(r => r[1])
-const audioForBook = Object.fromEntries(keyedRows.filter(r => r[4].length).map(r => [r[1], r[4].join(',')]))
+const audioForBook = Object.fromEntries(keyedRows.filter(r => r[4].length).map(r => [r[1], r[7]]))
 const spotForBook = {"01.036":"obj2","03.022":"obj9","04.161":"obj28","05.060":"obj22","06.016":"cook","06.129":"obj12","07.030":"obj13","07.048":"cassette","08.021":"obj3","08.042":"obj11","08.118":"obj4","09.021":"obj7","09.096":"obj6","10.116":"obj10","11.004":"grip","11.042":"obj5","12.078":"obj8","12.100":"obj1","13.150":"obj0","14.009":"cassette"}
 const bookKeys = []
 for (const row of volumeLines) {
@@ -172,8 +171,53 @@ function firstVisible() {
   )
   return p ? +p.dataset.p : 0
 }
+// Do not attach a performance to reordered or rewritten paragraphs.
+const pageTrail = new SoundTrail(sceneAudio)
+const soundRows = new Map(keyedRows.map(([, k, bed, fx, , layer, delay, v]) =>
+  [k, { k, bed: bed?.slice(4), fx, layer, delay, v }]
+))
+let pageListening = false, pageLine = -1, pageTimer, pageNodes = [], pageRows = []
+function resetPageSound(stop = true) {
+  clearTimeout(pageTimer)
+  pageTrail.reset()
+  pageLine = -1
+  if (stop) {
+    pageListening = false
+    $('#pageSound').setAttribute('aria-pressed', 'false')
+    $('#pageSound').innerHTML = icon('audio') + 'Sound'
+  }
+}
+function seekPage(paragraph) {
+  clearTimeout(pageTimer)
+  if (view !== 'reader' || !pageListening || !enabled || !pageNodes.length ||
+      document.hidden || modal.open || preview) return
+  const n = paragraph ? pageNodes.indexOf(paragraph) : readingLine(
+    pageNodes, pages.getBoundingClientRect().top, pages.clientHeight, pages.scrollTop < 18,
+    pages.scrollTop + pages.clientHeight >= pages.scrollHeight - 4
+  )
+  if (n < 0 || (!paragraph && n === pageLine)) return
+  pageTrail.move(pageRows, n, pageLine, {
+    direct: !!paragraph || pageLine < 0, voice: get('japaneseDub', true), effects: get('foleyOn', true)
+  })
+  pageLine = n
+}
+$('#pageSound').onclick = () => {
+  if (pageListening) return resetPageSound()
+  if (!pageRows.length || preview) return
+  if (!enabled) actions.sound()
+  wakeMusic()
+  if (!sceneAudio.ctx) return
+  pageListening = true
+  $('#pageSound').setAttribute('aria-pressed', 'true')
+  $('#pageSound').innerHTML = icon('mute') + 'Pause'
+  seekPage()
+}
 function progress() {
   if (view !== 'reader') return
+  if (pageListening) {
+    clearTimeout(pageTimer)
+    pageTimer = setTimeout(seekPage, 145)
+  }
   const max = pages.scrollHeight - pages.clientHeight
   const fraction = max ? pages.scrollTop / max : 1
   $('#percent').textContent = Math.round(fraction * 100) + '%'
@@ -236,9 +280,20 @@ function renderChapter(i = 0, p = 0, match = false) {
   // A desk publication can reorder or rewrite chapters. Never attach a stale
   // performance to new prose on the strength of its paragraph number alone.
   const bundled = baseBook.findIndex(base=>base.id===ch.id && base.body===ch.body)
-  if(!preview && bundled>=0)for(const p of page.querySelectorAll('p[data-p]')){
+  const available=!preview && bundled>=0
+  resetPageSound(!available)
+  $('#pageSound').hidden=!available
+  pageNodes=available?Array.from(page.querySelectorAll('p[data-p]')):[]
+  pageRows=[]
+  for(const p of pageNodes){
     const u=bookKeys[bundled][+p.dataset.p]
-    if(audioForBook[u]){p.dataset.say=audioForBook[u];p.title='Tap for Japanese dialogue'}
+    pageRows.push(soundRows.get(u))
+    if (audioForBook[u]) {
+      p.dataset.say=audioForBook[u]
+      p.title='Tap for Japanese dialogue'
+      p.tabIndex=0
+      p.onkeydown=e=>{if(e.target===p&&e.key==='Enter')p.click()}
+    }
     if(bookPlates[u]){
       const [name,alt]=bookPlates[u], cut=new Image()
       cut.dataset.art=name;cut.src=sceneArt(name);cut.alt=alt;cut.className='readerInsert'
@@ -416,7 +471,7 @@ actions.typeset = () => {
       audioButtons()
       wakeMusic()
       changeTrack(chapterMusic())
-    } else ctx?.suspend()
+    } else mix()
     actions.typeset()
   }
 }

@@ -87,8 +87,8 @@ function titleState() {
 titleState()
 $('#play').onclick = () => {
   show('game')
-  draw()
   wakeMusic()
+  draw()
 }
 // Switch paintings on rotation, including during a half-exposed memory.
 function paint(box) {
@@ -197,7 +197,9 @@ function stage(place, past, cue, insert = '') {
     (1 - 0.91 * Math.sin(Math.PI * past) ** 4)
   const storyBeat=scenes[state.id]?.[state.step]
   const bed = storyBeat?.ref ? storyBeat.ambience : roomSound(place, past >= 0.5)
-  if (track !== active || musicGain !== level || bed !== air) {
+  const layer=storyBeat?.layer||null
+  if (track !== active || musicGain !== level || bed !== air || layer !== secondAir) {
+    secondAir=layer
     air = bed
     changeTrack(track, level)
   }
@@ -247,8 +249,8 @@ function enter(id, step = 0) {
   if (!state.unlocked.includes(id)) state.unlocked.push(id)
   draw()
 }
-function draw() {
-  takes.stop()
+function draw(continuous=false) {
+  takes.stop(continuous===true&&!!scenes[state.id])
   if (!scenes[state.id]) saveGame()
   game.classList.remove('clean', 'investigate', 'decision')
   talk.hidden = field.hidden = eventBox.hidden = true
@@ -285,7 +287,12 @@ function draw() {
       state.log.push(mark)
     }
     saveGame()
-    takes.tap()
+    const hasVoice=!!localJapan[clipFor(beat,mark)]
+    const replay=$('#replayLine')
+    replay.hidden=!(hasVoice||beat.fxKey||oneShots[mark])
+    replay.title=hasVoice?'Replay Japanese dialogue':'Replay sound effect'
+    replay.setAttribute('aria-label',replay.title)
+    takes.tap(continuous===true)
     runAuto()
     return
   }
@@ -313,7 +320,7 @@ function advance() {
   }
   if (state.step + 1 < scenes[state.id].length) {
     state.step++
-    draw()
+    draw(true)
     return
   }
   if (endings[state.id] || state.id === 'c14') {
@@ -484,6 +491,7 @@ function collect(k, fromBook = false) {
     <div class="line"><button class="soft" data-action="notes">${icon('book')} Notes</button>
     <button class="ink" data-action="dismiss">Return ${icon('right')}</button></div>`
   )
+  if(!fromBook)hearDiscovery()
 }
 actions.map = () => {
   panel(
@@ -683,7 +691,7 @@ actions.log = () => {
       .map(mark => {
         const [s, i] = mark.split('.'),
           beat = scenes[s][i]
-        return `<p>${beat.who === '-' ? '' : `<small class="small kicker">${actorName(beat)}</small><br>`}${esc(beatText(beat))}</p>`
+        return `<p>${beat.who === '-' ? '' : `<small class="small kicker">${actorName(beat)}</small><br>`}${esc(beatText(beat))}${listenTo(clipFor(beat,mark))}</p>`
       })
       .join('') || '<p>No lines yet.</p>',
     true
@@ -837,6 +845,7 @@ actions.trace = b => {
     `<div class="small kicker">Between years　${state.traces.length} / ${Object.keys(scraps).length}</div><p>${a}</p><p>${c}${listenTo('trace-'+k)}</p>
    <div class="line"><button class="soft" data-action="dismiss">Return</button>${state.traces.length === Object.keys(scraps).length ? '<button class="ink" data-action="extra">Player three</button>' : '<button class="ink" data-action="notes">Field notes</button>'}</div>`
   )
+  if(!b.dataset.room)hearDiscovery()
 }
 actions.extra = () => {
   discover(thirdPlayer.join(' · '), '')
@@ -845,6 +854,15 @@ actions.extra = () => {
     `<img class="fullArt" src="${art('park-then')}" alt=""><p class="small kicker">An extra scene　/　Sunday</p>${thirdPlayer.map((p,i) => '<p>' + esc(p) + listenTo('extra-'+i) + '</p>').join('')}<button class="ink" data-action="dismiss">Return</button>`,
     true
   )
+  const lines=$$('#inside [data-jp]')
+  if(lines.length){
+    const all=document.createElement('button')
+    all.className='soft'
+    all.textContent='Play scene'
+    all.dataset.jp=lines.map(b=>b.dataset.jp).join(',')
+    inside.querySelector('header').after(all)
+    if(enabled&&get('japaneseDub',true))playNote(all.dataset.jp,all)
+  }
 }
 
 function drawCanvas() {
@@ -1152,55 +1170,63 @@ function drawCast(host, name, kind, role, beat, n, prop) {
 }
 
 // Optional local actor takes. No microphone session starts from gameplay.
-var notePlayer,noteBtn;
+let noteBtn
+const localJapan=Object.fromEntries([...volumeLines.flatMap(row=>[...(row[4]||[]),row[7]]),...gameExtras].filter(Boolean).map(id=>[id,true]))
+function clipFor(beat,id){
+ if(beat?.memory===0&&state.sketch==='empty')return 'canvas-empty'
+ return beat?.ref?beat.localVoice:id
+}
+function clearNote(){
+ noteBtn?.classList.remove('playing')
+ noteBtn=null
+}
 function stopNote(){
- if(notePlayer){notePlayer.pause();notePlayer.removeAttribute('src');notePlayer.load();notePlayer=null}
- noteBtn?.classList.remove('playing');noteBtn=null
+ if(noteBtn)sceneAudio.silence()
+ clearNote()
 }
 function listenTo(key){
  return localJapan[key]?'<button type="button" class="notePlay" data-jp="'+key+'" aria-label="Listen in Japanese">'+icon('audio')+'</button>':''
 }
-const recording = id => asset('audio/' + id + '.mp3')
-const localJapan = Object.fromEntries([...volumeLines.flatMap(row => row[4] || []), ...gameExtras].map(id=>[id,recording(id)]))
+function hearDiscovery(){
+ const b=inside.querySelector('[data-jp]')
+ if(b&&enabled&&get('japaneseDub',true))playNote(b.dataset.jp,b)
+}
 function playNote(ids,btn){
- const same=noteBtn===btn&&notePlayer&&!notePlayer.paused
- stopNote();if(same)return
- if(!enabled || !get('japaneseDub',true)){toast('Enable sound and Japanese voices in the music room.');return}
- takes.stop()
- noteBtn=btn;btn.classList.add('playing')
- const queue=ids.split(',')
- const step=()=>{
-   const id=queue.shift()
-   if(!id){stopNote();return}
-   const el=notePlayer=new Audio(localJapan[id]);el.volume=get('jpVolume',.78)
-   el.onended=()=>{if(notePlayer===el)step()}
-   el.play().catch(()=>{if(notePlayer===el)stopNote()})
+ const same=noteBtn===btn&&sceneAudio.speaking
+ stopNote()
+ if(same)return
+ if(!enabled||!get('japaneseDub',true)){
+   toast('Enable sound and Japanese voices in the music room.')
+   return
  }
- step()
+ takes.stop()
+ wakeMusic()
+ if(!sceneAudio.ctx)return
+ noteBtn=btn
+ btn.classList.add('playing')
+ sceneAudio.say(ids.split(','))
 }
 document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-jp]')
  if(btn)playNote(btn.dataset.jp,btn)
  const p=e.target.closest('#prose [data-say]')
- if(p&&!e.target.closest('[data-term]')&&!getSelection().toString())playNote(p.dataset.say,p)
+ if(p&&!e.target.closest('[data-term]')&&!getSelection().toString()){
+   if(pageListening)seekPage(p)
+   else playNote(p.dataset.say,p)
+ }
 })
-
-const oneShots = {'keep.8':'click','keep.18':'signal','send.6':'receipt','send.11':'latch','send.19':'click','send.25':'phone'}
-let actionSound=null
-function stopActionSound(){
- if(!actionSound)return
- actionSound.pause()
- actionSound.removeAttribute('src')
- actionSound.load()
- actionSound=null
+const oneShots={
+ 'keep.1':'stairs','keep.6':'wrapper','keep.8':'click','keep.11':'paper',
+ 'keep.15':'sand','keep.18':'signal','keep.19':'water','keep.21':'paper',
+ 'send.3':'whirr','send.6':'receipt','send.9':'paper','send.11':'latch',
+ 'send.12':'cart','send.14':'click','send.17':'foot','send.19':'click',
+ 'send.20':'keys','send.24':'paper','send.25':'phone'
 }
-function playActionSound(id){
- const foley=scenes[state.id]?.[state.step]?.fxKey || oneShots[id]
- if(!foley||!get('foleyOn',true)||!enabled||view!=='game'||modal.open||talk.hidden)return
- const a=actionSound=new Audio(recording(foley))
- a.volume=get('foleyVolume',.53)*(scenes[state.id]?.[state.step]?.localVoice?.62:1)
- a.onended=()=>{if(actionSound===a)actionSound=null}
- a.play().catch(()=>{if(actionSound===a)actionSound=null})
+$('#replayLine').onclick=()=>{
+ if(!enabled){actions.sound();return}
+ if(!get('japaneseDub',true)&&!get('foleyOn',true)){toast('Enable Japanese voices or effects in Score.');return}
+ takes.tap()
+ runAuto()
 }
 actions.samples = () => {
  dismiss()
@@ -1222,11 +1248,10 @@ actions.samples = () => {
 }
 const takes = (() => {
   let db,
-    current,
-    url,
+    pending=false,
     epoch = 0,
     refs = new Set(off || window.LIMINAL_PERSONAL ? get('takeKeys', []) : [])
-  const key = () => state.id + '.' + state.step
+  const key = () => state.id + '.' + originalBeat(state.id,state.step)
   function open() {
     if (!db)
       db = new Promise((resolve, reject) => {
@@ -1252,40 +1277,40 @@ const takes = (() => {
       txn.onabort = () => reject(txn.error)
     })
   }
-  function stop(keepEffects=false) {
-    if(keepEffects!==true)stopActionSound()
+  function stop(keepEffects=false){
     epoch++
-    if (jpSpeaking) { jpSpeaking=false; mix() }
-    if (current) {
-      current.pause()
-      current = null
-    }
-    if (url) {
-      URL.revokeObjectURL(url)
-      url = null
-    }
+    pending=false
+    sceneAudio.silence()
+    if(keepEffects!==true)sceneAudio.stopEffects()
   }
-  async function tap() {
-    stop()
-    const id = key()
+  async function tap(continuous=false){
+    stop(continuous)
     const here=scenes[state.id]?.[state.step]
-    const dub=here?.memory===0&&state.sketch==='empty'?'canvas-empty':(here?.ref ? here.localVoice : id)
-    playActionSound(id)
-    if ((!refs.has(id) && (!get('japaneseDub',true) || !localJapan[dub])) || !enabled || view !== 'game' || !get('voicesOn', true)) return
-    const ticket = epoch
-    try {
-      const clip = refs.has(id) ? await withLine(id) : localJapan[dub]
-      if (ticket !== epoch || !clip || modal.open || talk.hidden) return
-      current = new Audio(typeof clip === 'string' ? clip : (url = URL.createObjectURL(clip)))
-      current.volume = typeof clip === 'string' ? get('jpVolume', 0.78) : get('takeVolume', 0.91)
-      current.onended = () => { if (ticket === epoch && jpSpeaking) { jpSpeaking = false; mix() } }
-      if (typeof clip === 'string') { jpSpeaking = true; mix() }
-      await current.play()
-    } catch {
-      if (ticket === epoch) { stop(true); toast('Tap the previous line, then advance to replay the voice.') }
+    if(!here||!enabled||view!=='game'||modal.open||talk.hidden||document.hidden)return
+    if(!ctx||ctx.state!=='running')wakeMusic()
+    if(!sceneAudio.ctx)return
+    const id=key(),dub=clipFor(here,state.id+'.'+state.step)
+    const custom=refs.has(id)&&get('voicesOn',true)
+    const voiced=custom||(get('japaneseDub',true)&&localJapan[dub])
+    if(get('foleyOn',true))sceneAudio.effect(here.fxKey||oneShots[id],here.delay||0,voiced)
+    const ticket=epoch
+    if(voiced){
+      pending=true
+      try{
+        const clip=custom?await withLine(id):dub
+        if(ticket!==epoch)return
+        if(clip)sceneAudio.say(clip,{level:custom?get('takeVolume',.91):1})
+        else if(get('japaneseDub',true)&&localJapan[dub])sceneAudio.say(dub)
+      }catch{
+        if(ticket===epoch)toast('Could not read the rehearsal take.')
+      }finally{if(ticket===epoch)pending=false}
+    }
+    if(get('japaneseDub',true)){
+      const next=scenes[state.id].slice(state.step+1,state.step+4).find(b=>b.localVoice)
+      if(next)sceneAudio.warm(next.localVoice)
     }
   }
-  const active = () => (current && !current.ended && !current.paused) || (actionSound && !actionSound.ended && !actionSound.paused)
+  const active=()=>pending||sceneAudio.busy
   const directions = {
     r: 'Start the thought before the breath. Leave the joke a fraction late.',
     y: 'One person beside you. Let the last syllable land without a smile if it hurts.',

@@ -31,6 +31,12 @@ await page('/liminal/manga/', /data-book="liminal"/)
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 for (const name of [
   'common.js',
+  'sound.js',
+  'art/detail-ferry.webp',
+  'art/detail-avel.webp',
+  'audio/awning.mp3',
+  'audio/quay.mp3',
+  'audio/paving.mp3',
   'volume.js',
   'story.js',
   'guide.js',

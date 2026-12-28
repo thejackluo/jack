@@ -61,6 +61,7 @@
         <div class="historyControls">
           <button id="prev" aria-label="Previous line"><i data-icon="left"></i>Back</button>
           <button data-action="chapters" id="chapterJump" aria-label="Chapters">00</button><span id="progressDots"></span>
+          <button id="replayLine" aria-label="Replay this line" hidden><i data-icon="audio"></i></button>
           <button data-action="log">Log</button>
           <button id="auto">Auto</button>
           <button data-action="hide" aria-label="Hide dialogue"><i data-icon="eye"></i></button>
@@ -103,6 +104,7 @@
       <div id="pages" tabindex="0"><article id="page"></article></div>
       <footer class="readerFoot">
         <button id="backChapter" aria-label="Previous chapter"><i data-icon="left"></i></button>
+        <button id="pageSound" aria-pressed="false" hidden><i data-icon="audio"></i>Sound</button>
         <input type="range" min="0" max="1000" value="0" id="scrub" aria-label="Position in chapter">
         <span id="percent"></span><button id="nextChapter" aria-label="Next chapter"><i data-icon="right"></i></button>
       </footer>
@@ -122,6 +124,7 @@
   <dialog id="modal" aria-labelledby="modalHeading"><div id="inside"></div></dialog>
   <div id="toast" role="status" hidden></div>
   <noscript>JavaScript is required for this interactive edition. <a href="./last-orders.md">Read the manuscript</a>.</noscript>
+  <script src="sound.js"></script>
   <script src="common.js"></script>
   <script src="volume.js"></script>
   <script src="story.js"></script>

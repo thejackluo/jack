@@ -2594,3 +2594,8 @@ dialog[open] {
 #title .jpHint a:hover{text-decoration:underline}
 #title .jpHint svg{width:17px;height:17px}
 @media(max-aspect-ratio:4/5){#title .jpHint a{color:#fffef4;background:transparent;text-shadow:0 1px 3px #171714}}
+
+#pageSound {display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 5px;color:var(--ink);font-size:13px}
+#pageSound[aria-pressed='true'],#prose .playing::before {color:var(--accent)}
+#pageSound svg {width:18px;height:18px}
+#replayLine.playing {color:#ffcd91;background:#ffcd911a;border-radius:50%}
