@@ -691,10 +691,10 @@ function cuts(line) {
       let [who, copy] = row.includes('|') ? row.split('|') : ['-', row]
       if (insert) paragraphArt.set(copy, insert)
       if ('abe'.includes(who[0])) who = who[0]
-      if (copy.startsWith('She’d been on one beach')) real = true
-      if (copy.startsWith('The other girl') || copy.startsWith('There had been no steps'))
-        real = false
-      if (copy.includes('William had taken off')) relaxed = true
+      // Costume changes follow the memory and the removed glasses across prose edits.
+      if (ref === '10.125') real = true
+      if (ref === '10.124' || ref === '10.145') real = false
+      if (ref === '11.086') relaxed = true
       if (ch.n === '09' && loc.place === 'basement' && !loc.past) live = true
       if (
         ref==='09.111' ||

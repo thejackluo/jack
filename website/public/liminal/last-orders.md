@@ -24,7 +24,7 @@ She’d walked a long way like this, rehearsing what she’d say to the man on t
 
 Now she thought she might simply ask to use his telephone.
 
-His number came easily. Asked for her own last week she’d given her mother’s old office, extension and all. Accounts would give her a shout. She’d come to the phone still laughing.
+She knew his number. For her own, all she could remember was her mother’s old extension in Accounts. Once, when she was little, she’d rung just to hear her mother say the name of the firm.
 
 While she imagined the ring, the floor carried her back to the first sign.
 
@@ -1760,7 +1760,7 @@ A hundred service alleys ran north on either side of the tracks. The city still 
 
 Three people in four now lived in Limbo. The ward had lost its hospital to a bank of cooling towers. The vans kept running, with the old route numbers stencilled on the kerbs.
 
-The winter fares went up, people started sending groceries home on empty beds. A boy in West Four went to piano lessons that way. His mother tucked him in to the chin and waved the van off.
+When fares went up that winter people sent groceries home on empty beds. A boy in West Four went to piano lessons that way. His mother tucked him in to the chin and waved the van off.
 
 By the spring there were six people on the route who would look in on you if you missed a delivery. By the following winter they’d lost two of the six. One had gone to live with her daughter. The other had missed a delivery and nobody had gone.
 
@@ -2206,7 +2206,7 @@ The old man used to say that if you were hungry you ought to sit down where some
 
 By the time Fuka stopped running she had 230 yen, her maths homework and a key that no longer fitted her front door. She took the back booth at the old man’s shop and spread out the homework.
 
-In the country where her parents worked it was early afternoon. Her father asked a colleague to hold something. A palm went over the microphone. Could she go to a friend’s?
+She rang her father at work. In the country where her parents lived it was early afternoon. He asked a colleague to hold something. A palm went over the microphone. Could she go to a friend’s?
 
 She’d said of course. She’d been quite indignant at the suggestion she might have to think about which one.
 
@@ -2900,7 +2900,7 @@ I kept it there until my arm started to hurt. Then she went away.
 
 A little way up the hill the light on her front porch went out.
 
-I looked through the holes. At first I couldn’t see a thing. Then, very faintly, a third star appeared. I put my finger over it and took it away.
+At first I couldn’t see a thing. Then, faintly, a third star appeared. Yumi had picked it out for the two of us to live round. I covered it with a finger and took it away.
 
 Before I could call out, a woman came up the street with a spaniel on a lead and the porch light came back on.
 
@@ -3608,7 +3608,7 @@ They got as far as the rental hut with it before they noticed the time. He ran f
 
 On the way home, on the seat beside her, she’d found the magnet.
 
-The April storm had taken the steps. The summer he missed his bus they’d sat on his rolled-up sweatshirt, passing a sandwich back and forth. She could still feel the zip.
+The April storm had taken out the steps. That summer they’d sat on his rolled-up sweatshirt, passing a sandwich back and forth. She could still feel the zip.
 
 The people on the steps kissed.
 
@@ -3810,7 +3810,7 @@ He needn’t have bothered. William kept his back to the window.
 
 “I’m fine,” he said, for the third time.
 
-Sweat showed through the collar of William’s charcoal suit. The gold studs along his wrist were new. A perfect fit, too, Kakkeda noticed with some irritation, for a suit so very like his own.
+William pushed his narrow sunglasses up his nose. Sweat darkened the collar of a charcoal suit which Kakkeda recognised, with some irritation, as a much better example of the one he was wearing.
 
 As a student William had written a paper proving every family in Tokyo could get richer and half of them still lose their homes. He’d bought his first block of flats before the marks came back.
 
@@ -3904,7 +3904,7 @@ The call from the unit at the restaurant came just as Kakkeda was trying to get 
 
 He’d practised explaining it to Hiroto on the walk to work. A room for his father. A room for any father, for the price of a bowl of rice. Outside the station the men who’d built the first wing slept in a row under the viaduct.
 
-He never got much further on foot.
+In rehearsal he’d never got past the viaduct. Now Hiroto was right there.
 
 Downstairs, Kakkeda was having difficulty getting anyone to understand why he was frightened.
 
@@ -4216,7 +4216,7 @@ He was about to press when Suzumi caught him by the cuff. She pointed at the clo
 
 Twenty-three thirty-seven. Three minutes and change left on the order. He could see the second hand move.
 
-A sun rose in the little square on the till, crossed the sky and went down. The second hand had barely moved. Fuka wiped the dust off the version number. Only the second implants could keep two clocks.
+A sun rose on the till screen, crossed the sky and went down. The second hand had barely moved. Fuka wiped the dust off the version number. Only the second generation of implants could keep two clocks.
 
 “If you get him, keep talking. Otherwise you’ll leave him over there for days.”
 
@@ -4760,7 +4760,7 @@ By the time she thought to ask his name he was halfway up the street.
 
 # 14 | Sundays | end
 
-On the seventh circuit that counted, Ryohashi took home the seat of the second swing.
+This time, when Ryohashi came home, he brought the seat of the second swing.
 
 When Yumi put down the phone the front of her dress went flat as a sheet on a line. The sea swept the counter from under his elbows. He woke on his bedroom floor, brass key between his teeth.
 

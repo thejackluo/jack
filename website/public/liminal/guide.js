@@ -646,7 +646,7 @@ const lexicon = [
     'Places',
     'canal',
     'robot ward|along the canal|towpath',
-    'An autonomous district along the water. The reservation of land went through years before anyone thought to lower the kerb on the other side.',
+    'An autonomous district along the water. The city granted machines a district of their own years before anyone thought to lower the kerb on the other side.',
     'depot wheel',
   ],
   [
@@ -862,7 +862,7 @@ const lexicon = [
     'Machines',
     '',
     'policy advisers',
-    'A promotion to the policy floors buys a machine the right to cross the bridge. The kitchen models below can see the soles of their colleagues’ feet through the glass.',
+    'The ministries hire elite machines with IntelArc III processors. A promotion buys them the right to cross the bridge. The kitchen models below can see the soles of their colleagues’ feet through the glass.',
     'bridge e b',
   ],
   [
@@ -898,7 +898,7 @@ const lexicon = [
     'Terms',
     '',
     'two clocks',
-    'The second implant can run a train of thought much faster than the body outside. A visitor hears a pause between words. The listener may need to find somewhere to spend the night.',
+    'A second-generation implant can run a train of thought much faster than the body outside. A visitor hears a pause between words. The listener may need to find somewhere to spend the night.',
     'chip core weather',
   ],
 ]
