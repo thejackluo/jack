@@ -214,6 +214,9 @@ function instruments(f){
     label(f.disabled?'Disabled':f.fire?'Engine on':f.awaiting?'Stage dry':f.falling?'Falling':'Coasting',10,228,20,f.fire?lime:gold,'left',carbon,4)
   }
   const land=f.phase==='land',rise=f.phase==='rise'
+  // Short screens put the objectives beside the radar. Leave the strip
+  // immediately above Hull clear for the two 44 px controls.
+  if(compact)at(195,-179)
   label(f.sim?'Simulator':f.job?f.job.name:f.open?(land?bodies[f.port].name:'Free flight'):f.m.name,10,282,24,paper,'left',carbon,5)
   if(rise){
     if(f.job){
@@ -252,6 +255,7 @@ function instruments(f){
     label('Drift  '+Math.round(f.vx)+' m/s',12,446,19,paper,'left',carbon,4)
     if(!isMoon(f))label('Wind  '+(f.wind>0?'→':'←')+' '+Math.round(Math.abs(f.wind)),12,477,19,'#ffd092','left',carbon,4)
   }
+  if(compact)end()
   end()
   at(W-margin,base,k)
   const mapHeight=(base-(compact?135:93)-deckTop)/k-58
@@ -279,7 +283,7 @@ function instruments(f){
   if(notice){
     const textScale=Math.min(1,(W*.70)/(notice.length*14))
     // On portrait displays, clear both the tank readout and the repair switch.
-    const bottomY=base-(mobile?276:218)*k
+    const bottomY=mobile?Math.min(base-276*k,H*.645):base-218*k
     label(notice,W/2,rise?(mobile?H*.425:f.job?(compact?264:224):137):bottomY,25*textScale,f.warn?'#ffbb86':checkpoint?'#ffed46':paper,'center',carbon,5*textScale)
   }
   if(f.course)waypointDial(f,mobile)
