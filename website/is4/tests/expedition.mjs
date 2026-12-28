@@ -8,7 +8,7 @@ import {runInNewContext} from 'node:vm'
 const load = path => readFileSync(new URL('../../public/is4/'+path,import.meta.url),'utf-8')
 const rules = new Function('document','innerWidth','innerHeight','devicePixelRatio','addEventListener',
   ['art','flight','career','voyage'].map(x=>load(x+'.js')).join('\n')+
-  '\nreturn {pickup,extendSky,mastered,loadCareer,logAscent,careerStart,waypointX,gatePay,flight,route,tick,stats,limits,closest,dist,catalog,gateKm,cruiseFlight,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}')(
+  '\nreturn {movingPay,recordFlight,climbRating,shearAt,entryLimit,tuningOffer,pickup,extendSky,mastered,loadCareer,logAscent,careerStart,waypointX,gatePay,flight,route,tick,stats,limits,closest,dist,catalog,gateKm,cruiseFlight,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}')(
   {querySelector:()=>({getContext:()=>({setTransform(){}})})},1366,768,1,()=>{})
 const {route,tick,stats,limits,closest,dist,catalog,gateKm,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}=rules
 // Keep physics regression courses replayable. Production rolls on every launch.
@@ -40,7 +40,7 @@ function pilot(f){
     const goal=clamp(error*.006-f.wind*.004,-.45,.45)
     const heading=f.tilt+f.omega*.16
     cmd.right=heading<goal-.035;cmd.left=heading>goal+.035
-    cmd.up=f.vy>Math.min(moon?161:200,(moon?17:15)+f.y*(moon?.103:.09))
+    cmd.up=f.vy>Math.min(f.limit*.9,(moon?17:15)+f.y*(moon?.103:.09))
   }
   return cmd
 }
@@ -60,11 +60,11 @@ for(const [id,m] of route.entries())test(m.name+' completes its flight objective
   const result=simulate(f,pilot,n=>{if(n==='separate')stages.push(f.stage);if(n==='checkpoint')gates.push(f.m.gates[f.gates-1])})
   assert.deepEqual(gates,gateKm.map(k=>k*1000))
   assert.deepEqual(stages,[2,3])
-  if(m.origin==='earth')assert.ok(f.time>=360&&f.time<420)
-  else assert.ok(f.time>330&&f.time<365)
+  if(m.origin==='earth')assert.ok(f.time>=265&&f.time<305)
+  else assert.ok(f.time>250&&f.time<290)
   assert.ok(f.banked>=m.gatePay)
-  if(id===0){assert.equal(result,'win',f.reason);return}
-  assert.equal(result,id===1?'free':'space')
+  assert.equal(result,'space')
+  if(id===0){assert.equal(f.win,true);return}
   const encounter=flight(id,advanced,id===2||id===3?'land':'free',{...f,reserve:f.fuel/f.capacity})
   assert.equal(encounter.hp,f.hp);assert.equal(encounter.total,f.total)
   assert.equal(simulate(encounter),'win',encounter.reason)
@@ -133,8 +133,10 @@ test('coasting in orbit keeps moving and manual braking holds station',()=>{
 test('missed signal cannot unlock the next flight, cash already banked is safe',()=>{
   const f=flight(0,advanced)
   f.items=f.items.filter(j=>j.k!=='ring'&&j.k!=='rock'&&j.k!=='blimp'&&j.k!=='jet'&&j.k!=='scrap'&&j.k!=='sat')
-  assert.equal(simulate(f,()=>({})),'loss')
-  assert.equal(f.gates,9)
+  f.centerItems=f.centerItems.filter(j=>j.k!=='ring')
+  assert.equal(simulate(f,()=>({})),'space')
+  assert.equal(f.win,false)
+  assert.equal(f.gates,12)
   assert.ok(f.banked>=60)
   const amount=f.banked
   tick(f,{},1/120)
@@ -162,7 +164,7 @@ test('a ballistic descent or a dry tank cannot survive either world',()=>{
 test('overspeed raises heat, coasting cools and shielding slows heating',()=>{
   for(const phase of ['rise','land']){
     const a=flight(3,stock,phase),b=flight(3,[0,0,4,0],phase)
-    for(const f of [a,b]){f.items=[];f.vy=phase==='rise'?630:280;coast(f,{},.65)}
+    for(const f of [a,b]){f.items=[];f.vy=phase==='rise'?630:f.limit*1.25;coast(f,{},.65)}
     assert.ok(a.heat>b.heat&&b.heat>0)
     const peak=a.heat
     a.vy=50;coast(a,{},.4)
@@ -182,8 +184,8 @@ test('gate spacing expands throughout the climb with higher pay at altitude',()=
   assert.ok(delta.every((v,i)=>!i||v>delta[i-1]))
   assert.equal(gateKm.at(-1),400)
   const pay=gateKm.map((km,i)=>rules.gatePay(route[0],i+1))
-  assert.deepEqual(pay,[14,20,28,40,58,84,122,178,258])
-  for(const m of route)assert.equal(m.gatePay,401*m.bounty)
+  assert.deepEqual(pay,[14,20,28,38,50,66,86,112,146,190,244,316])
+  for(const m of route)assert.equal(m.gatePay,655*m.bounty)
 })
 test('all three free pads lead into the same system and require no story objective',()=>{
   for(const [origin,id] of [0,3,4].entries()){
@@ -234,7 +236,7 @@ test('vacuum engine, secondary tank, ram scoop and dry-tank drift affect actual 
   coast(a,{up:true},.5);coast(b,{up:true},.5)
   assert.ok(b.fuel>a.fuel)
   b.fuel=60;transferFuel(b,()=>{})
-  assert.equal(b.fuel,72);assert.equal(b.spare,11)
+  assert.equal(b.fuel,72);assert.equal(b.spare,0)
   transferFuel(b,()=>{});assert.equal(b.fuel,72)
   const c=cruiseFlight([0,0,0,0,0,0,0,6])
   c.x=1300;c.y=0;c.fuel=65
@@ -276,11 +278,11 @@ function navigate(f,goal,maxTime=2500){
       }
       const obstruction=f.items.some(j=>!j.used&&!j.loose&&['rock','scrap'].includes(j.k)&&
         (j.x-f.x)*x+(j.y-f.y)*y>0&&Math.abs((j.x-f.x)*y-(j.y-f.y)*x)<d*114&&dist(f,j)<360)
-      const speed=Math.min(obstruction?82:near.d<2000&&[4,7,8].includes(near.w.id)?178:313, Math.sqrt(2*125*Math.max(0,d-w.b.r-187)))
+      const speed=Math.min(obstruction?82:near.d<2000&&[4,7,8].includes(near.w.id)?178:Math.min(426,f.limit*.84), Math.sqrt(2*125*Math.max(0,d-w.b.r-187)))
       const desiredX=w.vx+x/d*speed-f.vx,desiredY=w.vy+y/d*speed-f.vy
       const angle=Math.atan2(desiredX,-desiredY)-f.tilt-f.omega*.13, a=Math.atan2(Math.sin(angle),Math.cos(angle))
       const nearing=near.w.id===goal&&d-w.b.r<Math.max(260,near.speed**2/380+175)
-      key={left:a<-.082,right:a>.082,up:Math.abs(a)<.29&&Math.hypot(desiredX,desiredY)>21,boost:nearing||Math.hypot(f.vx,f.vy)>(obstruction?93:390)}
+      key={left:a<-.082&&Math.hypot(desiredX,desiredY)>21,right:a>.082&&Math.hypot(desiredX,desiredY)>21,up:Math.abs(a)<.29&&Math.hypot(desiredX,desiredY)>21,boost:nearing||Math.hypot(f.vx,f.vy)>(obstruction?93:f.limit*.96)}
     }
     const result=tick(f,key,1/120,e=>{if(e==='hit')hits++})
     if(result)return [false,goal,f.reason,hits,Math.round(f.fuel),Math.round(f.time-start)]
@@ -318,12 +320,12 @@ test('all pairwise equipment choices retain physical values across 15 racks',()=
 
 test('stock burns are limited even with clean piloting and upper-stage separation',()=>{
   let v=flight(0,stock)
-  v.open=true
+  v.open=true;v.manual=true
   assert.equal(simulate(v,()=>({})),'loss')
   assert.ok(v.altitude>3000&&v.altitude<5000)
   assert.match(v.reason,/Staging missed/)
   v=flight(0,stock);v.open=true
-  assert.equal(simulate(v,f=>({boost:f.awaiting})),'loss')
+  assert.equal(simulate(v,()=>({})),'loss')
   assert.ok(v.altitude>10000&&v.altitude<15000)
   assert.ok(v.time>55&&v.maxSpeed<400&&v.gates===1)
   assert.equal(v.stage,2)
@@ -429,7 +431,7 @@ test('fly the return course in both directions across multiple scenery boundarie
     const f=flight(0,seed===13?tier3:advanced,null,null,seed)
     assignTest(f,projects[21])
     signs.push(Math.sign(f.course[0].x))
-    assert.equal(simulate(f,coursePilot),'win',f.testFail||f.reason)
+    assert.ok(['win','space'].includes(simulate(f,coursePilot))&&f.testPass,f.testFail||f.reason)
     assert.ok(f.returned&&f.maxSide>=5000&&f.altitude>=55000)
     assert.equal(f.cleared,4)
   }
@@ -469,11 +471,11 @@ test('upper-atmosphere contracts remain reachable under the revised governor',()
   for(const id of [14,18,19]){
     const f=flight(0,advanced)
     assignTest(f,projects[id])
-    assert.equal(simulate(f,coursePilot),'win',f.job.name+' '+(f.testFail||f.reason))
+    assert.ok(['win','space'].includes(simulate(f,coursePilot))&&f.win,f.job.name+' '+(f.testFail||f.reason))
     assert.equal(f.cleared,f.course.length)
     if(id===14)assert.ok(f.maxSpeed>=1200)
     if(id===18)assert.ok(f.testPass.burnTime<=210)
-    if(id===19)assert.ok(f.stage===3&&f.fuel>=10&&f.time>=360)
+    if(id===19)assert.ok(f.stage===3&&f.fuel>=10&&f.time>=260)
   }
 })
 
@@ -508,7 +510,7 @@ test('running out of fuel at altitude leaves a visible fall to the ground',()=>{
 test('manual stage separation and reserve transfer can recover a falling rocket',()=>{
   for(const useSpare of [true,false]){
     const f=flight(0,stock)
-    Object.assign(f,{y:3000,vy:-2,stage:useSpare?2:1,spare:useSpare?4:0,fuel:0,items:[]})
+    Object.assign(f,{y:3000,vy:-2,manual:true,stage:useSpare?2:1,spare:useSpare?4:0,fuel:0,items:[]})
     coast(f,{},.55)
     assert.equal(f.falling,true)
     coast(f,useSpare?{transfer:true}:{boost:true},.1)
@@ -545,7 +547,7 @@ test('self-destruct preserves flight data and cannot settle twice',()=>{
 test('every supply tier grants distinct money and fuel at its checkpoint',()=>{
   for(const [tier,h] of [1100,15000,58000,145000].entries()){
     const f=flight(0,advanced)
-    const cash=[6,13,28,60][tier],fuel=[2,4,7,12][tier]
+    const cash=[6,18,65,240][tier],fuel=[2,4,6,8][tier]
     assert.equal(pickupTier(h),tier)
     if(tier)assert.equal(pickupTier(h-1),tier-1)
     assert.equal(pickupAmount('gas',h),fuel)
@@ -565,19 +567,19 @@ test('every supply tier grants distinct money and fuel at its checkpoint',()=>{
     assert.equal(f.coins,1)
   }
 })
-test('aircraft radii increase 30 percent on every lane while orbital debris sizes stay fixed',()=>{
-  const f=flight(0,stock)
+test('aircraft radii increase 30 percent and satellites grow by 50 percent on every lane',()=>{
+  const items=[250805,42,15,28].flatMap(seed=>flight(0,stock,null,null,seed).items)
   for(const [k,r] of Object.entries({balloon:33,blimp:48,jet:48,heli:48,rock:33,sat:48})){
-    const objects=f.items.filter(t=>t.k===k)
+    const objects=items.filter(t=>t.k===k)
     assert.ok(objects.length>=5)
-    assert.ok(objects.every(o=>k==='rock'?[33,34].includes(o.r):o.r===r*(k==='sat'?1:1.3)),k)
+    assert.ok(objects.every(o=>k==='rock'?[33,34].includes(o.r):o.r===r*(k==='sat'?1.5:1.3)),k)
   }
 })
 
 test('upper and final stages pass through zero at a consistent rate after cutoff',()=>{
   for(const parts of [stock,[0,0,0,3]])for(const stage of parts[3]?[2,3]:[2]){
     const f=flight(0,parts)
-    Object.assign(f,{y:10000,vy:360,fuel:0,stage,items:[],gates:1})
+    Object.assign(f,{y:10000,vy:360,fuel:0,manual:true,stage,items:[],gates:1})
     const t=[]
     for(let i=0;i<120*8&&t.length<3;i++){
       const before=f.y
@@ -607,16 +609,20 @@ test('new launches reroll supplies, obstacles and orbit while a single flight re
   const [a,b]=launches.map(f=>rules.cruiseFlight(f.parts,0,1,f))
   assert.equal(a.seed,launches[0].seed)
   assert.notEqual(signature(a.items),signature(b.items))
-  const taken=a.items.find(j=>j.k==='gas'),other=a.items.find(j=>j.k==='coin')
-  a.usedPacks.add(taken.tag)
-  a.x+=20000;seedSectors(a);a.x-=20000;seedSectors(a)
-  assert.ok(!a.items.some(j=>j.tag===taken.tag))
-  assert.equal(a.items.find(j=>j.tag===other.tag).x,other.x)
+  // Some random departure sectors have no fuel. Use a known mixed
+  // sector for eviction, keeping the launch diversity checks above random.
+  const trip=cruiseFlight(stock)
+  const taken=trip.items.find(j=>j.k==='gas'),other=trip.items.find(j=>j.k==='coin')
+  assert.ok(taken&&other)
+  trip.usedPacks.add(taken.tag)
+  trip.x+=20000;seedSectors(trip);trip.x-=20000;seedSectors(trip)
+  assert.ok(!trip.items.some(j=>j.tag===taken.tag))
+  assert.equal(trip.items.find(j=>j.tag===other.tag).x,other.x)
   const land=beginLanding(a,a.worlds[1]),again=beginLanding(b,b.worlds[1])
   assert.equal(land.seed,a.seed)
   assert.notEqual(signature(land.items),signature(again.items))
 })
-test('all six tuning tracks affect flight and the modules travel through orbit and landing',()=>{
+test('the six original tuning tracks affect flight and the modules travel through orbit and landing',()=>{
   const parts=stock.slice()
   parts[9]=2;parts[11]=6
   const bare=flight(0,parts)
@@ -823,13 +829,13 @@ test('reserve transfer ignores exhausted recovery budget, conserves fuel and rel
   assert.match(f.transferNote.text,/empty/)
   assert.deepEqual(sounds,['latch'])
   Object.assign(f,{spare:5,fuel:f.capacity-1.25,extraFuel:7})
-  assert.equal(pump(),1.25)
-  assert.equal(f.spare,3.75)
+  assert.equal(pump(),0)
+  assert.equal(f.spare,5)
   assert.equal(f.extraFuel,7)
-  assert.equal(f.fuel,f.capacity)
+  assert.equal(f.fuel,f.capacity-1.25)
   f.disabled=true;f.fuel=0
   assert.equal(pump(),0)
-  assert.equal(f.spare,3.75)
+  assert.equal(f.spare,5)
 })
 test('UFO lock needs uninterrupted tracking with an upright nose, and each target pays at most once',()=>{
   const f=flight(0,tier2)
@@ -874,38 +880,37 @@ test('Switchback requires two gold centers even when passing inside each gate',(
   assert.ok(!f.ended)
 })
 
-test('unlimited cells refill the active stage and overflow into an equipped reserve only',()=>{
+test('cells fill only the active tank, never the spent reserve, without a collection cap',()=>{
   const parts=[...stock];parts[7]=3
   const f=flight(0,parts)
   const sounds=[]
-  const pass=(j)=>{f.items=[j];tick(f,{down:true},1/120,id=>sounds.push(id))}
+  const pass=j=>{f.items=[j];tick(f,{down:true},1/120,id=>sounds.push(id))}
   const cell=()=>({k:'gas',x:0,y:1850,r:24})
-  Object.assign(f,{y:1850,vy:50,fuel:0,spare:0})
+  Object.assign(f,{manual:true,y:1850,vy:50,fuel:0})
+  assert.equal(transferFuel(f),11)
   for(let n=0;n<14;n++)pass(cell())
-  assert.equal(f.recoveredFuel,28)
-  assert.equal(f.cans,14)
+  assert.equal(f.recoveredFuel,6)
+  assert.equal(f.cans,3)
   assert.equal(f.fuel,f.capacity)
-  assert.equal(f.spare,11)
+  assert.equal(f.spare,0)
   const last={...cell(),tag:'missed-can'}
   pass(last)
   assert.ok(!last.used&&!f.spent.has(last.tag))
-  assert.equal(sounds.filter(x=>x==='gas').length,14)
-  f.fuel-=1.5;f.spare-=2
+  f.fuel-=1.5
   pass(last);pass(last)
+  assert.equal(last.remaining,.5)
+  assert.equal(f.spare,0)
+  f.fuel-=.5;pass(last)
   assert.ok(last.used&&f.spent.has(last.tag))
-  assert.equal(f.fuel,f.capacity)
-  assert.equal(f.spare,9.5)
-  assert.equal(f.cans,15)
-  assert.equal(f.recoveredFuel,30)
-  assert.equal(sounds.filter(x=>x==='gas').length,15)
-  assert.match(f.notice,/Fuel \+1.5 · Reserve \+0.5/)
+  assert.equal(sounds.filter(x=>x==='gas').length,4)
   for(let i=0;i<100;i++){
     f.fuel-=2
     pass(cell())
     assert.equal(f.fuel,f.capacity)
   }
-  assert.equal(f.cans,115)
-  assert.equal(f.recoveredFuel,230)
+  assert.equal(f.cans,104)
+  assert.equal(f.recoveredFuel,208)
+  assert.equal(f.spare,0)
 })
 test('fall speed cannot set a climb speed record even when the tank contains fuel',()=>{
   const f=flight(0,stock)
@@ -935,18 +940,18 @@ test('partially drained cells survive leaving a lane, changing stage and returni
   }
   receive(cell)
   assert.equal(f.cans,0)
-  f.fuel-=.25;f.spare-=1.75
+  f.fuel-=.25
   receive(cell)
-  assert.equal(cell.remaining,10)
+  assert.equal(cell.remaining,7.75)
   assert.equal(f.cans,1)
   assert.equal(f.fuel,f.capacity)
   assert.equal(f.spare,11)
   const back=reload()
-  assert.equal(back.remaining,10)
+  assert.equal(back.remaining,7.75)
   f.stage=2;f.fuel=0;f.capacity=f.burns[1]
   receive(back);receive(back)
-  assert.equal(f.fuel,10)
-  assert.equal(f.recoveredFuel,12)
+  assert.equal(f.fuel,7.75)
+  assert.equal(f.recoveredFuel,8)
   assert.equal(f.cans,1)
   assert.deepEqual(sounds,['gas'])
   assert.equal(f.partialCells.size,0)
@@ -973,17 +978,17 @@ test('orbital caches keep their remaining propellant across sector eviction',()=
   assert.ok(cell)
   f.fuel=f.capacity-3
   rules.pickup(f,cell,()=>{})
-  assert.equal(cell.remaining,12)
+  assert.equal(cell.remaining,5)
   f.x+=20000;seedSectors(f)
   assert.ok(!f.items.some(q=>q.tag===cell.tag))
   f.x=x;f.y=y;seedSectors(f)
   const back=f.items.find(q=>q.tag===cell.tag)
-  assert.equal(back.remaining,12)
+  assert.equal(back.remaining,5)
   f.fuel-=23
   rules.pickup(f,back,()=>{})
   assert.equal(f.cans,1)
-  assert.equal(f.recoveredFuel,15)
-  assert.equal(f.fuel,f.capacity-11)
+  assert.equal(f.recoveredFuel,8)
+  assert.equal(f.fuel,f.capacity-18)
 })
 test('a tanker grants fuel only on a continuous coast through its moving gate',()=>{
   function cross(early,release,offset=0){
@@ -1065,4 +1070,109 @@ test('Switchback, both hunts and Tanker run can each unlock their actual hardwar
   assert.equal(after.reserve,before.reserve+4)
   assert.equal(stats(stock,restored.rig).reserve,0)
   assert.equal(stats(stock,restored.rig).boostSeconds,0)
+})
+
+test('altitude progressively lifts the redline and a Kick tank can be tuned independently',()=>{
+  const base=flight(0,advanced),v=rules.careerStart()
+  assert.equal(base.burns.length,3)
+  assert.ok(Math.max(...base.burns)/Math.min(...base.burns)<1.15)
+  const rating=y=>{base.y=y;return rules.climbRating(base)/base.spec.redline}
+  assert.equal(rating(52000),1)
+  assert.ok(Math.abs(rating(226000)-1.47)<1e-6)
+  assert.ok(Math.abs(rating(400000)-1.94)<1e-6)
+  v.medals=[0,2,3,5,7];v.credits=50000
+  assert.match(rules.tuningOffer(v,6).reason,/Kick/)
+  v.parts=advanced
+  for(let i=0;i<5;i++){
+    assert.equal(rules.tuningOffer(v,6).reason,'')
+    v.rig.levels[6]++
+    const {burns}=flight(0,advanced,null,null,1,v.rig)
+    assert.equal(burns[0],base.burns[0]);assert.equal(burns[2],base.burns[2])
+    assert.ok(Math.abs(burns[1]/base.burns[1]-1-.06*(i+1))<1e-6)
+  }
+  assert.match(rules.tuningOffer(v,6).reason,/Fully/)
+})
+test('Earth shear alternates at 50 to 100 km without changing pitch, and a storm only flashes once',()=>{
+  const f=flight(0,advanced),moon=flight(3,advanced)
+  for(const height of [0,50000,100000,250000])assert.equal(rules.shearAt(f,height),0)
+  assert.equal(rules.shearAt(moon,65000),0)
+  const gusts=Array.from({length:50},(_,i)=>rules.shearAt(f,50000+i*1000))
+  assert.ok(Math.max(...gusts)>40&&Math.min(...gusts)<-40)
+  Object.assign(f,{items:[],y:50000+1000*gusts.indexOf(Math.max(...gusts)),vy:300})
+  coast(f,{},.4)
+  assert.ok(f.vx>10);assert.equal(f.tilt,0)
+  for(const weather of [1.3,.3]){
+    const a=flight(0,stock),events=[]
+    Object.assign(a,{y:10600,weather,items:[]})
+    for(let i=0;i<120;i++)tick(a,{},1/120,e=>events.push(e))
+    assert.equal(events.filter(e=>e==='lightning').length,weather>1?1:0)
+  }
+})
+test('each Earth sky contains patrols, large satellites, scarce cans and a clear lower atmosphere',()=>{
+  let sats=0
+  for(let seed=0;seed<64;seed++){
+    const a=flight(0,stock,null,null,seed)
+    assert.ok(a.items.every(j=>j.k!=='rock'||j.y>150000))
+    const kind=k=>a.centerItems.filter(j=>j.k===k)
+    assert.ok(kind('ufo').length>=5)
+    assert.ok(kind('gas').length*3<kind('coin').length)
+    for(const j of kind('sat')){assert.equal(j.r,72);sats++}
+  }
+  assert.ok(sats>100)
+})
+test('ports and fuel cells cannot replenish a vented reserve across a shared flight',()=>{
+  const parts=advanced.slice();parts[7]=7
+  const a=flight(0,parts)
+  assert.ok(a.spare>1)
+  assert.equal(transferFuel(a),0)
+  a.fuel-=1
+  assert.equal(transferFuel(a),1)
+  assert.equal(a.spare,0)
+  a.fuel-=10
+  rules.pickup(a,{k:'gas',y:360000},()=>{})
+  assert.equal(a.fuel,a.capacity-2)
+  const orbit=cruiseFlight(parts,0,1,a)
+  service(orbit)
+  const land=beginLanding(orbit,orbit.worlds[1])
+  for(const ship of [orbit,land]){
+    assert.equal(ship.spare,0);ship.fuel-=8
+    assert.equal(transferFuel(ship),0)
+  }
+  assert.ok(flight(0,parts).spare>0)
+})
+test('motion credits follow one receipt through ascent, relative motion in orbit and landing',()=>{
+  const v=rules.careerStart(),a=flight(0,advanced)
+  a.y=40;rules.movingPay(a,20)
+  assert.equal(a.timePay,0)
+  a.vy=160;a.sim=true;rules.movingPay(a,20)
+  a.sim=false;a.disabled=true;rules.movingPay(a,20)
+  a.disabled=false;rules.movingPay(a,60)
+  assert.equal(a.timePay,60)
+  const report=rules.logAscent(v,a),prior=v.credits,earned=report.earned
+  const orbit=cruiseFlight(advanced,0,1,a)
+  orbit.report=report
+  const w=orbit.worlds[0]
+  Object.assign(orbit,{vx:w.vx,vy:w.vy})
+  rules.movingPay(orbit,20)
+  orbit.vy+=50;orbit.dock=0;rules.movingPay(orbit,20)
+  orbit.dock=null;rules.movingPay(orbit,60)
+  rules.recordFlight(v,orbit);rules.recordFlight(v,orbit)
+  assert.equal(v.credits,prior+120)
+  const land=beginLanding(orbit,w)
+  rules.movingPay(land,1)
+  rules.recordFlight(v,land);rules.recordFlight(v,orbit)
+  assert.equal(v.credits,prior+123)
+  assert.equal(report.earned,earned+123)
+  assert.equal(report.transferPay,123)
+  assert.equal(orbit.sortie.timePaid,183)
+})
+test('long lunar and Martian approaches reward controlled braking and punish an unattended descent',()=>{
+  for(const [id,h,min] of [[2,50000,120],[3,150000,200]]){
+    const a=flight(id,advanced,'land')
+    assert.equal(a.y,h)
+    assert.ok(rules.entryLimit(a)>a.vy)
+    assert.equal(simulate(a),'win')
+    assert.ok(a.time>min)
+    assert.equal(simulate(flight(id,advanced,'land'),()=>({})),'loss')
+  }
 })

@@ -7,7 +7,9 @@ function benchValues(s){
   const unit=v=>v.toFixed(1).replace(/\.0$/,'')
   return [
     ['Rated burn',unit(stageBurns(s).reduce((a,b)=>a+b)/s.burn)+' s'],
-    ['Climb limit',Math.round(s.redline)+' m/s'],
+    ['Low-air limit',Math.round(s.redline)+' m/s'],
+    ['400 km rating',Math.round(s.redline*1.94)+' m/s'],
+    ['Middle tank',unit(stageBurns(s).length===3?stageBurns(s)[1]:0)+' u'],
     ['Launch accel.',unit((23.2+3.45*s.engine+s.auxPower)*s.thrust/s.mass-9.81)+' m/s²'],
     ['Main fuel',unit(stageBurns(s).reduce((a,b)=>a+b))+' u'],
     ['Transfer fuel',unit(s.tank)+' u'],
@@ -71,7 +73,7 @@ function showBench(mode,id=0,receipt='',swap=null){
   const status=cpu?(offer.remove?'Installed':'Module')+' · '+items[id][3]+' W':
     'Rank '+rig.levels[id]+' / 5'
   const operation=swap!==null?'Confirm swap':cpu?offer.remove?'Remove module':'Fit module':!offer.price?'Max rank':'Upgrade  '+svg('coin')+offer.price
-  const head=cpu?bankLights(rig.chips.length,sockets,'Sockets')+bankLights(drawWatts(rig.chips),watts,'Power'):'<span>Permanent upgrades</span><span>'+rig.levels.reduce((x,y)=>x+y,0)+' / 30</span>'
+  const head=cpu?bankLights(rig.chips.length,sockets,'Sockets')+bankLights(drawWatts(rig.chips),watts,'Power'):'<span>Permanent upgrades</span><span>'+rig.levels.reduce((x,y)=>x+y,0)+' / '+(upgrades.length*5)+'</span>'
   const help=cpu?'Swap freely. Upgrade avionics for more sockets and power.'+(next?' '+medals[next[2]][1]+' for the next module.':''):
     'Upgrades stay with this save when you change parts.'
   const tabs='<nav>'+['tune','cpu'].map((m,k)=>'<button data-action="'+m+'" class="'+(mode===m?'on':'')+'">'+(k?'Flight computer':'Tuning')+'</button>').join('')+'</nav>'

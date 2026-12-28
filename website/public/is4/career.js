@@ -62,7 +62,7 @@ const milestoneTracks=[
       [40000,'Space tycoon',1750,'Spend 40,000 credits']]},
   {name:'Rank V tuning',icon:'tools',unit:'maxed',value:maxedCount,first:29,
     goals:[[3,'Chief engineer',550,'Max out 3 tuning categories'],
-      [6,'Fully loaded',2000,'Max out all 6 tuning categories']]},
+      [6,'Fully loaded',2000,'Max out 6 tuning categories']]},
   {name:'Career airtime',icon:'hours',unit:'time',value:v=>v.totals.seconds,
     goals:[[1800,'Half an hour',150,'Log 30 minutes of flight time'],
       [7200,'Veteran pilot',650,'Log 2 hours of flight time']]},
@@ -118,12 +118,23 @@ function importTotals(v,raw){
 function recordFlight(v,f){
   if(!f||f.sim)return false
   const sortie=f.sortie,t=v.totals
+  // Ascent pay settles in logAscent. Later phases share a monotonic receipt.
+  const due=f.phase!=='rise'?(sortie.timePay||0)-(sortie.timePaid||0):0
+  if(due>0){
+    v.credits+=due
+    sortie.timePaid=sortie.timePay
+    sortie.transferPay=(sortie.transferPay||0)+due
+    if(f.report){
+      f.report.transferPay=sortie.transferPay
+      f.report.earned+=due
+    }
+  }
   const seconds=Math.floor(f.total+1e-6)
   const delta=Math.max(0,seconds-sortie.seconds)
   const cells=Math.max(0,(f.cans||0)-(f.loggedCells||0))
   const speed=f.phase==='rise'?Math.floor(f.maxSpeed):0
   if(f.phase==='rise')f.previousSpeed??=v.topSpeed
-  if(!cells&&!delta&&speed<=v.topSpeed)return false
+  if(!cells&&!delta&&speed<=v.topSpeed)return due>0
   t.seconds+=delta;sortie.seconds+=delta
   t.longest=Math.max(t.longest,sortie.seconds)
   f.loggedCells=f.cans||0
@@ -404,7 +415,7 @@ function tuningOffer(v,id){
   if(rank>=5)return {reason:'Fully upgraded',price:0}
   const badge=[0,2,3,5,7][rank]
   const price=tuningPrice(id,rank)
-  const reason=!v.medals.includes(badge)?medals[badge][1]:id===5&&!v.parts[9]?'Fit boosters first':
+  const reason=!v.medals.includes(badge)?medals[badge][1]:id===5&&!v.parts[9]?'Fit boosters first':id===6&&!triple(v.parts)?'Fit a Kick interstage first':
     v.credits<price?'Need '+(price-v.credits)+' more credits':''
   return {price,reason}
 }
@@ -440,14 +451,27 @@ function padBest(v,origin){
     ...v.history.filter(r=>r.origin===origin).map(r=>r.peak))
 }
 function careerStart(){
-  return {version:5,payload:0,payloads:[0],relays:[],credits:0,totals:emptyTotals(),bestAce:0,rig:{levels:upgrades.map(()=>0),chips:[],perks:[]},parts:catalog.map(()=>0),owned:catalog.map(()=>[0]),mode:'open',origin:0,target:1,
+  return {version:5,gateSchema:6,repairKit:false,payload:0,payloads:[0],relays:[],credits:0,totals:emptyTotals(),bestAce:0,rig:{levels:upgrades.map(()=>0),chips:[],perks:[]},parts:catalog.map(()=>0),owned:catalog.map(()=>[0]),mode:'open',origin:0,target:1,
     ports:[],landed:[0],bestRange:0,openGates:[],noMusic:false,progress:0,records400:[],gateRecords:[],current:0,mute:false,
     voice:84,music:61,effects:65,shake:true,medals:[],jobs:[],courseBests:{},shipments:[],padPeaks:{},bestAlt:0,topSpeed:0,flights:0,
     research:0,history:[],contract:0,fast:false,manual:false,buildings:[],scans:[],cycles:0}
 }
 function loadCareer(raw,legacy){
   const v=careerStart()
-  if(raw)Object.assign(v,raw)
+  if(raw){
+    Object.assign(v,raw)
+    if(raw.gateSchema!==6){
+      const old=[0,5,15,32,58,95,145,211,295,400]
+      const convert=n=>gateKm.filter(k=>k<=(old[n]||0)).length
+      // Preserve exact pad records before projecting them onto the new tape.
+      v.padPeaks={...v.padPeaks}
+      for(const [i,pad] of ['earth','moon','mars'].entries())
+        v.padPeaks[pad]=Math.max(v.padPeaks[pad]||0,(old[v.openGates[i]]||0)*1000)
+      v.gateRecords=v.gateRecords.map(convert)
+      v.openGates=v.openGates.map(convert)
+      v.gateSchema=6
+    }
+  }
   else if(legacy){
     const map=[[0,2,3,8],[0,2,1,6],[0,3,2,4],[0,3],[0,1,4,5],[0,1,2,5],[0,2,3,5],[0,3,6,2],[0,1,2,3,4,5]]
     for(const k of ['credits','landed','ports','bestRange','progress','current','origin','target','records400','mute','voice','music','effects','noMusic','shake'])if(legacy[k]!=null)v[k]=legacy[k]
@@ -568,6 +592,7 @@ function logAscent(v,f){
   const found=[...(f.liveAwards||[]),...award(v)]
   const cash=fee+salvage+bonus+(race?.extra||0)+f.timePay+(f.skillPay||0)
   v.credits+=cash
+  f.sortie.timePaid=f.timePay
   const unlockedJobs=unlockedCount(v)-oldJobs,unlockedParts=clearance(v)>oldGrade
   const row={n:v.flights,peak,unlockedJobs,unlockedParts,parts:f.parts.slice(),origin:f.m.origin,job:f.job?.id,climb:Math.round(f.maxClimb),speed:Math.floor(f.maxSpeed),sec:Math.round(f.time),distance:Math.round(f.maxSide),
     fuel:Math.round(f.burnTime),data,earned:cash+f.banked+found.reduce((x,y)=>x+y.cash,0),salvage,bonus,

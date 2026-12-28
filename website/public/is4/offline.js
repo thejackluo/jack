@@ -1,8 +1,40 @@
 'use strict'
 // Only install on request. Existing saves continue to use the original slot keys.
 const pocketEdition=()=>document.documentElement?.dataset?.edition==='offline'
-const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=13
+const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=14
 let packing=false,packedFile=null,packMessage='',portableCareer=null
+let updateText=''
+function updateHint(message){
+  updateText=message
+  const b=$('updateCopy')
+  b.hidden=!message;b.textContent=message
+  if(show==='offline'){
+    const text=$('releaseHint')
+    if(text)text.textContent=message
+  }
+}
+function checkRelease(){
+  if(typeof navigator==='undefined'||typeof location==='undefined'||location.protocol==='file:')return
+  if(pocketEdition()){
+    if(navigator.onLine!==false)navigator.serviceWorker?.controller?.postMessage('cape-check-release')
+    return
+  }
+  if(!globalThis.caches)return
+  caches.match(new URL(pocketURL,location.href).href,{cacheName:pocketCache}).then(hit=>{
+    const v=Number(hit?.headers.get('X-Cape-Version'))
+    if(v>0&&v<kitVersion&&!packing)updateHint('Offline v'+v+' · Update to v'+kitVersion)
+  }).catch(()=>{})
+}
+function watchRelease(){
+  if(typeof navigator==='undefined'||typeof location==='undefined'||location.protocol==='file:')return
+  navigator.serviceWorker?.addEventListener('message',e=>{
+    if(e.source!==navigator.serviceWorker.controller||e.data?.type!=='cape-release')return
+    const v=e.data.version
+    if(pocketEdition()&&Number.isSafeInteger(v)&&v>kitVersion)updateHint('Update available · v'+v)
+  })
+  addEventListener('online',checkRelease)
+  checkRelease()
+}
 function downloadCopy(blob,name){
   const a=document.createElement('a')
   const url=URL.createObjectURL(blob)
@@ -17,13 +49,13 @@ function showOffline(){
   if(f||launching)return
   const local=pocketEdition(),installed=local&&location.protocol!=='file:'
   const kit=local?
-    '<div class="goal">'+svg('disk')+' Offline edition · v'+kitVersion+' · All game files included</div><p>Play in airplane mode. '+(installed?'Open this game online to check for updates.':'Keep this file in the same folder and use the same browser to retain progress.')+'</p>':
+    '<div class="goal">'+svg('disk')+' Offline edition · v'+kitVersion+' · All game files included</div><p>Play in airplane mode. '+(installed?'To update, open the online version and select Settings → Offline play → Prepare offline. Your saves stay on this device.':'Keep this file in the same folder and use the same browser to retain progress.')+'</p>':
     '<p>On iPhone, tap Share in Safari, then Add to Home Screen. Turn on Open as Web App. Launch it from that icon while connected, then prepare it here.</p>'+
     '<div class="goal" id="packStatus" role="status"></div>'+
     '<div class="switches">'+button('cacheGame','Prepare offline','yellow',packing?'disabled':'')+
     button('testOffline','Play offline','','id="playPacked" hidden')+'</div>'+
     '<p>Before takeoff, reopen the game in airplane mode. Clearing site data removes the installed game and saves.</p>'
-  modal('offline','Offline play',kit+
+  modal('offline','Offline play','<strong id="releaseHint" role="status">'+updateText+'</strong>'+kit+
     (installed?'<div class="switches">'+button('onlineGame','Open online version')+'</div>':'')+
     (packedFile?'<div class="switches">'+button('saveGameFile','Download game file')+'</div>':'')+
     '<h3>Carry your career</h3><p>Export slot '+letters[activeSlot]+' to a file. Import it into an empty slot on another device or in the Home Screen app. Saves stay on each device. To move from the old game link, export there first.</p>'+
@@ -41,7 +73,13 @@ async function checkPacked(){
     const registration=await navigator.serviceWorker?.getRegistration('./')
     if(!registration?.active||!navigator.serviceWorker.controller)return
     const cached=await caches.match(new URL(pocketURL,location.href).href,{cacheName:pocketCache})
-    if(!cached||cached.headers.get('X-Cape-Version')!==String(kitVersion))return
+    if(!cached)return
+    const version=Number(cached.headers.get('X-Cape-Version'))
+    if(version>kitVersion){
+      packNote('A newer copy is installed. Refresh this page online before preparing another copy.')
+      return
+    }
+    if(version!==kitVersion)return
     const stored=await cached.blob()
     if(!stored.size||stored.size!==Number(cached.headers.get('X-Cape-Size')))return
     if(show==='offline'&&!packing){
@@ -91,6 +129,8 @@ async function installKit(blob){
   if(!reg.active||!navigator.serviceWorker.controller||new URL(navigator.serviceWorker.controller.scriptURL).pathname!==new URL('./airplane-worker.js',location.href).pathname)throw Error('Worker not active')
   const store=await caches.open(pocketCache),url=new URL(pocketURL,location.href).href
   const headers={'Content-Type':blob.type,'X-Cape-Version':String(kitVersion),'X-Cape-Size':String(blob.size)}
+  const current=await store.match(url)
+  if(Number(current?.headers.get('X-Cape-Version'))>kitVersion)throw Error('Newer copy installed')
   // Only replace the previous edition after every file has been checked.
   await store.put(url,new Response(blob,{headers}))
   const response=await store.match(url)
@@ -105,10 +145,11 @@ async function prepareKit(){
     packedFile=await assembleKit(await res.json())
     packNote('Verifying installed copy…')
     await installKit(packedFile)
+    updateHint('')
     navigator.storage?.persist?.().catch(()=>{})
     packMessage='Ready offline · v'+kitVersion+' · '+(packedFile.size/1e6).toFixed(1)+' MB verified'
-  }catch{
-    packMessage=packedFile?'Browser installation unavailable. Download the complete game file for desktop play.':'Download interrupted. Check your connection, refresh and try again.'
+  }catch(error){
+    packMessage=error.message==='Newer copy installed'?'Newer copy already installed. Refresh online.':packedFile?'Browser installation unavailable. Download the complete game file for desktop play.':'Download interrupted. Check your connection, refresh and try again.'
   }finally{
     packing=false
     if(show==='offline')showOffline()

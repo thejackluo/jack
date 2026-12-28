@@ -1,6 +1,6 @@
 # Maintaining Into Space 4
 
-Use this guide for the game under [jack-luo.com/is4](https://jack-luo.com/is4). The [player guide](README.md) describes the campaign, controls and equipment. The [release log](CHANGELOG.md) tracks changes to the public edition.
+Use this guide for the game under [jack-luo.com/is4](https://jack-luo.com/is4). Read the [design notes](DESIGN.md) for flight feel, balance baselines, invariants and follow-up experiments. The [player guide](README.md) describes the campaign, controls and equipment. The [release log](CHANGELOG.md) tracks changes to the public edition.
 
 ## Where to work
 
@@ -44,6 +44,15 @@ Use a separate browser profile for destructive save tests. On an iPhone, the ins
 
 For a quick balance comparison, run `node tools/playtest.mjs 90 pilot 42` before and after your change. Compare the first peak, launch reaching orbit, time aloft and spend. Repeat with 0, 100 and 1024. Keep the scripted pilot bound to the same fuel, traffic and steering rules as the player.
 
+## Know the version boundaries
+
+The web release, career schema and checkpoint layout use independent version numbers. In v14 these are 14, 5 and 6. The active catalog has seven tuning rows. Middle tank is index 6. Keep the six-category mastery achievement. The [baseline](DESIGN.md#balance-baseline-and-test-flights) records four careers for comparison.
+
+- Keep ascent, transfer and landing in one sortie. At 400 km, successful and missed objectives both lead into space. Check First Light with and without a ring, Sky Harbor docking and a missed test before changing the handoff.
+- Keep hardware and pickup thresholds independent of checkpoint heights. A checkpoint change needs a height-based conversion for prior gate records. Do not rewrite past receipts or re-award earlier medals.
+- For changes to the mixer, test initial launch, retry, pause, cutoff, relight, boost and a full transfer. Keep the same flight track from the countdown through the landing. The five flight effect filenames are listed in [the sound notes](DESIGN.md#sound-and-offline-ownership).
+- Check the intro through Settings → Replay intro. Its seen flag belongs to the browser. Resetting a career slot has no effect on the flag.
+
 ## Protect existing careers
 
 - Storage is per origin and browser profile. The current career schema is 5. Slot A uses `beyond-blue:expedition:5`. Slots B through D append `:B`, `:C` and `:D`. The active key adds `:active`. Preserve the existing keys when the release number changes.
@@ -56,7 +65,7 @@ For a quick balance comparison, run `node tools/playtest.mjs 90 pilot 42` before
 
 1. For a new runtime release, advance `kitVersion` in `public/is4/offline.js` and the script and stylesheet `?v=` values in `public/is4/index.html` together. The builder checks that they agree. Update the release notes.
 2. Keep CSS asset paths as unquoted `url(art/name.webp)` or `url(font.woff)`. For JavaScript media use single-quoted literal paths such as `'art/cape.webp'`. Add any new MIME type to `tools/standalone.mjs`. Ensure the file is included in the offline kit.
-3. From `website/is4/`, rebuild and test. Commit the generated `../public/is4/flight-kit.json` with the source so the static site can prepare an offline copy. The JSON contains the HTML template, asset list and expected digest. The installer verifies the assembled document before replacing the cached edition.
+3. From `website/is4/`, rebuild and test. Commit the generated `../public/is4/flight-kit.json` and `../public/is4/release.json` with the source so the static site can prepare an offline copy. The kit contains the HTML template, asset list and expected digest. The small release file advertises the version for the worker. Keep update checks off the navigation path and out of downloaded HTML files. The installer verifies the assembled document before replacing the cached edition.
 
 ```sh
 node tools/standalone.mjs --kit-only
@@ -68,7 +77,7 @@ For a portable HTML file, run `node tools/standalone.mjs Into-Space-4-Offline.ht
 
 4. Review the diff on a branch. Keep unrelated portfolio changes intact. When publication is authorized, merge to `main` and verify the resulting Netlify deployment. The public route is `/is4/`. From this directory use `node tools/check-live.mjs` to compare the live game shell, worker, scripts, styles, icons and kit to the checked-out release.
 5. Verify the pad, countdown, sound, stage separation, recap and retry. Check a narrow portrait screen and a landscape screen. On a phone install from the browser, then prepare offline from the installed app. Close it, disconnect and launch again. Confirm that a new record persists. Open the rest of the portfolio to check that its icons and routes still work.
-6. For a rollback revert only the relevant game commit on the current branch and run the checks again. Installed players keep their local edition until they choose **Open online version** and prepare a new copy. Remind them to export a backup before changing editions.
+6. To roll back a published release, restore the intended sources on the current branch and issue a higher kit revision. Rebuild the generated files, check save migration and rerun the tests. The installer refuses a downgrade over a newer stored edition. Installed players keep their local edition until they choose **Open online version** and prepare a new copy. Remind them to export a backup before changing editions.
 
 Keep the worker scoped to `/is4/`. The manifest resolves paths relative to itself. The public entry script normalizes the slash before the first relative link. The installer caches a single verified document and keeps login pages, credentials, unrelated routes and saves out of the cache. Preserve those boundaries when changing hosting.
 

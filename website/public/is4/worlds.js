@@ -323,6 +323,10 @@ function token(x,y,k,s,t,solar=false,tier=-1,remaining){
     supplySprite(k,tier,t)
     if(tier>=0)supplyPlate(k,tier)
   }else if(k==='balloon'||k==='blimp'||k==='jet'||k==='heli')airTraffic(k,t)
+  else if(k==='ufo'){
+    c.rotate(.09*Math.sin(t*2.7))
+    scoutShip(false,Math.sin(t*6)>.3?'#fff899':'#78ffe1')
+  }
   else if(k==='sat'||k==='rock'||k==='scrap')orbitTraffic(k,t)
   else if(k==='dash'){
     p('M-28 -18L-18 -29H18L28 -18V18L18 29H-18L-28 18Z',grad(0,-29,0,29,'#efe7c6','#a2b3ba','#536276'),dark,3)
@@ -448,7 +452,7 @@ function descentScene(f,t){
     for(let i=0;i<13;i++)cloudTile(wrap(i*191-f.x*.24,W+360)-180,(i*423+alt*.33)%(H+240)-130,200+i%4*51,i,.59)
   }else surface(f.id,cx,ground,s,t,save.landed.includes(f.id-1))
   if(!moon&&!isEarth(f)){
-    const lens=ease(1450,3300,alt)
+    const lens=ease(8500,110000,alt)
     c.save();c.globalAlpha=lens
     r(0,0,W,H,grad(0,0,0,H,'#0d0e25','#7e414b','#d47a46aa'))
     c.restore()
@@ -462,6 +466,32 @@ function descentScene(f,t){
       const xx=(j*172.75+192)%W,yy=(j*331.12+alt*.17)%(H+44)
       if(yy<ground-239)o(xx,yy,1.5,'#fffdf9b3')
     }
+  }
+  if(!isEarth(f)&&alt>3900){
+    // A distant curved limb grows into the near-surface view. Gradually
+    // obscure the starfield as Martian dust builds up during entry.
+    c.save()
+    c.globalAlpha=ease(3900,8700,alt)
+    const high=clamp(alt/f.startHeight,0,1)
+    const limbY=H*(.74+.34*(1-high)),radius=W*(1.7+(1-high)*2.1)
+    r(0,0,W,H,grad(0,0,0,H,'#08132f',moon?'#182444':'#61323e',moon?'#414d68':'#ffb05b'))
+    c.save();c.globalAlpha=moon?.86:high*.8
+    starsheet(W,H,982+f.id);c.restore()
+    at(W*.5,limbY+radius,1,-.06+f.x*.000008)
+    o(0,0,radius,grad(0,-radius,0,-radius+H*.34,...(moon?['#c6c6d1','#797b94','#484968']:['#ffc07c','#c25d3a','#652b32'])),moon?'#eeeaf9':'#ffde99',4)
+    const rng=random(361)
+    for(let i=0;i<46;i++){
+      const x=wrap(rng()*W-f.x*.04,W)-W*.5
+      const y=-Math.sqrt(radius*radius-x*x)+22+rng()*H*.26
+      const rr=10+rng()*65
+      o(x,y,rr,moon?'#34365c63':'#71342e66',moon?'#eef4ff59':'#ffd7885c',2,rr*.16)
+    }
+    end()
+    if(!moon)for(let i=0;i<38;i++){
+      const x=wrap(i*179-f.x*.17,W),y=wrap(i*414+alt*.235,H)
+      r(x,y,2,9+f.vy*.024,'#ffd9a589')
+    }
+    c.restore()
   }
   at(padX,ground,s)
   const w=v.w+28

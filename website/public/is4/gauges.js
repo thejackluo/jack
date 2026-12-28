@@ -13,7 +13,7 @@ function speedometer(x,y,s,f){
   at(x,y,s)
   const descent=f.phase==='land'
   const speed=descent?Math.abs(f.vy):Math.hypot(f.vx,f.vy)
-  const max=descent?280:f.phase==='space'?500:f.phase==='free'?400:Math.ceil(f.spec.redline/400)*400
+  const max=descent?Math.max(280,Math.ceil(entryLimit(f)/200)*200):f.phase==='space'?600:f.phase==='free'?400:Math.ceil((climbRating(f)+45)/400)*400
   const limit=f.limit||vLimit(f)
   face(0,0,103,grad(0,-95,0,100,'#e7e1d4','#fffef7','#fffbdc'))
   const sweep=1.48*Math.PI,angle=t=>Math.PI*.76+t*sweep
@@ -79,7 +79,7 @@ function altimeter(x,y,h,f){
   }
   p('M'+(x-5)+' '+(position-9)+'l17 9 -17 9Z','#7eeeff',carbon,2)
   steelBox(x-92,y+h+2,151,53)
-  const land=f.phase==='land'
+  const land=f.phase==='land'&&alt<10000
   const number=land?String(Math.floor(alt)).padStart(4,'0'):String(Math.floor(alt/100)).padStart(4,'0')
   for(let i=0;i<4;i++){
     const dx=x-84+i*23+(!land&&i===3?11:0)
@@ -116,6 +116,7 @@ function radar(f){
     if(j.k==='coin')label('$',xx,yy,17,'#ffe45e','center',carbon,2.6)
     else if(j.k==='ring'||!j.k)o(xx,yy,7,null,'#ffdc2f',3.3)
     else if(['gas','cool','dash'].includes(j.k))r(xx-4,yy-5,8,11,j.k==='gas'?'#ff8266':'#7dfaff',carbon,1)
+    else if(j.k==='ufo')o(xx,yy,7,'#89fbdf',carbon,1.4,3.8)
     else o(xx,yy,4.7,'#ff675d',carbon,1.4)
   }
   at(0,0,1,f.tilt);p('M0 -10 L7 7L0 4L-7 7Z',paper,carbon,2);end()
@@ -185,6 +186,14 @@ function waypointDial(f,mobile){
   }
   end()
 }
+// The HTML touch targets follow the exact canvas origin, including safe insets.
+function hullControls(x,base,k,h){
+  const node=$('hullButtons')
+  const left=Math.round(Math.max(4,(x+28*k)*scale-22))
+  const bottom=Math.round(innerHeight-(base-h*k)*scale+6)
+  if(node.style.left!==left+'px')node.style.left=left+'px'
+  if(node.style.bottom!==bottom+'px')node.style.bottom=bottom+'px'
+}
 function instruments(f){
   if(f.phase==='space'){spaceInstruments(f);return}
   const mobile=W/H<.92,touch=isTouchDeck(),compact=touch&&!mobile&&innerHeight<=520
@@ -196,7 +205,7 @@ function instruments(f){
   at(25,62);c.rotate(f.total*TAU/60);p('M0 2V-12',null,carbon,2);end()
   p('M25 62L34 64',null,carbon,2)
   label(Math.floor(f.total/60)+':'+String(Math.floor(f.total%60)).padStart(2,'0'),59,62,30,paper,'left',carbon,5)
-  if(f.timePay)label('+'+f.timePay+' cr',156,62,18,'#c8fa95','left',carbon,4)
+  if(f.sortie.timePay)label('+'+f.sortie.timePay+' cr',156,62,18,'#c8fa95','left',carbon,4)
   if(f.spec.radar||f.phase!=='rise')radar(f)
   else{
     label(f.zone||'On pad',10,128,22,ivory,'left',carbon,4)
@@ -205,6 +214,9 @@ function instruments(f){
     label(f.disabled?'Disabled':f.fire?'Engine on':f.awaiting?'Stage dry':f.falling?'Falling':'Coasting',10,228,20,f.fire?lime:gold,'left',carbon,4)
   }
   const land=f.phase==='land',rise=f.phase==='rise'
+  // Short screens put the objectives beside the radar. Leave the strip
+  // immediately above Hull clear for the two 44 px controls.
+  if(compact)at(195,-179)
   label(f.sim?'Simulator':f.job?f.job.name:f.open?(land?bodies[f.port].name:'Free flight'):f.m.name,10,282,24,paper,'left',carbon,5)
   if(rise){
     if(f.job){
@@ -221,10 +233,11 @@ function instruments(f){
     const yy=f.id||f.open||f.job?385:417
     const next=gateKm[f.gates]
     if(next)label('Next  '+next+' km  +'+gatePay(f.m,f.gates+1),10,yy,18,'#ffeb88','left',carbon,4)
-    if(f.recordAt)label('New best  '+kmText(f.altitude),10,yy+32,18,'#ff9b94','left','#500d1c',4)
+    if(f.shear)label('Wind '+(f.shear>0?'→':'←')+' '+Math.round(Math.abs(f.shear))+' m/s²',10,yy+32,19,'#acf8ff','left',carbon,4)
+    else if(f.recordAt)label('New best  '+kmText(f.altitude),10,yy+32,18,'#ff9b94','left','#500d1c',4)
     if(Math.abs(f.x)>100){
       const offset=Math.abs(f.x)
-      label((offset<1000?Math.round(offset)+' m':(offset/1000).toFixed(2)+' km')+(f.x<0?' west':' east'),10,yy+(f.recordAt?64:32),18,ivory,'left',carbon,4)
+      label((offset<1000?Math.round(offset)+' m':(offset/1000).toFixed(2)+' km')+(f.x<0?' west':' east'),10,yy+(f.recordAt||f.shear?64:32),18,ivory,'left',carbon,4)
     }
   }else if(!land){
     const q=closest(f)
@@ -233,13 +246,16 @@ function instruments(f){
     if(q)label(Math.round(dist(f,q))+' m  to target',12,385,20,'#ffe58f','left',carbon,4)
   }else{
     const v=limits(f)
+    if(!isEarth(f))label(f.y>12000?(isMoon(f)?'Orbital descent':'Atmospheric entry'):f.y>2800?'Braking corridor':'Final approach',12,511,19,gold,'left',carbon,4)
     checkmark(317,Math.abs(f.x-f.pad)<=v.w,'Over landing pad')
     checkmark(347,Math.abs(f.vx)<v.x,'Drift < '+Math.floor(v.x)+' m/s')
     checkmark(377,Math.abs(pitchDeg(f))<=v.angle,'Tilt ≤ '+v.angle+'°')
-    checkmark(407,f.vy<=v.y,'Land < '+Math.floor(v.y)+' m/s')
+    if(f.y>2800)checkmark(407,Math.abs(f.vy)<=f.limit,'Stay under '+Math.floor(f.limit)+' m/s')
+    else checkmark(407,f.vy<=v.y,'Land < '+Math.floor(v.y)+' m/s')
     label('Drift  '+Math.round(f.vx)+' m/s',12,446,19,paper,'left',carbon,4)
     if(!isMoon(f))label('Wind  '+(f.wind>0?'→':'←')+' '+Math.round(Math.abs(f.wind)),12,477,19,'#ffd092','left',carbon,4)
   }
+  if(compact)end()
   end()
   at(W-margin,base,k)
   const mapHeight=(base-(compact?135:93)-deckTop)/k-58
@@ -249,6 +265,7 @@ function instruments(f){
   label(Math.ceil(f.fuel)+' / '+Math.ceil(f.capacity),-95,-211,17,paper,'center',carbon,4)
   speedometer(-245,-87,.84,f)
   end()
+  hullControls(margin,base,k,164)
   at(margin,base,k)
   meter(0,-164,56,164,'HULL',f.hp/f.spec.maxHp,f.hp>25?'#67d64a':'#ff5743',15)
   if(f.phase==='rise'){
@@ -262,10 +279,12 @@ function instruments(f){
   const notice=f.transferNote?.until>f.time?f.transferNote.text:precise?(touch?'Tap the bolt now!':'Separate now!'):f.disabled?'Ship disabled · Falling to ground':f.awaiting?(touch?'Stage empty! Tap the bolt':'Stage empty! Press Space to separate'):f.warn==='heat'?(land?'HOT!  Brake now':f.id===6&&!rise?'HEAT  ·  Find coolant':'HOT!  Coast to cool'):
     f.warn==='speed'?(land?'Brake now':rise?'Over speed  ·  Coast':'Over speed  ·  Brake'):
     rise&&f.falling&&f.dropTime>2.4?(f.spare>0?'Falling · Transfer reserve fuel':'Falling · '+kmText(f.y)+' to ground'):checkpoint?stamps[f.gates-1]+'  +'+f.prize+(f.aceBonus?'   Ace +'+f.aceBonus:' banked'):rise&&f.recordAt&&f.time-f.recordAt<1.65?'New altitude record!':f.timer>0?f.notice:
-    stageReady(f)?(touch?'Tap the bolt to stage':'Space to separate'):''
+    stageReady(f)&&f.manual?(touch?'Tap the bolt to stage':'Space to separate'):''
   if(notice){
     const textScale=Math.min(1,(W*.70)/(notice.length*14))
-    label(notice,W/2,rise?(mobile?H*.425:f.job?(compact?264:224):137):base-218*k,25*textScale,f.warn?'#ffbb86':checkpoint?'#ffed46':paper,'center',carbon,5*textScale)
+    // On portrait displays, clear both the tank readout and the repair switch.
+    const bottomY=mobile?Math.min(base-276*k,H*.645):base-218*k
+    label(notice,W/2,rise?(mobile?H*.425:f.job?(compact?264:224):137):bottomY,25*textScale,f.warn?'#ffbb86':checkpoint?'#ffed46':paper,'center',carbon,5*textScale)
   }
   if(f.course)waypointDial(f,mobile)
   // Gyro card and the next limit are visible without moving a hand off the controls.

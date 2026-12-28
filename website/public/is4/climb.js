@@ -382,6 +382,15 @@ function gatePylon(x,dir,t,radio){
   }
   end()
 }
+function scoutShip(armored,glow){
+  if(armored)o(0,-5,72,'#eaa4c924','#ffa492',2.4,45)
+  o(0,9,42,grad(0,2,0,29,'#536479','#151c31'),ink,3,18)
+  o(0,-10,28,grad(-15,-38,0,3,'#ecffff','#74cbd4','#19426b','#152136'),ink,3,25)
+  p('M-20 -17Q-14 -34 4 -29Q-10 -26 -15 -15Z',ivory,null)
+  o(0,-1,61,grad(0,-17,0,10,'#fff9ee','#abb8bf','#535c72'),ink,3,14)
+  p('M-61 -1Q0 21 61 -1L58 7Q0 36 -58 7Z',armored?'#853f41':'#3e5b72',ink,3)
+  for(const x of [-43,-22,0,22,43])o(x,15-x*x*.0036,3.8,glow,ink,1.8)
+}
 function drawPatrol(f,t,center,track,project,px,py){
   const h=f.hunt,q=f.course[f.cleared]
   const age=h.shot?f.time-h.shot.t:1
@@ -416,13 +425,7 @@ function drawPatrol(f,t,center,track,project,px,py){
     end();return
   }
   at(0,0,Math.min(1,.4+track*.6),.07*Math.sin(t*3))
-  if(armored)o(0,-5,72,'#eaa4c924','#ffa492',2.4,45)
-  o(0,9,42,grad(0,2,0,29,'#536479','#151c31'),ink,3,18)
-  o(0,-10,28,grad(-15,-38,0,3,'#ecffff','#74cbd4','#19426b','#152136'),ink,3,25)
-  p('M-20 -17Q-14 -34 4 -29Q-10 -26 -15 -15Z',ivory,null)
-  o(0,-1,61,grad(0,-17,0,10,'#fff9ee','#abb8bf','#535c72'),ink,3,14)
-  p('M-61 -1Q0 21 61 -1L58 7Q0 36 -58 7Z',armored?'#853f41':'#3e5b72',ink,3)
-  for(const x of [-43,-22,0,22,43])o(x,15-x*x*.0036,3.8,glow,ink,1.8)
+  scoutShip(armored,glow)
   end()
   if(h.inRange){
     const w=q.r*track
@@ -545,6 +548,24 @@ function drawClimb(f,t){
       p('M'+left+' '+top+'l-6 14',null,'rgba(225,243,255,'+a+')',1.8)
     }
   }
+  if(f.flashAt&&f.time-f.flashAt<.6){
+    c.save();c.globalAlpha=.85*(1-(f.time-f.flashAt)/.6)
+    at(W*(f.seed&1?.23:.77),H*.21,H/1000)
+    const bolt='M-14 -240L12 -54L-34 57L-3 40L-66 195L-29 176L-92 375M-34 57L-113 116L-94 95L-158 151'
+    p(bolt,null,'#8bd4ff77',13);p(bolt,null,'#f2fcff',4)
+    end();c.restore()
+  }
+  if(f.shear){
+    const direction=Math.sign(f.shear)
+    c.save();c.globalAlpha=.12+Math.abs(f.shear)*.009
+    for(let i=0;i<27;i++){
+      const x=wrap(i*529+direction*t*(370+i*13)-f.x*.18,W+210)-105
+      at(x,wrap(i*257+h*.046,H),direction,0,1)
+      p('M-65 3Q-46 -3 -12 0L45 2M29 -4L45 2L29 8',null,'#b4eafc',2.2)
+      end()
+    }
+    c.restore()
+  }
   const project=alt=>py-ascentDistance(alt,h)
   if(f.job)courseMarkers(f,t,center,track,project,px,py)
   // Keep the entire route on the altimeter, but announce only the next gate.
@@ -627,4 +648,55 @@ function impact(f,x,y,t){
     star(0,54+age*(85+i*14),i%3?6:11,i%2?'#ffea65':'#fc7721','#a43426',1.8,5,.36)
   }
   end()
+}
+
+// Three shots made from the same world, vehicle and observatory artwork as flight.
+function introScene(shot,t,still){
+  const u=t/5,focus=H*.423,k=Math.min(W/584,H/844)
+  const dusk=shot===1
+  if(shot===2){
+    padScene(0,t)
+    r(0,0,W,H,grad(0,0,0,H,'#0e224476','#23497600','#100e27b8'))
+  }else{
+    r(0,0,W,H,grad(0,0,0,H,'#060f29','#143456',dusk?'#cd6859':'#33568c',dusk?'#ffe097':'#191b42'))
+    at(-u*53,-u*21);starsheet(W+75,H+50,241);end()
+    if(!dusk){
+      planet(W*.82-u*36,H*.14,H*.41,'neptune')
+      planet(W*.16,H*.64,42,'moon')
+      at(W*(.34+.20*u),focus+(u-.5)*57,k*(1.04+.12*u),-.23+.18*u)
+      station(0,0,1.08,t,'courier')
+      for(let j=0;j<3;j++){
+        const a=wrap(t*.38-j*.16,1)
+        c.save();c.globalAlpha=(1-a)*.85
+        o(0,-114,7+a*149,null,'#ffc663',3)
+        c.restore()
+      }
+      end()
+    }else{
+      planet(.25*W,H*.26,53,'moon')
+      const ground=H*.649
+      for(let j=0;j<3;j++){
+        const ridges=new Path2D()
+        ridges.moveTo(0,H)
+        for(let x=0;x<=W+27;x+=26)
+          ridges.lineTo(x,ground-68+j*42+Math.sin(x*.018+j*68)*25+17*Math.cos(x*.035+j))
+        ridges.lineTo(W,H);ridges.closePath()
+        paint(ridges,['#82404b','#45304a','#192036'][j])
+      }
+      at(W*.5,ground,k*(1.16+.1*u))
+      for(let i=0;i<3;i++){
+        const a=wrap(t*.48+i*.13,1)
+        c.save();c.globalAlpha=.72*a
+        o(-92,-290,14+(1-a)*165,null,'#97ffea',2.4)
+        c.restore()
+      }
+      observatory(-88,0,1,t*3)
+      r(-300,0,600,26,'#1b2435')
+      end()
+    }
+  }
+  if(!still){
+    const shutter=1-Math.min(ease(0,.27,t),1-ease(4.68,5,t))
+    c.save();c.globalAlpha=shutter;r(0,0,W,H,'#091625');c.restore()
+  }
 }

@@ -29,7 +29,7 @@ async function check(file){
   const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
   assert.equal(digest(Buffer.from(await result.arrayBuffer())),digest(read(file.split('?')[0])),file+' differs from this checkout')
 }
-const files=[...new Set(['flight-kit.json','airplane-worker.js','site.webmanifest',
+const files=[...new Set(['release.json','flight-kit.json','airplane-worker.js','site.webmanifest',
   ...[...html.matchAll(/(?:src|href)="([^"#]+[.](?:js|css)\?v=\d+)"/g)].map(m=>m[1]),
   'art/apple-touch-icon.png','art/app-192.png','art/app-512.png','art/app-32.png'])]
 for(let i=0;i<files.length;i+=4)await Promise.all(files.slice(i,i+4).map(check))

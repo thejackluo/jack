@@ -28,3 +28,19 @@ self.addEventListener('fetch',event=>{
   if(u.search&&u.search!==preferred.search)return
   event.respondWith(navigateGame(req,u.search===preferred.search))
 })
+
+// The installed document has connect-src 'none'. A version check is a
+// separate best-effort worker message, never on the navigation path.
+self.addEventListener('message',event=>{
+  if(event.data!=='cape-check-release'||self.navigator.onLine===false||!event.source?.url)return
+  const caller=new URL(event.source.url)
+  if(caller.origin!==root.origin||![root.pathname,root.pathname+'index.html'].includes(caller.pathname))return
+  event.waitUntil((async()=>{
+    try{
+      const response=await fetch(new URL('release.json',root),{cache:'no-store',redirect:'error',credentials:'omit'})
+      if(!response.ok)return
+      const {version}=await response.json()
+      if(Number.isSafeInteger(version))event.source.postMessage({type:'cape-release',version})
+    }catch{/* Airplane mode and captive portals do not affect the stored game. */}
+  })())
+})

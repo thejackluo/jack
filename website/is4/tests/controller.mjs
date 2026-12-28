@@ -103,11 +103,11 @@ test('brief inputs between frames are resolved, and only countersteering cancels
 test('v3 checkpoint altitude migrates once and free flight is the default',()=>{
   let {game,writes}=session({credits:650,gateRecords:[1,20],progress:3,parts:[0,1,1,1]})
   assert.equal(game.save.mode,'open')
-  assert.deepEqual([...game.save.gateRecords],[2,9])
+  assert.deepEqual([...game.save.gateRecords],[2,12])
   assert.deepEqual([...game.save.landed],[0,1])
   game.go(1)
   const next=session(writes.at(-1)).game
-  assert.deepEqual([...next.save.gateRecords],[2,9])
+  assert.deepEqual([...next.save.gateRecords],[2,12])
   assert.equal(next.save.credits,650)
   assert.equal(next.save.mode,'story')
   assert.equal(next.save.current,1)
@@ -338,11 +338,11 @@ test('pad records remain separate when moving between launch sites',()=>{
     game.hangar()
   }
 })
-test('sound bank contains 26 choices plus a stop button and preserves progress',()=>{
+test('sound bank contains 30 choices plus a stop button and preserves progress',()=>{
   const {game,elements}=session()
   const before=JSON.stringify(game.save)
   game.action('effects')
-  assert.equal(elements.panel.innerHTML.match(/data-action="soundcheck"/g).length,27)
+  assert.equal(elements.panel.innerHTML.match(/data-action="soundcheck"/g).length,31)
   assert.equal(JSON.stringify(game.save),before)
 })
 test('a record at a checkpoint has separate stripes and readable labels',()=>{
@@ -530,24 +530,24 @@ test('Ace credits each pristine checkpoint, and time, altitude and medal payment
   const f=game.flight()
   let ms=0
   for(let n=0;n<56;n++)game.frame(ms+=100)
-  assert.equal(f.timePay,1)
+  assert.equal(f.timePay,5)
   game.action('pause');game.frame(ms+=25000)
-  assert.equal(f.timePay,1)
+  assert.equal(f.timePay,5)
   game.action('close')
-  for(const gate of [5000,15000,32000,58000]){
-    if(gate===58000){f.hp--;f.damage=1}
+  for(const gate of [5000,15000,32000,51000]){
+    if(gate===51000){f.hp--;f.damage=1}
     Object.assign(f,{y:gate+1,vy:35,items:[]})
     game.frame(ms+=88)
   }
   assert.equal(f.aces,3)
   assert.equal(f.acePay,31)
-  assert.equal(f.gatePay,102)
-  assert.equal(f.banked,133)
+  assert.equal(f.gatePay,100)
+  assert.equal(f.banked,131)
   assert.equal(f.aceBonus,0)
   game.action('destruct');game.action('abortNow')
   for(let n=1;n<9;n++)game.frame(ms+=180)
   const r=game.save.history[0]
-  assert.equal(r.timePay,1)
+  assert.equal(r.timePay,5)
   assert.ok(r.gained.includes('Ace pilot'))
   assert.match(elements.panel.innerHTML,/Ace × 3/)
   assert.match(elements.panel.innerHTML,/Flight time/)
@@ -718,7 +718,7 @@ test('precision rewards require enough gold centers, can be earned on replay and
   assert.deepEqual([...game.career().rig.perks],[])
 })
 
-test('a second thumb pumps the spare tank while steering, and R transfers the remainder once',()=>{
+test('a second thumb opens the single-use reserve while steering and R cannot reuse it',()=>{
   const {game,surface,elements,events}=session()
   game.save.parts[7]=3
   game.fly()
@@ -731,19 +731,20 @@ test('a second thumb pumps the spare tank while steering, and R transfers the re
   const before=f.fuel
   assert.ok(finger(elements.pumpButton,'pointerdown',2,340,65,75))
   assert.equal(f.fuel,f.capacity)
-  assert.ok(Math.abs(f.spare-(11-f.capacity+before))<1e-6)
+  assert.equal(f.spare,0)
+  assert.ok(Math.abs(f.pumped-(f.capacity-before))<1e-6)
   game.frame(105)
   assert.ok(game.keys().axis<0)
-  assert.match(elements.pumpButton.textContent,/Reserve 7/)
-  Object.assign(f,{fuel:0,awaiting:true})
+  assert.ok(elements.pumpButton.hidden)
+  Object.assign(f,{fuel:0,awaiting:true,manual:true})
   game.control('transfer',true,108)
   game.frame(180);game.frame(250)
-  assert.ok(f.fuel>7&&f.fire>0&&!f.awaiting)
+  assert.ok(f.fuel===0&&!f.fire&&f.awaiting)
   assert.equal(f.spare,0)
   assert.equal(elements.pumpButton.hidden,true)
-  assert.equal(events.filter(x=>x==='latch').length,2)
+  assert.equal(events.filter(x=>x==='latch').length,1)
   assert.equal(f.extraFuel,0)
-  assert.equal(f.pumped,11)
+  assert.ok(f.pumped<4)
 })
 test('UFO hits pay on an incomplete contract and reconcile with the player balance and flight record',()=>{
   const {game,elements}=session()
@@ -764,7 +765,7 @@ test('UFO hits pay on an incomplete contract and reconcile with the player balan
   assert.equal(row.skillPay,15)
   assert.equal(row.bonus,0)
   assert.equal(v.credits-cash,row.earned)
-  assert.equal(row.earned,row.altitudePay+15)
+  assert.equal(row.earned,row.altitudePay+row.timePay+15)
   assert.match(elements.panel.innerHTML,/UFOs destroyed/)
   assert.match(elements.panel.innerHTML,/Flight skills/)
   assert.ok(!v.jobs.includes(22))
@@ -887,12 +888,12 @@ test('construction, purchases and mastery progress only for actual spending',()=
   for(const name of ['Master mechanic','Chief engineer','Fully loaded','Big spender','Fleet buyer','Space tycoon'])assert.ok(names.includes(name),name)
   assert.equal(game.award(v).length,0)
 })
-test('Skyward can be previewed, stops on exit and plays once above 95 km',()=>{
+test('the flight recording can be previewed and does not change at 95 km',()=>{
   const {game,modes,elements}=session()
   game.action('recordings')
-  assert.match(elements.panel.innerHTML,/Preview Skyward/)
-  game.action('skyward')
-  assert.equal(modes.at(-1),'upper')
+  assert.match(elements.panel.innerHTML,/Preview flight music/)
+  game.action('previewFlight')
+  assert.equal(modes.at(-1),'rise')
   game.action('settings')
   assert.equal(modes.at(-1),'base')
   game.action('close');game.fly()
@@ -901,9 +902,9 @@ test('Skyward can be previewed, stops on exit and plays once above 95 km',()=>{
   game.frame(10)
   assert.equal(modes.at(-1),'rise')
   game.frame(150);game.frame(250)
-  assert.equal(modes.at(-1),'upper')
+  assert.equal(modes.at(-1),'rise')
   f.y=94000;game.frame(300);f.y=97000;game.frame(360)
-  assert.equal(modes.filter(x=>x==='upper').length,2)
+  assert.equal(modes.filter(x=>x==='upper').length,0)
 })
 
 test('course clocks freeze on success and a whole second off the best pays exactly once',()=>{
@@ -1160,4 +1161,70 @@ test('Backups preserve a played career with archived jobs and cannot inject mark
   assert.equal(storage.get(key+':active'),'C')
   assert.deepEqual([...game.career().relays],[4])
   assert.equal(game.career().history[0].n,1)
+})
+
+test('all launches transfer at 400 km and First Light pays for a ring once',()=>{
+  for(const [mode,id,found] of [['open',0,0],['story',0,0],['story',0,1],['story',1,0],['test',0,0]]){
+    const {game}=session()
+    const v=game.save
+    Object.assign(v,{mode,current:id,progress:id,contract:0,medals:[0,6,9]})
+    game.fly()
+    const a=game.flight()
+    Object.assign(a,{y:400001,vy:1300,found,gates:11,items:[]})
+    game.frame(120)
+    const b=game.flight(),balance=v.credits
+    assert.equal(b.phase,'space')
+    assert.equal(b.gates,12)
+    assert.equal(b.sortie,a.sortie)
+    assert.equal(v.progress,id+found)
+    assert.equal(!!a.report.storyPay,!!found)
+    assert.equal(v.history.length,1)
+    if(id===1){
+      game.berth()
+      assert.equal(b.dock,0)
+      game.action('encounter')
+      assert.equal(game.flight().phase,'free')
+    }else{
+      game.startOrbit(a)
+      assert.equal(game.flight(),b)
+      assert.equal(v.credits,balance)
+    }
+  }
+})
+test('a bought kit stays packed on a healthy ship, repairs once and keeps the damage history',()=>{
+  const {game}=session()
+  game.save.credits=450
+  game.action('workshop');game.action('buyKit');game.action('buyKit')
+  assert.equal(game.save.credits,290)
+  assert.equal(game.save.repairKit,true)
+  game.action('close');game.fly()
+  const a=game.flight()
+  game.action('patch')
+  assert.equal(game.save.repairKit,true)
+  a.hp-=42;a.damage=1;a.nominal={turn:a.spec.turn,thrust:a.spec.thrust}
+  const rated=a.spec.turn
+  a.spec.turn*=.7;a.faultName='Fin'
+  game.action('patch');game.action('patch')
+  assert.equal(a.spec.turn,rated)
+  assert.equal(a.hp,a.spec.maxHp-2)
+  assert.equal(a.faultName,'')
+  assert.equal(a.damage,1)
+  assert.equal(game.save.repairKit,false)
+})
+test('v13 backups keep altitude, finances and tuning when upgraded to the 12-line tape',()=>{
+  const {game}=session()
+  const v=JSON.parse(JSON.stringify(game.save))
+  delete v.gateSchema;delete v.repairKit
+  v.credits=3141;v.openGates=[9,4,8];v.gateRecords=[9,6];v.rig.levels=[1,2,3,4,5,1]
+  v.padPeaks={earth:400000,moon:59700,mars:0}
+  const upgraded=game.parseBackup(game.backupData(v))
+  assert.deepEqual([...upgraded.openGates],[12,4,10])
+  assert.deepEqual([...upgraded.gateRecords],[12,7])
+  assert.equal(upgraded.padPeaks.moon,59700);assert.equal(upgraded.padPeaks.mars,295000)
+  assert.deepEqual([...upgraded.rig.levels],[1,2,3,4,5,1,0])
+  assert.equal(upgraded.credits,3141);assert.equal(upgraded.repairKit,false)
+  upgraded.repairKit=true
+  const again=game.parseBackup(game.backupData(upgraded))
+  assert.deepEqual([...again.openGates],[12,4,10])
+  assert.equal(again.repairKit,true)
 })
