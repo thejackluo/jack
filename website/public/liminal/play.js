@@ -1383,7 +1383,14 @@ const takes = (() => {
     const voiced = custom || (get('japaneseDub', true) && localJapan[dub])
     // One ordinary forward tap can reveal narration while the actor finishes.
     // Back, replay, a jump and a new voice replace the old performance.
-    if (!continuous || voiced || !scenes[state.id][state.step - 1]?.localVoice) stop(continuous)
+    const carry =
+      continuous &&
+      !voiced &&
+      get('japaneseDub', true) &&
+      !pending &&
+      !(sceneAudio.voice?.clip instanceof Blob) &&
+      scenes[state.id][state.step - 1]?.localVoice
+    if (!carry) stop(continuous)
     if (get('foleyOn', true))
       sceneAudio.effect(here.fxKey || oneShots[id], here.delay || 0, voiced || sceneAudio.speaking)
     const ticket = epoch
