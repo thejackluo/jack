@@ -190,6 +190,33 @@ body:not(.night) #reader:is([data-chapter="10"],[data-chapter="14"]){--love:#265
 #now.voicing span {color:var(--love)}
 #now.voicing span::before {content:''; display:inline-block; width:6px; height:6px; border-radius:50%; margin:0 6px 2px 0; background:currentColor}
 #bodytext p.here .voice, #bodytext p.here .foley {opacity:1;color:var(--love)}
+
+.fieldCard {
+  clear: both;
+  margin: 18px 0;
+  text-align: left;
+}
+.fieldCard div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(78px, 30%) 1fr;
+  gap: 14px;
+}
+.fieldCard dt {
+  font: 600 11px/1.5 var(--sans);
+  margin-top: 3px;
+  color: var(--ink);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.fieldCard dd {
+  margin: 0;
+  font: 17px/1.45 var(--serif);
+  letter-spacing: normal;
+}
+.stillStreet { filter: grayscale(1) brightness(.93) }
 </style>
 <body>
 <section id="landing">

@@ -64,6 +64,19 @@ try {
       ['ticket'],
     ])
   }
+  // A 4.1 bookmark takes priority over the preserved older key.
+  await page.evaluate(() => {
+    localStorage.removeItem('limbinal.s3.case')
+    localStorage.setItem('limbinal.s2.case',
+      JSON.stringify({ id: 'c01', step: 81, log: ['c01.49', 'c01.81'], seen: ['clock'] }))
+  })
+  for (let i = 0; i < 2; i++) {
+    await page.reload()
+    await ready()
+    assert.deepEqual(await page.evaluate(() => [state.step, state.log, state.seen]), [
+      78, ['c01.48', 'c01.78'], ['clock'],
+    ])
+  }
   await page.click('#play')
   await page.evaluate(() => enter('open', 2))
   await page.waitForFunction(
@@ -85,6 +98,23 @@ try {
     () => noteBtn?.classList.contains('playing') && sceneAudio.voice?.clip === '00.002'
   )
   await page.click('#inside [data-action=dismiss]')
+  const seek = ref => page.evaluate(ref => {
+    for (const [id, bs] of Object.entries(scenes)) {
+      const i = bs.findIndex(b => b.ref === ref)
+      if (i !== -1) return enter(id, i)
+    }
+    throw Error('Missing beat ' + ref)
+  }, ref)
+  await seek('01.087c')
+  await page.waitForFunction(() => [...sceneAudio.actions].some(e => e.key === 'steps' && e.tail))
+  assert(await page.evaluate(() =>
+    !sceneAudio.loops.size && !musicGain && game.dataset.still === 'true'
+  ))
+  await seek('03.046')
+  await page.waitForFunction(() =>
+    sceneAudio.loops.get('surf')?.node && sceneAudio.loops.get('gulls')?.node
+  )
+  assert(await page.evaluate(() => game.dataset.still === 'false' && musicGain > 0))
   await page.evaluate(() => {
     enter('field2')
     collect(Object.keys(clues)[0])
@@ -132,7 +162,7 @@ try {
       if (!pageRows.length || pageRows.some(x => !x)) throw Error('Missing cue row ' + i)
     }
   })
-  console.log('Game, log, clues, two-layer mix, 4.0 saves and light reader passed', coverage)
+  console.log('Game, log, clues, two-layer mix, street echoes, 4.0 and 4.1 saves and light reader passed', coverage)
   await page.goto(root + 'reader/')
   await page.click('#sound')
   await page.waitForFunction(

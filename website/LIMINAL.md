@@ -1,6 +1,6 @@
 # Limbinal · Last Orders
 
-**Volume I · After Rain · 4.1 · 28 December 2026**
+**Volume I · After Rain · 4.2 · 28 December 2026**
 
 [Read or play](https://jack-luo.com/liminal/) · [Read with sound](https://jack-luo.com/liminal/reader/) · [Illustrated EPUB](https://jack-luo.com/liminal/Limbinal.epub) · [Sound EPUB](https://jack-luo.com/liminal/Limbinal-Sound.epub) · [Original manga](https://jack-luo.com/liminal/manga/)
 
@@ -33,12 +33,18 @@ cd website
 | **About** | Both EPUBs, the [short film](https://jack-luo.com/liminal/after-rain.mp4) and [gallery](https://jack-luo.com/liminal/gallery/). The gallery includes later locations. The in-story field guide reveals terms gradually. |
 | **Manga** | The original Astro reader at `/liminal/manga/`. The room iframe also opens it. The old `/liminal/novel/` address redirects to the title screen. |
 
-## Listening in 4.1
+## Listening in 4.2
 
 - **Read with sound** starts in Scroll for a fresh profile. As you read, bring a paragraph about a third of the way down the screen. Short moves preserve nearby dialogue. A long jump skips what you passed. Tap a line or the title in the player to hear it again. Choose **Auto** for hands-free pacing. Scroll to take control while the mix stays on. Pause explicitly to stop sound.
 - **Read quietly** and **Read light novel** start without a scene track. Tap an audio marker for one performance. In the light novel the **Sound** button follows the page and the separate piano switch stays independent. The button appears only on a bundled chapter with matching text.
 - **Play visual novel** uses the Japanese performances for character dialogue. Narration stays in English on the page. A speaker appears on a beat with audio. Use **Log** to hear an earlier line, or **Score** to set the voice, environmental, effects and piano levels. The game and the dedicated sound reader store separate settings.
-- Both EPUB downloads remain the approved 4.0 snapshots. The book, game and sound reader on the website share the 4.1 manuscript.
+- Both EPUB downloads remain the approved 4.0 snapshots. The book, game and sound reader on the website share the 4.2 manuscript.
+
+## Finding the character cards
+
+Open **The cast** from the game menu or select a name in the **Encyclopedia**. In the sound reader, tap the dotted name or open the **Field guide**. The seven human portraits and three machine cards appear as their names are discovered. Each card gives three details a reader can know on first meeting. The two readers track discoveries separately.
+
+The street can go quiet without pausing playback. Listen at 01.087c and 02.044a, then at 03.046. The first footsteps return at a different interval from the metal lid. The beach brings the surf and birds back together. The game drains colour from the street scenery while keeping text and controls legible.
 
 ## Using the desk
 
@@ -69,7 +75,7 @@ npm run build
 | `public/liminal/index.html`, `book.css`, `common.js` | Title screen, responsive layout, shared preferences, modal controls, soundtrack, downloads and art selection. Preserve the base URL. |
 | `public/liminal/sound.js` | Shared Web Audio player, gain controls, loop transitions, voice queue and scroll handling. |
 | `public/liminal/story.js`, `play.js` | Chapter adaptation, character expressions, places, investigations, clue coordinates, time slider, routes and voice playback. |
-| `public/liminal/guide.js`, `read.js`, `progress.js` | Progressive guide, reading copy, author UI, bookmarks, draft import/export and migration from 3.2 and 4.0. |
+| `public/liminal/guide.js`, `read.js`, `progress.js` | Progressive guide, reading copy, author UI, bookmarks, draft import/export and migration from 3.2, 4.0 and 4.1. |
 | `public/liminal/reader/`, `gallery/`, `samples/` | Sound reader, art book and voice/effect sampler. All use the same public art or mastered audio. |
 | `public/liminal/art/`, `score/`, `fonts/` | WebP images, piano and ambience tracks, fonts and their licenses. |
 | `src/pages/liminal/manga.astro`, `src/layouts/Manga.astro` | Original manga. Check QuickRead, Archive, the command palette and `src/scripts/room/index.js` if moving an entry point. |
@@ -78,7 +84,7 @@ npm run build
 
 ## Save compatibility
 
-Game progress uses `limbinal.s2.case`. On the first visit, load the 4.0 `limbinal.s1.case` if present or convert the older `last-orders.3.case` through both migrations. The other reading and discovery keys still use `limbinal.s1.`. The original values remain available. `progress.js` maps old chapter paragraphs and game fragments to their revised positions, including bookmarks and log entries. A rewritten passage may resume at its nearest corresponding line. The 29 story scene IDs remain in place. The reading copy waits for the guest publication response. Old reading positions and bookmarks keep their paragraph numbers for an independent publication. The bundled book uses the offsets. The game always follows its own scene map. Audio and typesetting preferences retain `last-orders.2.`. The sound reader uses `limbinal.reader.1`. Each browser and origin has its own storage.
+Game progress uses `limbinal.s3.case`. Without it, load the 4.1 `limbinal.s2.case` first, then fall back to 4.0 `limbinal.s1.case`, then to 3.2 `last-orders.3.case`. Convert through each intervening edition in sequence. The other reading and discovery keys still use `limbinal.s1.`. The original values remain available. `progress.js` maps old chapter paragraphs and game fragments to their revised positions, including bookmarks and log entries. A rewritten passage may resume at its nearest corresponding line. The 29 story scene IDs remain in place. The reading copy waits for the guest publication response. Old reading positions and bookmarks keep their paragraph numbers for an independent publication. The bundled book uses the offsets. The game always follows its own scene map. Audio and typesetting preferences retain `last-orders.2.`. The sound reader uses `limbinal.reader.1`. Each browser and origin has its own storage.
 
 If you change line counts, capture the previous release's paragraph order and scene fragments first. Match by stable ID and fragment within the same scene, migrate from the previous key once and test a profile with existing saves and a fresh profile. A new map for the current edition must preserve the older migration path. Never clear a user's storage to fix a release.
 
@@ -119,8 +125,8 @@ WEBKIT=1 node scripts/check-liminal-mobile.mjs "$base"
 ```
 
 - The editor fixture exercises login, revision conflicts, draft history, publication, logout, credential rotation and anonymous denial against an isolated store. The portable story suite covers all outcomes, investigations, local editing, sound and resume. The guide test uses synthetic microphone input.
-- The release suite simulates a separately published manuscript and a fresh bundled book. It checks progress migration, sample playback, Japanese dialogue, ambient sound, all 15 sections, the gallery and a portrait download. The mobile suite checks all 25 targets at seven sizes, portrait openings, eight close-ups and rotation with the time slider halfway across.
-- The sound suite verifies mapped dialogue, replay, clue discovery, layered rain, position changes, slow scrolling, long jumps, Auto takeover, quiet samples, explicit pause and a delayed response after a seek.
+- The release suite simulates a separately published manuscript and a fresh bundled book. It checks progress migration, sample playback, Japanese dialogue, ambient sound, all 15 sections, the gallery and a portrait download. The mobile suite checks all 25 targets at seven sizes, portrait openings, eleven inserts and rotation with the time slider halfway across.
+- The sound suite verifies mapped dialogue, replay, clue discovery, layered rain, intermittent echoes, position changes, slow scrolling, long jumps, Auto takeover, quiet samples, explicit pause and a delayed response after a seek.
 - Desktop WebKit provides a second rendering engine. Check audio interruptions, the silent switch, device rotation, downloads and EPUB media overlays on a physical phone before claiming hardware coverage.
 
 ## Deploy and recover
@@ -128,11 +134,11 @@ WEBKIT=1 node scripts/check-liminal-mobile.mjs "$base"
 The root `netlify.toml` builds `website/` with `npm ci && npm run build` and publishes `dist/`. The site is `jackluo` on Netlify. Open a PR into `main`. Once the matching commit has a ready preview, run the following from that checkout. Substitute the current PR number. The smoke test downloads both complete books, so allow about 150 MB plus the film and other assets.
 
 ```sh
-LIMINAL_ORIGIN=https://deploy-preview-60--jackluo.netlify.app node scripts/check-liminal-live.mjs
+LIMINAL_ORIGIN=https://deploy-preview-61--jackluo.netlify.app node scripts/check-liminal-live.mjs
 # After merge and production deployment, use the checkout matching main.
 node scripts/check-liminal-live.mjs
 ```
 
 The check verifies routes, the original manga, attachment headers, the previous EPUB URL, guest JSON and denial of an anonymous request to open the desk. It compares public bytes with local assets, including both EPUBs. `--get-only` skips the anonymous POST on networks that block it. No author login or mutation occurs. Wait for the new deployment before diagnosing a digest mismatch. Check the actual response and caching headers if a stale client persists.
 
-To roll back code, revert the release through a new reviewed change and repeat the smoke test. Keep both generations of browser saves and the live store. For a prose-only rollback, inspect the desk's History or an author export and deliberately publish the chosen text. A code rollback cannot undo a desk publication.
+To roll back code, revert the release through a new reviewed change and repeat the smoke test. Keep older generations of browser saves and the live store. For a prose-only rollback, inspect the desk's History or an author export and deliberately publish the chosen text. A code rollback cannot undo a desk publication.

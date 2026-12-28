@@ -251,7 +251,7 @@ function build(n, at, focus = true) {
   let i = 0
   story.innerHTML = ch[ci].items
     .map(o => {
-      if (o.im) return '<figure class="' + (o.spot ? 'spot' : '') + '">' + picture(o) + '</figure>'
+      if (o.im) return '<figure class="' + (o.spot ? 'spot' : o.still ? 'stillStreet' : '') + '">' + picture(o) + '</figure>'
       if (o.br) return '<div class="orn" aria-hidden="true">✧</div>'
       const id = i++
       const marker = o.v
@@ -423,7 +423,7 @@ function duration(x) {
         1.7,
         0.54 + (x.t.trim().split(/\s+/).length * 60) / cfg.pace,
         x.v && cfg.voice ? delay + x.sec + 0.62 : 0,
-        x.fx && cfg.foley ? Math.min(4.35, (x.delay || 0) + effects[x.fx] + 0.2) : 0
+        x.fx && cfg.foley ? Math.min(4.35, (x.delay || 0) + (x.echo || 0) + effects[x.fx] + 0.2) : 0
       ))
   return { wait, delay }
 }
@@ -460,7 +460,7 @@ async function previewSound(n) {
   try {
     await wake()
     if (seq !== token) return
-    if (x.fx && cfg.foley) player.effect(x.fx, x.delay, !!x.v)
+    if (x.fx && cfg.foley) player.effect(x.fx, x.delay, !!x.v, x.echo)
     if (x.v && cfg.voice) player.say(x.v)
   } catch (e) {
     if (seq === token) failed(e)
@@ -599,7 +599,9 @@ function term(id) {
     (pic ? '<img class="portrait" alt="" src="' + art[pic].data + '">' : '') +
       '<p class="desc">' +
       q.t +
-      '</p><div class="chooser" style="clear:both">' +
+      '</p>' +
+      (q.card || '') +
+      '<div class="chooser" style="clear:both">' +
       button('guide', 'All entries', 'pill') +
       button('go-' + q.at, 'First mention', 'pill') +
       '</div>'
@@ -656,7 +658,7 @@ function settings() {
 function about() {
   panel(
     'Limbinal',
-    '<span class="mini" style="margin-top:0">Last Orders &nbsp; / &nbsp; Volume I</span><p class="desc">The first drop struck her just under the eye. She put her tongue to the corner of her mouth to see if it was salt, and laughed.</p><p>Jack Luo · After Rain · Web edition 4.1 · December 2026</p><p>From the original manga, early manuscripts and story notes by Jack Luo. The prologue and first five chapters revisit the manga. This recording follows one route home. <a href="../">Return to the visual novel and live text.</a></p><p>Revised prose and Japanese adaptation developed with ChatGPT. Original synthetic voices from Irodori TTS v5. Artwork and environmental sound created with OpenAI tools, with additional effects from the original voice studio.</p><p>Read silently or choose sound. English narration stays on the page. <a download href="../Limbinal.epub">Illustrated EPUB (4.0)</a> · <a download href="../Limbinal-Sound.epub">Sound EPUB (4.0)</a></p><p>Tap the wave beside a line to hear Japanese. The field guide remembers the entries you’ve reached on this device.</p><div class="chooser">' +
+    '<span class="mini" style="margin-top:0">Last Orders &nbsp; / &nbsp; Volume I</span><p class="desc">The first drop struck her just under the eye. She put her tongue to the corner of her mouth to see if it was salt, and laughed.</p><p>Jack Luo · After Rain · Web edition 4.2 · December 2026</p><p>From the original manga, early manuscripts and story notes by Jack Luo. The prologue and first five chapters revisit the manga. This recording follows one route home. <a href="../">Return to the visual novel and live text.</a></p><p>Revised prose and Japanese adaptation developed with ChatGPT. Original synthetic voices from Irodori TTS v5. Artwork and environmental sound created with OpenAI tools, with additional effects from the original voice studio.</p><p>Read silently or choose sound. English narration stays on the page. <a download href="../Limbinal.epub">Illustrated EPUB (4.0)</a> · <a download href="../Limbinal-Sound.epub">Sound EPUB (4.0)</a></p><p>Tap the wave beside a line to hear Japanese. The field guide remembers the entries you’ve reached on this device.</p><div class="chooser">' +
       button('toc', 'Contents') +
       button('close', 'Close') +
       '</div>'

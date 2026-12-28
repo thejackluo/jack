@@ -2,6 +2,17 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2026-12-28 · After Rain · 4.2
+
+[PR #61](https://github.com/thejackluo/jack/pull/61) · [Production notes](after-rain/README.md) · [Read with sound](https://jack-luo.com/liminal/reader/)
+
+- Reworked 162 passages across 15 sections against the original world document and the Scrivener project. The web edition now has 42,214 words and 3,049 game screens. All 841 recorded paragraphs, 878 spoken screens, 25 clue targets and three endings remain.
+- Gave the seven people and three machines illustrated cards in the cast and both guides. Added 13 entries for 100 in all. Corrected the eighth-floor flat link and tied two costume changes to permanent manuscript IDs.
+- Illustrated the repeating street, Carmel and the market bridge in Tokyo. The gallery now holds 95 images. The mobile reader and game fit all eleven inserts without cropping.
+- Added variable footstep echoes and quiet passages in the street. The 997 existing recordings now support 343 foreground cues and 1,534 paragraphs with a second layer. The visual novel keeps the voices and effects active when the street falls silent.
+- Mapped all 3,057 old game positions by scene, paragraph and fragment. The new save key is `limbinal.s3.case`. Preserve the 4.1 and earlier keys, private rehearsal takes, chapter IDs and bookmarks. The author service, original manga and both approved 4.0 EPUBs are unchanged.
+- Checked the build, Chromium and WebKit playback, gallery, scroll takeover, cards, migration and seven viewport sizes. The portable game, guide and isolated editor checks cover the branching story and rehearsal tools. Hardware audio interruptions on iPhone still need a device check.
+
 ## 2026-12-28 · After Rain · 4.1
 
 [PR #60](https://github.com/thejackluo/jack/pull/60) · [Production notes](after-rain/README.md) · [Listen](https://jack-luo.com/liminal/reader/)

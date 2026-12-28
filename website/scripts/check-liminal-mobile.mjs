@@ -44,7 +44,7 @@ try {
       )
     })
   }
-  const inserts = ['breakfast', 'cooker', 'pan', 'ferry', 'king', 'noodles', 'tray', 'avel']
+  const inserts = ['breakfast', 'cooker', 'still', 'cypress', 'pan', 'ferry', 'king', 'crossing', 'noodles', 'tray', 'avel']
   async function seek(label) {
     const still = inserts.includes(label) ? 'detail-' + label : null
     await p.evaluate(
@@ -94,7 +94,7 @@ try {
         portraitCover.matches &&
         (getComputedStyle(image).objectFit !== 'contain' ||
           image.naturalWidth < 400 ||
-          (['detail-ferry', 'detail-avel'].includes(image.dataset.still)
+          (['detail-ferry', 'detail-avel', 'detail-still', 'detail-cypress', 'detail-crossing'].includes(image.dataset.still)
             ? image.naturalHeight >= image.naturalWidth
             : image.naturalHeight <= image.naturalWidth))
       )
@@ -172,7 +172,7 @@ try {
     })
     assert.deepEqual(pins.issues, [])
     assert.equal(pins.total, 25)
-    console.log(width, height, 'all 25 pins and eight paragraph inserts visible')
+    console.log(width, height, 'all 25 pins and eleven paragraph inserts visible')
   }
   await p.setViewportSize({ width: 390, height: 844 })
   await p.evaluate(() => {

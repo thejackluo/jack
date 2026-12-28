@@ -653,7 +653,7 @@ function cuts(line) {
     sectionOf[id] = ch
     scenes[id] = []
   }
-  for (const [row, ref, ambience, fxKey, spoken, layer, delay] of volumeLines) {
+  for (const [row, ref, ambience, fxKey, spoken, layer, delay, , still, echo] of volumeLines) {
     if (row.startsWith('# ')) {
       const [n, title, artKey] = row.slice(2).split(' | ')
       id = n === '00' ? 'open' : 'c' + n
@@ -691,10 +691,10 @@ function cuts(line) {
       let [who, copy] = row.includes('|') ? row.split('|') : ['-', row]
       if (insert) paragraphArt.set(copy, insert)
       if ('abe'.includes(who[0])) who = who[0]
-      if (copy.startsWith('She’d been on one beach')) real = true
-      if (copy.startsWith('The other girl') || copy.startsWith('There had been no steps'))
-        real = false
-      if (copy.includes('William had taken off')) relaxed = true
+      // Costume changes follow the memory and the removed glasses across prose edits.
+      if (ref === '10.125') real = true
+      if (ref === '10.124' || ref === '10.145') real = false
+      if (ref === '11.086') relaxed = true
       if (ch.n === '09' && loc.place === 'basement' && !loc.past) live = true
       if (
         ref==='09.111' ||
@@ -725,7 +725,8 @@ function cuts(line) {
       if (spoken.length > 1) sayAt = Math.max(0,fragments.length - spoken.length)
       for (const [fragment,line] of fragments.entries())
         scenes[id].push({
-          ref,ambience,layer,delay,propKey:fragment===fragments.length-1?({"01.036":"obj2","03.022":"obj9","04.161":"obj28","05.060":"obj22","06.129":"obj12","07.030":"obj13","08.021":"obj3","08.042":"obj11","08.118":"obj4","09.021":"obj7","09.096":"obj6","10.116":"obj10","11.042":"obj5","12.078":"obj8","12.100":"obj1","13.150":"obj0"})[ref]:null,fxKey:fragment === 0 ? fxKey : null,
+          ref, ambience, layer, delay, still, echo,
+          propKey:fragment===fragments.length-1?({"01.036":"obj2","03.022":"obj9","04.161":"obj28","05.060":"obj22","06.129":"obj12","07.030":"obj13","08.021":"obj3","08.042":"obj11","08.118":"obj4","09.021":"obj7","09.096":"obj6","10.116":"obj10","11.042":"obj5","12.078":"obj8","12.100":"obj1","13.150":"obj0"})[ref]:null,fxKey:fragment === 0 ? fxKey : null,
           localVoice:spoken[fragment-sayAt],
           ...loc,
           who,

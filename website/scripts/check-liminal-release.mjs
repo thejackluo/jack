@@ -95,6 +95,17 @@ try {
       sceneAudio.loops.get('awning')?.node
   )
   assert.match(await page.locator('#words').innerText(), /Oh, thank God/)
+  await page.evaluate(() => {
+    if (Object.keys(fieldCards).length !== 10 || lexicon.length !== 100) throw Error('Card count')
+    if (unlocked.has('w')) throw Error('Cast revealed too early')
+    discover('Fuka', '05')
+    actions.cast()
+  })
+  assert.equal(await page.locator('[data-cast=w]').count(), 0)
+  await page.click('[data-cast=f]')
+  assert.equal(await page.locator('#inside .fieldCard dd').count(), 3)
+  await shot('cast-fuka')
+  await page.click('#inside [data-action=dismiss]')
   await page.click('#game .home')
   await page.click('#title [data-action="music"]')
   await page.click('button[data-action=samples]')
@@ -136,6 +147,11 @@ try {
     window.scrollTo(0, 0)
   })
   await shot('chapter-one')
+  await page.locator('[data-term=r]').first().click()
+  assert.equal(await page.locator('.panel .fieldCard dt').count(), 3)
+  await shot('card-ryohashi')
+  await page.evaluate(() => m.close())
+  assert.equal(await page.evaluate(() => Object.values(terms).filter(t => t.card).length), 10)
   const media = await page.evaluate(async () => {
     const counts = { voices: 0, actions: 0, words: 0 }
     for (let n = 0; n < ch.length; n++) {
@@ -154,7 +170,7 @@ try {
     }
     return counts
   })
-  assert.deepEqual(media, { voices: 841, actions: 324, words: 42221 })
+  assert.deepEqual(media, { voices: 841, actions: 343, words: 42214 })
   console.log(
     'Save migration, sample playback, game voice, ambience and sound reader passed',
     media
@@ -172,10 +188,10 @@ try {
         }
         if (document.body.scrollWidth > innerWidth) throw Error('Gallery overflow ' + i)
       }
-      show(9)
+      show(records.findIndex(row => row[2] === 'road'))
       return seen.size
     })
-    assert.equal(seen, 92)
+    assert.equal(seen, 95)
     await page.click('#other')
     await page.click('#right')
     await page.locator('#focus img').evaluate(el => el.decode())
@@ -191,7 +207,7 @@ try {
   })
   await shot('wide-title')
   assert.deepEqual(errors, [])
-  console.log('All 92 gallery images, paired memories and portrait download passed.')
+  console.log('All 95 gallery images, paired memories and portrait download passed.')
 } finally {
   await browser.close()
 }

@@ -116,6 +116,10 @@ portraitCover.addEventListener('change', () => {
 window.addEventListener('resize', frameDialogue)
 function stage(place, past, cue, insert = '') {
   const [name, now, then, defaultCue] = places[place]
+  const storyBeat = scenes[state.id]?.[state.step]
+  const still = storyBeat?.ref ? !!storyBeat.still :
+    past < 0.5 && ['road', 'park', 'double', 'wall', 'school'].includes(place)
+  game.dataset.still = String(still)
   game.dataset.tone =
     ['white', 'hand', 'threshold'].includes(place) || (place === 'road' && past >= 0.5)
       ? 'ink'
@@ -187,12 +191,7 @@ function stage(place, past, cue, insert = '') {
       const plate = new Image()
       plate.src = art(insert)
       plate.className = 'insert'
-      plate.alt =
-        insert === 'detail-ferry'
-          ? 'The yellow ferry at Apple Steps in Avel.'
-          : insert === 'detail-avel'
-            ? 'A model of Avel folded from paper and card.'
-            : ''
+      plate.alt = insertDescriptions[insert] || ''
       plate.dataset.still = insert
       box.classList.add('detailShot')
       box.append(plate)
@@ -209,12 +208,11 @@ function stage(place, past, cue, insert = '') {
     cue === 'hush'
       ? active
       : cue || (past >= 0.5 && !['road', 'lane', 'cafe'].includes(place) ? 'salt' : defaultCue)
-  const level =
+  const level = still ? 0 :
     (cue === 'hush' ? 0.06 : ['white', 'hand', 'threshold'].includes(place) ? 0.32 : 0.81) *
     (1 - 0.91 * Math.sin(Math.PI * past) ** 4)
-  const storyBeat = scenes[state.id]?.[state.step]
-  const bed = storyBeat?.ref ? storyBeat.ambience : roomSound(place, past >= 0.5)
-  const layer = storyBeat?.layer || null
+  const bed = still ? null : storyBeat?.ref ? storyBeat.ambience : roomSound(place, past >= 0.5)
+  const layer = still ? null : storyBeat?.layer || null
   if (track !== active || musicGain !== level || bed !== air || layer !== secondAir) {
     secondAir = layer
     air = bed
@@ -740,6 +738,7 @@ actions.cast = () => {
         panel(
           name,
           `<img id="face" alt="${name}" class="itemArt" src="${art(img)}"><p>${copy}</p>
+      ${fieldCards[k]?.html || ''}
       <div class="line costumes"><button class="soft" data-action="cast">Cast</button>${suits ? '<button id="outfit" class="soft">Outfit</button><button id="expression" class="ink">Change expression</button>' : ''}</div>`
         )
         if (suits) {
@@ -1392,7 +1391,7 @@ const takes = (() => {
       scenes[state.id][state.step - 1]?.localVoice
     if (!carry) stop(continuous)
     if (get('foleyOn', true))
-      sceneAudio.effect(here.fxKey || oneShots[id], here.delay || 0, voiced || sceneAudio.speaking)
+      sceneAudio.effect(here.fxKey || oneShots[id], here.delay || 0, voiced || sceneAudio.speaking, here.echo)
     const ticket = epoch
     if (voiced) {
       pending = true

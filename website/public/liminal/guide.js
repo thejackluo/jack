@@ -7,7 +7,7 @@ const lexicon = [
     'People',
     'r0',
     'Ryohashi|Ryo',
-    'A tinkerer who keeps a piece of green felt cut to the exact shape of his glasses. He can spend a whole breakfast designing a lever. The trick, if you want a second piece of toast, is to eat it while he works.',
+    fieldCards.r.intro,
     'house clock felt',
   ],
   [
@@ -16,7 +16,7 @@ const lexicon = [
     'People',
     't0',
     'Yumi',
-    'She likes matcha, ice cream and unreasonably ordinary names for stars. The two red hairclips cross at her temple on purpose. Her favourite observing spot is wherever she happens to live.',
+    fieldCards.y.intro,
     'stars park cat',
   ],
   [
@@ -25,7 +25,7 @@ const lexicon = [
     'People',
     'h0',
     'Hiroto|Hiro',
-    'Competitive enough to race somebody down the stairs without telling them. He counts on the joints of his fingers, three to a finger, thumb for a pointer. Handy when both hands have to stay behind his back.',
+    fieldCards.h.intro,
     'west meetings homehelp',
   ],
   [
@@ -34,7 +34,7 @@ const lexicon = [
     'People',
     's0',
     'Suzumi',
-    'A translator with a clean shirt for every occasion. She likes to read a line aloud with her back to the screen. Try getting a footstep into English before the camera cuts.',
+    fieldCards.s.intro,
     'captions west h',
   ],
   [
@@ -43,7 +43,7 @@ const lexicon = [
     'People',
     'f0',
     'Fuka',
-    'Left-handed, round glasses, very particular about glue. She’ll spend longer trimming a patch into the shape of a peach than she spent fixing the puncture. She likes to know which of her repairs have lasted.',
+    fieldCards.f.intro,
     'wheel peach diner',
   ],
   [
@@ -52,7 +52,7 @@ const lexicon = [
     'People',
     'k0',
     'Kakkeda',
-    'He can whistle through the gap in his teeth. He likes judo and okonomiyaki and has very strong feelings about a table that rocks.',
+    fieldCards.k.intro,
     'uni pancake father',
   ],
   [
@@ -61,7 +61,7 @@ const lexicon = [
     'People',
     'w0',
     'William',
-    'A young investor with an eye for a good suit. He has a discreet way of paying for dinner. By the time the other person asks for the bill, he’s already been to the bathroom.',
+    fieldCards.w.intro,
     'central suite',
   ],
   [
@@ -169,7 +169,7 @@ const lexicon = [
     'Machines',
     'cassette',
     'S01',
-    'A palm-sized companion on two wheels. The cassette window gives him a very expressive pair of eyes. More interested in the bottom of the page than in going to sleep.',
+    fieldCards.a.intro,
     'r books',
   ],
   [
@@ -178,7 +178,7 @@ const lexicon = [
     'Machines',
     'cook',
     'S02',
-    'A service unit in a kitchen apron. Possesses a long memory for small discrepancies in the till and an equally long memory for baseball scores.',
+    fieldCards.b.intro,
     'diner booth ginger',
   ],
   [
@@ -187,7 +187,7 @@ const lexicon = [
     'Machines',
     'grip',
     'E06',
-    'A recovery unit. There is an eye in its hand. To talk to one through a closed shutter you may have to lie on the floor.',
+    fieldCards.e.intro,
     'depot orders',
   ],
   [
@@ -223,7 +223,7 @@ const lexicon = [
     'Machines',
     'obj1',
     'intake chair|intake chairs',
-    'A seat built to register very small movements. There is a difference between the space a hand has to travel and the effort it takes to move it.',
+    'A chair that can register the smallest movement. A switch on the arm lets somebody choose lunch with one finger. How long should the kitchen wait for an answer?',
     'trial switch',
   ],
   [
@@ -241,7 +241,7 @@ const lexicon = [
     'Terms',
     'road',
     'Limbo',
-    'A name in the Tokyo papers for a place tailored to its occupant. The advertising tends to show a summer afternoon. Different people remember quite different afternoons.',
+    'A private place built from the things one person most wants. In the Tokyo Times the pictures are nearly always of summer. The invitation is addressed to one person only.',
     'lottery happy',
   ],
   [
@@ -259,7 +259,7 @@ const lexicon = [
     'Terms',
     'beach-then',
     'Happy World',
-    'A name for an especially inviting recreation. Sunlight and a good view are common. Each visitor would probably describe a different beach.',
+    'The company offers to put you back in a favourite afternoon. They can do the weather, the food and the people. It’s worth remembering exactly how the afternoon ended.',
     'world coast',
   ],
   [
@@ -520,7 +520,7 @@ const lexicon = [
     'Terms',
     'central',
     'Limbinal',
-    'A company in one of the twin towers. Some storeys are residential. Employees measure a promotion in floors and minutes of direct sun.',
+    'Limbinal occupies a hundred floors in one of the twin towers. Staff measure a promotion in storeys and minutes of direct sun. A call to an upper floor has to go through the floor above yours first.',
     'central q',
   ],
   [
@@ -529,7 +529,7 @@ const lexicon = [
     'Terms',
     'central',
     'Qbotics',
-    'The company in the second tower. A bridge between the buildings carries a great deal of early morning traffic.',
+    'The second of the twin towers. Qbotics manufactures the little service machines and the elite models that help decide where the little ones may go.',
     'limb canal',
   ],
   [
@@ -547,7 +547,7 @@ const lexicon = [
     'Places',
     'wall',
     'double house|wall was covered with photographs|photograph room',
-    'A low doorway, a candle and a wall used as an album. Watch your head.',
+    'A dark timber house and a California bungalow share a room. From one side the door is on the left. From the other you can barely make out the join.',
     'photo',
   ],
   [
@@ -556,7 +556,7 @@ const lexicon = [
     'Places',
     'park',
     'Kare Park|at the swings',
-    'A small playground between the school and the houses. The bench faces the table. Somebody has scored the top of it with a sharp object.',
+    'Nine turning blocks for noughts and crosses, a slide that splits in two and a pair of swing chains. On the way down you have to pick a side.',
     'cottage school',
   ],
   [
@@ -565,7 +565,7 @@ const lexicon = [
     'Places',
     'cottage',
     'yellow house|yellow cottage',
-    'A little place behind the slide. Close enough to the park to pick up the sound of the chains in a wind.',
+    'The yellow cottage stands across the road. It’s the sort of yellow you can pick out even when you’ve forgotten the colour of everything else.',
     'park',
   ],
   [
@@ -592,7 +592,7 @@ const lexicon = [
     'Places',
     'cafe-then',
     'Tokyo',
-    'A city of neighbourhoods stacked on top of one another. A road address and the floor you live on can be equally important directions.',
+    'Tokyo in 2030. Take the lift to the market and you can see a hundred streets. Take the stairs and you can smell which shop is frying the onions.',
     'central west uni',
   ],
   [
@@ -610,7 +610,7 @@ const lexicon = [
     'Places',
     'room-then',
     'Waseda',
-    'A university district. Student rooms double as workshops and a more than reasonable amount of equipment changes hands over breakfast.',
+    'Waseda, where a dormitory room can serve as a company address. The student exhibition is open to the public. Go late and you may come away with a spare motor.',
     'flat',
   ],
   [
@@ -619,7 +619,7 @@ const lexicon = [
     'Places',
     'lane',
     'W9|West Nine',
-    'One of a hundred northbound service alleys west of the centre. Read the stencil on the kerb. In this lane a rice cake shop keeps its lights on.',
+    'One of a hundred service alleys west of the centre. The city still supplies rice, water and a bed. The rice cakes are extra.',
     'four twelve meetings tokyo',
   ],
   [
@@ -646,7 +646,7 @@ const lexicon = [
     'Places',
     'canal',
     'robot ward|along the canal|towpath',
-    'An autonomous district on the water. People step off at a painted line. The towpath continues past it.',
+    'An autonomous district along the water. The city granted machines a district of their own years before anyone thought to lower the kerb on the other side.',
     'depot wheel',
   ],
   [
@@ -784,6 +784,123 @@ const lexicon = [
     'A small printer’s shop. Light from the street falls obliquely across the counter. Good for looking at old paper.',
     'photo',
   ],
+  [
+    'county',
+    'Orange County',
+    'Places',
+    'detail-still',
+    'Orange County',
+    'The street runs east to west. Start at the garage with a chip out of the roof. Keep walking until you’re sure which side of it you left from.',
+    'park double',
+  ],
+  [
+    'chip',
+    'The implant',
+    'Terms',
+    '',
+    'implant',
+    'The chip borrows the sleeper’s own brain to run a private world. A suit carries touch back to the skin. Keeping two sleepers on the same street at the same instant would cost a fortune.',
+    'world lottery intake',
+  ],
+  [
+    'carmel',
+    'Carmel',
+    'Places',
+    'detail-cypress',
+    'Carmel',
+    'The cypresses grow sideways above the beach. On foggy afternoons you can hear the sea all the way up the lane. The crêpe shop has a window table for two.',
+    'coast bike umbrella',
+  ],
+  [
+    'meter',
+    'Five digits',
+    'Objects',
+    '',
+    '00000',
+    'A little black window at knee height. The last wheel hesitates between numbers. A useful experiment would be to go the same distance twice, once on your way out and once on your way home.',
+    'watch clock county',
+  ],
+  [
+    'avel',
+    'Avel',
+    'Places',
+    'detail-ferry',
+    'Avel',
+    'In Avel the baskets queue for bread while their owners drink coffee. From the ferry you can see which families are up by the shirts hanging from the balconies. The baker has a view of the river through a very Californian tree.',
+    'carmel landing row hotel',
+  ],
+  [
+    'rights',
+    'Eleventh Amendment',
+    'Terms',
+    '',
+    'Eleventh Amendment',
+    'A machine can choose its own address. The ward had to redesign the change-of-residence form. For a while the last box still asked for the owner’s signature.',
+    'canal homehelp porter',
+  ],
+  [
+    'cooling',
+    'Cooling towers',
+    'Places',
+    '',
+    'cooling towers',
+    'Water goes north to take heat out of the beds and comes back warm enough to fog the canal. The old hospital vans still make the rounds. The stop names have survived the wards.',
+    'west depot van',
+  ],
+  [
+    'bridge',
+    'The market bridge',
+    'Places',
+    'detail-crossing',
+    'market bridge',
+    'A covered street between Limbinal and Qbotics. You can shop, eat and cross the city centre without stepping outside. Service traffic has a longer route down by the water.',
+    'west central q canal',
+  ],
+  [
+    'advisers',
+    'Policy advisers',
+    'Machines',
+    '',
+    'policy advisers',
+    'The ministries hire elite machines with IntelArc III processors. A promotion buys them the right to cross the bridge. The kitchen models below can see the soles of their colleagues’ feet through the glass.',
+    'bridge e b',
+  ],
+  [
+    'ministry',
+    'Government track',
+    'Terms',
+    '',
+    'government track',
+    'A course of study at Waseda that gives students a way into the ministries. In the first week everybody borrows the same iron for interviews.',
+    'uni limb',
+  ],
+  [
+    'glasses',
+    'Ministry glasses',
+    'Objects',
+    '',
+    'ministry glasses',
+    'Look at a face and the lenses supply a name, a job and a column of figures. Look past the person and you can pick up the view from the next street camera.',
+    'central advisers',
+  ],
+  [
+    'core',
+    'The Core',
+    'Terms',
+    '',
+    'Core',
+    'The maintenance console behind a private world. A technician can inspect a running process or test a signal. A few moments of access are enough to leave something behind.',
+    'chip world switch',
+  ],
+  [
+    'second',
+    'Two clocks',
+    'Terms',
+    '',
+    'two clocks',
+    'A second-generation implant can run a train of thought much faster than the body outside. A visitor hears a pause between words. The listener may need to find somewhere to spend the night.',
+    'chip core weather',
+  ],
 ]
 
 const entries = new Map(lexicon.map(e => [e[0], e]))
@@ -917,7 +1034,7 @@ function guideArticle(id, back = () => guideIndex()) {
     `<section class="article"><button class="indexBack" id="lexBack">${icon('left')} Encyclopedia</button>
     ${img ? `<img class="plate ${portrait ? 'portrait' : img.startsWith('obj') || kind === 'Machines' ? 'prop' : ''}" src="${art(img)}" alt="">` : ''}
     <div class="small kicker">${kind}　·　First seen in ${esc(label)}</div>
-    <p>${esc(copy)}</p>
+    <p>${esc(copy)}</p>${fieldCards[id]?.html || ''}
     ${links.length ? `<h3>See also</h3><div class="lexgrid">${links.map(guideCard).join('')}</div>` : ''}
     </section>`,
     true
