@@ -1,6 +1,17 @@
-# Liminal release history
+# Limbinal release history
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
+
+## 2026-12-28 · After Rain · 4.0
+
+[PR #59](https://github.com/thejackluo/jack/pull/59) · [Production notes](after-rain/README.md) · [Sound reader](https://jack-luo.com/liminal/reader/) · [Gallery](https://jack-luo.com/liminal/gallery/)
+
+- Published *Limbinal · Last Orders*, Volume I, at the established `/liminal/` address. The prologue and 14 chapters contain 47,212 words. The adaptation has 3,255 beats, 25 clues, nine optional traces, a hotel ticket, a bonus chapter and three outcomes. The guide has 87 entries. The original Liminal manga stays at `/liminal/manga/`.
+- Added a sound reader, 841 voiced passages across 23 synthetic Japanese roles, 163 action cues and nine environmental beds. Three deliberate reprises account for 838 distinct continuous dialogue recordings. The build restores 982 mastered MP3s including game fragments, alternate lines and sounds. Score includes a sampler of public takes. The opening film is at `/liminal/after-rain.mp4`.
+- Reframed the art for wide and portrait layouts. The gallery has 90 paintings. The game uses transparent objects and separate clue coordinates in each orientation. Added downloadable illustrated and synchronized EPUBs. The earlier Volume I download redirects to the illustrated book. The sound book runs about 3 h 51 min including reading pauses and requires media overlay support.
+- The site now builds from stable paragraph IDs and cue data. `npm run liminal:prepare` validates the recording set, generates three text outputs, makes gallery thumbnails and checks both books against their release digests. The EPUB files are publication snapshots.
+- Imported 3.2 saves, log entries, discoveries, bookmarks and reading positions without removing the previous keys. An independently published reading copy retains its own paragraph numbers. Preserved the production author store and credentials. The desk can also select the new opening illustrations. Publishing from the desk still updates only the reading copy.
+- Verified the production build, all three routes in three layouts, the guide and isolated author tests. Chromium and WebKit passed seven viewports, rotation, publication-specific saves, playback, all 15 reader sections, all gallery paintings and portrait download. Netlify preview checks covered both book digests, redirects, guest responses and author denial. Physical iPhone audio interruptions and third-party EPUB app behavior remain device checks.
 
 ## 2026-12-27 · Illustrated EPUB and mobile scene checks · 3.2
 

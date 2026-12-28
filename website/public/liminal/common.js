@@ -58,7 +58,7 @@ const get = (k, f = null) => {
   try {
     const current = localStorage.getItem(storeKey(k))
     if (current !== null) return JSON.parse(current) ?? f
-    if (['case','read','marks','lex','newLex'].includes(k) && !off && !window.LIMINAL_PERSONAL) {
+    if (['case','lex','newLex'].includes(k) && !off && !window.LIMINAL_PERSONAL) {
       const saved = JSON.parse(localStorage.getItem('last-orders.3.'+k))
       if (saved != null) {
         const migrated = migrateProgress(k, saved)

@@ -1,52 +1,80 @@
-# Liminal · Last Orders
+# Limbinal · Last Orders
 
-[Read or play](https://jack-luo.com/liminal/) · [Illustrated EPUB](https://jack-luo.com/liminal/Liminal-Last-Orders.epub) · [Original manga](https://jack-luo.com/liminal/manga/) · [Dated changes](liminal/CHANGELOG.md)
+**Volume I · After Rain · 4.0 · 28 December 2026**
 
-Jack Luo created the original characters, manga and early Limbinal manuscripts. This revised Volume I and its adaptation were developed with ChatGPT. The illustrations, music and sound beds were generated for this edition. The public edition has music and ambience. Voice recording is a local rehearsal tool in the personal edition.
+[Read or play](https://jack-luo.com/liminal/) · [Read with sound](https://jack-luo.com/liminal/reader/) · [Illustrated EPUB](https://jack-luo.com/liminal/Limbinal.epub) · [Sound EPUB](https://jack-luo.com/liminal/Limbinal-Sound.epub) · [Original manga](https://jack-luo.com/liminal/manga/)
+
+Jack Luo created the original characters, manga and early manuscripts. This adaptation was developed with ChatGPT. The Japanese dialogue uses locally rendered, synthetic Irodori TTS v5 Small MF voices. The illustrations, piano cues and environmental sounds include generated material. The book keeps English narration on the page. The sound edition adds Japanese dialogue, optional subtitles in the browser, environmental sound and pauses for reading.
 
 ## Start here in a new chat
 
-Read the latest release entry, check `git status` and `git log -5 --oneline -- website/public/liminal website/scripts/volume.lim website/liminal website/netlify/functions/liminal.mjs` from the repository root, then work from `website/`. Production follows `main`. Keep new dated entries with the scope, migration implications, tests and known limitations.
+1. Read the [latest dated entry](liminal/CHANGELOG.md) and [production notes](liminal/after-rain/README.md). Check the working tree and recent commits. Start from current `main`. Preserve other work in progress.
+2. Keep the spelling **Limbinal** on the book, game and downloads. Keep **Liminal** on the original manga, the existing `/liminal/` route, file paths and service names.
+3. Before editing prose, compare the public reading copy with the checkout. The author desk can publish independently of Git. A nonempty `published` array takes precedence in **Read light novel**. A null publication uses the bundled book. The guest endpoint never shows private drafts. Reconcile private edits only from an author-supplied export.
+4. Edit the source, regenerate, test and record the change. Include the PR, readers affected, changes to saves or the desk, verification and outstanding work. Keep working notes, local exports, private recordings, reference voices and secrets outside this public repository.
 
-**There are two places where text can change.** The repository builds the illustrated book and scripted visual novel. The author desk publishes a reading copy independently on the website. An existing publication takes precedence over the bundled Markdown, including across code deploys. Before revising the story, check for a newer public text through the read-only endpoint below and ask Jack for an export only if private edits need to be reconciled. Preserve any author changes. Never publish over a live revision to test a change.
+From the repository root, inspect the current state with these read-only commands.
+
+```sh
+git status --short --branch
+git log -5 --oneline -- website/LIMINAL.md website/liminal website/public/liminal website/scripts/volume.lim website/netlify/functions/liminal.mjs
+curl -fsS https://jack-luo.com/.netlify/functions/liminal | node -e 'let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s); console.log(r.published?.length || 0,"published sections")})'
+cd website
+```
+
+## Which copy changes
+
+| Entry point | Source and effect |
+| --- | --- |
+| **Read light novel** on the title screen | The latest public desk publication or bundled `last-orders.md`. Tap marked lines for Japanese audio. A changed chapter loses its recorded-line bindings until its body matches the compiled chapter again. |
+| **Play visual novel** | Compiled manuscript, branching script and mastered clips. Includes investigations, time shifts and alternate outcomes. |
+| [Read with sound](https://jack-luo.com/liminal/reader/) | The compiled After Rain edition. Automatic or manual pace, separate levels, quiet mode, night theme, artwork and bookmarks. The reader keeps its own position. |
+| **Score** then **Voices & effects** | A sampler made from public performances and effects. The full mix controls are in Score. |
+| **About** | Both EPUBs, the [short film](https://jack-luo.com/liminal/after-rain.mp4) and [gallery](https://jack-luo.com/liminal/gallery/). The gallery includes later locations. The in-story field guide reveals terms gradually. |
+| **Manga** | The original Astro reader at `/liminal/manga/`. The room iframe also opens it. The old `/liminal/novel/` address redirects to the title screen. |
 
 ## Using the desk
 
-1. Open the public title screen and select **Author**, or use the pencil in the reader. Sign in with the separate Liminal author password. The initial credential was supplied privately. Use **Password** to change it and save the new value in a password manager. Other author sessions expire when the password changes.
+1. Open the public title screen and select **Author**, or use the pencil in the reader. Sign in with the existing author password. Use **Password** to change it and save the new value in a password manager. Other author sessions expire when the password changes.
 2. **Save draft** keeps the reading copy unchanged. **Preview** typesets the current text. Return with the back arrow. **History** retains up to five previous drafts. Loading one puts it in the editor for review. Save to keep it.
 3. **Export** creates a text backup. To move work from the earlier personal edition, export there and choose **Import an export** under History here. Check every chapter before saving. Preserve the numbered section headers. Use a blank line between paragraphs, `*emphasis*` for italics and `* * *` for a scene break.
-4. **Publish** replaces the complete public reading copy. It leaves the visual novel, the downloadable editions, the manga and Git untouched. Refresh a signed-out reader to verify. If another tab saved first, export the unsaved work and reopen the desk to reconcile the changes.
+4. **Publish** replaces the complete public reading copy. It leaves the visual novel, the synced reader, the downloadable editions, the manga and Git untouched. Refresh a signed-out reader to verify. If another tab saved first, export the unsaved work and reopen the desk to reconcile the changes.
 5. Sign out when done. Reader bookmarks, game progress and discoveries stay in the current browser. They are separate from server-side author access.
 
-## Files and conventions
+## Edit and build
 
-| Location under `website/` | Purpose |
+Run the following from `website/` with Node 22 and npm. The public build needs no speech model, private archive or hosting credentials.
+
+```sh
+npm ci
+npm run liminal:prepare
+git diff -- public/liminal/last-orders.md public/liminal/volume.js public/liminal/reader/book.js
+npm run build
+```
+
+`npm run dev` and `npm run build` run the preparation step automatically. After editing source files while the dev server is running, run `npm run liminal:prepare` again. Commit the source and all three generated files together. A clean build of an unchanged edition should leave these files unchanged. See [production notes](liminal/after-rain/README.md) for cue examples, audio archives, portrait composition, scene markers, a worked edit and EPUB replacement.
+
+| Location under `website/` | Responsibility |
 | --- | --- |
-| `scripts/volume.lim` | Shared narrative source, one paragraph per line. Keep the prologue numbered 00. |
-| `scripts/compile-liminal.mjs` | Validates headings and art directives and writes `public/liminal/last-orders.md` and `public/liminal/volume.js`. Commit both outputs. |
-| `public/liminal/index.html`, `book.css`, `common.js` | Entry point, layout, shared settings, score, modal controls and art selection. Preserve the base URL for both forms of the route. |
-| `public/liminal/story.js`, `play.js` | Adaptation, character expressions, scene sequence, investigations, time shifts, alternate outcomes and playback. |
-| `public/liminal/guide.js`, `read.js` | Discovered terms, links, book layout, progress, exports and author UI. |
-| `public/liminal/art/`, `score/` | Runtime WebP and MP3 files. Six piano cues and six ambience tracks have independent levels. Puzzles also work muted. |
-| `netlify/functions/liminal.mjs` | Production-only author API and guest publication endpoint. |
-| `src/pages/liminal/manga.astro`, `src/layouts/Manga.astro` | Original manga and link back to the book. The room iframe still opens the manga. Check QuickRead, Archive, the command palette and `src/scripts/room/index.js` when moving routes. |
-| `liminal/print/` | EPUB generator, cover master, stylesheet and layout templates. Only the approved EPUB snapshot belongs in `public/liminal/`. Keep draft exports, the editorial guide and other generated output private. |
+| `scripts/volume.lim` | English narrative, persistent paragraph IDs and direction for the game. |
+| `liminal/after-rain/cues.json`, `reader.json` | Dialogue, timing, sound beds, effects, illustration placement, guide anchors, chapter openings and extra clips. |
+| `scripts/compile-liminal.mjs`, `scripts/liminal-assets.mjs` | Compile the three text outputs, validate audio against the script, generate thumbnails and reconstruct the checked EPUB files. Generated audio, thumbnails and full EPUBs are ignored by Git. |
+| `public/liminal/index.html`, `book.css`, `common.js` | Title screen, responsive layout, shared preferences, modal controls, soundtrack, downloads and art selection. Preserve the base URL. |
+| `public/liminal/story.js`, `play.js` | Chapter adaptation, character expressions, places, investigations, clue coordinates, time slider, routes and voice playback. |
+| `public/liminal/guide.js`, `read.js`, `progress.js` | Progressive guide, reading copy, author UI, bookmarks, draft import/export and migration from 3.2. |
+| `public/liminal/reader/`, `gallery/`, `samples/` | Sound reader, art book and voice/effect sampler. All use the same public art or mastered audio. |
+| `public/liminal/art/`, `score/`, `fonts/` | WebP images, piano and ambience tracks, fonts and their licenses. |
+| `src/pages/liminal/manga.astro`, `src/layouts/Manga.astro` | Original manga. Check QuickRead, Archive, the command palette and `src/scripts/room/index.js` if moving an entry point. |
+| `netlify/functions/liminal.mjs`, `public/_headers`, `public/_redirects` | Author service, guest publication, download headers and legacy routes. |
+| `liminal/print/` | Historical 3.2 illustrated-book tools. The current downloads come from `liminal/after-rain/epub/`. |
 
-### Story changes
+## Save compatibility
 
-Use `# 01 | Chapter title | kitchen` for a chapter heading. A leading scene cue such as `@wall past` changes setting or year. A speaker letter plus expression and a vertical bar selects a portrait, for example `r0|`. A caret such as `^field2` enters a playable sequence. See `story.js` for mappings. Keep route IDs stable. Game saves and personal voice takes refer to scene and line positions. Test a saved game or add a migration before moving beats. Reading position, game and encyclopedia use `last-orders.3.` with sound and typesetting preferences retained under `last-orders.2.`.
+The hosted game and reading copy import `last-orders.3.` progress once per key into `limbinal.s1.`. The original values remain available. `progress.js` maps old chapter paragraphs and game fragments to their revised positions, including bookmarks and log entries. A rewritten passage may resume at its nearest corresponding line. The 29 story scene IDs remain in place. The reading copy waits for the guest publication response. Old reading positions and bookmarks keep their paragraph numbers for an independent publication. The bundled book uses the offsets. The game always follows its own scene map. Audio and typesetting preferences retain `last-orders.2.`. The sound reader uses `limbinal.reader.1`. Each browser and origin has its own storage.
 
-To bring an approved web revision into the game, compare the exported paragraphs with the bundled Markdown. Transplant changes into `volume.lim`, retaining cues and adapting dialogue, branching scenes and illustration anchors by hand. Recompile, inspect the prose diff and test both modes. A later web publication must be an explicit editorial decision.
+If you change line counts, capture the previous release's paragraph order and scene fragments first. Match by stable ID and fragment within the same scene, migrate from the previous key once and test a profile with existing saves and a fresh profile. A new map for the current edition must preserve the older migration path. Never clear a user's storage to fix a release.
 
-The encyclopedia follows words actually seen by the reader or player. Keep definitions safe at first mention, restrict related links to discovered terms and check aliases against early chapters. The EPUB uses the lexicon to link first mentions. Its template and illustration anchors currently target the 15 sections in Volume I.
-
-### Illustrations
-
-The layout switches at `(max-aspect-ratio:4/5)`. A wide scene such as `kitchen.webp` has a separately composed `p-kitchen.webp`, with `-then` variants in both orientations for the past. The cover uses `jacket.webp` in portrait. Keep critical objects inside the visible composition. The foreground painting fits the frame and a background wash fills excess space. Check title, dialogue, eye view, reading view and both ends of the memory slider.
-
-For each new investigation, record percentages relative to the painted image. The wide positions live in `clues` and portrait positions in `portraitPins`. Verify rotation while the slider is partway across a memory. For a paragraph-specific close-up, add `art/detail-name.webp` and place `~name` immediately before its paragraph. The directive consumes no reading or game step. The game shows the plate above the text. The reader uses a paragraph match, so an independently edited passage may need its anchor updated in the source.
-
-### Hosting and privacy
+## Hosting and privacy
 
 Netlify builds the Astro site from `website/` using Node 22. `public/liminal/` ships verbatim. The previous `/liminal/novel/` entry redirects to `/liminal/`. Never copy a personal build, author export, raw research, password or session into the repository. Netlify previews intentionally use bundled prose and deny author writes.
 
@@ -55,38 +83,45 @@ Netlify builds the Astro site from `website/` using Node 22. `public/liminal/` s
 - The random starter password is verified with a salted scrypt digest. A change in the desk stores a new verifier and supersedes the starter. Preserve the `author` record. Deleting it could reactivate the starter. For owner recovery, set a fresh independent `LIMINAL_EDITOR_PASSWORD` in Netlify's production Functions environment and redeploy. While set, it overrides the stored credential and manages rotation outside the desk. Removing it restores the previous verifier. This project does not share the Brain password.
 - The personal HTML and `--private-site` builds use browser-local drafts. Anyone who has the personal file can edit their own copy. These builds have no access to production drafts. Personal voice takes live in IndexedDB. Export audio separately before changing browser or reordering lines.
 
-## Repeatable checks
+## Verify a release
 
-Run these commands from `website/`. Browser checks use Playwright. Set `BROWSER_PATH` if using custom binaries. Use `LIMINAL_SHOTS` with a writable directory to capture test images.
+Use Playwright with a fresh profile. Set `BROWSER_PATH` for a custom browser binary and `LIMINAL_SHOTS` to an existing directory outside Git for screenshots. Run the commands from `website/` after the build.
 
 ```sh
-npm ci
 npx playwright install chromium webkit
-node scripts/compile-liminal.mjs
-git diff -- public/liminal/last-orders.md public/liminal/volume.js
-npm run build
 node scripts/check-liminal-editor.mjs --browser
-node scripts/liminal-edition.mjs /tmp/Liminal.html
-node scripts/check-liminal.mjs /tmp/Liminal.html
-node scripts/check-liminal-guide.mjs /tmp/Liminal.html
-node scripts/check-liminal-mobile.mjs /tmp/Liminal.html
-WEBKIT=1 node scripts/check-liminal-mobile.mjs /tmp/Liminal.html
+node scripts/liminal-edition.mjs /tmp/Limbinal.html
+node scripts/check-liminal.mjs /tmp/Limbinal.html
+node scripts/check-liminal-guide.mjs /tmp/Limbinal.html
+
+# Keep the preview running in another terminal.
+python3 -m http.server 8766 --directory dist --bind 127.0.0.1
 ```
 
-The author check uses an isolated store and browser fixture. It covers saved drafts, anonymous access, conflict handling, password changes and preview isolation. The story check traverses the game, clues, wrong answers, the ticket, optional scenes, three outcomes, reading, local editing and audio. The guide test uses synthetic microphone input. The mobile suite checks seven viewports and rotation. Test on a physical phone for final touch and hardware audio review.
-
-### Refresh the illustrated download
-
-The **About** and **Contents** links point to the public, dated release at `/liminal/Liminal-Last-Orders.epub`. It works without a login. Downloading it must not reveal author content or change the reading position. A desk publication updates the web reader independently of this snapshot.
-
-Use Python 3 with `lxml` and `PyMuPDF`, ImageMagick's `convert` and EPUBCheck. Recompile the approved story first. The builder uses the portrait `p-` scenes, note links and `~` cues and verifies the text anchors. Adjust `extras` and the descriptions in `liminal/print/edition.py` if scenes move. The check compares the entire text against the public Markdown, tests the field guide in both directions and measures illustration bounds in six page sizes. Update the package date, edition identifier, the date in `epubLink()` and the release log when cutting a new release.
+In the second terminal, start in `website/` and run the browser checks.
 
 ```sh
-python3 liminal/print/edition.py
-epubcheck liminal/output/Liminal-Last-Orders.epub
-python3 liminal/print/check.py liminal/output/Liminal-Last-Orders.epub
-# For an approved public release, copy just the checked book.
-cp liminal/output/Liminal-Last-Orders.epub public/liminal/
+base=http://127.0.0.1:8766/liminal/
+node scripts/check-liminal-release.mjs "$base"
+node scripts/check-liminal-mobile.mjs "$base"
+WEBKIT=1 node scripts/check-liminal-release.mjs "$base"
+WEBKIT=1 node scripts/check-liminal-mobile.mjs "$base"
 ```
 
-After a production release run `node scripts/check-liminal-live.mjs` from the exact deployed checkout. It checks routes, compares the delivered assets with Git, inspects guest JSON and requests the desk anonymously. `--get-only` skips the anonymous POST on networks that disallow it. No login or edits are performed. For rollback, revert the release through a reviewed Git change. For a prose-only correction, review History or an export in the desk and explicitly republish the intended text.
+- The editor fixture exercises login, revision conflicts, draft history, publication, logout, credential rotation and anonymous denial against an isolated store. The portable story suite covers all outcomes, investigations, local editing, sound and resume. The guide test uses synthetic microphone input.
+- The release suite simulates a separately published manuscript and a fresh bundled book. It checks progress migration, sample playback, Japanese dialogue, ambient sound, all 15 sections, the gallery and a portrait download. The mobile suite checks all 25 targets at seven sizes, portrait openings, six close-ups and rotation with the time slider halfway across.
+- Desktop WebKit provides a second rendering engine. Check audio interruptions, the silent switch, device rotation, downloads and EPUB media overlays on a physical phone before claiming hardware coverage.
+
+## Deploy and recover
+
+The root `netlify.toml` builds `website/` with `npm ci && npm run build` and publishes `dist/`. The site is `jackluo` on Netlify. Open a PR into `main`. Once the matching commit has a ready preview, run the following from that checkout. Substitute the current PR number. The smoke test downloads both complete books, so allow about 150 MB plus the film and other assets.
+
+```sh
+LIMINAL_ORIGIN=https://deploy-preview-59--jackluo.netlify.app node scripts/check-liminal-live.mjs
+# After merge and production deployment, use the checkout matching main.
+node scripts/check-liminal-live.mjs
+```
+
+The check verifies routes, the original manga, attachment headers, the previous EPUB URL, guest JSON and denial of an anonymous request to open the desk. It compares public bytes with local assets, including both EPUBs. `--get-only` skips the anonymous POST on networks that block it. No author login or mutation occurs. Wait for the new deployment before diagnosing a digest mismatch. Check the actual response and caching headers if a stale client persists.
+
+To roll back code, revert the release through a new reviewed change and repeat the smoke test. Keep both generations of browser saves and the live store. For a prose-only rollback, inspect the desk's History or an author export and deliberately publish the chosen text. A code rollback cannot undo a desk publication.

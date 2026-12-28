@@ -22,6 +22,12 @@ try {
   p.on('response', r => {
     if (r.status() >= 400) errors.push(r.url() + ' ' + r.status())
   })
+  // Astro alone has no Netlify function. Use the public fallback on loopback only.
+  if (['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)) {
+    await p.route(new URL('/.netlify/functions/liminal', url).href, route =>
+      route.fulfill({ json: { ok: true, published: null } })
+    )
+  }
   await p.goto(url)
   await p.waitForFunction(
     () => typeof scenes !== 'undefined' && !!document.querySelector('#cover')?.naturalWidth
@@ -86,7 +92,9 @@ try {
         out.push('Detail under text')
       if (
         portraitCover.matches &&
-        (getComputedStyle(image).objectFit !== 'contain' || image.naturalWidth < 400 || image.naturalHeight <= image.naturalWidth)
+        (getComputedStyle(image).objectFit !== 'contain' ||
+          image.naturalWidth < 400 ||
+          image.naturalHeight <= image.naturalWidth)
       )
         out.push('Portrait missing')
       return out
@@ -136,7 +144,9 @@ try {
             const r = img.getBoundingClientRect()
             if (
               portraitCover.matches &&
-              (img.naturalWidth < 400 || img.naturalHeight <= img.naturalWidth || getComputedStyle(img).objectFit !== 'contain')
+              (img.naturalWidth < 400 ||
+                img.naturalHeight <= img.naturalWidth ||
+                getComputedStyle(img).objectFit !== 'contain')
             )
               issues.push(['misfit', place, t])
             for (const b of active) {
@@ -170,11 +180,15 @@ try {
   await pause()
   await p.setViewportSize({ width: 844, height: 390 })
   await p.waitForFunction(
-    () => document.querySelector('#scenery .scene:last-child .past').naturalWidth > document.querySelector('#scenery .scene:last-child .past').naturalHeight
+    () =>
+      document.querySelector('#scenery .scene:last-child .past').naturalWidth >
+      document.querySelector('#scenery .scene:last-child .past').naturalHeight
   )
   await p.setViewportSize({ width: 390, height: 844 })
   await p.waitForFunction(
-    () => document.querySelector('#scenery .scene:last-child .past').naturalHeight > document.querySelector('#scenery .scene:last-child .past').naturalWidth
+    () =>
+      document.querySelector('#scenery .scene:last-child .past').naturalHeight >
+      document.querySelector('#scenery .scene:last-child .past').naturalWidth
   )
   assert.equal(await p.locator('#time').inputValue(), '50')
   await p.click('#game [data-action=home]')
@@ -188,13 +202,18 @@ try {
       renderChapter(i)
       const cover = document.querySelector('#frontispiece')
       await cover.decode()
-      if (cover.naturalHeight <= cover.naturalWidth || cover.naturalWidth < 400 || getComputedStyle(cover).objectFit !== 'contain')
+      if (
+        cover.naturalHeight <= cover.naturalWidth ||
+        cover.naturalWidth < 400 ||
+        getComputedStyle(cover).objectFit !== 'contain'
+      )
         throw Error('Missing portrait opening in section ' + i)
       for (const plate of document.querySelectorAll('#prose .readerInsert')) {
         plate.loading = 'eager'
         await plate.decode()
         if (plate.dataset.art) {
-          if (plate.src !== new URL(sceneArt(plate.dataset.art),document.baseURI).href) throw Error('Missing inset '+plate.dataset.art)
+          if (plate.src !== new URL(sceneArt(plate.dataset.art), document.baseURI).href)
+            throw Error('Missing inset ' + plate.dataset.art)
           continue
         }
         const para = plate.nextElementSibling

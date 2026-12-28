@@ -88,7 +88,25 @@ const words = s =>
     .trim()
     .split(/\s+/)
     .filter(w => w !== '*' && w).length
-const publishedPosition = () => get('read', { id: '00', p: 0 })
+// Only the bundled manuscript changed in 4.0. A desk publication has its own
+// paragraph order. Wait for the edition before importing any reading positions.
+let readingSource = 'pending'
+function readingProgress(key, fallback) {
+  const current = get(key)
+  if (current !== null) return current
+  if (personal || readingSource === 'pending') return fallback
+  try {
+    const prior = JSON.parse(localStorage.getItem('last-orders.3.' + key))
+    if (prior == null) return fallback
+    const value = readingSource === 'published' ? prior : migrateProgress(key, prior)
+    // A network failure can temporarily show the bundle instead of a publication.
+    if (readingSource !== 'offline') put(key, value)
+    return value
+  } catch {
+    return fallback
+  }
+}
+const publishedPosition = () => readingProgress('read', { id: '00', p: 0 })
 let book = [],
   baseBook = [],
   draft = [],
@@ -100,7 +118,7 @@ let book = [],
   preview = false,
   busy = false
 let options = get('typeset', { size: 20, paper: 'ivory', sans: false, leading: 1.75 }),
-  marks = get('marks', [])
+  marks = []
 async function api(action, fields = {}) {
   const res = await fetch(apiPath, {
     cache: 'no-store',
@@ -127,11 +145,16 @@ const loadBook = (async () => {
   if (!personal) {
     try {
       const data = await Promise.race([api(), new Promise((_, no) => setTimeout(no, 4000))])
-      if (data.published?.length) book = data.published
+      readingSource = data.published?.length ? 'published' : 'bundled'
+      if (readingSource === 'published') book = data.published
     } catch {
       /* Static hosting and offline copies use the bundled edition. */
+      readingSource = 'offline'
     }
   }
+  marks = readingProgress('marks', [])
+  const saved = publishedPosition()
+  if (saved.id !== '00' || saved.p) $('#read span').textContent = 'Continue reading'
   return book
 })()
 function currentBook() {
@@ -252,8 +275,6 @@ async function openBook(id) {
   )
 }
 $('#read').onclick = () => openBook()
-if (publishedPosition().id !== '00' || publishedPosition().p)
-  $('#read span').textContent = 'Continue reading'
 $('#backChapter').onclick = () => renderChapter(idx - 1)
 $('#nextChapter').onclick = () => renderChapter(idx + 1)
 const homePage = actions.home

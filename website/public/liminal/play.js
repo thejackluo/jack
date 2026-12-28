@@ -368,35 +368,31 @@ function survey() {
 // Anchor percentages refer to each portrait or landscape painting before fitting.
 // The frame and both eras have the same bounds, including during a drag.
 const portraitPins = {
-  clasp: [25, 70],
-  latch: [89, 29],
-  doodle: [34, 79],
-  straw: [73, 64],
-  seam: [62, 86],
-  ball: [38, 46],
-  wire: [65, 52],
-  glue: [29, 42],
-  pole: [83, 11],
-  queue: [35, 49],
-  axle: [81, 56],
-  repair: [52, 69],
-  flour: [35, 51],
-  switch: [25, 60],
-  form: [24, 44],
-  ticket: [75, 59],
-  film: [65, 59],
-  soda: [31, 63],
-  purse: [57, 78],
-  desk: [29, 51],
-  frame: [40, 62],
-  photo: [86, 72],
-  name: [16, 68],
-  card: [72, 63],
-  tower: [29, 40],
-}
-Object.assign(portraitPins,{"name":[13,66],"tower":[24,48],"switch":[27,60],"form":[42,38],"desk":[13,64],"card":[78,68],"queue":[28,53],"axle":[79,65],"repair":[47,74],"flour":[35,54],"purse":[50,78],"clasp":[19,76],"latch":[91,35],"doodle":[26,86],"straw":[65,76],"seam":[66,85],"ball":[39,48],"wire":[61,56],"glue":[24,54],"pole":[27,19],"frame":[59,57],"photo":[78,79],"ticket":[84,64],"soda":[25,62],"film":[64,63]})
-for(const [id,xy] of Object.entries({"name":[11,77],"tower":[22,53],"switch":[38,65],"form":[45,35],"desk":[9,64],"card":[55,74],"queue":[25,51],"axle":[87,63],"repair":[29,75],"flour":[25,53],"purse":[50,81],"clasp":[27,80],"latch":[94,28],"doodle":[43,86],"straw":[77,74],"seam":[47,90],"ball":[27,44],"wire":[68,61],"glue":[53,58],"pole":[35,15],"frame":[57,65],"photo":[86,86],"ticket":[50,64],"soda":[25,62],"film":[49,63]})) {
-  clues[id][2]=xy[0];clues[id][3]=xy[1]
+  name: [13, 66],
+  tower: [24, 48],
+  switch: [27, 60],
+  form: [42, 38],
+  desk: [13, 64],
+  card: [78, 68],
+  queue: [28, 53],
+  axle: [79, 65],
+  repair: [47, 74],
+  flour: [35, 54],
+  purse: [50, 78],
+  clasp: [19, 76],
+  latch: [91, 35],
+  doodle: [26, 86],
+  straw: [65, 76],
+  seam: [66, 85],
+  ball: [39, 48],
+  wire: [61, 56],
+  glue: [24, 54],
+  pole: [27, 19],
+  frame: [59, 57],
+  photo: [78, 79],
+  ticket: [84, 64],
+  soda: [25, 62],
+  film: [64, 63],
 }
 function pan() {
   if (field.hidden || view !== 'game') return
@@ -1219,7 +1215,7 @@ actions.samples = () => {
  win.append(back,f);document.body.appendChild(win)
  const wasPlaying=ctx?.state==='running'
  if(wasPlaying)ctx.suspend()
- win.onclose=()=>{win.remove();if(wasPlaying&&enabled)ctx?.resume();$('#title [data-action=music]').focus()}
+ win.onclose=()=>{win.remove();if(wasPlaying&&enabled)ctx?.resume();document.querySelector(view==='game'?'#game [data-action=menu]':'#title [data-action=music]')?.focus({preventScroll:true})}
  win.showModal()
  if(off) f.srcdoc=off.samples
  else f.src='./samples/'

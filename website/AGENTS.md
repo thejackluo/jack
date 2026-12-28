@@ -4,6 +4,6 @@ This note applies only to `website/public/is4/` and `website/is4/`. Read [the ga
 
 Other website work is independent of this game.
 
-# Liminal
+# Limbinal · Last Orders
 
-For changes to Liminal, read [the project guide](LIMINAL.md) and [the dated release log](liminal/CHANGELOG.md). The source for the bundled book and game is `scripts/volume.lim`. Regenerate both public outputs with `node scripts/compile-liminal.mjs`. Preserve scene identifiers, bookmarks, the separate original manga and the production manuscript in Netlify Blobs. Keep credentials, exports of private drafts and working notes out of Git. Use the author fixture for write tests.
+For work under `/liminal/`, read [the project guide](LIMINAL.md), [the latest dated changes](liminal/CHANGELOG.md) and [the production notes](liminal/after-rain/README.md). Keep the original Liminal manga separate. The game, sound reader and bundled prose share `scripts/volume.lim` and the cues in `liminal/after-rain/`. Run `npm run liminal:prepare` from `website/` and commit all three generated text outputs. Keep stable paragraph and scene IDs, migrate changed positions and test both the bundled and author-published copies. Preserve the live manuscript and credentials in Netlify Blobs. Use the author fixture for writes. Keep private exports, voice references and studio files outside this public repo. Record changes and checks in the dated log.

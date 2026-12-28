@@ -26,14 +26,26 @@ if (process.argv.includes('--private-site')) {
         ';base64,' +
         (await fs.readFile(path.join(root, id))).toString('base64')
     }
-  const samples = (await read('samples/index.html')).replace(/\.\.\/(art|audio)\/[a-z0-9.\-]+/g, k => files[k.slice(3)])
-  const embedded = JSON.stringify({ book: await read('last-orders.md'), files, samples }).replaceAll(
-    '<',
-    '\\u003c'
+  const samples = (await read('samples/index.html')).replace(
+    /\.\.\/(art|audio)\/[a-z0-9.\-]+/g,
+    k => files[k.slice(3)]
   )
-  const font = (await fs.readFile(path.join(root, 'fonts/CormorantGaramond_400Regular.woff'))).toString('base64')
-  const css = (await read('book.css')).replace('fonts/CormorantGaramond_400Regular.woff', 'data:font/woff;base64,' + font)
-  html = html.replace(/<a href="\.\/reader\/" id="listen">.*?<\/a>/, '<button data-action="samples">Voices &amp; effects</button>')
+  const embedded = JSON.stringify({
+    book: await read('last-orders.md'),
+    files,
+    samples,
+  }).replaceAll('<', '\\u003c')
+  const font = (
+    await fs.readFile(path.join(root, 'fonts/CormorantGaramond_400Regular.woff'))
+  ).toString('base64')
+  const css = (await read('book.css')).replace(
+    'fonts/CormorantGaramond_400Regular.woff',
+    'data:font/woff;base64,' + font
+  )
+  html = html.replace(
+    /<a href="\.\/reader\/" id="listen">.*?<\/a>/,
+    '<button data-action="samples">Voices &amp; effects</button>'
+  )
   html = html
     .replace(/<link rel="stylesheet" href="book.css"\s*\/?>/, () => '<style>' + css + '</style>')
     .replace(
