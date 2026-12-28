@@ -1077,11 +1077,46 @@ summary {
   margin-top: 0.8rem;
 }
 .bench {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: clamp(3rem, 9svh, 7rem) 2rem 3.2rem;
 }
 .bench .object {
   height: clamp(9.2rem, 16vw, 18rem);
+}
+.cartridge {
+  --turn: 7deg;
+}
+.cartridge .shell {
+  display: grid;
+  justify-items: center;
+  margin: 3% auto 0;
+  height: 91%;
+  aspect-ratio: 0.94;
+  border-radius: 6% 12% 5% 5%;
+  background:
+    linear-gradient(#212936, #444c5b) center 6% / 72% 9% no-repeat,
+    repeating-linear-gradient(#68717d 0 2%, #333b48 2% 4%) top / 100% 20% no-repeat,
+    linear-gradient(120deg, #646e7a, #323a49);
+  box-shadow:
+    inset 2px 2px 2px #ffffff5c,
+    inset -2px -2px 2px #11152266,
+    0 3px #202633,
+    var(--shadow);
+}
+.cartridge img {
+  width: 73%;
+  height: auto;
+  align-self: end;
+  border-radius: 6%;
+  box-shadow: 0 -2px 1px #171e27, 0 1px 1px #bbc2ca;
+}
+.cartridge .shell:after {
+  content: '';
+  width: 15%;
+  aspect-ratio: 2;
+  align-self: center;
+  background: #222b38;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 #cog {
   height: 100%;
@@ -1770,6 +1805,9 @@ body:has(dialog[open]) {
   }
   .bench {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .bench .cartridge {
+    grid-column: 1 / -1;
   }
   .bench .object {
     height: 25vw;

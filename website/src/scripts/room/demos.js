@@ -34,6 +34,31 @@ export function demo(el, id) {
     if (selected !== null) row.children[selected].click()
   }
   switch (id) {
+    case 'into-space-4': {
+      // Cape Sol free-flight checkpoints, in km. Keep this preview independent of game saves.
+      const gates = [5, 15, 32, 51, 72, 95, 121, 152, 192, 244, 312, 400]
+      mount(
+        'Trace the climb',
+        `<label>Peak altitude <strong aria-hidden="true"></strong>
+          <input type="range" min="0" max="${gates.at(-1)}" value="10">
+        </label>`
+      )
+      const slider = $('input')
+      const trace = () => {
+        const km = slider.valueAsNumber
+        const next = gates.findIndex(gate => gate > km)
+        $('strong').textContent = km + ' km'
+        slider.setAttribute('aria-valuetext', km + ' km')
+        result(
+          next === -1
+            ? `All ${gates.length} checkpoints cleared. You’re in free space. Set a course for the Moon.`
+            : `${next} of ${gates.length} checkpoints cleared. Another ${gates[next] - km} km to the yellow line at ${gates[next]} km.`
+        )
+      }
+      slider.oninput = trace
+      trace()
+      break
+    }
     case 'agent-school': {
       mount(
         'Approve a sample order',

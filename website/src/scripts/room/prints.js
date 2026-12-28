@@ -18,6 +18,25 @@ const skyline = (y, ink) =>
     return `<path d="M${i * 14} ${y}v-${h}h15v${h}Z"/>`
   })}</g>`
 const prints = {
+  'into-space-4': () => `
+    <path fill="#142d50" d="M0 0h320v320H0z"/>
+    ${sky()}
+    <circle cx="64" cy="106" r="31" fill="${paper}"/>
+    <path d="M56 77a31 31 0 0 0 33 46A31 31 0 0 1 56 77" fill="#dfb593"/>
+    <path d="M-5 235Q166 207 325 325H-5Z" fill="#377b92" stroke="#a6d7c9" stroke-width="7"/>
+    <path fill="#92c9b2" d="M-2 246q62-9 112 6l-24 11-27-4-20 15-41-10zM117 268l26-8 43 14 29 24-52-6z"/>
+    <g class="takeoff">
+      <g transform="translate(176 164) rotate(39)" stroke="#38243d" stroke-width="3" stroke-linejoin="round">
+        <path d="M-13 51Q-23 74 0 132Q22 73 13 51Z" fill="#ec734b"/>
+        <path d="M-8 53L0 103 8 53Z" fill="#ffda81" stroke="none"/>
+        <path d="M-17 32h34l5 22h-44Z" fill="#9eaab6"/>
+        <path d="M-23 2l-22 28-3 32 33-24h30l33 24-3-32L23 2Z" fill="#dc5145"/>
+        <path d="M0-94Q-40-48-23 39H23Q40-48 0-94Z" fill="${paper}"/>
+        <path d="M0-94Q-14-77-20-56H20Q14-77 0-94ZM-26 16H26L25 28H-25Z" fill="#e95446"/>
+        <circle cy="-20" r="16" fill="${gold}"/><circle cy="-20" r="11" fill="#337c96"/>
+        <path d="M-5-23l4-4" stroke="${paper}" stroke-linecap="round"/>
+      </g>
+    </g>`,
   'agent-school': () => `
     ${sky()}
     <circle cx="185" cy="168" r="85" fill="#e96d55"/>

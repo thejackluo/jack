@@ -454,8 +454,8 @@ function initDeck() {
         '"><img loading="lazy" data-src="' +
         p.id +
         '" alt="' +
-        p.short +
-        ' screenshot"></a><div><p class="muted">' +
+        p.imageAlt.replaceAll('"', '&quot;') +
+        '"></a><div><p class="muted">' +
         projectKind(p) +
         ' · ' +
         p.year +
@@ -469,11 +469,11 @@ function initDeck() {
         p.body +
         '</p><div class="links"><a href="#work/' +
         p.id +
-        '">Open project</a><a href="#work/' +
-        p.id +
-        '/try">' +
-        invitation(p) +
-        '</a><button data-position="' +
+        '">Open project</a>' +
+        (p.category === 'Games' && p.links.length
+          ? ext(...p.links[0])
+          : '<a href="#work/' + p.id + '/try">' + invitation(p) + '</a>') +
+        '<button data-position="' +
         k +
         '">Show in carousel</button></div></div></article>'
     )
@@ -564,6 +564,7 @@ const invitations = {
   jackipedia: 'Follow a trail',
   'vify-ai': 'Spot the scam',
   calendai: 'Edit an event',
+  'into-space-4': 'Trace the climb',
 }
 const invitation = p => invitations[p.id] || 'Try demo'
 function choose(k) {
@@ -626,7 +627,7 @@ function showWork(p) {
  </div>
  <div class="caseStudy">
    <figure>
-    <button class="projectShot" aria-label="Enlarge ${p.short} screenshot"><img src="${src(p.id)}" alt="${p.short} project screenshot" draggable="false"></button>
+    <button class="projectShot" aria-label="Enlarge ${p.short} image"><img src="${src(p.id)}" alt="${p.imageAlt.replaceAll('"', '&quot;')}" draggable="false"></button>
     <figcaption>${p.role} · ${p.year}</figcaption>
     <div class="workActions"><button data-try>Try the demo ↓</button>${hasFilm ? '<button data-film>▷ Watch video</button>' : ''}</div>
     <div id="filmDemo" hidden></div>
