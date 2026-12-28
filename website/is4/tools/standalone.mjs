@@ -45,6 +45,7 @@ if(external)throw Error('Unexpected external asset '+doc.slice(external.index,ex
 const kit={version,size:Buffer.byteLength(doc),digest:createHash('sha256').update(doc).digest('hex'),parts,assets}
 if(process.argv.includes('--kit')||process.argv.includes('--kit-only')){
   writeFileSync(new URL('flight-kit.json',dist),JSON.stringify(kit))
+  writeFileSync(new URL('release.json',dist),JSON.stringify({version})+'\n')
   console.log('Updated flight-kit.json · v'+version+' · '+assets.length+' assets')
 }
 if(process.argv.includes('--kit-only'))process.exit(0)

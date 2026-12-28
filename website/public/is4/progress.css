@@ -21,9 +21,6 @@ dialog.save-panel{width:min(94vw,36em)}
 .file-actions .button{font-size:.93em;min-width:7.7em}
 .file-reset{font-size:.83em;color:#ffe1b9;padding:.27em .54em;text-decoration:underline;text-underline-offset:3px}
 .file-reset:hover{color:white}
-#destruct{position:absolute;left:var(--g);bottom:22.3%;font:700 clamp(14px,1.87vh,21px) Panel,sans-serif;border:3px solid #291f29;background:linear-gradient(#dd5346,#ba3229 49%,#94231d 50%,#b7291b);min-height:2.68em;box-shadow:inset 0 0 0 2px #ffb595,inset 0 -.22em #6b1d21,0 .16em #281a24;gap:.4em;padding:.32em .66em .44em}
-#destruct svg{width:1.6em;height:1.6em}
-#hud.orbital #destruct{bottom:26.8%}
 #notice{position:fixed;z-index:90;pointer-events:none;top:22%;right:clamp(72px,7vw,138px);display:flex;align-items:center;width:min(19em,33vw);padding:.64em .74em .7em .56em;gap:.62em;font:700 clamp(15px,1.84vh,22px)/1.22 Flight,Arial,sans-serif;border:3px solid #232430;border-radius:.2em;background:linear-gradient(125deg,#2c3d4d,#435870 63%,#29394c);box-shadow:inset 0 0 0 2px #abb5c0,0 .16em .18em #16202b80;color:#e0e9f4;text-shadow:0 1px 2px #0e141e;animation:radio-in .18s ease-out}
 #notice svg{flex:0 0 auto;width:3.25em;height:3.25em;filter:drop-shadow(1px 2px 0 #111b26)}
 #notice small,#notice strong,#notice span{display:block}
@@ -49,7 +46,6 @@ dialog #notice{top:auto;bottom:2.3vh;right:1.2vw;width:min(18em,25vw)}
  #notice{top:26%;font-size:13px;width:min(34vw,290px);right:8%}
  #notice svg{width:2.5em;height:2.5em}
 }
-@media(pointer:coarse),(max-width:730px){#destruct,#hud.orbital #destruct{bottom:calc(20% + clamp(48px,10.5vw,71px));left:3vw;font-size:14px;min-height:42px}}
 @media(max-width:620px){
  .save-panel section{padding:.76em .56em}
  .save-file{grid-template-columns:3em 1fr auto;gap:.38em;padding:.48em}
@@ -62,9 +58,9 @@ dialog #notice{top:auto;bottom:2.3vh;right:1.2vw;width:min(18em,25vw)}
  .file-actions .button{font-size:13px;min-height:42px;min-width:6.8em;padding-inline:.46em}
  .file-reset{font-size:14px;min-height:32px}
  .file-actions{gap:.06em}
- #destruct{padding:.23em .48em .33em}
+
 }
-@media(max-width:360px){.save-file{grid-template-columns:1fr auto}.profile{display:none}#destruct span{display:none}}
+@media(max-width:360px){.save-file{grid-template-columns:1fr auto}.profile{display:none}}
 @media(max-width:1060px){dialog #notice{width:min(76vw,310px);font-size:14px;bottom:auto;top:1.2vh;right:1.4vw}}
 @media(prefers-reduced-motion:reduce){#notice{animation:none}}
 
@@ -97,7 +93,3 @@ svg.profile-chart:not([aria-hidden]){width:45%;height:auto;overflow:hidden;backg
  #pad:has(#practice[hidden]) #saves{top:auto;bottom:auto;left:3.3vw;right:auto;width:45vw;top:calc(100% - 6.2vh);min-height:2.4em;font-size:clamp(12px,1.54vh,18px)}
  #pad:has(#practice[hidden]) #saves span{display:inline}
 }
-@media(max-height:540px) and (orientation:landscape){
- #destruct,#hud.orbital #destruct{bottom:calc(20% + 62px);min-height:35px;font-size:12px}
-}
-

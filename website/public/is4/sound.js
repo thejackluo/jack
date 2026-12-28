@@ -7,6 +7,7 @@ const audio=(()=>{
     // Request the countdown and its music first in case Launch is the first interaction.
     startcount:'audio/startcount.mp3',flight:'audio/game-v5.mp3',menu:'audio/menu-v6.mp3',
     clickbtn:'audio/clickbtn.mp3',clicktabsbtn:'audio/clicktabsbtn.mp3',
+    engineon:'audio/engineon.mp3',boosteron:'audio/boosteron.mp3',explosion:'audio/explosion.mp3',lightning:'audio/lightning.mp3',
     engine:'audio/engine.mp3',engineoff:'audio/engineoff.mp3',accel:'audio/accel.mp3',
     bonusfuel:'audio/bonusfuel.mp3',bonusmoney:'audio/bonusmoney.mp3',heightcheckpoint:'audio/heightcheckpoint.mp3',
     bodydetach:'audio/bodydetach.mp3',boostersdetach:'audio/boostersdetach.mp3',helicopter:'audio/helicopter.mp3',
@@ -14,7 +15,7 @@ const audio=(()=>{
     missioncomplete:'audio/missioncomplete.mp3',missionfailed:'audio/missionfailed.mp3',newitem:'audio/newitem.mp3',
     newmission:'audio/newmission.mp3',newrecord:'audio/newrecord.mp3',racebrk:'audio/racebrk.mp3',
     wind1:'audio/wind1.mp3',wind2:'audio/wind2.mp3',wind3:'audio/wind3.mp3',wind4:'audio/wind4.mp3',
-    voice:'audio/radio.mp3',shop:'audio/shop-v5.mp3',skyward:'audio/skyward-v10.mp3',apogee:'audio/apogee.mp3',survey:'audio/survey.mp3'
+    voice:'audio/radio.mp3',shop:'audio/shop-v5.mp3'
   }
   // These four words in the supplied clip are spaced about 670 ms apart.
   // Trigger each word from the actual countdown, including zero on ignition.
@@ -25,11 +26,11 @@ const audio=(()=>{
     win:'missioncomplete',fail:'missionfailed',coin:'bonusmoney',gas:'bonusfuel',achievement:'newitem',brake:'racebrk',
     separate:'bodydetach',boosters:'boostersdetach',latch:'install',link:'install'}
   // Peak and sustained levels vary widely between the supplied recordings.
-  const levels={startcount:.59,clickbtn:.66,clicktabsbtn:1.55,engine:.27,engineoff:.96,accel:3.15,
+  const levels={startcount:.59,clickbtn:.66,clicktabsbtn:1.55,engine:.27,engineon:.68,boosteron:.26,lightning:.49,explosion:.61,engineoff:1.55,accel:3.15,
     bonusfuel:1.2,bonusmoney:1.48,heightcheckpoint:.81,bodydetach:.44,boostersdetach:.94,helicopter:.52,
     buy:.75,install:1.13,nomoney:.36,hit:.72,missioncomplete:.83,missionfailed:.47,newitem:.52,newmission:.32,
     newrecord:.75,racebrk:.52,wind1:.65,wind2:.47,wind3:.50,wind4:.87}
-  const musicLevels={personal:.9,menu:1.25,shop:1.18,flight:.78,skyward:.88,apogee:1.55,survey:1.12}
+  const musicLevels={personal:.9,menu:1.25,shop:1.18,flight:.78}
   const pending={},samples={},sources={},resumeAt={},ready={},active=new Set()
   const menuName=()=>localName||'02. Menu Music'
   function readTrack(path){
@@ -141,7 +142,7 @@ const audio=(()=>{
   }
   // Keep the launch cue warm, but only keep the current secondary track
   // decoded. The compressed bytes remain local for later visits to a scene.
-  const sceneTracks=['shop','survey','skyward','apogee']
+  const sceneTracks=['shop']
   function decode(id){
     if(ready[id])return
     ready[id]=pending[id].then(async raw=>{
@@ -153,7 +154,7 @@ const audio=(()=>{
     }).catch(()=>{})
   }
   function trackForMode(){
-    return mode==='shop'?'shop':mode==='base'?(samples.personal?'personal':'menu'):mode==='upper'?'skyward':mode==='orbit'?'apogee':mode==='survey'?'survey':'flight'
+    return mode==='shop'?'shop':mode==='base'?(samples.personal?'personal':'menu'):'flight'
   }
   function background(){
     if(!ac||paused)return
@@ -166,7 +167,7 @@ const audio=(()=>{
     src.buffer=samples[next];src.loop=true;src.connect(bus)
     const offset=resumeAt[next]||0,now=ac.currentTime
     src.start(now,offset)
-    change(bus,musicLevels[next],mode==='count'?.018:next==='apogee'?.55:.145)
+    change(bus,musicLevels[next],mode==='count'?.018:.145)
     sources[next]={src,bus,start:now-offset};song=next
     src.onended=()=>{src.disconnect();bus.disconnect();if(sources[next]?.src===src)delete sources[next]}
   }
@@ -195,8 +196,45 @@ const audio=(()=>{
     music.gain.setTargetAtTime(musicLevel(),ac.currentTime+cut[1]-.08,.21)
   }
   let generation=0,awardAt=0,windIndex=0,windAt=0,braking=false,brakeAt=0,offAt=0,burning=false
-  // Only an actual close pass gets a brief gust. Engine and acceleration
-  // recordings remain available for audition, never during play.
+  // Blend the tail back into the head so a long burn has no MP3 seam.
+  // Keep the raw sample for the effects panel. Never loop the boost hiss.
+  let motor=null,rumble=null,ignitionAt=0,boostAt=0,boosting=false
+  function loopBuffer(raw){
+    const hz=raw.sampleRate,blend=Math.floor(.18*hz),start=Math.floor(.14*hz)
+    const n=raw.length-start-blend-Math.floor(.17*hz)
+    if(n<blend)return raw
+    const loop=ac.createBuffer(raw.numberOfChannels,n,hz)
+    for(let i=0;i<raw.numberOfChannels;i++){
+      const src=raw.getChannelData(i),dst=loop.getChannelData(i)
+      dst.set(src.subarray(start+blend,start+blend+n))
+      for(let j=0;j<blend;j++){
+        const a=Math.PI*.5*j/blend
+        dst[n-blend+j]=dst[n-blend+j]*Math.cos(a)+src[start+j]*Math.sin(a)
+      }
+    }
+    return loop
+  }
+  function engine(fire){
+    if(!fire){
+      if(motor)fade(motor,.10)
+      motor=null
+      return
+    }
+    if(!samples.engine)return
+    if(!motor){
+      const src=ac.createBufferSource(),bus=gain(fx,0),tone=filter(bus,'lowpass',1050)
+      rumble??=loopBuffer(samples.engine)
+      src.buffer=rumble;src.loop=true;src.connect(tone)
+      src.onended=()=>{src.disconnect();tone.disconnect();bus.disconnect()}
+      src.start(ac.currentTime)
+      motor={src,bus}
+    }
+    const boost=clampPower(fire)
+    motor.src.playbackRate.setTargetAtTime(.90+.07*((f.stage||1)-1)+boost*.16,ac.currentTime,.11)
+    change(motor.bus,(.32+boost*.075)*Math.min(1,fire),.065)
+  }
+  const clampPower=fire=>Math.max(0,Math.min(fire-1,1))
+  // Only an actual close pass gets a brief gust.
   function passBy(){
     if(paused||!f||f.ended||f.phase!=='rise'||ac.currentTime<windAt)return
     const density=f.air??1,speed=Math.hypot(f.vx,f.vy)
@@ -242,10 +280,11 @@ const audio=(()=>{
   function quiet(keepNotices=false){
     generation++;awardAt=0
     for(const h of active){
+      if(keepNotices&&h.id==='explosion')continue
       if(keepNotices&&h.noticeEnd&&!h.stopping)awardAt=Math.max(awardAt,h.noticeEnd)
       else if(h.id!=='clickbtn'&&h.id!=='clicktabsbtn')fade(h)
     }
-    burning=braking=false;windAt=ac.currentTime+1
+    engine(0);burning=braking=boosting=false;windAt=ac.currentTime+1
   }
   function setMode(next){
     const changed=mode!==next
@@ -253,15 +292,11 @@ const audio=(()=>{
     if(!ac)return
     // A countdown starts a new flight, even after an instant retry. Only
     // unpausing that same flight should restore the playhead.
-    if(next==='upper'&&changed)delete resumeAt.skyward
     if(next==='count'){
-      quiet();paused=false
+      quiet();paused=false;ignitionAt=boostAt=offAt=0
       fadeSong(.05)
-      for(const id of ['flight','skyward','apogee','survey']){
-        delete resumeAt[id]
-        // A fast retry can interrupt the fade to the results screen.
-        if(sources[id])sources[id].src.stop(ac.currentTime)
-      }
+      delete resumeAt.flight
+      if(sources.flight)sources.flight.src.stop(ac.currentTime)
     }else if(changed&&(next==='base'||next==='shop')){
       quiet(true);paused=false
     }
@@ -270,6 +305,7 @@ const audio=(()=>{
   let lastMix=-1,previous=-1
   function update(fire,pause){
     if(!ac)return
+    const resumed=paused&&!pause
     if(paused!==pause){
       paused=pause
       if(pause){quiet();fadeSong(.08)}
@@ -277,12 +313,17 @@ const audio=(()=>{
     }
     if(paused)return
     const t=ac.currentTime
-    if(fire===previous&&t-lastMix<.075)return
+    if(fire===previous&&boosting===!!f?.boosting&&t-lastMix<.075)return
     previous=fire;lastMix=t
     const flying=f&&!f.ended&&mode!=='base'&&mode!=='shop'
-    if(!flying)return
-    if(burning&&!fire&&t>=offAt&&!f.coast){
-      play('engineoff');offAt=t+.8
+    if(!flying){engine(0);burning=boosting=false;return}
+    if(!resumed&&fire&&!burning&&t>=ignitionAt){play('engineon');ignitionAt=t+.38}
+    const aux=!!(fire&&f.boosting)
+    if(!resumed&&aux&&!boosting&&t>=boostAt){play('boosteron');boostAt=t+.62}
+    boosting=aux
+    engine(fire)
+    if(burning&&!fire&&t>=offAt){
+      play('engineoff');offAt=t+.42
     }
     burning=fire>0
     const stop=f.phase==='rise'?f.spec.brakes&&keys.down:f.phase==='space'?f.retro:f.phase==='free'&&keys.boost

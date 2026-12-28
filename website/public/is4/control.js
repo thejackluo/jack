@@ -34,6 +34,23 @@ function rackHint(){
   return '<div class="rack-hint">'+svg('lock')+'<b>Tier '+grades[next]+'</b><span>'+
     (requirements.join(' · ')||lockReason(save,slot,2*next))+'</span></div>'
 }
+const patchCost=160
+function buyPatch(){
+  if(show!=='workshop'||f||launching||save.repairKit||!spend(save,patchCost))return
+  save.repairKit=true;award(save);write();audio.play('buy');homeInfo();shop()
+}
+function usePatch(){
+  if(!f||f.ended||f.sim||f.disabled||show||!save.repairKit||f.dock!=null)return
+  const fitted=f.nominal||f.spec
+  const amount=Math.min(40,f.spec.maxHp-f.hp)
+  if(amount<=0&&f.spec.thrust>=fitted.thrust&&f.spec.turn>=fitted.turn){
+    tip(f,'Hull intact · Kit saved');return
+  }
+  f.hp+=amount;f.spec.turn=fitted.turn;f.spec.thrust=fitted.thrust
+  f.fault=0;f.faultName='';f.nominal=null
+  f.sortie.repaired=true;save.repairKit=false
+  write();audio.play('fit');tip(f,'Repaired  +'+amount+' hull · Controls restored',2.4)
+}
 function shop(){
   if(!rackAvailable(save,slot)){
     slot=departments[shelf]?.slice(1).find(j=>rackAvailable(save,j))??0
@@ -46,7 +63,8 @@ function shop(){
   const parts=[...save.parts];parts[slot]=trial
   const now=stats(parts,save.rig),was=stats(save.parts,save.rig)
   const conflict=chipConflict(parts,save.rig.chips)
-  const detail=slot===7&&now.reserve?'Tap Reserve or press R to pump up to '+now.reserve+' units from the spare tank.':
+  const detail=slot===7&&now.reserve?'One use per launch. Reserve adds up to '+now.reserve+' units. Excess is vented.':
+    slot===3&&now.stages===3?'Fuel by stage · '+stageBurns(now).map(x=>Math.round(x)).join(' / ')+' units. Upgrade the middle tank in Tuning.':
     slot===9&&now.pods?item[2]+' Boost lasts '+Number(now.boostSeconds.toFixed(1))+' s.':item[2]
   const display=s=>[Math.round(1000*s.mass),Math.round((23.2+3.45*s.engine+s.auxPower)*s.thrust*100)/100,
     Math.round(stageBurns(s).reduce((a,b)=>a+b)/s.burn),Math.round(s.turn*100/s.mass),s.maxHp,
@@ -72,9 +90,10 @@ function shop(){
   const options=save.medals.includes(0)?button('tune',svg('tools')+'Tuning','bay-link')+button('cpu',svg('mod-cpu')+'Flight computer','bay-link'):''
   const focus=document.activeElement?.dataset
   modal('workshop','Workshop <span class="money">'+svg('coin')+save.credits+' &nbsp; / &nbsp; '+save.research+' RP</span>',
-    tabs+sub+'<div class="shed"><div><div class="racks" data-ranks="'+tiers.length+'" style="--ranks:'+tiers.length+'">'+tiers.join('')+rackHint()+'</div><div class="inspect"><b>'+item[0]+' &nbsp; / &nbsp; '+grades[grade(trial)]+' &nbsp; · &nbsp; '+slots[slot]+'</b><p>'+(conflict||detail)+'</p></div></div>'+
+    tabs+sub+'<div class="field-kit">'+button('buyKit',svg('tools')+(save.repairKit?'Kit packed':'Repair kit · '+patchCost+' cr'),'',
+      save.repairKit||save.credits<patchCost?'disabled':'')+'<span>+40 hull · Restores controls · Single use</span></div><div class="shed"><div><div class="racks" data-ranks="'+tiers.length+'" style="--ranks:'+tiers.length+'">'+tiers.join('')+rackHint()+'</div><div class="inspect"><b>'+item[0]+' &nbsp; / &nbsp; '+grades[grade(trial)]+' &nbsp; · &nbsp; '+slots[slot]+'</b><p>'+(conflict||detail)+'</p></div></div>'+
     '<div class="assembly"><canvas id="ship" width="510" height="525"></canvas>'+
-    '<div class="readings">'+['Mass kg','Lift kN','Rated s','Turn %','Hull','Drag %','Fuel','Drive km/s'].map((n,i)=>'<span>'+n+' <b class="'+(before[i]===scores[i]?'':(scores[i]>before[i])!==[0,5].includes(i)?'good':'bad')+'">'+(scores[i]===before[i]?'':before[i]+'›')+scores[i]+'</b></span>').join('')+
+    '<div class="readings">'+['Mass kg','Lift kN','Rated s','Turn %','Hull','Drag %','Orbit fuel','Drive km/s'].map((n,i)=>'<span>'+n+' <b class="'+(before[i]===scores[i]?'':(scores[i]>before[i])!==[0,5].includes(i)?'good':'bad')+'">'+(scores[i]===before[i]?'':before[i]+'›')+scores[i]+'</b></span>').join('')+
     '</div></div></div><footer>'+button('close','To pad')+options+button('fit',cost,'yellow',active||conflict?'disabled':poor?'aria-disabled="true"':'')+'</footer>','wide garage outfitting'+(options?' expanded':''))
   if(['shopTab','slot','try'].includes(focus?.action))
     panel.querySelector('[data-action="'+focus.action+'"][data-id="'+focus.id+'"]')?.focus({preventScroll:true})
@@ -357,7 +376,7 @@ function goalDetail(index){
     speed:'Your fastest ascent counts, including sideways velocity. Falling and training are excluded.',
     cash:'Parts, paint, tuning, construction, repairs and refueling count. Fitting owned equipment is free.',
     tools:'Each of the six tuning categories counts once when it reaches rank V.',
-    cell:'Collect fuel cells across all flights. A cell counts once when it adds fuel to either tank.',
+    cell:'Collect fuel cells across all flights. A cell counts once when it adds fuel to the active tank.',
     stack:'Collect cells in one flight, including any you find in orbit. Pumping a reserve adds no cells.'
   }[track.icon]
   const rows=track.steps.map(step=>goalMeter(track,step,index,true)).join('')
@@ -406,7 +425,7 @@ function paySlip(row){
   if(row?.timePay==null)return ''
   const pay=[['Flight time',row.timePay],['Altitude',row.altitudePay],['Checkpoints',row.gatePay],
     ['Ace × '+row.aces,row.acePay],['Banked pickups',row.pickupPay],['Medals',row.medalPay],
-    ['Satellite',row.relayPay],['Flight skills',row.skillPay||0],['Test fee',row.bonus],['Time record',row.race?.extra],['Salvage',row.salvage]]
+    ['After ascent',row.transferPay],['First Light',row.storyPay],['Satellite',row.relayPay],['Flight skills',row.skillPay||0],['Test fee',row.bonus],['Time record',row.race?.extra],['Salvage',row.salvage]]
   return '<div class="payslip" aria-label="Flight earnings">'+pay.map(([name,total],i)=>
     i>5&&!total?'':'<span>'+name+'<b>+'+total+'</b></span>').join('')+'</div>'
 }

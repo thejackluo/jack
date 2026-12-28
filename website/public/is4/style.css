@@ -664,12 +664,12 @@ html,body,#world,#touch,#touch button,#stick{touch-action:none;overscroll-behavi
   #hud #pausebtn{font-size:17.5px;gap:5px;top:max(9px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));padding:0}
   #hud #instruments{top:calc(max(9px,env(safe-area-inset-top)) + 53px);right:max(11px,env(safe-area-inset-right))}
   #hud #instruments button,#hud #dockButton{min-height:44px}
-  #hud #destruct,#hud.orbital #destruct{min-height:44px;min-width:46px;bottom:calc(16% + min(17vw,76px) + 22px + env(safe-area-inset-bottom));left:max(2.5vw,env(safe-area-inset-left))}
+
 }
 @media(max-height:520px) and (orientation:landscape){
   #hud #touch{--key:clamp(50px,14.8vh,64px);bottom:max(7px,env(safe-area-inset-bottom))}
   #hud #pausebtn{right:max(10px,env(safe-area-inset-right));font-size:16px}
   #hud.ascent #pumpButton{margin-right:8.2vh}
-  #hud #destruct span{display:none}
-  #hud #destruct,#hud.orbital #destruct{left:calc(max(2.5vw,env(safe-area-inset-left)) + 89px);bottom:calc(clamp(50px,14.8vh,64px) + 22px + env(safe-area-inset-bottom))}
+
+
 }

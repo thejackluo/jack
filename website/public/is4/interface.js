@@ -12,7 +12,7 @@ function flightOptions(){
     return button('origin',w.name,save.origin===i?'yellow':'','data-id="'+i+'" '+(ready?'':'disabled'))
   }).join('')
   modal('options','Free flight',
-    '<p>Fly as far as your fuel allows. Climb through nine altitude gates and enter orbit at 400 km. Dock at any port.</p>'+
+    '<p>Fly as far as your fuel allows. Climb through '+gateKm.length+' altitude gates and enter orbit at 400 km. Dock at any port.</p>'+
     '<small>Launch from</small><div class="playmode">'+pads+'</div>'+
     (bayOpen(save)?'<div class="switches">'+button('payloads','Stage III · '+(triple(save.parts)?craftTypes[bayFor(save)].name:'Fit a Kick interstage'))+'</div>':'<p>A tier V spaceplane can deploy bases on the Moon and Mars.</p>')+
     '<div class="goal">Best range &nbsp; '+save.bestRange.toLocaleString('en-US')+' km &nbsp; · &nbsp; '+save.ports.length+' / '+bodies.length+' ports</div>'+
@@ -66,13 +66,36 @@ function deliverCargo(){
   return item.name+' delivered. +'+pay+' credits. '
 }
 function startOrbit(climb){
-  if(!climb||climb.phase!=='rise'||climb.altitude<cruise||climb.sim)return
+  if(!climb||climb!==f||climb.phase!=='rise'||climb.altitude<cruise||climb.sim)return
   const origin=['earth','moon','mars'].indexOf(climb.m.origin)
-  const story=climb.open?0:climb.id
+  const story=climb.open||climb.job?0:climb.id
+  let message=''
+  if(climb.job){
+    message=climb.win?climb.job.name+' passed  ·  +'+climb.report.bonus+' cr':'Test missed  ·  Continuing in free flight'
+    if(climb.win)save.mode='open'
+  }else if(!climb.open&&!climb.id){
+    if(climb.win){
+      const first=save.progress===0,pay=reward(0,!first)
+      save.records400[0]=Math.min(climb.total,save.records400[0]||1e8)
+      if(first)save.progress++
+      save.credits+=pay
+      climb.report.earned+=pay;climb.report.storyPay=pay
+      climb.report.outcome='First Light complete'
+      message='First Light  +'+pay+' cr  ·  Signal from beyond the Moon'
+      save.mode='open';award(save)
+    }else message='No signal  ·  Continuing in free flight'
+  }
+  write()
   f=cruiseFlight(save.parts,origin,story?story-1:save.target,climb)
   f.story=story;f.report=climb.report
   if(!story&&climb.bay)fitBay(f,climb.bay)
-  tip(f,'400 km  ·  Track '+bodies[f.target].name+' and dock with E',4.8)
+  tip(f,message||(story===1?'Sky Harbor  ·  Brake now and dock with Earth':'400 km  ·  Track '+bodies[f.target].name+' and dock'),5)
+  if(story===1){
+    const home=f.worlds[0]
+    f.x=home.x;f.y=home.y-home.b.r-128
+    f.vx=home.vx;f.vy=home.vy-56
+    f.startX=f.x;f.startY=f.y
+  }
   resetControls();bank=0;$('hud').hidden=false
   audio.mode('orbit');audio.play('orbit');hud()
 }
@@ -108,7 +131,7 @@ function berth(){
   portPanel(delivered+(first?'New port charted. Discovery payment received. ':'')+badges.map(b=>b.name+' +'+b.cash).join(' · '))
 }
 function serviceCost(repair){
-  const units=repair?f.spec.maxHp-f.hp:f.capacity-f.fuel+f.spec.reserve-f.spare
+  const units=repair?f.spec.maxHp-f.hp:f.capacity-f.fuel
   return Math.max(0,Math.ceil(units*(repair?.78:.54)*(save.buildings.includes(3)?.5:1)*(save.relays.includes(f.dock)?.75:1)-1e-6))
 }
 function portPanel(message=''){
@@ -123,7 +146,7 @@ function portPanel(message=''){
     (message?'<p>'+message+'</p>':'')+
     '<div class="goal">Fuel '+Math.ceil(f.fuel)+' / '+f.capacity+(f.spec.reserve?' &nbsp; + '+Math.ceil(f.spare)+' reserve':'')+' &nbsp; · &nbsp; Hull '+f.hp+' / '+f.spec.maxHp+'</div>'+
     '<div class="switches">'+shop(fuel,'refuel','Refuel','Tank full')+shop(repair,'repair','Repair','Hull intact')+'</div>'+
-    '<p>'+(canLand?(f.dock===1?'Allow about 60':'Allow about 75')+' fuel units for descent. A safe landing unlocks this pad and restores the ship.':w.desc)+'</p>'+
+    '<p>'+(canLand?(f.dock===1?'50 km descent. Allow at least 70':f.dock===2?'150 km descent. Allow at least 80':'Allow about 65')+' fuel units for descent. A safe landing unlocks this pad and restores the ship.':w.desc)+'</p>'+
     (save.relays.includes(f.dock)?'<p>Relay online · 25% off port services</p>':'')+
     (f.bay?'<div class="switches">'+button('deploy','Deploy '+craftTypes[f.bay].name,'yellow')+'</div>':'')+
     (encounter?button('encounter',route[f.story].name+' · Begin','yellow'):cargo)+
@@ -156,7 +179,7 @@ function finishOpen(){
   if(f.win&&f.parent){
     const landing=f
     f=landing.parent
-    f.epoch+=landing.time;f.total=landing.total;f.worlds=ephemeris(f.epoch)
+    f.epoch+=landing.time;f.total=landing.total;f.spare=landing.sortie.reserveSpent?0:f.spare;f.worlds=ephemeris(f.epoch)
     const w=f.worlds[f.dock]
     f.x=w.x;f.y=w.y-w.b.r-240;f.vx=w.vx;f.vy=w.vy
     service(f);service(f,true);f.heat=0;f.warn=''
@@ -175,6 +198,6 @@ function finishOpen(){
   const extra=trip.sortie.afterLaunch||[]
   const wins=extra.length?'<div class="recap-unlock">'+svg('medal')+extra.map(w=>w.name+' +'+w.cash).join(' · ')+'</div>':''
   modal('result','Flight recap','<p>'+f.reason+'</p><div class="goal">'+summary+'</div>'+wins+reportBlock(trip.report)+
-    '<p>Banked on this flight &nbsp; '+trip.banked+' credits.</p>'+
+    '<p>Banked cargo and checkpoints &nbsp; '+trip.banked+' cr · Moving time &nbsp; +'+(trip.sortie.timePaid||0)+' cr</p>'+
     '<footer>'+button('hangar','To pad')+button('refit','Workshop')+button('retry','Relaunch','yellow')+'</footer>','result','hangar')
 }

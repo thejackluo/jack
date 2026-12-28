@@ -100,3 +100,45 @@ test('Ordinary URL survives airplane mode or a network failure, without intercep
   assert.equal(await (await worker(true,true,false).nav()).text(),'offline')
   assert.equal((await worker(false,false,false).nav()).status,503)
 })
+
+test('the installed worker checks the release only online for game pages and never replaces an edition',async()=>{
+  const handles={},calls=[],messages=[]
+  const self={registration:{scope:url},navigator:{onLine:false},addEventListener:(k,cb)=>handles[k]=cb}
+  const published=JSON.parse(read('release.json'))
+  assert.equal(published.version,kit.version)
+  runInNewContext(read('airplane-worker.js').toString(),{self,URL,fetch:async(u,opts)=>{
+    calls.push([u.href,opts.cache,opts.credentials])
+    return Response.json(published)
+  }})
+  async function ask(path){
+    let done
+    handles.message({data:'cape-check-release',source:{url:new URL(path,url).href,postMessage:m=>messages.push(m)},waitUntil:p=>done=p})
+    await done
+  }
+  await ask('?play=offline')
+  self.navigator.onLine=true
+  await ask('../');await ask('other.html');await ask('https://example.org/is4/')
+  assert.equal(calls.length,0)
+  await ask('?play=offline')
+  assert.deepEqual(calls,[[url+'release.json','no-store','omit']])
+  assert.equal(messages[0].version,kit.version)
+  assert.equal(messages[0].type,'cape-release')
+})
+test('a later release prompts on the pad after reconnecting and leaves the installed game running',()=>{
+  let message,online
+  const pad={hidden:true},calls=[],controller={postMessage:s=>calls.push(s)}
+  const navigator={onLine:false,serviceWorker:{controller,addEventListener:(k,cb)=>message=cb}}
+  runInNewContext(read('offline.js').toString()+'\nlet show="";watchRelease()',{
+    navigator,location:new URL(url+'?play=offline'),document:{documentElement:{dataset:{edition:'offline'}}},
+    addEventListener:(k,cb)=>online=cb,$:id=>id==='updateCopy'?pad:null
+  })
+  assert.equal(calls.length,0)
+  navigator.onLine=true;online()
+  assert.deepEqual(calls,['cape-check-release'])
+  const reply=(version,source=controller)=>message({source,data:{type:'cape-release',version}})
+  reply(kit.version);reply(kit.version+1,{})
+  assert.equal(pad.hidden,true)
+  reply(kit.version+1)
+  assert.equal(pad.hidden,false)
+  assert.ok(pad.textContent.endsWith('v'+(kit.version+1)))
+})

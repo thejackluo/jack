@@ -18,11 +18,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="art/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="art/app-32.png">
-<link rel="stylesheet" href="style.css?v=13">
-<link rel="stylesheet" href="discovery.css?v=13">
-<link rel="stylesheet" href="progress.css?v=13">
-<link rel="stylesheet" href="bench.css?v=13">
-<link rel="stylesheet" href="expansion.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="discovery.css?v=14">
+<link rel="stylesheet" href="progress.css?v=14">
+<link rel="stylesheet" href="bench.css?v=14">
+<link rel="stylesheet" href="expansion.css?v=14">
 </head>
 <body>
 <canvas id="world" aria-label="Expedition flight view"></canvas>
@@ -274,14 +274,26 @@
   <button id="orbitalStart" data-action="medals" class="button" style="padding-inline:.25em;gap:.22em"><svg><use href="#medal"/></svg>Achievements</button>
 </aside>
 <button id="practice"  class="button" data-action="training"><svg><use href="#training"/></svg>Simulator</button>
+<button class="button" id="updateCopy" data-action="offline" hidden></button>
 <div id="keys"><kbd>Space</kbd> to launch</div>
 </main>
+<section id="prologue" aria-label="The lost Courier" hidden>
+  <div class="film-head"><span>CAPE SOL &nbsp; / &nbsp; FLIGHT ARCHIVE</span><button class="button" data-action="skipIntro">Skip intro</button></div>
+  <div class="film-strip" aria-live="polite">
+    <strong id="filmPlace"></strong>
+    <p id="filmLine"></p>
+    <div class="film-clock"><i></i><i></i><i></i></div>
+  </div>
+</section>
 <div id="hud" hidden>
   <div id="pausebtn"><button class="round" data-action="pause" aria-label="Pause" title="Pause (P)" data-icon="pause"></button><button class="round" data-action="sound" aria-label="Toggle sound" title="Sound (M)" data-icon="volume"></button>
 <button class="round" data-action="music" aria-label="Toggle music" title="Music" data-icon="music"></button>
 <button class="round" data-action="help" aria-label="Flight guide" title="Flight guide" data-icon="help"></button></div>
   <div id="tips"></div>
+  <div id="hullButtons">
   <button class="button" id="destruct" data-action="destruct" title="Self-destruct (X)" aria-label="Self-destruct"><svg><use href="#blast"/></svg><span>Self-destruct</span></button>
+  <button class="button" id="repairButton" data-action="patch" title="Use repair kit (H)" aria-label="Use repair kit" data-icon="tools" hidden></button>
+  </div>
   <div id="instruments">
     <button class="button" id="navButton" data-action="atlas" hidden><svg><use href="#scope"/></svg>Star chart</button>
     <button class="button" id="pumpButton" data-action="fuel" hidden>Reserve</button>
@@ -296,21 +308,21 @@
 </div>
 <aside id="notice" role="status" aria-live="polite" hidden></aside>
 <dialog id="panel"></dialog>
-<script src="art.js?v=13"></script>
-<script src="flight.js?v=13"></script>
-<script src="career.js?v=13"></script>
-<script src="voyage.js?v=13"></script>
-<script src="vehicle.js?v=13"></script>
-<script src="climb.js?v=13"></script>
-<script src="gauges.js?v=13"></script>
-<script src="worlds.js?v=13"></script>
-<script src="navigation.js?v=13"></script>
-<script src="interface.js?v=13"></script>
-<script src="sound.js?v=13"></script>
-<script src="control.js?v=13"></script>
-<script src="bench.js?v=13"></script>
-<script src="payloads.js?v=13"></script>
-<script src="offline.js?v=13"></script>
-<script src="progress.js?v=13"></script>
-<script src="game.js?v=13"></script>
+<script src="art.js?v=14"></script>
+<script src="flight.js?v=14"></script>
+<script src="career.js?v=14"></script>
+<script src="voyage.js?v=14"></script>
+<script src="vehicle.js?v=14"></script>
+<script src="climb.js?v=14"></script>
+<script src="gauges.js?v=14"></script>
+<script src="worlds.js?v=14"></script>
+<script src="navigation.js?v=14"></script>
+<script src="interface.js?v=14"></script>
+<script src="sound.js?v=14"></script>
+<script src="control.js?v=14"></script>
+<script src="bench.js?v=14"></script>
+<script src="payloads.js?v=14"></script>
+<script src="offline.js?v=14"></script>
+<script src="progress.js?v=14"></script>
+<script src="game.js?v=14"></script>
 </body></html>

@@ -18,17 +18,17 @@ const route = [
   {name:'Blue Echo',place:'Neptune',goal:'Reach the lost ship and answer its call.',body:'neptune',
     brief:'Steer through the ice, tune the two yellow transmitters, then slow to a stop next to the Courier. The old ship has waited long enough.',win:'You answer with the three notes from Cape Sol. A light flickers in the dark. After thirty years in the cold, the Courier turns for home.'}
 ];
-// The first burns mark short hops. Each line in the thin air is farther away.
-const gateKm=[5,15,32,58,95,145,211,295,400]
-const stamps=['Cloud deck','Jet stream','High winds','Blue hour','Twilight','First satellite','Polar lights','Cargo lane','Transfer']
-// Cargo markings and values change together at the second, fourth and sixth gate.
+// The first burns mark short hops. Later checkpoints spread out across the climb.
+const gateKm=[5,15,32,51,72,95,121,152,192,244,312,400]
+const stamps=['Cloud deck','Jet stream','High winds','Shear layer','Blue hour','Twilight','First satellite','Polar lights','Night watch','Relay belt','Cargo lane','Transfer']
+// Cargo markings and values change together at the original hardware milestones.
 function pickupTier(y){return y>=145000?3:y>=58000?2:y>=15000?1:0}
-const supplyValues={coin:[6,13,28,60],gas:[2,4,7,12]}
+const supplyValues={coin:[6,18,65,240],gas:[2,4,6,8]}
 function pickupAmount(k,y){return supplyValues[k]?.[pickupTier(y)]||0}
 const aircraftKinds=['balloon','blimp','heli','jet']
-const aircraftScale=k=>aircraftKinds.includes(k)?1.30:1
-// Rounded geometric weights, each step worth about 45% more.
-const gateWeights=[7,10,14,20,29,42,61,89,129]
+const aircraftScale=k=>aircraftKinds.includes(k)?1.30:k==='sat'?1.5:1
+// Keep the first payout familiar as the gaps and bounties grow.
+const gateWeights=[7,10,14,19,25,33,43,56,73,95,122,158]
 const cruise=gateKm.at(-1)*1000
 const gatePay=(m,n)=>m.bounty*gateWeights[n-1]
 // Surface pads, never a midair respawn.
@@ -72,9 +72,9 @@ const catalog=[
     {kit,magnet:kit===2?54+g*17:0,shield:+(kit===3),soft:kit===1||kit===4?1.15+.09*g:1,mass:kit*.012,drag:kit?1:.91,protection:.03*g}]
  }),
  family('Clamp|Shear pin|Sleeve|Kick S|Coupler|Kick M|Split ring|Kick L|Mag lock|Kick XL',.75,(g,b)=>{
-   const three=g&&b
-   return [three?'A third stage adds '+(g*5+4)+' s of powered climb. Weighs more.':'Two stages. A lighter joint cuts separation delay and air resistance.',
-    {stages:three?3:2,extra:three?g*5+4:0,mass:three?.045:-.005*g,delay:three?.86:.91-.115*g-.09*b,airframe:1-.025*g}]
+   const three=g&&b,extra=[0,30,44,68,103][g]
+   return [three?'Third stage. Middle tank rated for '+extra+' units before stack weight and tuning.':'Two stages. A lighter joint cuts separation delay and air resistance.',
+    {stages:three?3:2,extra:three?extra:0,mass:three?.045:-.005*g,delay:three?.86:.91-.115*g-.09*b,airframe:1-.025*g}]
  }),
  family('Aluminium|Ribbed|Kevlar|Steel|Carbon|Titanium|Monocoque|Ceramic|Aerogel|Inconel',.58,(g,b)=>[
   b?'Reinforced ribs absorb collisions and resist impact spin.':'A lightweight shell gives the controls a faster response.',
@@ -83,8 +83,8 @@ const catalog=[
   b?'Broad steering surfaces. Hold coast to deploy airbrakes.':'Knife edge. Less drag and faster lateral response.',
   {air:b?1.08:1-.075*g,turn:1+.06*g+.13*b,brakes:b,steer:1+.126*g+.08*b}]),
  family('Cold gas|Kicker|Ion|Vector|Arc jet|Plasma|Pulsar|Solar jet|Fusion|Torch',1.65,(g,b)=>[
-  (b?'High thrust for fast course changes. ':'Economical drive for coasting. ')+[155,210,265,350,410][g]+' km/s cruise limit.',
-  {vac:.67+.12*g+.26*b,flow:1.55-.18*g+.14*b,rot:1+.07*g,brake:1+.12*g+.17*b,speed:[155,210,265,350,410][g]}]),
+  (b?'High thrust for fast course changes. ':'Economical drive for coasting. ')+[175,245,325,430,515][g]+' km/s cruise limit.',
+  {vac:.67+.12*g+.26*b,flow:1.55-.18*g+.14*b,rot:1+.07*g,brake:1+.12*g+.17*b,speed:[175,245,325,430,515][g]}]),
  family('Feed pump|Backup|Recycler|Reserve|Turbopump|Bladder|Ram scoop|Duo cell|Solar sail|Cryo vault',.62,(g,b)=>[
   b?'Tap Reserve or press R to pump '+(5+6*g)+' units from the spare tank.':'More efficient flow.'+(g>=3?' Harvest fuel while coasting near the Sun.':''),
   {reserve:b?5+6*g:0,burn:1-.014*g-.012*(!b&&g>0),scoop:+(!b&&g>=3),mass:b?.022:0}]),
@@ -97,8 +97,8 @@ const catalog=[
   (b?'Extended upper motor. Extra fuel, heavier shell.':'Compact upper motor with a lighter cockpit.'),
   {upper:g,plane:g===4,heavyFreight:g===4&&!!b,upperFuel:b?1.07:1,mass:.009*g+b*.016}]),
  family('Compass|Beacon|Sweep|Doppler|Relay|Survey|Tracker|Mapper|Distant|Parallax',.58,(g,b)=>[
-  (!g&&!b?'Basic compass and altimeter.':'Radar and drift telemetry. ')+(g>=2?'Enables automatic staging. ':'')+(b?'Improves survey income.':''),
-  {radar:!!(g||b),auto:g>=2,research:1+.05*g+.08*b,mass:.003*g+.003*b}]),
+  (!g&&!b?'Basic compass and altimeter.':'Radar and drift telemetry. ')+(g>=2?'Extra flight computer capacity. ':'')+(b?'Improves survey income.':''),
+  {radar:!!(g||b),auto:true,research:1+.05*g+.08*b,mass:.003*g+.003*b}]),
  family('Primer|Enamel|Cork|Foil|Silica|Ceramic|Tiles|Quartz|Carbon X|Tungsten',.54,(g,b)=>[
   b?'Dense thermal barrier. Slows heating on entry and under radiation.':'Light skin, tuned for fast cooling between burns.',
   {insulation:1-.10*g-.08*b,cooling:1+.07*g*(b?1:2),mass:g*(b?.016:.006)+.009*b}]),
@@ -113,18 +113,19 @@ const catalog=[
 // engine raises the rated speed, with diminishing returns near orbital flight.
 const ascentTuning={
   ratedSpeed:rating=>455+302*rating-26.75*rating*rating,
-  economyStart:27000,economyFull:53000,maxSavings:.55,
+  economyStart:27000,economyFull:53000,maxSavings:.40,
   slipstreamHeight:95000,slipstreamSeconds:7,slipstreamFlow:.5
 }
-// Hardware stays fitted independently of the six workshop upgrades.
+// Hardware stays fitted independently of the workshop upgrades.
 // Each program occupies one socket and draws power from the avionics.
 const upgrades=[
-  ['Fuel tanks','fuel',1.14,'Add 5% capacity per rank to both main stages and the transfer tank.'],
+  ['Fuel tanks','fuel',1.14,'Add 5% capacity per rank to all fitted stages and the transfer tank.'],
   ['Aerodynamics','wing',.88,'Cut air drag by 8% and raise rated climb speed by 2.5% per rank.'],
   ['Pickup magnet','magnet',.92,'Reach 24 m farther per rank. Pull in fuel, cash and power-ups. Gates still require steering.'],
   ['Weight reduction','weight',1.12,'Shed 30 kg per rank. The rocket accelerates and reacts to steering faster.'],
   ['Hull plating','hull',.78,'Add 14 hull points and absorb another 4% of impact damage per rank.'],
-  ['Booster fuel','booster',.83,'Add 2 seconds and 4% more thrust per rank to the first-stage side motors.']
+  ['Booster fuel','booster',.83,'Add 2 seconds and 4% more thrust per rank to the first-stage side motors.'],
+  ['Middle tank','fuel',1.06,'Fit a three-stage Kick interstage. Each rank adds 6% to its middle tank, on top of Fuel tanks.']
 ]
 const programs=[
   ['Economy','fuel',0,1,'Save 13% fuel per burn. Engines deliver 5% less thrust.',s=>{s.burn*=.87;s.thrust*=.95}],
@@ -193,6 +194,7 @@ function stats(parts,rig){
     const [fuel,aero,magnet,mass,hull,boost]=rig.levels
     const capacity=1+fuel*.05
     s.volume*=capacity;s.upperFuel*=capacity;s.tank*=capacity
+    s.extra*=capacity*(1+.06*(rig.levels[6]||0))
     s.drag*=1-.08*aero;s.redline*=1+.025*aero
     s.reach=24*magnet;s.mass-=.030*mass
     s.maxHp+=14*hull;s.protection+=.04*hull
@@ -212,11 +214,11 @@ const orbitPoints={
   5:[[-585,150],[565,-350]],6:[[540,-180],[-530,-320],[-510,332]],7:[[-533,300],[485,215],[105,-405]]
 };
 // Capacity is in seconds at standard flow. The upper motor and liquid tank
-// progress separately. Recovered propellant stays in the active stage or reserve.
+// progress separately. The Kick stack trades some outer volume for a full middle tank.
 function stageBurns(s){
   const first=([17,30,44,68,101][s.tanks]*s.volume+s.auxBurn)
   const upper=[22,25,42,69,105][s.upper]*s.upperFuel
-  return s.stages===3?[first,s.extra,upper]:[first,upper]
+  return s.stages===3?[first,s.extra,upper].map(n=>n*.78):[first,upper]
 }
 function launchScale(f){
   return .068+.187*Math.exp(-Math.max(0,f.y)/23000)
@@ -262,22 +264,34 @@ function flight(id,parts,phase=null,checkpoint=null,seed=checkpoint?.seed??fligh
     for(let i=0;i<(id<4?2:id===4?13:9);i++){
       const x=rand()*1630-815,y=rand()*900-450;
       if([...f.targets,...f.items,{x:0,y:280}].some(q=>Math.hypot(x-q.x,y-q.y)<152))continue;
-      f.items.push({x,y,k:'rock',r:30+rand()*19,dx:45+rand()*61})
+      f.items.push({x,y,k:id===1?'scrap':'rock',r:30+rand()*19,dx:45+rand()*61})
     }
   }else{
     descent(f,rand)
   }
   return f
 }
-const hazards=['rock','blimp','balloon','sat','scrap','jet','heli']
+const hazards=['rock','blimp','balloon','sat','scrap','jet','heli','ufo']
 const hitObject=j=>hazards.includes(j.k)
 const pitchDeg=f=>Math.round(f.tilt*180/Math.PI)
 const isMoon=f=>f.id===2
 const isEarth=f=>f.id===0&&f.phase==='land'
 const limits=f=>({x:(isMoon(f)?22:isEarth(f)?20:17)*f.spec.soft,y:(isMoon(f)?26:isEarth(f)?23:20)*f.spec.soft,w:isMoon(f)?83:isEarth(f)?94:65,angle:f.spec.soft>1?24:16})
-const vLimit=f=>f.phase==='land'?
-  Math.min(isMoon(f)?174:220,limits(f).y+Math.max(0,f.y)*(isMoon(f)?.10:.083)):
-  f.phase==='rise'?Math.min(f.spec.redline+45,520+Math.max(0,f.y)*.035):330
+// The thin-air ceiling is a continuous speed curve, including between stages.
+function climbRating(f){
+  const u=clamp((f.y-52000)/348000,0,1)
+  return f.spec.redline*(1+.94*u)
+}
+// The high approach is an energy corridor. The last kilometres use the
+// tighter flare envelope, including landing-gear bonuses at touchdown.
+function entryLimit(f){
+  const moon=isMoon(f),h=Math.max(0,f.y),low=moon?174:220
+  const flare=Math.min(low,limits(f).y+h*(moon?.10:.083))
+  if(isEarth(f))return flare
+  return Math.sqrt(flare*flare+Math.max(0,h-(moon?1900:2700))*(moon?11:13))
+}
+const vLimit=f=>f.phase==='land'?entryLimit(f):
+  f.phase==='rise'?Math.min(climbRating(f)+45,520+Math.max(0,f.y)*.035):330
 const isDocked=f=>Math.hypot(f.vx,f.vy)<70
 const burnCost=f=>f.spec.burn*(1+f.id*.024)
 
@@ -294,6 +308,14 @@ function conditions(f){
   const zone=origin==='moon'?'Vacuum':zones[[5000,15000,50000,85000,145000,211000,295000,Infinity].findIndex(x=>h<x)]
   return {zone,temp,air,wind,drag:airframe.drag*air*f.spec.drag*(1+.07*storm)}
 }
+// Long alternating gusts in a seeded corridor. Wind acts on velocity, never pitch.
+function shearAt(f,h){
+  if(f.m.origin!=='earth'||h<=50000||h>=100000)return 0
+  const side=f.seed&1?1:-1
+  const front=(h-50000)/50000
+  const strength=Math.min(1,front*12,(1-front)*12)
+  return side*strength*(46+9*(f.weather||0))*Math.sin(front*6*Math.PI+f.time*.14+(f.seed%17)*.2)
+}
 function ascentTraffic(f,rand){
   const ringHeights=[3680,11200,27300,50200,91200,181600,281000,360000]
   if(!f.id)ringHeights.forEach((base,i)=>{
@@ -304,7 +326,7 @@ function ascentTraffic(f,rand){
   // within reach while varying side, spacing, clusters and power-ups.
   const bag=[]
   for(let y=880+rand()*495;y<cruise-1800;y+=Math.min(6930,1380+y*.137)*(.82+.36*rand())){
-    if(!bag.length)bag.push('coin','coin','gas','gas',rand()<.6?'coin':'dash')
+    if(!bag.length)bag.push('coin','coin','gas','coin','dash',rand()<.75?'coin':'dash')
     const k=bag.splice(Math.floor(rand()*bag.length),1)[0]
     const x=(rand()-.5)*(y<5000?390:645)
     f.items.push({x,y,k,r:25})
@@ -312,21 +334,28 @@ function ascentTraffic(f,rand){
       const step=rand()<.5?-36:36
       for(const j of [1,2])f.items.push({x:x+j*step,y:y+j*Math.min(1400,465+y*.045),k:'coin',r:22})
     }
-    if(y>5000&&rand()<.17)f.items.push({x:-Math.sign(x)*(135+rand()*140),y:y+900+rand()*550,k:'gas',r:23})
+
   }
   for(let i=0,y=1850+rand()*650;y<cruise-1800;i++,y+=Math.min(9460,2440+y*.218)*(.84+.32*rand())){
-    const air=f.m.origin==='earth'&&y<89000
-    const k=air?aircraftKinds[Math.floor(rand()*4)]:['rock','sat','scrap'][Math.floor(rand()*3)]
+    const earth=f.m.origin==='earth',air=earth&&y<89000
+    const fleet=earth&&y<156000?['sat','scrap','ufo']:['rock','sat','scrap','ufo']
+    const k=air?aircraftKinds[Math.floor(rand()*4)]:fleet[Math.floor(rand()*fleet.length)]
     const direction=rand()<.5?1:-1
-    const dx=k==='jet'?88+rand()*38:rand()*43+10
-    const radius=(k==='blimp'||k==='heli'||k==='sat'||k==='jet'?48:33)*aircraftScale(k)
+    const dx=k==='jet'?88+rand()*38:k==='ufo'?100+rand()*65:rand()*43+10
+    const radius=(k==='blimp'||k==='heli'||k==='sat'||k==='ufo'||k==='jet'?48:33)*aircraftScale(k)
     // A clear launch corridor before the first gate, then occasional
     // crossings down the centre. Leave room to steer into the survey rings.
     let x=direction*(i<2?radius+dx+60+rand()*135:i===2||rand()<.22?rand()*109:170+rand()*220)
     if(f.items.some(o=>o.k==='ring'&&Math.abs(ascentDistance(o.y,y))<155&&Math.abs(o.x-x)<radius+dx+55))
       x=-Math.sign(x)*345
     f.items.push({x,y,k,r:radius,dx})
-    if(i>4&&rand()<.23)f.items.push({x:-direction*(238+rand()*128),y:y+1440,k:'rock',r:34,dx:38})
+    if(i>4&&rand()<.16&&(!earth||y>156000))f.items.push({x:-direction*(238+rand()*128),y:y+1440,k:'rock',r:34,dx:38})
+  }
+  // Scout patrols cross the route even outside the two cannon contracts.
+  for(let base=104000;base<cruise-32000;base+=56000){
+    const y=base+rand()*26000
+    if(!f.items.some(q=>q.k==='ufo'&&Math.abs(q.y-y)<10000))
+      f.items.push({x:(rand()<.5?-1:1)*(122+rand()*142),y,k:'ufo',r:48,dx:100+rand()*65})
   }
   f.centerItems=f.items.map((q,i)=>{
     q.band=0;q.tag='0:'+i
@@ -345,7 +374,7 @@ function clearOfGates(f,q){
   if(!hitObject(q))return true
   const margin=q.r+(q.dx||0)+70
   if(f.job.id===5&&q.y>=7800&&q.y<=11200&&Math.abs(q.x-f.dropX)<135+margin)return false
-  return !f.course.some(g=>Math.abs(g.x-q.x)<g.r+g.wave+margin&&Math.abs(ascentDistance(q.y,g.y))<222)
+  return !f.course.some(g=>Math.abs(g.x-q.x)<g.r+g.wave+margin&&Math.abs(ascentDistance(q.y,g.y))<222+clamp((g.y-100000)*.0017,0,470))
 }
 function extendSky(f){
   const lane=Math.round(f.x/1050)
@@ -391,13 +420,13 @@ function localTraffic(f){
     const rng=random(f.seed^Math.imul(397151,x)^Math.imul(904833,y)^(f.id+17)*3457)
     for(let i=0;i<5;i++){
       const xx=(x+rng()-.5)*w,yy=(y+rng()-.5)*h
-      if(land?(yy<240||Math.abs(xx)<700&&yy<3900):(Math.abs(xx)<1260&&Math.abs(yy)<920))continue
+      if(land?(yy<240||Math.abs(xx)<700):(Math.abs(xx)<1260&&Math.abs(yy)<920))continue
       // Sample the entire object before culling so a spent pickup cannot
       // change the positions of later landmarks on the return trip.
       const dx=23+rng()*30, r=i<2?24:29+rng()*9
       const tag=region+':'+i
+      const k=i===0&&rng()<.22?'gas':i<2?'coin':(land&&isEarth(f)||!land&&f.id===1)?'balloon':i===3?'scrap':'rock'
       if(f.spent.has(tag)||Math.abs(xx-f.x)<160&&Math.abs(yy-f.y)<220)continue
-      const k=i===0?'gas':i===1?'coin':land&&isEarth(f)?'balloon':i===3?'scrap':'rock'
       f.items.push(restoreSupply(f,{x:xx,y:yy,region,u:x,v:y,k,tag,dx,r:r*aircraftScale(k)}))
     }
   }
@@ -405,13 +434,13 @@ function localTraffic(f){
 function descent(f,rand){
   const moon=isMoon(f),earth=isEarth(f)
   f.stage=f.spec.stages
-  f.y=f.startHeight=moon?2300:earth?2670:3300
-  f.vy=moon?142:earth?171:209
+  f.y=f.startHeight=moon?50000:earth?2670:150000
+  f.vy=moon?650:earth?171:1260
   f.x=moon?-138:148;f.pad=moon?136:-118
-  f.capacity=(moon?62:71)*f.spec.tank/100
+  f.capacity=earth?.71*f.spec.tank:f.spec.tank
   f.fuel=f.capacity*(.72+.28*f.reserve)
   f.limit=vLimit(f)
-  // Low gravity favours a late burn. On Mars the crosswind reverses twice.
+  // The landing corridors narrow at the original final-approach markers.
   const path=moon?[[5,1930],[-183,1480],[170,1100],[-25,643],[285,370]]:
     [[-54,3000],[170,2520],[-231,2010],[32,1610],[-200,1190],[30,805],[-279,451]]
   if(earth){f.x=96;f.pad=-84;path.splice(0,path.length,[-135,2290],[190,1960],[-13,1540],[120,930],[-202,530])}
@@ -419,6 +448,13 @@ function descent(f,rand){
     const k=earth?i%2?'balloon':'jet':moon||i%2===0?'rock':'scrap'
     return {x:x+rand()*96-48,y:y+rand()*110-55,k,r:(30+i%3*4)*aircraftScale(k),dx:(moon?12:32)+rand()*20}
   })
+  if(!earth)for(let y=5350;y<f.y-2800;y+=2200+Math.sqrt(y)*14){
+    // Leave room for the flare. Track the pad between staggered debris fields.
+    const side=rand()<.5?1:-1
+    f.items.push({k:moon||rand()<.4?'rock':'scrap',x:f.pad+side*(172+rand()*160),
+      y,r:35+rand()*17,dx:26+rand()*36})
+    if(rand()<.38)f.items.push({k:'coin',x:f.pad-side*(85+rand()*180),y:y+1300,r:23})
+  }
   f.items.push({x:(rand()<.5?-1:1)*(54+rand()*100),y:(moon?1525:2120)+rand()*270-135,k:'gas',r:23})
   if(!moon&&!earth)f.items.push({x:rand()*270-135,y:1220+rand()*300,k:'cool',r:22})
 }
@@ -432,14 +468,12 @@ function objX(j,t){return j.x+(j.dx?Math.sin(t*.73+j.y)*j.dx:0)}
 function refuel(f,units){
   if(f.disabled)return
   const main=Math.min(units,Math.max(0,f.capacity-f.fuel))
-  const spare=Math.min(units-main,Math.max(0,f.spec.reserve-f.spare))
-  const amount=main+spare
+  const amount=main
   if(amount<Math.min(.05,units)-1e-8||amount<=0)return
   f.fuel=Math.min(f.capacity,f.fuel+main)
-  f.spare=Math.min(f.spec.reserve,f.spare+spare)
   f.low=f.fuel<.18*f.capacity
   if(main>0){f.awaiting=false;f.falling=false;f.cutTime=0;f.dropTime=0;f.waitDry=0}
-  return {main,spare,amount}
+  return {main,amount}
 }
 // Streamed terrain restores the unspent contents by cell ID. One physical
 // cell can supply multiple stages but has one sound, magnet pull and credit.
@@ -449,10 +483,10 @@ function restoreSupply(f,item){
 }
 function catchCell(f,j,signal){
   const first=j.remaining==null
-  const units=j.remaining??(f.phase==='rise'?pickupAmount('gas',j.y):15)
+  const units=j.remaining??(f.phase==='rise'?pickupAmount('gas',j.y):8)
   const flow=refuel(f,units)
   if(!flow)return
-  const {main,spare,amount}=flow
+  const {main,amount}=flow
   f.recoveredFuel=(f.recoveredFuel||0)+amount
   j.remaining=Math.max(0,units-amount)
   j.used=j.remaining<1e-8
@@ -468,10 +502,10 @@ function catchCell(f,j,signal){
   // approach starts a fresh subtotal without replaying the collection.
   const log=f.cellFlow
   const same=log?.item===j&&f.time-log.t<.25
-  const a=main+(same?log.main:0),b=spare+(same?log.spare:0)
-  const msg=[a?'Fuel +'+a.toFixed(1):'',b?'Reserve +'+b.toFixed(1):''].filter(Boolean).join(' · ')
+  const a=main+(same?log.main:0)
+  const msg='Fuel +'+a.toFixed(1)
   if(!same||f.notice===log.text)tip(f,msg)
-  f.cellFlow={item:j,main:a,spare:b,t:f.time,text:msg}
+  f.cellFlow={item:j,main:a,t:f.time,text:msg}
   return first
 }
 function pickup(f,j,signal){
@@ -491,8 +525,10 @@ function pickup(f,j,signal){
     tip(f,high?'Slipstream  ·  Half fuel flow for '+f.power+' s':'Slipstream!',high?2.3:1.2)
   }
   if(j.k==='coin'){
-    const credits=f.phase==='rise'?pickupAmount('coin',j.y):5
-    f.coins=(f.coins||0)+1;f.loot+=credits;tip(f,'+'+credits+' credits',.8)
+    const orbital=f.phase==='space'
+    const credits=f.phase==='rise'?pickupAmount('coin',j.y):orbital?supplyValues.coin.at(-1):5
+    f.coins=(f.coins||0)+1;f.loot+=credits
+    tip(f,orbital?'Salvage  +'+credits:'+'+credits+' credits',orbital?1.5:.8)
   }
   if(j.k==='cool'){f.heat=0;tip(f,'Systems cooled')}
   return true
@@ -564,8 +600,25 @@ function stageReady(f){
   const precise=f.job?.id===12&&!f.testFail
   return f.phase==='rise'&&!f.disabled&&f.stage<f.spec.stages&&f.fuel/f.capacity<=(precise?.05:.2)
 }
+// The sortie follows the player across ascent, ports, encounters and landing.
+// Use the local frame near a port so being parked beside a moving world pays zero.
+function movingPay(f,dt){
+  if(f.sim||f.disabled||f.dock!=null||f.phase==='rise'&&f.y<=0)return
+  let speed=Math.hypot(f.vx,f.vy)
+  if(f.phase==='space'){
+    const near=closestWorld(f)
+    if(rangeTo(f,near)<1000)speed=approachSpeed(f,near)
+  }
+  if(speed<1)return
+  const log=f.sortie
+  log.motion=(log.motion||0)+dt
+  const seconds=Math.floor(log.motion+1e-6),minutes=Math.floor(seconds/60)
+  log.timePay=30*minutes*(minutes+1)+(seconds%60)*(minutes+1)
+  if(f.phase==='rise'){f.airtime=log.motion;f.timePay=log.timePay}
+}
 function tick(f,key,dt,signal=()=>{}){
   if(f.ended)return
+  movingPay(f,dt)
   if(f.phase==='space')return spaceTick(f,key,dt,signal)
   const done=(win,reason)=>{f.ended=true;f.win=win;f.reason=reason;return win?'win':'loss'}
   if(f.disabled)key={}
@@ -579,6 +632,7 @@ function tick(f,key,dt,signal=()=>{}){
   if(f.phase==='rise'){
     const m=f.m,h=Math.max(f.y,0),burnLeft=f.fuel/f.capacity
     const boost=!!key.up&&f.stage===1&&f.boost>0&&f.fuel>0&&!key.down&&!f.coast
+    f.boosting=boost
     if(boost){if(!f.boostUsed)signal('dash');f.boostUsed=true;f.boost=Math.max(0,f.boost-dt)}
     const power=boost?s.boostPower:f.power>0?1.16:1
     const last=f.stage===s.stages
@@ -610,20 +664,23 @@ function tick(f,key,dt,signal=()=>{}){
     const weather=conditions(f)
     const drag=weather.drag*(1+Math.abs(Math.sin(f.tilt))*.78)
     f.air=weather.air;f.temp=weather.temp;f.zone=weather.zone
+    // A single, distant discharge in a storm, with no random damage.
+    if(!f.flashAt&&m.origin==='earth'&&f.weather>=1&&h>=6200+((f.seed>>>0)%4200)&&h<13000){
+      f.flashAt=f.time;signal('lightning')
+    }
     const force=heavy?23.2+3.45*s.engine+s.auxPower:23+3.55*s.upper
-    const push=firing?force*s.thrust*power/localMass:0
+    const unloaded=1+.22*clamp((h-52000)/195000,0,1)
+    const push=firing?force*s.thrust*power*unloaded/localMass:0
     const pressure=drag*f.vy*Math.abs(f.vy)*(key.down&&s.brakes?4.8:1)
     // The regulator decreases thrust near rated speed. It never adds lift.
     const verticalThrust=Math.cos(f.tilt)*push
     const recovery=cutoffBrake(f,h,firing,dt)
-    if(!f.sim&&!f.disabled&&!f.returning&&f.y>0){
-      f.airtime+=dt
-      f.timePay=Math.floor((f.airtime+1e-6)/5)
-    }
-    const regulator=clamp((s.redline-Math.abs(f.vy))/145,0,1)
+    const regulator=clamp((climbRating(f)-Math.abs(f.vy))/145,0,1)
     const governor=verticalThrust*f.vy<0?1:regulator
     f.vy+=dt*(verticalThrust*governor-gravity-pressure-recovery)
     f.wind=m.origin!=='moon'&&h>4200&&h<100000?Math.sin(f.time*.43+f.id)*Math.min(26,h/1800)+weather.wind:0
+    f.shear=shearAt(f,h)
+    if(f.shear)f.wind=f.shear
     // Lateral control jets act through the heading. Releasing a key arrests
     // rotation only. No spring to upright and no invisible range wall.
     const sideForce=Math.sin(f.tilt)*(push*8.6+(f.fuel>0&&!f.disabled?44:0))*s.steer
@@ -679,13 +736,10 @@ function tick(f,key,dt,signal=()=>{}){
       signal('win')
     }
     if(!f.disabled&&f.y>=cruise){
-      if(f.testPass)return done(true,'Transfer altitude reached.')
-      if(f.job)disableShip(f,'The flight missed its test objective.')
-      else if(f.open||f.id>=2)return 'space'
-      else if(f.id===1)return 'free'
-      else if(f.found)return done(true)
-      else disableShip(f,'No signal. Steer through a gold ring.')
-      f.y=cruise;f.vy=0
+      // A missed contract changes the receipt, never the transfer trajectory.
+      if(f.job)f.win=!!f.testPass
+      if(!f.open&&!f.job&&f.id===0)f.win=f.found>0
+      return 'space'
     }
   }else if(f.phase==='free'){
     const braking=key.boost, steering=!!(side||vertical)
@@ -722,16 +776,21 @@ function tick(f,key,dt,signal=()=>{}){
     const thrust=(key.up||key.boost)&&f.fuel>0
     const moon=isMoon(f)
     steer(f,key,side,dt)
-    const gravity=(moon?13.5:22.3)/(1+f.y/13000)**2
-    f.wind=moon?0:isEarth(f)?Math.sin(f.time*.68)*9:Math.cos(f.time*.83+1)*20+Math.sin(f.time*.32)*7
+    const earth=isEarth(f),height=Math.max(0,f.y)
+    const gravity=(moon?13.5:22.3)/(1+height/13000)**2
+    const entry=earth?0:clamp((height-2500)/7500,0,1)
+    const density=earth?1:Math.exp(-Math.max(0,height-2600)/(moon?2100:13800))
+    f.wind=moon?0:isEarth(f)?Math.sin(f.time*.68)*9:(Math.cos(f.time*.83+1)*20+Math.sin(f.time*.32)*7)*Math.sqrt(density)
     f.vx+=dt*((f.fuel>0?(side*24+Math.sin(f.tilt)*(thrust?171:106))*s.turn/mass:0)+f.wind-f.vx*(moon?.94:1.12))
-    f.vy+=dt*(gravity+(key.down?26:0)-(thrust?(moon?58:81)*Math.cos(f.tilt)*s.thrust/mass:0)-f.vy*(moon?.009:.035)*(s.brakes&&!moon?1.65:1))
-    if(s.plane&&f.vy>0){
-      const lift=Math.min(11,Math.abs(f.vx)*.125+f.vy*.022)*Math.max(0,Math.cos(f.tilt))
+    const drag=(moon?.009:.035)*(s.brakes&&!moon?1.65:1)*density
+    const braking=thrust?((moon?58:81)+entry*35)*Math.cos(f.tilt)*s.thrust/mass:0
+    f.vy+=dt*(gravity+(key.down?26:0)-braking-f.vy*drag)
+    if(s.plane&&f.vy>0&&density>.03){
+      const lift=Math.min(11,Math.abs(f.vx)*.125+f.vy*.022)*density*Math.max(0,Math.cos(f.tilt))
       f.vy-=dt*lift;f.vx+=dt*Math.sin(f.tilt)*lift*1.8
     }
     f.fire=thrust?.96:0
-    f.fuel=Math.max(0,f.fuel-dt*((thrust?6.6:.13)+(side?.85:0)+Math.abs(Math.sin(f.tilt))*.49)*s.burn)
+    f.fuel=Math.max(0,f.fuel-dt*((thrust?4.1-2.95*entry:.055)+(side?.38:0)+Math.abs(Math.sin(f.tilt))*.26)*s.burn)
     if(!f.disabled)thermal(f,Math.abs(f.vy),dt,signal)
     if(f.heat>=100)disableShip(f,'Approach too fast. Pulse thrust before the needle reaches red.')
     if(f.y<=0){
@@ -802,26 +861,26 @@ function tick(f,key,dt,signal=()=>{}){
 // Resolve contact in visible coordinates. Altitude is compressed on ascent.
 const material={
   balloon:[.10,.28,4],blimp:[.53,.32,9],heli:[.53,.32,9],jet:[1.32,.42,16],
-  scrap:[.42,.51,12],sat:[.74,.44,15],rock:[1.75,.65,20]
+  scrap:[.42,.51,12],sat:[.74,.44,15],ufo:[.69,.55,13],rock:[1.75,.65,20]
 }
 function transferFuel(f,signal=()=>{}){
   if(!f||f.ended)return 0
-  // Manual pumping never consumes more than the active tank will accept.
+  // Opening the sealed bottle is irreversible. Only fuel that fits is usable.
   const room=Math.max(0,f.capacity-f.fuel)
   const n=Math.min(f.spare,room)
   let message
   if(f.disabled)message='Pump offline · ship disabled'
-  else if(f.spare<.001)message='Reserve empty'
+  else if(f.sortie.reserveSpent||f.spare<.001)message='Reserve empty'
   else if(room<.05)message='Active tank full'
   else{
     f.fuel=Math.min(f.capacity,f.fuel+n)
-    f.spare=Math.max(0,f.spare-n)
+    f.spare=0;f.sortie.reserveSpent=true
     f.low=f.fuel/f.capacity<.18
     f.awaiting=false;f.falling=false;f.cutTime=0;f.dropTime=0;f.waitDry=0
     if(f.phase==='space')f.dry=0
     f.pumped=(f.pumped||0)+n
     signal('latch')
-    message='Transferred '+n.toFixed(1)+' · '+f.spare.toFixed(1)+' left'
+    message='Transferred '+n.toFixed(1)+' · Reserve spent'
     f.transferNote={text:message,until:f.time+1.9}
     tip(f,message,1.9)
     return n
@@ -875,8 +934,11 @@ function collide(f,j,dx,dy,signal){
     f.contact=[rx+nx*21,sign*(ry+ny*21)]
     if(severity>1.16){
       f.faultName=arm<0?'Motor damaged':'Steering damaged'
-      if(arm<0)f.spec.thrust*=.87
-      else f.spec.turn*=.82
+      // A damaged gimbal can still fight a gust. Repeated hits cost hull
+      // but never remove the last bit of control before the hull fails.
+      f.nominal??={thrust:f.spec.thrust,turn:f.spec.turn}
+      if(arm<0)f.spec.thrust=Math.max(f.nominal.thrust*.70,f.spec.thrust*.87)
+      else f.spec.turn=Math.max(f.nominal.turn*.62,f.spec.turn*.82)
     }
     signal('hit');tip(f,severity>1.16?f.faultName:j.k==='balloon'?'Balloon clipped':'Contact  ·  '+j.k,1)
   }

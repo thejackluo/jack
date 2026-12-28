@@ -27,7 +27,7 @@ function drawMap(el,flight,target,small=false){
     const size=small?19:27
     label('EARTH',x,y+h*.33,size,paper)
     label('MOON',tx,ty+h*.19,size,paper)
-    label('61,650 km',w*.60,h*.80,size,brass)
+    label(bodies[1].orbit.toLocaleString('en-US')+' km',w*.60,h*.80,size,brass)
     c=old;return
   }
   const centerY=h*.50,centerX=w*.50
@@ -258,6 +258,7 @@ function spaceInstruments(f){
   label('Cruise ≤ '+f.limit+' km/s',0,332,18,ice,'left',carbon,4)
   if(f.freight)label('Cargo to '+bodies[f.freight.to].name,0,361,18,brass,'left',carbon,4)
   else if(f.story)label('Dock at '+bodies[f.story-1].name,0,361,18,brass,'left',carbon,4)
+  if(f.sortie.timePay)label('Time  +'+f.sortie.timePay+' cr',0,f.freight||f.story?390:361,18,'#c8fa95','left',carbon,4)
   end()
   const center=mob?W*.61:W/2
   if(f.spec.radar){
@@ -274,6 +275,7 @@ function spaceInstruments(f){
   label(q.b.name+'   '+Math.round(Math.max(0,rangeTo(f,q)))+' km',0,-10,23,brass)
   label('Relative speed   '+rel.toFixed(0)+' km/s',0,20,17,rel<=82?lime:paper)
   end()
+  hullControls((mob?12:26)+deckSide,base,k,153)
   at((mob?12:26)+deckSide,base,k)
   meter(0,-153,56,153,'HULL',f.hp/f.spec.maxHp,lime,14)
   meter(63,-126,56,126,'HEAT',f.heat/100,f.heat>60?'#ff6048':gold,12)

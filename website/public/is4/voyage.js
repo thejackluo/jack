@@ -4,8 +4,8 @@
 const bodies=[
   {name:'Earth',art:'earth',port:'Sky Harbor',orbit:2350,angle:0,r:202,mu:1800000,pad:0,land:0,desc:'Blue atmosphere, light crosswinds. Return to Cape Sol or service the ship at Sky Harbor.'},
   {name:'Moon',art:'moon',port:'Tranquility',orbit:1370,angle:-Math.PI/2,r:112,mu:525000,pad:3,land:2,desc:'Low gravity. Approach the crater from the side to miss the debris field.'},
-  {name:'Mars',art:'mars',port:'Red Mesa',orbit:4450,angle:-.52,r:167,mu:1050000,pad:4,land:3,desc:'Gusts reverse over the mesa. Save propellant for braking and lateral corrections.'},
-  {name:'Asteroid belt',art:'belt',port:'Ore Exchange',orbit:5810,angle:.96,r:126,mu:90000,desc:'A moving mining depot inside the rubble belt. Bring a magnet to haul in more salvage.'},
+  {name:'Mars',art:'mars',port:'Red Mesa',orbit:5940,angle:-.52,r:167,mu:1050000,pad:4,land:3,desc:'Gusts reverse over the mesa. Save propellant for braking and lateral corrections.'},
+  {name:'Asteroid belt',art:'belt',port:'Ore Exchange',orbit:6710,angle:.96,r:126,mu:90000,desc:'A moving mining depot inside the rubble belt. Bring a magnet to haul in more salvage.'},
   {name:'Jupiter',art:'jupiter',port:'Gale Station',orbit:7520,angle:-2.42,r:335,mu:6800000,desc:'The strongest planetary pull. Skim the outer edge to bend your course toward Neptune.'},
   {name:'Sun',art:'sun',port:'Helios Array',orbit:0,angle:0,r:437,mu:5350000,desc:'Inside 1,650 km the hull heats up. A ram scoop gathers fuel from the solar wind while coasting.'},
   {name:'Neptune',art:'neptune',port:'Cold Storage',orbit:12620,angle:2.28,r:263,mu:2840000,desc:'Ice fragments surround the last service station. Keep flying beyond it for a distance record.'},
@@ -13,7 +13,7 @@ const bodies=[
   {name:'Uranus',art:'uranus',port:'Tilt Station',orbit:10850,angle:.48,r:242,mu:2100000,desc:'A slanted magnetic field pushes you sideways. Countersteer through the final approach.'}
 ]
 // Scale the transfer distances, leaving the final approach at local flight scale.
-const mapScale=45
+const mapScale=60
 for(const body of bodies)body.orbit*=mapScale
 function ephemeris(t){
   const pos=[]
@@ -63,6 +63,7 @@ function cruiseFlight(parts,origin=0,target=1,climb=null,seed=climb?.seed??fligh
     sectors:new Map(),visits:new Set(),km:0,best:0,dry:0,departure:2.8,
     loot:climb?.loot||0,banked:climb?.banked||0,paid:climb?.paid||0})
   if(climb?.sortie)f.sortie=climb.sortie
+  if(climb?.origin!=null)f.launchPad=climb.origin
   f.startX=f.x;f.startY=f.y
   f.scanTime=0;f.surveyed=new Set()
   f.notice='Gold points to '+bodies[target].name+'. White shows your velocity.';f.timer=4
@@ -85,10 +86,11 @@ function seedSectors(f){
     const belt=Math.abs(Math.hypot(x+.5,y+.5)*size-bodies[3].orbit)<910
     const local=f.worlds.some(w=>Math.hypot(w.x-(x+.5)*size,w.y-(y+.5)*size)<2090)
     const rings=Math.hypot(f.worlds[7].x-(x+.5)*size,f.worlds[7].y-(y+.5)*size)<1720
-    const density=rings?11:belt?8:local?5:rnd()>.986?5:rnd()<.29?2:0
+    const density=rings?11:belt?8:local?5:rnd()>.994?5:rnd()<.29?2:0
     for(let i=0;i<density;i++){
       const tag=cell+'/'+i,xx=(x+rnd())*size,yy=(y+rnd())*size
-      const k=i===0?'gas':i<3?'coin':i===3&&rnd()>.68?'cool':rnd()<.7?'rock':'scrap'
+      let k=i===0&&rnd()<.30?'gas':i<3?'coin':i===3&&rnd()>.68?'cool':rnd()<.7?'rock':'scrap'
+      if(k==='rock'&&Math.hypot(xx-f.worlds[0].x,yy-f.worlds[0].y)<1600)k='scrap'
       const j={x:xx,y:yy,cell,tag,k,r:hitObject({k})?23+rnd()*23:23,dx:10+rnd()*29}
       if(!f.usedPacks.has(tag)&&Math.hypot(xx-f.startX,yy-f.startY)>250)f.items.push(restoreSupply(f,j))
     }
@@ -96,7 +98,7 @@ function seedSectors(f){
 }
 function service(f,repair=false){
   if(repair)f.hp=f.spec.maxHp
-  else {f.fuel=f.capacity;f.spare=f.spec.reserve;f.low=false;f.dry=0}
+  else {f.fuel=f.capacity;f.low=false;f.dry=0}
 }
 function releasePort(f,w){
   f.dock=null
@@ -156,7 +158,7 @@ function spaceTick(f,key,dt,signal){
   f.fire=!brake&&burn>0?1:0;f.retro=burn<0||brake
   const speed=Math.hypot(f.vx,f.vy)
   // The high-energy drives reduce hotel loads during long, unpowered transfers.
-  const rate=s.flow*s.burn*(brake?3.5:burn?3.1:s.speed>=410?.052:.168)*(1+(f.freight?.mass||0))+(steering?.24*s.trimCost:0)
+  const rate=s.flow*s.burn*(s.speed>=410?.79:1)*(brake?3.5:burn?3.1:s.speed>=410?.023:.088)*(1+(f.freight?.mass||0))+(steering?.24*s.trimCost:0)
   f.harvest=s.scoop&&sun<1650&&!burn&&!brake
   f.fuel=clamp(f.fuel+dt*((f.harvest?2.45:0)-rate),0,f.capacity)
   const solar=clamp((1650-sun)/1150,0,1)*16.8
@@ -190,7 +192,7 @@ function spaceTick(f,key,dt,signal){
       pickup(f,j,signal)
       if(!j.used)continue
       f.usedPacks.add(j.tag)
-      if(j.k==='coin'){f.loot+=15;tip(f,'Salvage  +20');f.banked=f.loot;signal('salvage')}
+      if(j.k==='coin'){f.banked=f.loot;signal('salvage')}
     }
   }
   f.dry=f.fuel>0||f.spare>0?0:f.dry+dt
@@ -202,7 +204,7 @@ function spaceTick(f,key,dt,signal){
 }
 function beginLanding(voyage,w){
   const land=flight(w.b.land,voyage.parts,'land',null,voyage.seed,voyage.rig)
-  land.open=true;land.parent=voyage;land.port=w.id;land.sortie=voyage.sortie
+  land.open=true;land.parent=voyage;land.port=w.id;land.sortie=voyage.sortie;land.report=voyage.report
   land.fuel=voyage.fuel;land.capacity=voyage.capacity;land.spare=voyage.spare
   land.hp=voyage.hp;land.heat=voyage.heat*.55;land.total=voyage.total
   land.gates=voyage.gates

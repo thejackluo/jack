@@ -25,7 +25,7 @@ function homeInfo(){
   $('mission').setAttribute?.('aria-label',open?'Free flight options':'Open mission briefing')
   $('number').textContent=open?'Free flight':job?'Flight test':'Mission 0'+(id+1)
   $('title').textContent=open?m.from:job?job.name:m.name
-  const stageHint=isTouchDeck()?'Tap the bolt to drop an empty stage.':'Press Space to drop an empty stage.'
+  const stageHint=!save.manual?'Empty stages separate automatically.':isTouchDeck()?'Tap the bolt to stage.':'Press Space to stage.'
   $('goal').textContent=open?(best<gateKm.length?'Next checkpoint at '+gateKm[best]+' km. '+(save.flights<3?stageHint:stamps[best]+' · +'+gatePay(m,best+1)+' credits.'):'Reach orbit and choose a destination.'):job?job.task+' · '+job.h+' km':m.goal
   $('rewardLabel').textContent=open?'Best altitude':'Reward'
   $('reward').textContent=open?kmText(padPeak):job?jobFee(save,job):reward(id,id<save.progress)+m.gatePay
@@ -117,6 +117,41 @@ function modal(which,heading,html,cls='',back='close'){
   })
 }
 function closePanel(){if(show==='recordings')stopPreview();if(show==='effects')audio.audition();if(show==='workshop'||show==='bench'||show==='payloads')audio.mode('base');show='';panel.close();if(panel.contains?.($('notice')))document.body.appendChild($('notice'));resetControls();homeInfo()}
+// The opening runs on the same frame clock as the pad, with no simulation,
+// reward or countdown running underneath it. Its flag is separate from saves.
+const introKey='cape-sol:courier-intro'
+const reel=[
+  ['01   /   Thirty years ago','The survey ship Courier missed its last radio check. Its crew never made it home.'],
+  ['02   /   Cape Sol, last night','An old dish picked up three notes, eleven seconds apart. The Courier’s call sign.'],
+  ['03   /   Launch day','The signal is too faint to trace from here. Get a receiver above the clouds and bring the crew home.']
+]
+let film=null
+function openIntro(){
+  if(f||launching||film)return
+  if(show)closePanel()
+  film={age:0,shot:-1,still:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+  $('pad').hidden=true;$('prologue').hidden=false
+  updateIntro(0)
+}
+function endIntro(){
+  if(!film)return
+  film=null
+  $('prologue').hidden=true;$('pad').hidden=false
+  try{localStorage.setItem(introKey,'seen')}catch{}
+  homeInfo()
+}
+function updateIntro(dt){
+  if(!document.hidden)film.age+=dt
+  const shot=Math.floor(film.age/5)
+  if(shot>=reel.length){endIntro();return}
+  if(film.shot!==shot){
+    film.shot=shot
+    $('filmPlace').textContent=reel[shot][0]
+    $('filmLine').textContent=reel[shot][1]
+    $('prologue').dataset.shot=String(shot)
+  }
+  introScene(shot,film.still?2.45:film.age%5,film.still)
+}
 function hangar(){
   if(f&&!f.ended&&f.phase!=='rise'&&!f.sim){recordFlight(save,f);write()}
   if(f?.phase==='rise'&&!f.ended&&!f.sim&&f.time>1&&!f.report){logAscent(save,f);write()}
@@ -159,7 +194,7 @@ function fly(phase){
   audio.mode(f.phase==='rise'?'rise':f.phase==='land'?'survey':'orbit')
   audio.play(f.phase==='rise'?'liftoff':f.phase==='land'?'land':'orbit')
   const hint=f.hoses?'Hold Down through the gate when COAST appears':f.hunt?'Track a UFO from below · Keep upright to fire':f.job?'Fly through all '+f.course.length+' numbered gates':f.open?isTouchDeck()?'Slide to steer · Up to boost · Down to coast':'Tap to turn. Countersteer to straighten.':f.phase==='rise'?(f.id?'Steer clear of red radar contacts.':'Aim for the gold ring. Countersteer to straighten.'):
-    f.phase==='land'?(isMoon(f)?'Dodge rocks. Pulse thrust to brake.':'Watch entry heat. Brake before the red line.'):
+    f.phase==='land'?(isMoon(f)?'Pulse thrust to stay below the limit.':'Brake before the red line.'):
     ['','Hold the brake inside the station ring.','Follow the gold pointer to the Moon.','','Recover the three fragments.','Brake in both rings to repair the relays.','Fly through blue cells to cool off.','Find two transmitters, then dock with the Courier.'][f.id]
   tip(f,hint,3.8);hud()
 }
@@ -186,7 +221,6 @@ function hud(){
     f.recordAt=f.time
     audio.play('record')
   }
-  if(f.phase==='rise'&&f.y>=95000&&!f.high){f.high=true;audio.mode('upper')}
   const txt=space?'← →  Turn     ↑  Burn     ↓  Reverse     Space  Brake     N  Chart':
     f.phase==='rise'?'← →  Turn     '+(f.boostMax?'↑  Boost     ':'')+'↓  Coast     Space  Stage':
     f.phase==='land'?'← →  Steer     ↑  Brake     ↓  Descend':'Arrow keys  Thrust      Space  Brake'
@@ -196,10 +230,11 @@ function hud(){
   const ready=stageReady(f)
   if(stage.classList)stage.classList.toggle('stage-ready',ready)
   $('navButton').hidden=!space
+  $('repairButton').hidden=!save.repairKit||f.sim||f.disabled
   const pump=$('pumpButton')
   pump.hidden=f.spare<.001
   if(!pump.hidden){
-    const amount=(isTouchDeck()?'':'R · ')+'Reserve '+Number(f.spare.toFixed(1))
+    const amount=(isTouchDeck()?'':'R · ')+'Reserve '+Number(f.spare.toFixed(1))+' ×1'
     if(pump.textContent!==amount)pump.textContent=amount
   }
   const deploy=$('deployButton')
@@ -265,13 +300,14 @@ function abortNow(){
   if(destructFlight(f))endSequence()
 }
 function endSequence(){
-  const impact=f.phase==='rise'&&f.y<=0||f.phase==='land'&&!f.win
+  const impact=f.phase==='rise'&&f.y<=0||f.phase==='land'&&!f.win||
+    f.phase==='space'&&(f.hp<=0||f.heat>=100||f.reason?.startsWith('Impact'))
   if(impact||f.selfDestruct){
     if(f.phase==='rise'&&!f.sim){logAscent(save,f);write()}
     resetControls();bank=0
     f.fire=0;f.wreck=.001;f.shake=0
     $('hud').hidden=true
-    audio.play('hit')
+    audio.play('explosion')
     return
   }
   finish()
@@ -341,7 +377,7 @@ function options(){
     (f?pauseReadings(f):'')+slider('Music','music')+slider('Effects','effects')+slider('Radio','voice')+
     '<div class="switches">'+button('sound',svg(save.mute?'mute':'volume')+(save.mute?'Muted':'Sound on'))+
     button('shake','Shake '+(save.shake?'on':'off'))+'</div>'+
-    (!f&&save.flights>=3?'<div class="switches">'+button('quick','Fast launch '+(save.fast?'on':'off'))+(stats(save.parts).auto?button('manual','Auto stage '+(save.manual?'off':'on')):'')+'</div>':'')+
+    (!f?'<div class="switches">'+(save.flights>=3?button('quick','Fast launch '+(save.fast?'on':'off')):'')+button('manual','Auto stage '+(save.manual?'off':'on'))+button('intro','Replay intro')+'</div>':'')+
     (!f?'<div class="switches">'+button('saves',svg('disk')+'Save games · Slot '+letters[activeSlot])+button('offline','Offline play')+'</div>':'')+
     (!f?'<div class="switches">'+button('recordings','Soundtrack')+button('effects','Sound effects')+'</div>':'')+
     '<div class="switches">'+button('help',svg('manual')+'Flight guide')+
@@ -350,7 +386,8 @@ function options(){
 }
 const effectChecks=[
   ['clickbtn','Button'],['clicktabsbtn','Tab'],['startcount','Countdown'],['engine','Engine'],
-  ['engineoff','Cutoff'],['accel','Boost'],['bodydetach','Stage'],['boostersdetach','Boosters'],
+  ['engineon','Ignition'],['engineoff','Cutoff'],['boosteron','Booster'],['accel','Old boost'],
+  ['lightning','Lightning'],['explosion','Explosion'],['bodydetach','Stage'],['boostersdetach','Boosters'],
   ['bonusfuel','Fuel'],['bonusmoney','Cash'],['heightcheckpoint','Checkpoint'],['newrecord','Record'],
   ['helicopter','Helicopter'],['hit','Collision'],['racebrk','Brake'],['buy','Purchase'],
   ['install','Install'],['nomoney','Low funds'],['newitem','New item'],['newmission','New mission'],
@@ -359,7 +396,7 @@ const effectChecks=[
 ]
 function effectsPanel(){
   if(f)return
-  const prompt=save.mute||!save.effects?'Effects are muted. Adjust the sound in Settings to listen.':'Select a sound to hear it. Engine and Boost are available here for preview only.'
+  const prompt=save.mute||!save.effects?'Effects are muted. Adjust the sound in Settings to listen.':'Select a sound to hear it. The main engine follows thrust. Old boost is preview only.'
   modal('effects','Sound effects','<p>'+prompt+'</p><div class="effect-bank">'+
     effectChecks.map(([,name],i)=>button('soundcheck',name,'','data-id="'+i+'"')).join('')+
     '</div><footer>'+button('soundcheck','Stop')+button('settings','Done','yellow')+'</footer>','sound-panel','settings')
@@ -370,19 +407,19 @@ function stopPreview(){
   previewPlaying=false
   audio.mode('base')
 }
-function hearSkyward(){
+function previewFlight(){
   if(f||show!=='recordings')return
   if(previewPlaying)stopPreview()
-  else{previewPlaying=true;audio.mode('upper')}
-  $('previewSong').textContent=previewPlaying?'Stop preview':'Preview Skyward'
+  else{previewPlaying=true;audio.mode('rise')}
+  $('previewSong').textContent=previewPlaying?'Stop preview':'Preview flight music'
   $('previewSong').setAttribute?.('aria-pressed',previewPlaying)
 }
 function recordings(){
   if(f)return
   modal('recordings','Soundtrack',
-    '<div class="report score"><span id="trackName"></span><span>Workshop · 03. Shop Music</span><span>Flight · 05. Game Music</span><span>Twilight · Skyward (95 km)</span><span>Orbit · Apogee</span><span>Approach and landing · Survey</span></div>'+
-    '<div class="switches">'+button('skyward','Preview Skyward','','id="previewSong" aria-pressed="false"'+(save.mute||save.noMusic||!save.music?' disabled':''))+'</div>'+
-    (save.mute||save.noMusic||!save.music?'<p>Turn on sound and music to preview the Twilight theme.</p>':'')+
+    '<div class="report score"><span id="trackName"></span><span>Workshop · 03. Shop Music</span><span>Countdown through landing · 05. Game Music</span></div>'+
+    '<div class="switches">'+button('previewFlight','Preview flight music','','id="previewSong" aria-pressed="false"'+(save.mute||save.noMusic||!save.music?' disabled':''))+'</div>'+
+    (save.mute||save.noMusic||!save.music?'<p>Turn on sound and music to preview the flight recording.</p>':'')+
     '<p>Choose a local menu track on this device.</p>'+
     '<input type="file" id="musicFile" accept="audio/*" aria-label="Choose menu recording">'+
     '<footer>'+button('defaultSong','Restore menu music')+button('settings','Done','yellow')+'</footer>','','settings')
@@ -390,7 +427,7 @@ function recordings(){
   $('musicFile').onchange=e=>{if(e.target.files[0])setMenuTrack(e.target.files[0])}
 }
 async function setMenuTrack(file){
-  if(previewPlaying)hearSkyward()
+  if(previewPlaying)previewFlight()
   const el=$('trackName')
   el.textContent='Loading…'
   try{el.textContent='Menu · '+await audio.pick(file)}
@@ -401,23 +438,25 @@ function help(){
     '<p><b>Touch</b> · Drag anywhere in the sky. Slide a little for fine steering or farther for a full turn. Slide up and hold for boost, down and hold to cut thrust. Drag diagonally to combine them. Lift to release. Use the bolt to stage or brake.</p>'+
     '<p><b>Free flight</b> · Leave from a surface pad. Set records, earn research and upgrade the stack. Fly as far left or right as your fuel allows. Use the direction marker to find a distant pad or target. Story missions are optional.</p>'+
     '<p><b>Climb</b> · Turn with ← → or A / D. Briefly steer the other way to straighten. Hold ↑ to boost, ↓ to coast. Yellow lines bank credits. The red flag on the right tracks the record for this pad. Blue marks your ship. Above 95 km a slipstream cuts fuel use in half for seven seconds.</p>'+
-    '<p><b>Supplies</b> · At 15, 58 and 145 km, cash rises from 6 to 13, 28 and 60 credits. Fuel cans supply up to 2, 4, 7 and 12 units, with no flight limit. Extra fuel fills your fitted reserve. The cell displays any fuel left for another pass. Each cell counts once.</p>'+
+    '<p><b>Supplies</b> · At 15, 58 and 145 km, cash rises from 6 to 18, 65 and 240 credits. Rare fuel cans add up to 2, 4, 6 and 8 units to the active stage only. The cell displays any fuel left for another pass. Each cell counts once.</p>'+
     supplyGuide()+
     '<p><b>Stage III</b> · Open the Stage III rack in the Workshop after 32 km. Fit a Kick interstage and choose one reusable payload for Free flight. Tap Payload or press Q during the final stage to check release conditions. Deploy a lander from a surface port.</p>'+
-    '<p><b>Reserve fuel</b> · Reach 15 km, then fit a spare tank under Lower stage → Feed system. Tap Reserve or press R to fill the active tank. Only fuel that fits transfers. Refill the reserve by catching cells with a full main tank.</p>'+
-    '<p><b>Earnings</b> · Earn 1 credit per 5 seconds airborne before the fall. Cross each checkpoint undamaged for a 50% Ace bonus. Free flight checkpoints on Earth grow from 14 to 258 credits. Yellow lines bank pickups. You keep gate and UFO pay even if you miss the test. Medals pay once per save.</p>'+
+    '<p><b>Reserve fuel</b> · Reach 15 km, then fit a spare tank under Lower stage → Feed system. Tap Reserve or press R once per launch. Make room first. Excess fuel vents and the bottle stays empty until your next launch.</p>'+
+    '<p><b>Earnings</b> · Each moving second pays 1 credit in minute one, 2 in minute two, and so on through orbit and landing. Cross each checkpoint undamaged for a 50% Ace bonus. Free flight checkpoints on Earth grow from 14 to 316 credits. Yellow lines bank pickups. You keep gate and UFO pay even if you miss the test. Medals pay once per save.</p>'+
     '<p><b>Medals</b> · Open Missions → Medals after your first flight to see the next awards. Tap any milestone to see its thresholds. Flight time, fuel cells and purchases carry over on this save.</p>'+
-    '<p><b>Workshop</b> · At 5 km, open Tuning for permanent upgrades or Flight computer to trade fuel, weight and handling. Unlock more programs by earning medals.</p>'+
+    '<p><b>Workshop</b> · At 5 km, open Tuning for permanent upgrades or Flight computer to trade fuel, weight and handling. Fit a Kick interstage to tune its middle tank separately. Each rank adds 6%.</p>'+
     '<p><b>Descent</b> · You can still separate an empty stage or catch fuel while falling. A ground impact ends the attempt. Select Self-destruct or press X to end it early and see your recap.</p>'+
+    '<p><b>Crosswinds</b> · Follow the streamers from 50 to 100 km above Earth. Steer against the gust. Mint marks on radar are UFOs. Dodge them outside patrols.</p>'+
+    '<p><b>Repairs</b> · Buy a field kit from the Workshop. Tap the wrench above Hull or press H to restore 40 hull points and fix steering and thrust. A disabled ship cannot use a kit.</p>'+
     '<p><b>UFO patrols</b> · Follow the sights, stay beneath the saucer and hold your nose upright until the cannon fires. The lock resets if you drift out. Each hit pays credits.</p>'+
     '<p><b>Waypoints</b> · Cross every numbered gate in order. The blue strip shows the opening and the gold stripe marks its center. Your mission briefing lists any permanent reward for precise flying.</p>'+
     '<p><b>Tanker run</b> · Follow the moving gates. Hold Down or drag down when COAST appears. Keep holding until the rocket crosses. Make three green hookups. A gold hookup needs the green light and the center stripe together.</p>'+
     '<p><b>Time trials</b> · The test clock stops when you pass. On replays, green splits mean you are on pace or ahead of your best. Finish at least one second faster to earn an extra 30% of the original fee.</p>'+
-    '<p><b>Staging</b> · Press Space or the bolt when fuel drops below 20%. Empty stages stay attached until released. Tier III avionics unlock automatic staging. Boost requires auxiliary motors.</p>'+
-    '<p><b>Space</b> · Turn, thrust with ↑ and reverse with ↓. White shows velocity. Cyan dots predict coasting under gravity. Hold Space to brake relative to a nearby world. N opens the chart. Tab changes the target.</p>'+
+    '<p><b>Staging</b> · Press Space or the bolt when fuel drops below 20%. Empty stages drop automatically. Disable Auto stage in Settings for manual control. Third bell always requires manual separation. Boost requires auxiliary motors.</p>'+
+    '<p><b>Space</b> · At 400 km, every working rocket enters free space, even with a missed objective. Turn, thrust with ↑ and reverse with ↓. White shows velocity. Cyan dots predict coasting under gravity. Hold Space to brake relative to a nearby world. N opens the chart. Tab changes the target.</p>'+
     '<p><b>Ports</b> · Slow below 82 km/s in a dashed port ring, then press E or tap Dock. Refuel, repair, land or fly on. Red tanks give fuel.</p>'+
     '<p><b>Surveys</b> · Equip a scanning instrument in Upper stage. Track a port, then match the velocity of the blue survey ring for 1.8 seconds. Cameras earn extra research from gold rings on ascent.</p>'+
-    '<p><b>Landing</b> · Pulse ↑ or Space to brake under the changing red mark. Countersteer to keep tilt and drift low. Reach 32 km to open the simulator.</p>'+
+    '<p><b>Landing</b> · Enter from 50 km over the Moon or 150 km over Mars. Pulse ↑ or Space to stay under the falling red mark. Countersteer to keep tilt and drift low. Reach 32 km to open the simulator.</p>'+
     '<p><b>Esc / P</b> pauses. <b>M</b> mutes. Progress is saved in this browser.</p><small>Into Space 4 · Unofficial fan project</small>'+
     '<footer>'+button('close','Done','yellow')+'</footer>')
 }
@@ -425,6 +464,8 @@ function action(a,i){
   audio.start()
   if(!['fit','build','soundcheck','applyModule'].includes(a))audio.play(['control','shopTab','slot','try','review'].includes(a)?'try':'tap')
   switch(a){
+    case 'intro':openIntro();break
+    case 'skipIntro':endIntro();break
     case 'offline':showOffline();break
     case 'cacheGame':prepareKit();break
     case 'testOffline':if(show==='offline'&&!pocketEdition())location.assign(pocketURL);break
@@ -485,6 +526,8 @@ function action(a,i){
     case 'map':chart();break;
     case 'chart':hangar();chart();break;
     case 'workshop':openShop();break;
+    case 'buyKit':buyPatch();break
+    case 'patch':usePatch();break
     case 'tune':case 'cpu':showBench(a);break
     case 'pickModule':if(show==='bench')showBench(benchMode,i);break
     case 'swapChip':if(show==='bench'&&benchMode==='cpu')showBench('cpu',benchItem,'',i);break
@@ -505,7 +548,7 @@ function action(a,i){
     }
     case 'settings':case 'pause':options();break;
     case 'recordings':recordings();break
-    case 'skyward':hearSkyward();break
+    case 'previewFlight':previewFlight();break
     case 'effects':effectsPanel();break
     case 'soundcheck':if(show==='effects')audio.audition(effectChecks[i]?.[0]);break
     case 'defaultSong':setMenuTrack(null);break
@@ -542,11 +585,13 @@ panel.oncancel=e=>{e.preventDefault();action(show==='port'?'undock':show==='conf
 panel.oninput=e=>{if(e.target.dataset.range){save[e.target.dataset.range]=Number(e.target.value);write();audio.volume()}};
 const bindings={KeyR:'transfer',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Space:'boost'};
 addEventListener('keydown',e=>{
+  if(film){if(['Escape','Space','Enter'].includes(e.code)){e.preventDefault();action('skipIntro')}return}
   if(f?.wreck){e.preventDefault();return}
   if(e.code==='KeyM'&&!e.repeat){action('sound');return}
   if(show)return
   if(f?.ended)return
   if(f&&e.code==='KeyQ'&&!e.repeat){e.preventDefault();action('deploy');return}
+  if(f&&e.code==='KeyH'&&!e.repeat){e.preventDefault();action('patch');return}
   if(f&&e.code==='KeyX'&&!e.repeat){e.preventDefault();action('destruct');return}
   if(launching){
     if(e.code==='Escape')hangar()
@@ -679,6 +724,7 @@ function frame(ms){
   updateNotices(ms)
   if(!launching&&(show||!f)&&ms-previous<33){requestAnimationFrame(frame);return}
   let dt=clamp((ms-previous)*.001,0,.24);previous=ms;
+  if(film){updateIntro(dt);requestAnimationFrame(frame);return}
   if(!show||!f)time+=dt;
   if(show && !redrawModal && canvas.width===lastWidth && canvas.height===lastHeight){
     requestAnimationFrame(frame);return
@@ -715,7 +761,13 @@ function frame(ms){
     else orbitScene(f.id,time,f.x,f.y);
     if(!f.ended)instruments(f)
   }
-  audio.update(!show&&f?f.fire:launching&&launching<.6?.46:0,!!show&&show!=='port'&&!!f&&!f.ended);
+  audio.update(!show&&f?(f.fire||f.retro&&.68||0):0,!!show&&show!=='port'&&!!f&&!f.ended);
   requestAnimationFrame(frame)
 }
-restoreMilestones();homeInfo();requestAnimationFrame(frame)
+restoreMilestones();homeInfo();watchRelease()
+if(document.documentElement){
+  let seen=false
+  try{seen=localStorage.getItem(introKey)==='seen'}catch{}
+  if(!seen)openIntro()
+}
+requestAnimationFrame(frame)

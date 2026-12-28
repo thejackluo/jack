@@ -35,15 +35,16 @@ function mixer(){
 test('all supplied samples load and the default soundtrack follows play with a local override',async()=>{
   const {audio,requests,last,loaded}=mixer()
   await loaded()
-  assert.equal(new Set(requests).size,33)
+  assert.equal(new Set(requests).size,34)
   for(const path of requests)assert.ok(statSync(new URL('../../public/is4/'+path,import.meta.url)).size>2000)
   assert.equal(audio.menuName(),'02. Menu Music')
   assert.equal(last().name,'audio/menu-v6.mp3')
-  for(const [mode,track] of [['shop','shop-v5'],['base','menu-v6'],['rise','game-v5'],['upper','skyward-v10'],['orbit','apogee'],['survey','survey']]){
+  for(const [mode,track] of [['shop','shop-v5'],['base','menu-v6'],['rise','game-v5'],['upper','game-v5'],['orbit','game-v5'],['survey','game-v5']]){
     audio.mode(mode)
     await loaded()
     assert.equal(last().name,'audio/'+track+'.mp3')
   }
+  assert.equal(requests.some(p=>/skyward|apogee|survey/.test(p)),false)
   audio.mode('base')
   await audio.pick({name:'Test',arrayBuffer:async()=>'personal'})
   assert.equal(last().name,'personal')
@@ -121,7 +122,7 @@ test('cancel before decode leaves no countdown or flight soundtrack playing',asy
   await loaded()
   assert.deepEqual(starts.map(s=>s.name),['audio/menu-v6.mp3'])
 })
-test('thrust and boost never trigger static, while close passes, shutdown and braking are discrete',async()=>{
+test('one loop follows the flame without boost hiss, and cutoff and braking remain discrete',async()=>{
   const {audio,ac,input,starts,loaded}=mixer()
   await loaded()
   audio.mode('count')
@@ -131,7 +132,9 @@ test('thrust and boost never trigger static, while close passes, shutdown and br
   const count=path=>starts.filter(x=>x.name===path).length
   for(let i=0;i<60;i++){ac.currentTime=i;audio.update(1.64,false)}
   for(const sound of ['dash','engine','accel'])audio.play(sound)
-  assert.deepEqual(starts.map(s=>s.name),['audio/menu-v6.mp3','audio/game-v5.mp3'])
+  assert.deepEqual(starts.map(s=>s.name),['audio/menu-v6.mp3','audio/game-v5.mp3','audio/engineon.mp3','loop'])
+  assert.ok(starts.at(-1).source.loop)
+  assert.ok(starts.at(-1).source.playbackRate.value>1)
   for(let i=1;i<=4;i++){
     ac.currentTime+=10
     audio.play('near')
@@ -227,9 +230,34 @@ test('every relaunch gets a fresh source at sample zero even during a fade or an
   }
   audio.mode('upper')
   await loaded()
-  assert.equal(track('skyward-v10').at(-1).args[1],0)
+  assert.equal(track('skyward-v10').length,0)
+  assert.equal(track('game-v5').at(-1),previous)
   let resumed=0
   ac.state='interrupted';ac.resume=async()=>{resumed++}
   audio.start()
   assert.equal(resumed,1)
+})
+
+test('ignition, booster, lightning, cutoff and explosion are one-shots over a continuous flight recording',async()=>{
+  const {audio,input,ac,starts,loaded}=mixer()
+  await loaded()
+  const count=id=>starts.filter(s=>s.name==='audio/'+id+'.mp3').length
+  audio.mode('count')
+  input.f={stage:1,spec:{},phase:'rise',vx:0,vy:270,boosting:false}
+  audio.mode('rise')
+  for(let i=0;i<80;i++){
+    ac.currentTime=3+i/10
+    input.f.boosting=i>=10&&i<50
+    audio.update(input.f.boosting?1.64:1,false)
+  }
+  audio.play('lightning')
+  audio.mode('upper');audio.mode('orbit');audio.mode('survey')
+  assert.equal(count('game-v5'),1)
+  assert.equal(starts.filter(s=>s.name==='loop').length,1)
+  assert.equal(count('accel'),0)
+  ac.currentTime+=1;audio.update(0,false)
+  ac.currentTime+=2;audio.update(0,false)
+  audio.play('explosion');audio.mode('base')
+  for(const id of ['engineon','boosteron','engineoff','lightning','explosion'])assert.equal(count(id),1,id)
+  assert.equal(starts.find(s=>s.name==='audio/explosion.mp3').source.stopAt,undefined)
 })
