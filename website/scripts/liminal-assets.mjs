@@ -30,7 +30,7 @@ for (const file of (await readdir(new URL('recordings/', studio)))
 const expected = new Set([
   ...extras,
   ...Object.keys(effects),
-  ...Object.values(cues).flatMap(c => [c.v, c.bed, c.fx, ...(c.split || [])].filter(Boolean)),
+  ...Object.values(cues).flatMap(c => [c.v, c.bed, c.layer, c.fx, ...(c.split || [])].filter(Boolean)),
 ])
 assert.deepEqual([...clips].sort(), [...expected].sort(), 'Recording set differs from the script')
 for (const name of await readdir(audio)) {

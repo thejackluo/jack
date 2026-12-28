@@ -2,6 +2,17 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2026-12-28 · After Rain · 4.1
+
+[PR #60](https://github.com/thejackluo/jack/pull/60) · [Production notes](after-rain/README.md) · [Listen](https://jack-luo.com/liminal/reader/)
+
+- Revised 190 passages across the prologue and all 14 chapters. The web edition went from 47,212 to 42,221 words and from 3,255 to 3,057 game screens. Kept all 841 voiced paragraphs, the Japanese performances, the three endings and the 87 guide entries.
+- Named the river town Avel and linked its ferry custom to the handmade town. Added two original paintings and 16 placements of existing illustrations in the text. The gallery holds 92 images.
+- Replaced independent dialogue players with one Web Audio context per page. The game now plays newly discovered voiced clues, offers current-line and Log replay, and lets speech continue into the following narrative screen. A scene can layer two environmental loops with dialogue and a timed effect. The cue sheet now has 324 action triggers, up from 163, and 1,615 paragraphs with a second layer. The 15 new recordings bring the total to 997 MP3s.
+- Made scrolling the default pace for new sound-reader profiles. Manual scrolling takes over Auto without pausing playback. Long seeks clear queued speech. Quiet listening, a separate piano switch and the light novel’s opt-in Sound control remain independent.
+- Preserved chapter and paragraph IDs. Mapped 4.0 saves and log entries to `limbinal.s2.case`, chained the 3.2 conversion and preserved local rehearsal IDs. The live author store, original manga and the two 4.0 EPUB downloads are unchanged.
+- Checked all 3,255 old positions, decoded every MP3 and compared all 841 performance lengths. Tested Chromium and WebKit playback, replay, delayed loads, reading modes, seven viewport sizes, paired gallery art and both publication states. The portable game walkthrough, guide and isolated editor tests exercise the endings, investigations, rehearsal mode and author workflow. Check interruptions, hardware mute and rotation on a physical iPhone separately.
+
 ## 2026-12-28 · After Rain · 4.0
 
 [PR #59](https://github.com/thejackluo/jack/pull/59) · [Production notes](after-rain/README.md) · [Sound reader](https://jack-luo.com/liminal/reader/) · [Gallery](https://jack-luo.com/liminal/gallery/)

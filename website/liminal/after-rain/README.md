@@ -13,6 +13,10 @@ Give the reader something ordinary to recognize before changing a place. In the 
 - Protect the objects that let readers match two moments. Check the tennis ball at the gutter, the red bicycle at the park, the striped umbrella, the missing seat and the tray. Keep the egg in frame when the line about the egg appears.
 - Check the first mention of a name in the game and the book separately. A definition should make sense immediately. Later aliases, identities and outcomes can give a puzzle away. The full gallery is an explicit trip outside the story.
 
+### Avel continuity in 4.1
+
+The town first appears in the chapter headed *Imagination II*. The point of the ferry is that it waits. Give the reader a chance to learn the rule from a boy emptying an enamel bowl and a woman still buttoning her coat. Keep the two ferries and the drawing pin in 08.053a through 08.053e. Look at 12.060 and 12.066 before changing the model. Check the glass in 13.083, the spare cup in 13.084 and the sill in 14.015. Avoid explaining the connection in an earlier chapter. Preserve the contrast between Ryohashi predicting an outcome and another person deciding whether to answer.
+
 ## Editing a paragraph
 
 Start with a clean checkout and run `npm ci`. The prologue and fourteen chapters are in `scripts/volume.lim`. Physical line order controls the reading order. The ID is a permanent reference. These are examples taken from different places in the script.
@@ -21,7 +25,7 @@ Start with a clean checkout and run `npm ci`. The prologue and fourteen chapters
 # 00 | After rain | white
 @white
 00.002 “Oh, thank God.”
-00.006a The ground was white. So was the sky. A little way ahead of her there was a whiter place which, if she looked well to one side of it, had a door in it.
+00.006a White floor, white sky. Out of the corner of her eye she could just make out a door.
 01.005 r0|“Close enough.”
 @kitchen past sunday
 ~breakfast
@@ -40,11 +44,16 @@ Start with a clean checkout and run `npm ci`. The prologue and fourteen chapters
 | --- | --- |
 | `v`, `actor`, `ja`, `sec` | Master clip stem without extension, synthetic role, Japanese performance text and clip duration in seconds. Multiple paragraphs can deliberately share a take. |
 | `split` | Ordered alternate clips for game fragments. The sound reader uses the whole `v` take. Check that each clip lands on its spoken fragment. |
-| `bed`, `fx` | Environment during this paragraph and a single action sound. An absent bed permits silence. The effect durations are in `reader.json`. |
+| `bed`, `layer` | Primary and optional second environment. Adjacent paragraphs with the same keys share their running loops. Preserve breaks in ambience such as the stopped clock. |
+| `fx`, `delay` | A foreground action and optional delay in seconds from its trigger. Put it at the action, including when a paragraph opens with a few words of setup. Use `reader.json` for durations. |
 | `links` | Ordered pairs of guide ID and exact visible text. Match the first occurrence to the term's `at` key in `reader.json`. Keep `public/liminal/guide.js` in sync for the interactive guide. |
-| `before`, `after` | Sound-reader illustrations with an image stem, alternative text and optional `spot` for a small transparent object. Check `bookPlates`, `spotForBook` and `propKey` when adding the same moment to other modes. |
+| `before`, `after` | Sound-reader illustrations with an image stem, alternative text and optional `spot` for a small transparent object. The compiler also creates `bookPlates` from full illustrations after paragraphs. Check `spotForBook`, `propKey` and tilde directions for props and close-ups. |
 
-The files in `recordings/` are flat ZIPs of finished MP3s. Archives `00.zip` through `14.zip` contain the continuous dialogue takes. `game.zip` has split lines, clues and route-specific material. `effects.zip` has the 38 action sounds and nine ambient beds. `reader.json` lists extra game clips. Keep reference audio, private casting material and rehearsal takes off Git. Retain the six original piano tracks and the original game atmospheres in `public/liminal/score/`.
+All three modes use `public/liminal/sound.js`. The app creates its audio context on a gesture. A late decode must honor cancellation. The two readers share a 34% listening point and wait 145 ms after movement. Up to three nearby paragraphs may queue speech. Longer jumps discard the old queue and foreground actions. Replaying a line bypasses the short duplicate filter. Never stop the room for a scroll, picture or settings panel. Mute, Pause, leaving a mode and switching editions are deliberate boundaries.
+
+The game uses `row[4]` for split dialogue, while `row[7]` supplies the uninterrupted take to the light novel. Fields 5 and 6 hold the second layer and action delay. The game keeps original rehearsal keys through `originalBeat`. To revise scene lengths again, compare both versions by scene, paragraph ID and fragment number. Use the same paragraph’s last new fragment for any excess old fragment. Verify each spoken screen against its clip before changing the storage key.
+
+The files in `recordings/` are flat ZIPs of finished MP3s. Archives `00.zip` through `14.zip` contain the continuous dialogue takes. `game.zip` has split lines, clues and route-specific material. `effects.zip` has the 38 action sounds and nine ambient beds. The Avel session adds 13 actions in `avel.zip`, rain in `awning.zip` and riverside birds in `quay.zip`. These are edited field-style sound effects generated with OpenAI Sound. `reader.json` lists extra game clips. Keep reference audio, private casting material and rehearsal takes off Git. Retain the six original piano tracks and the original game atmospheres in `public/liminal/score/`.
 
 To replace a take, use a clean temporary directory. For example, with Info-ZIP installed, this copies a previously reviewed, mastered MP3 into the prologue archive.
 
@@ -59,7 +68,7 @@ Update the cue's duration and Japanese text with the same change. A replacement 
 
 Keep the master WebPs in `public/liminal/art/`. A present and past investigation can use four paintings, for example `road.webp`, `p-road.webp`, `road-then.webp` and `p-road-then.webp`. The title uses `cover.webp` and `jacket.webp`. Paint the portrait composition separately. Inspect transparent props on both dark and light scenes.
 
-The main layout selects portrait art at an aspect ratio of 4:5 or narrower. Set wide clue percentages in `positions` in `story.js` and portrait percentages in `portraitPins` in `play.js`. Coordinates refer to the fitted image. Test both ends of the slider, rotation mid-drag, dialogue, the unobstructed view and reading mode. The gallery's `records` and `alt` live in `public/liminal/gallery/index.html`. Its 48 entries yield 90 images, including 41 scene pairs, a pair of covers and six single close-ups. The build makes the thumbnails.
+The main layout selects portrait art at an aspect ratio of 4:5 or narrower. Set wide clue percentages in `positions` in `story.js` and portrait percentages in `portraitPins` in `play.js`. Coordinates refer to the fitted image. Test both ends of the slider, rotation mid-drag, dialogue, the unobstructed view and reading mode. The gallery's `records` and `alt` live in `public/liminal/gallery/index.html`. Its 50 entries yield 92 images, including 41 scene pairs, a pair of covers and eight single close-ups. The ferry landing and model are wide single paintings. Fit them uncropped above the dialogue in portrait mode. The build makes the thumbnails.
 
 ## EPUB snapshots
 

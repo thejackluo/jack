@@ -55,6 +55,7 @@ try {
   await page.click('#read')
   assert.equal(await page.locator('[data-p="129"]').innerText(), 'Reading copy 129')
   assert.equal(await page.locator('#prose [data-say]').count(), 0)
+  assert(await page.locator('#pageSound').isHidden())
   publication = null
   await page.evaluate(() => {
     localStorage.clear()
@@ -80,13 +81,19 @@ try {
     marks[0].p,
     unlocked.has('clock'),
   ])
-  assert.deepEqual(progress, ['c01', 10, ['hand'], ['c01.10'], { id: '01', p: 5 }, 5, true])
+  assert.deepEqual(progress, ['c01', 7, ['hand'], ['c01.7'], { id: '01', p: 5 }, 5, true])
   await page.reload()
   await ready()
-  assert.equal(await page.evaluate(() => state.step), 10)
+  assert.equal(await page.evaluate(() => state.step), 7)
   await page.click('#play')
   await page.evaluate(() => enter('open', 2))
-  await page.waitForFunction(() => jpSpeaking && takes.active() && bank['die-rain']?.gain)
+  await page.waitForFunction(
+    () =>
+      jpSpeaking &&
+      takes.active() &&
+      sceneAudio.loops.get('rain')?.node &&
+      sceneAudio.loops.get('awning')?.node
+  )
   assert.match(await page.locator('#words').innerText(), /Oh, thank God/)
   await page.click('#game .home')
   await page.click('#title [data-action="music"]')
@@ -105,9 +112,11 @@ try {
   await page.evaluate(() => document.fonts.ready)
   await shot('read-with-sound')
   await page.click('#sound')
-  await page.waitForFunction(() => amb?.buffer.duration > 0 && ctx.state === 'running')
+  await page.waitForFunction(
+    () => player.loops.get('rain')?.node?.buffer.duration > 0 && ctx.state === 'running'
+  )
   await page.click('#par1 .voice')
-  await page.waitForFunction(() => current?.buffer.duration > 0 && pi === 1)
+  await page.waitForFunction(() => player.voice?.buffer.duration > 0 && pi === 1)
   await page.click('#play')
   await page.click('#pin')
   await page.click('#opener .plate')
@@ -145,7 +154,7 @@ try {
     }
     return counts
   })
-  assert.deepEqual(media, { voices: 841, actions: 163, words: 47212 })
+  assert.deepEqual(media, { voices: 841, actions: 324, words: 42221 })
   console.log(
     'Save migration, sample playback, game voice, ambience and sound reader passed',
     media
@@ -166,7 +175,7 @@ try {
       show(9)
       return seen.size
     })
-    assert.equal(seen, 90)
+    assert.equal(seen, 92)
     await page.click('#other')
     await page.click('#right')
     await page.locator('#focus img').evaluate(el => el.decode())
@@ -182,7 +191,7 @@ try {
   })
   await shot('wide-title')
   assert.deepEqual(errors, [])
-  console.log('All 90 gallery images, paired memories and portrait download passed.')
+  console.log('All 92 gallery images, paired memories and portrait download passed.')
 } finally {
   await browser.close()
 }

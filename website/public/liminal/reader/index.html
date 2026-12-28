@@ -187,6 +187,9 @@ body:not(.night) #reader:is([data-chapter="10"],[data-chapter="14"]){--love:#265
 @media(max-aspect-ratio:1/1){#landing .return{top:env(safe-area-inset-top,0px);left:2px;font-size:12px}}
 @media(max-height:540px) and (orientation:landscape){#landing .return{right:9px;left:auto}}
 .panel a{color:var(--love)}
+#now.voicing span {color:var(--love)}
+#now.voicing span::before {content:''; display:inline-block; width:6px; height:6px; border-radius:50%; margin:0 6px 2px 0; background:currentColor}
+#bodytext p.here .voice, #bodytext p.here .foley {opacity:1;color:var(--love)}
 </style>
 <body>
 <section id="landing">
@@ -226,5 +229,6 @@ body:not(.night) #reader:is([data-chapter="10"],[data-chapter="14"]){--love:#265
 <dialog id="enlarge" aria-label="Illustration"><img alt="">
 <div id="artSwitch" role="group" aria-label="Composition"><button data-cmd="view-wide" aria-pressed="true">Wide</button><button data-cmd="view-tall" aria-pressed="false">Portrait</button></div><button data-cmd="closeArt" aria-label="Close artwork"><i data-i="close"></i></button></dialog>
 <script src="book.js"></script>
+<script src="../sound.js"></script>
 <script src="reader.js"></script>
 </body></html>
