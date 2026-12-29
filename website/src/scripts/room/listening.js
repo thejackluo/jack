@@ -67,9 +67,11 @@ export function listening(tracks, remember, reduce) {
     $('#music').classList.toggle('readingScore', readingScore)
     for (const button of modes)
       button.setAttribute('aria-pressed', String(button.dataset.view === view))
-    sheetButton.hidden = !hasScore(track) || $('#watchPiano').disabled
+    const unavailable = $('#watchPiano').disabled
+    $('#pianoUnavailable').hidden = audioOnly || !unavailable
+    sheetButton.hidden = !hasScore(track) || unavailable
     sheetView.hidden = !readingScore
-    $('#openPiano').hidden = view !== 'piano' || $('#watchPiano').disabled
+    $('#openPiano').hidden = view !== 'piano' || unavailable
     $('#watchPiano').hidden = view !== 'piano'
     const [left, right] = palette(track.id)
     for (const key of keys) {
@@ -125,16 +127,6 @@ export function listening(tracks, remember, reduce) {
   document.addEventListener('visibilitychange', draw)
   reduce.addEventListener('change', draw)
 
-  function describe() {
-    if (track.edition) return track.edition
-    if (track.originalAudio) return 'Original recording · Piano score'
-    if (track.transcription) return 'Solo piano · Transcription'
-    return track.piano
-      ? 'Piano render from my FL Studio project'
-      : track.estimate
-        ? 'Pitches estimated from the recording'
-        : 'Original piano score'
-  }
   async function prepare() {
     if (loading === track || notes.length || (audioOnly && room() === 'music' && !studio.open))
       return
@@ -145,7 +137,6 @@ export function listening(tracks, remember, reduce) {
       if (requested !== track) return
       notes = data.notes
       pedal = data.pedal
-      $('#trackByline').textContent = 'Jack Luo · ' + describe()
       beats = data.beats
       bars = data.bars
       sheet.load(track.id, data, revision(requested))
@@ -156,7 +147,6 @@ export function listening(tracks, remember, reduce) {
       $('#watchPiano').disabled = true
       readingScore = false
       showView()
-      $('#trackByline').textContent = 'Piano unavailable. You can still listen.'
     } finally {
       if (loading === requested) loading = null
       draw()
@@ -323,12 +313,7 @@ export function listening(tracks, remember, reduce) {
     }
     const title = label(track)
     $('#trackTitle').textContent = title
-    $('#trackByline').textContent = 'Jack Luo · ' + describe()
-    $('#concertTitle').textContent = track.title
-    $('#concertArtist').textContent =
-      'Jack Luo' + (numbered(track) ? ' · ' + track.id : '') + (track.cloud ? ' · SoundCloud' : '')
-    $('#liner').hidden = track.id !== '013'
-    $('#specialNote').hidden = track !== encore
+    $('#concertTitle').textContent = title
     const base = '/assets/audio/' + track.id
     const download = (selector, enabled, path) => {
       const link = $(selector)
@@ -538,7 +523,7 @@ export function listening(tracks, remember, reduce) {
   return {
     pause: () => player.pause(),
     enter(id) {
-      // Keep bookmarks from the first edition behind the same five-listen unlock.
+      // Keep bookmarks from the first edition behind the same encore requirement.
       if (id === 'chaos-6-3-astra') id = encore.id
       inView = true
       const chosen = tracks.find(t => t.id === id)

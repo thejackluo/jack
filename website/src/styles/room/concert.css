@@ -508,7 +508,7 @@
   }
 }
 
-/* A fifth distinct listen opens the encore invitation over the current player. */
+/* The encore invitation opens over the current player. */
 #encoreGift {
   width: min(25rem, 92vw);
   padding: 0;
@@ -585,13 +585,6 @@
 }
 #encorePlay:hover {
   background: #fffaf0;
-}
-#music #specialNote {
-  font:
-    italic 1.05rem/1.35 Georgia,
-    serif;
-  color: var(--wine);
-  margin: 0.5rem 0;
 }
 #music .encoreTrack:not(.selected) {
   background: linear-gradient(100deg, #c0daed42, #e0c3d230);

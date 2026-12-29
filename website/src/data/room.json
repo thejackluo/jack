@@ -115,8 +115,7 @@
       "score": true,
       "duration": 101.9,
       "originalTake": true,
-      "midi": true,
-      "edition": "Edited recording · New ending"
+      "midi": true
     },
     {
       "id": "005",
@@ -142,8 +141,7 @@
       "score": true,
       "duration": 62.78,
       "originalTake": true,
-      "midi": true,
-      "edition": "Solo piano · From a four-bar sketch"
+      "midi": true
     },
     {
       "id": "010",
@@ -151,14 +149,12 @@
       "score": true,
       "duration": 89.962,
       "originalTake": true,
-      "midi": true,
-      "edition": "Solo piano · Extended version"
+      "midi": true
     },
     {
       "id": "011",
       "title": "Mom",
       "duration": 40.385,
-      "edition": "Original recording · Solo piano",
       "midi": true,
       "score": true
     },
@@ -183,7 +179,6 @@
       "cloud": 2188678727,
       "source": "015-memory-v3-part-1",
       "art": "015-memory-v3-part-1",
-      "edition": "Piano · Part 1 project MIDI",
       "midi": true
     },
     {
@@ -208,7 +203,6 @@
       "duration": 68.702,
       "cloud": 1708640640,
       "source": "solace",
-      "edition": "Solo piano · Approximate transcription",
       "midi": true,
       "score": true,
       "estimate": true,
@@ -220,7 +214,6 @@
       "duration": 152.79,
       "cloud": 711272974,
       "source": "memories-v2",
-      "edition": "Original recording · Piano reduction",
       "midi": true,
       "score": true,
       "ensemble": true

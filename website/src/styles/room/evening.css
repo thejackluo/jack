@@ -457,16 +457,6 @@ footer {
   font-size: 1.04rem;
   color: #625362;
 }
-#liner {
-  margin-top: 1.05rem;
-}
-#liner h3 {
-  font-size: 1.03rem;
-}
-#liner p {
-  font-size: 1.02rem;
-  margin-top: 0.35rem;
-}
 #score {
   margin: 1.25rem 0 0.5rem;
   box-shadow: 0 9px 21px -10px #27272760;

@@ -8,7 +8,7 @@ export const encore = {
 }
 
 const storageKey = 'jack-music-listens-v1'
-const required = 5
+const required = 3
 const seconds = 3
 
 export function listenForEncore(tracks, reveal) {

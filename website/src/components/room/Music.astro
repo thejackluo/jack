@@ -30,15 +30,8 @@ const seconds = Math.round(featured?.duration ?? 132.864)
       <h2 id="trackTitle" aria-live="polite">
         {label}
       </h2>
-      <p id="trackByline">Jack Luo · {featured?.transcription ? 'Solo piano · Transcription' : 'Original recording'}</p>
-      <p id="specialNote" hidden>This one is a special song.</p>
-      <div id="liner" hidden={!!featured}>
-        <h3>The last seat in Boston</h3>
-        <p>
-          I showed up ninety minutes early for a sold-out piano recital. Apparently everyone else
-          had the same idea. I got the last standby seat and left wanting to play again.
-        </p>
-      </div>
+      <p id="trackByline">Jack Luo</p>
+      <p id="pianoUnavailable" role="status" hidden>Piano unavailable. You can still listen.</p>
       <div class="listeningModes" role="group" aria-label="Player view">
         <button data-view="piano" aria-pressed="true">
           <svg viewBox="0 0 22 16" width="21" height="16" fill="none" stroke="currentColor" aria-hidden="true">
