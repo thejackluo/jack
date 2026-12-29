@@ -218,8 +218,16 @@ body:not(.night) #reader:is([data-chapter="10"],[data-chapter="14"]){--love:#265
 }
 .stillStreet { filter: grayscale(1) brightness(.93) }
 </style>
+  <!-- offline -->
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="apple-touch-icon" href="../offline/icon-180.png">
+  <link rel="stylesheet" href="../offline.css">
+  <script defer src="../offline-store.js"></script>
+  <script defer src="../offline.js"></script>
+  <!-- /offline -->
 <body>
 <section id="landing">
+ <!-- offline --><button class="glass bare" id="offlineButton" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="down" d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/><path class="done" d="m4 12 5 5L20 6"/></svg><span>Save offline</span></button><!-- /offline -->
  <a class="return" href="../">‹　Read or play</a>
  <picture><source media="(max-aspect-ratio:1/1)" srcset="../art/jacket.webp"><img class="sky" alt="" src="../art/cover.webp"></picture>
  <div id="hero"><div id="by">Jack Luo</div><h1>Limbinal</h1><h2>Last Orders</h2></div>

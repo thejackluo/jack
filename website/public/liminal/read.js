@@ -166,6 +166,7 @@ const loadBook = (async () => {
   if (personal) book = get('draft')?.reader || get('myBook') || book
   if (!personal) {
     try {
+      if (!navigator.onLine) throw Error('Offline')
       const data = await Promise.race([api(), new Promise((_, no) => setTimeout(no, 4000))])
       readingSource = data.published?.length ? 'published' : 'bundled'
       if (readingSource === 'published') book = data.published

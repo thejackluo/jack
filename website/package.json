@@ -8,7 +8,7 @@
     "lib": "public/lib"
   },
   "scripts": {
-    "liminal:prepare": "node scripts/compile-liminal.mjs && node scripts/liminal-assets.mjs",
+    "liminal:prepare": "node scripts/compile-liminal.mjs && node scripts/liminal-assets.mjs && node scripts/liminal-offline.mjs",
     "prebuild": "npm run liminal:prepare",
     "predev": "npm run liminal:prepare",
     "dev": "astro dev",

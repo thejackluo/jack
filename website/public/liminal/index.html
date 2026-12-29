@@ -11,6 +11,13 @@
   <meta name="description" content="Last Orders, a Limbinal story by Jack Luo. Follow a lost call between a Tokyo restaurant and a street that loops. Read the novel or investigate both sides of a memory.">
   <title>Limbinal · Last Orders | Jack Luo</title>
   <link rel="stylesheet" href="book.css">
+  <!-- offline -->
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="offline/icon-180.png">
+  <link rel="stylesheet" href="offline.css">
+  <script defer src="offline-store.js"></script>
+  <script defer src="offline.js"></script>
+  <!-- /offline -->
 </head>
 <body>
   <main>
@@ -19,7 +26,7 @@
       <div class="grain"></div>
       <header class="top">
         <a id="manga" class="glass bare" href="/liminal/manga/" target="_top"><i data-icon="left"></i> Manga</a>
-        <div class="right"><button class="glass bare" data-action="music" aria-label="Music room"><i data-icon="music"></i><span>Score</span></button><button class="glass bare sound" data-action="sound"></button></div>
+        <div class="right"><!-- offline --><button class="glass bare" id="offlineButton" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="down" d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/><path class="done" d="m4 12 5 5L20 6"/></svg><span>Save offline</span></button><!-- /offline --><button class="glass bare" data-action="music" aria-label="Music room"><i data-icon="music"></i><span>Score</span></button><button class="glass bare sound" data-action="sound"></button></div>
       </header>
       <div class="jacket">
         <div class="by small">Jack Luo　 ·　 日本語音声</div>
