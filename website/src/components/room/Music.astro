@@ -116,8 +116,11 @@ const seconds = Math.round(featured?.duration ?? 132.864)
           </svg>
           <a id="downloadAudio" download>MP3</a>
           <a id="downloadMidi" download>MIDI</a>
+          <a id="downloadEnsemble" download hidden>Ensemble MIDI</a>
           <a id="downloadScore" download>Sheet music (PDF)</a>
+          <a id="downloadOriginal" download hidden>Original sketch</a>
         </div>
+        <p id="uprightCredit" hidden>The King’s Upright, sampled by Dan Keen.</p>
         <p id="pianoCredit">Rendered with <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener noreferrer">Salamander Grand Piano</a> samples by Alexander Holm
           (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>).</p>
       </div>
@@ -139,7 +142,7 @@ const seconds = Math.round(featured?.duration ?? 132.864)
     </div>
     <div id="tracks"></div>
     <p class="muted">
-      I kept the gaps in my numbering. Two pieces, 008 and 012, are piano renders from my FL Studio files.
+      I kept the gaps in my numbering. The original takes for 004, 008 and 010 are still here alongside the new versions.
       You can also watch <a href="/special/013-flow/">the original animation for Flow</a>.
     </p>
   </div>

@@ -9,6 +9,10 @@ const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStar
 const numbered = t => /^\d+$/.test(t.id)
 const label = t => (numbered(t) ? t.id + ' · ' + t.title : t.title)
 
+// A score, a MIDI, and a locally hosted recording can be available independently.
+const hasScore = t => t.score || t.transcription
+const hasMidi = t => t.midi || t.transcription
+
 export function listening(tracks, remember, reduce) {
   const audio = $('#flow'),
     roll = $('#score'),
@@ -61,7 +65,7 @@ export function listening(tracks, remember, reduce) {
     $('#music').classList.toggle('readingScore', readingScore)
     for (const button of modes)
       button.setAttribute('aria-pressed', String(button.dataset.view === view))
-    sheetButton.hidden = !track.transcription || $('#watchPiano').disabled
+    sheetButton.hidden = !hasScore(track) || $('#watchPiano').disabled
     sheetView.hidden = !readingScore
     $('#openPiano').hidden = view !== 'piano' || $('#watchPiano').disabled
     $('#watchPiano').hidden = view !== 'piano'
@@ -120,6 +124,7 @@ export function listening(tracks, remember, reduce) {
   reduce.addEventListener('change', draw)
 
   function describe() {
+    if (track.edition) return track.edition
     if (track.originalAudio) return 'Original recording · Piano score'
     if (track.transcription) return 'Solo piano · Transcription'
     return track.piano
@@ -297,15 +302,25 @@ export function listening(tracks, remember, reduce) {
       'Jack Luo' + (numbered(track) ? ' · ' + track.id : '') + (track.cloud ? ' · SoundCloud' : '')
     $('#liner').hidden = track.id !== '013'
     $('#specialNote').hidden = track !== encore
-    $('#trackFiles').hidden = !track.transcription
-    $('#pianoCredit').hidden = !!track.originalAudio
-    if (track.transcription) {
-      const base = '/assets/audio/' + track.id
-      $('#downloadAudio').href = base + '.mp3'
-      $('#downloadMidi').href = base + '.mid'
-      $('#downloadScore').href = base + '.pdf'
-      seek.parentElement.style.setProperty('--wave', 'url(' + base + '.svg)')
-    } else seek.parentElement.style.removeProperty('--wave')
+    const base = '/assets/audio/' + track.id
+    const download = (selector, enabled, path) => {
+      const link = $(selector)
+      link.hidden = !enabled
+      if (enabled) link.href = path
+      else link.removeAttribute('href')
+    }
+    $('#trackFiles').hidden = !hasMidi(track)
+    $('#pianoCredit').hidden = !track.transcription || !!track.originalAudio
+    $('#uprightCredit').hidden = !['008', '010'].includes(track.id)
+    download('#downloadAudio', hasMidi(track) && !track.cloud, base + '.mp3')
+    download('#downloadMidi', hasMidi(track), base + '.mid')
+    $('#downloadMidi').textContent = track.ensemble ? 'Piano MIDI' : 'MIDI'
+    download('#downloadEnsemble', track.ensemble, base + '-ensemble.mid')
+    download('#downloadScore', hasScore(track), base + '.pdf')
+    download('#downloadOriginal', track.originalTake, '/assets/audio/originals/' + track.id + '.mp3')
+    $('#downloadOriginal').textContent = track.id === '004' ? 'Original take' : 'Original sketch'
+    if (track.transcription) seek.parentElement.style.setProperty('--wave', 'url(' + base + '.svg)')
+    else seek.parentElement.style.removeProperty('--wave')
     seek.parentElement.classList.toggle('hasWave', !!track.transcription)
     showView()
     $('#duration').textContent = $('#length').textContent = clock(Math.round(track.duration))
