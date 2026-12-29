@@ -33,6 +33,14 @@ cd website
 | **About** | Both EPUBs, the [short film](https://jack-luo.com/liminal/after-rain.mp4) and [gallery](https://jack-luo.com/liminal/gallery/). The gallery includes later locations. The in-story field guide reveals terms gradually. |
 | **Manga** | The original Astro reader at `/liminal/manga/`. The room iframe also opens it. The old `/liminal/novel/` address redirects to the title screen. |
 
+## Reading on a plane
+
+1. Start on Wi-Fi at [the cover](https://jack-luo.com/liminal/) or [the sound reader](https://jack-luo.com/liminal/reader/). For an iPhone Home Screen icon, use Safari’s **Share → Add to Home Screen**, enable **Open as Web App** and tap **Add**. Open the icon while online. Use the same app or browser for saving and for reading.
+2. Tap **Save offline → Download**. Allow about 81 MB plus browser overhead. Keep the page open until it says **Ready offline**. A pause or a lost connection leaves verified files in place. Reconnect and tap **Resume download**.
+3. Before leaving, use **Ready offline → Check files**. Close the app, turn on airplane mode with Wi-Fi off and reopen it. Try a voiced scene and a page in the sound reader. Reconnect and use **Repair files** if necessary.
+4. The download covers the bundled 4.2 novel, game, sound reader, gallery, sampler, opening film and their media. Online desk publications still take precedence in the light novel while connected. The separate manga, external links and author tools require a connection.
+5. A normal online visit also saves a small text-only copy of all 15 sections as soon as setup finishes. If the full download is missing, the text edition opens on a network failure. It has its own reading position. **Remove download** keeps that copy, game progress and bookmarks. Clearing site data or browser storage eviction can remove local files. For an independent backup, save either of the approved 4.0 EPUBs to a book app before leaving.
+
 ## Listening in 4.2
 
 - **Read with sound** starts in Scroll for a fresh profile. As you read, bring a paragraph about a third of the way down the screen. Short moves preserve nearby dialogue. A long jump skips what you passed. Tap a line or the title in the player to hear it again. Choose **Auto** for hands-free pacing. Scroll to take control while the mix stays on. Pause explicitly to stop sound.
@@ -79,6 +87,8 @@ npm run build
 | `public/liminal/reader/`, `gallery/`, `samples/` | Sound reader, art book and voice/effect sampler. All use the same public art or mastered audio. |
 | `public/liminal/art/`, `score/`, `fonts/` | WebP images, piano and ambience tracks, fonts and their licenses. |
 | `src/pages/liminal/manga.astro`, `src/layouts/Manga.astro` | Original manga. Check QuickRead, Archive, the command palette and `src/scripts/room/index.js` if moving an entry point. |
+| `scripts/liminal-offline.mjs`, `scripts/liminal-text.html` | Generate the offline inventory, public media packages, icons and fallback text. |
+| `public/liminal/offline*.js`, `offline.css`, `site.webmanifest` | Shared download dialog, IndexedDB store, service worker and Home Screen launch. |
 | `netlify/functions/liminal.mjs`, `public/_headers`, `public/_redirects` | Author service, guest publication, download headers and legacy routes. |
 | `liminal/print/` | Historical 3.2 illustrated-book tools. The current downloads come from `liminal/after-rain/epub/`. |
 
@@ -104,6 +114,8 @@ Use Playwright with a fresh profile. Set `BROWSER_PATH` for a custom browser bin
 ```sh
 npx playwright install chromium webkit
 node scripts/check-liminal-editor.mjs --browser
+node scripts/check-liminal-offline.mjs
+WEBKIT=1 node scripts/check-liminal-offline.mjs
 node scripts/liminal-edition.mjs /tmp/Limbinal.html
 node scripts/check-liminal.mjs /tmp/Limbinal.html
 node scripts/check-liminal-guide.mjs /tmp/Limbinal.html
@@ -124,6 +136,7 @@ WEBKIT=1 node scripts/check-liminal-sound.mjs "$base"
 WEBKIT=1 node scripts/check-liminal-mobile.mjs "$base"
 ```
 
+- The offline test starts a temporary local server, drops a download, restarts the browser with the server stopped, plays sound, tests seeking, verifies the gallery and repairs a missing block. It checks the live-only publication boundary, version changes and removal. The WebKit tests that mock the desk through Playwright routing disable workers there so the browser cannot bypass those mocks.
 - The editor fixture exercises login, revision conflicts, draft history, publication, logout, credential rotation and anonymous denial against an isolated store. The portable story suite covers all outcomes, investigations, local editing, sound and resume. The guide test uses synthetic microphone input.
 - The release suite simulates a separately published manuscript and a fresh bundled book. It checks progress migration, sample playback, Japanese dialogue, ambient sound, all 15 sections, the gallery and a portrait download. The mobile suite checks all 25 targets at seven sizes, portrait openings, eleven inserts and rotation with the time slider halfway across.
 - The sound suite verifies mapped dialogue, replay, clue discovery, layered rain, intermittent echoes, position changes, slow scrolling, long jumps, Auto takeover, quiet samples, explicit pause and a delayed response after a seek.
@@ -131,14 +144,14 @@ WEBKIT=1 node scripts/check-liminal-mobile.mjs "$base"
 
 ## Deploy and recover
 
-The root `netlify.toml` builds `website/` with `npm ci && npm run build` and publishes `dist/`. The site is `jackluo` on Netlify. Open a PR into `main`. Once the matching commit has a ready preview, run the following from that checkout. Substitute the current PR number. The smoke test downloads both complete books, so allow about 150 MB plus the film and other assets.
+The root `netlify.toml` builds `website/` with `npm ci && npm run build` and publishes `dist/`. The site is `jackluo` on Netlify. Open a PR into `main`. Once the matching commit has a ready preview, run the following from that checkout. Substitute the current PR number. The smoke test downloads both complete books, so allow about 250 MB including the offline packages, film and other assets.
 
 ```sh
-LIMINAL_ORIGIN=https://deploy-preview-61--jackluo.netlify.app node scripts/check-liminal-live.mjs
+LIMINAL_ORIGIN=https://deploy-preview-62--jackluo.netlify.app node scripts/check-liminal-live.mjs
 # After merge and production deployment, use the checkout matching main.
 node scripts/check-liminal-live.mjs
 ```
 
-The check verifies routes, the original manga, attachment headers, the previous EPUB URL, guest JSON and denial of an anonymous request to open the desk. It compares public bytes with local assets, including both EPUBs. `--get-only` skips the anonymous POST on networks that block it. No author login or mutation occurs. Wait for the new deployment before diagnosing a digest mismatch. Check the actual response and caching headers if a stale client persists.
+The check verifies routes, the original manga, attachment headers, the previous EPUB URL, guest JSON and denial of an anonymous request to open the desk. It compares public bytes with local assets, including both EPUBs and all offline packages. `--get-only` skips the anonymous POST on networks that block it. No author login or mutation occurs. Wait for the new deployment before diagnosing a digest mismatch. Check the actual response and caching headers if a stale client persists.
 
 To roll back code, revert the release through a new reviewed change and repeat the smoke test. Keep older generations of browser saves and the live store. For a prose-only rollback, inspect the desk's History or an author export and deliberately publish the chosen text. A code rollback cannot undo a desk publication.
