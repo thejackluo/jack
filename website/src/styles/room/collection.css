@@ -2897,17 +2897,6 @@ body[data-room='mangaRoom'] {
   font-size: 1.05rem;
   color: #42516b;
 }
-#liner {
-  margin-top: 1.25rem;
-}
-#liner h3 {
-  font-size: 1.12rem;
-  margin-bottom: 0.3rem;
-}
-#liner p {
-  font-family: var(--book);
-  font-size: 1.08rem;
-}
 #score {
   cursor: crosshair;
   max-height: 8rem;
@@ -3796,10 +3785,6 @@ body[data-room='mangaRoom'] {
   #music .mix {
     display: flex;
     flex-direction: column;
-  }
-  #music #liner {
-    order: 1;
-    margin-top: 1.75rem;
   }
   #music .platter {
     width: min(45vw, 21svh);
