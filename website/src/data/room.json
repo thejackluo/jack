@@ -112,9 +112,10 @@
     {
       "id": "004",
       "title": "Dread and Ghost",
-      "duration": 81.792,
-      "piano": false,
-      "estimate": true
+      "duration": 101.9,
+      "originalTake": true,
+      "midi": true,
+      "edition": "Edited recording · New ending"
     },
     {
       "id": "005",
@@ -137,26 +138,26 @@
     {
       "id": "008",
       "title": "TBC",
-      "duration": 8.923,
-      "piano": true
+      "duration": 62.78,
+      "originalTake": true,
+      "midi": true,
+      "edition": "Solo piano · From a four-bar sketch"
     },
     {
       "id": "010",
       "title": "Imperfect",
-      "duration": 16.875,
-      "piano": false
+      "duration": 89.962,
+      "originalTake": true,
+      "midi": true,
+      "edition": "Solo piano · Extended version"
     },
     {
       "id": "011",
       "title": "Mom",
       "duration": 40.385,
-      "piano": false
-    },
-    {
-      "id": "012",
-      "title": "Reverence",
-      "duration": 18.941,
-      "piano": true
+      "edition": "Original recording · Solo piano",
+      "midi": true,
+      "score": true
     },
     {
       "id": "013",
@@ -178,8 +179,9 @@
       "duration": 48.895,
       "cloud": 2188678727,
       "source": "015-memory-v3-part-1",
-      "estimate": true,
-      "art": "015-memory-v3-part-1"
+      "art": "015-memory-v3-part-1",
+      "edition": "Piano · Part 1 project MIDI",
+      "midi": true
     },
     {
       "id": "kokoro-nanode",
@@ -212,7 +214,10 @@
       "duration": 152.79,
       "cloud": 711272974,
       "source": "memories-v2",
-      "estimate": true
+      "edition": "Original recording · Piano reduction",
+      "midi": true,
+      "score": true,
+      "ensemble": true
     },
     {
       "id": "intersection",

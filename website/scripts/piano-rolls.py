@@ -62,6 +62,11 @@ def extract(path):
 if __name__ == "__main__":
     for audio in map(Path, sys.argv[1:]):
         dest = audio.parent / "rolls" / (audio.stem + ".json")
+        if audio.with_suffix(".mid").exists() or (
+            dest.exists() and isinstance(json.loads(dest.read_text()), dict)
+        ):
+            print(audio.name, "has an authored MIDI or score. Keeping the existing cues.")
+            continue
         dest.parent.mkdir(exist_ok=True)
         data = extract(audio)
         dest.write_text(json.dumps(data, separators=(",", ":")) + "\n")
