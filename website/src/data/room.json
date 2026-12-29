@@ -205,6 +205,9 @@
       "duration": 68.702,
       "cloud": 1708640640,
       "source": "solace",
+      "edition": "Solo piano · Approximate transcription",
+      "midi": true,
+      "score": true,
       "estimate": true,
       "art": "solace"
     },
