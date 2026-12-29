@@ -1,7 +1,7 @@
 ---
 import SiteIcons from '../components/SiteIcons.astro'
 import CommandPalette from '../components/CommandPalette.astro'
-import { getRoomProjects } from '../utils/room'
+import { getRoomProjects, recordings } from '../utils/room'
 import data from '../data/room.json'
 import '../styles/room/collection.css'
 import '../styles/room/evening.css'
@@ -26,7 +26,7 @@ const title =
     : (initial === 'archive' ? 'Explore' : initial[0].toUpperCase() + initial.slice(1)) +
       ' | Jack Luo'
 const projects = await getRoomProjects()
-const collection = JSON.stringify({ ...data, projects }).replace(/</g, '\\u003c')
+const collection = JSON.stringify({ ...data, tracks: recordings, projects }).replace(/</g, '\\u003c')
 ---
 
 <!doctype html>

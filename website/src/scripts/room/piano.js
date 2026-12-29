@@ -1,8 +1,9 @@
 // All cues use the recording's clock. Seeking, pausing, changing speed and
 // resuming a background tab never depend on the number of frames we've drawn.
 const cache = new Map()
-export async function loadRoll(id) {
-  if (cache.has(id)) return cache.get(id)
+export async function loadRoll(id, revision = '') {
+  const key = id + revision
+  if (cache.has(key)) return cache.get(key)
   let notes,
     pedal = [],
     beats = [],
@@ -19,7 +20,7 @@ export async function loadRoll(id) {
       }
     )
   } else {
-    const r = await fetch('/assets/audio/rolls/' + id + '.json')
+    const r = await fetch('/assets/audio/rolls/' + id + '.json' + revision)
     if (!r.ok) throw new Error('Missing piano cues')
     const data = await r.json()
     // Older rolls contain only notes. Transcriptions may also have CC64 intervals in ms.
@@ -31,7 +32,7 @@ export async function loadRoll(id) {
   }
   notes.sort((a, b) => a[0] - b[0])
   const roll = { notes, pedal, beats, bars, systems }
-  cache.set(id, roll)
+  cache.set(key, roll)
   return roll
 }
 

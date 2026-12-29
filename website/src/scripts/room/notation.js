@@ -1,5 +1,5 @@
 // The score is a vertical strip of equal-height systems, engraved from the PDF source.
-// Each [time in ms, horizontal position in 1/10000ths] comes from an actual note head.
+// [time in ms, x in 1/10000ths] marks noteheads and rests on silent downbeats.
 export function notation(seekTo, reduce) {
   const panel = document.querySelector('#sheetView')
   const line = panel.querySelector('.sheetLine')
@@ -15,12 +15,12 @@ export function notation(seekTo, reduce) {
     row = -1,
     at = 0
 
-  function load(id, data) {
+  function load(id, data, revision = '') {
     systems = data.systems
     bars = data.bars || data.beats.slice(0, -1).filter((_, i) => i % 4 === 0)
     current = row = -1
     if (systems.length) {
-      scoreUrl = '/assets/audio/scores/' + id + '.svg'
+      scoreUrl = '/assets/audio/scores/' + id + '.svg' + revision
       image.style.height = 100 * systems.length + '%'
     }
   }

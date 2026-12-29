@@ -1,5 +1,21 @@
 import { getCollection } from 'astro:content'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import covers from '../data/project-covers.json'
+import { tracks } from '../data/room.json'
+
+// A new recording, roll or engraving should invalidate the whole set, including
+// Safari's cached byte ranges. Keep the public paths stable for shared links.
+export const recordings = tracks.map(track => {
+  const { id } = track
+  if (id === '013') return track
+  const hash = createHash('sha256')
+  const add = (file: string) => hash.update(readFileSync('public/assets/audio/' + file))
+  if (!track.cloud) add(id + '.mp3')
+  add('rolls/' + id + '.json')
+  if (track.score || track.transcription) add('scores/' + id + '.svg')
+  return { ...track, version: hash.digest('hex').slice(0, 12) }
+})
 
 // The original Projects page had its own ordering, independent of the home page's featured flag.
 const major = new Set(['agent-school', 'rolo', 'weave', 'magk-excel', 'efficore', 'arkos'])

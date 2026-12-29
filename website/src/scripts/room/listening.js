@@ -12,6 +12,8 @@ const label = t => (numbered(t) ? t.id + ' · ' + t.title : t.title)
 // A score, a MIDI, and a locally hosted recording can be available independently.
 const hasScore = t => t.score || t.transcription
 const hasMidi = t => t.midi || t.transcription
+const revision = t => (t.version ? '?v=' + t.version : '')
+const mp3 = t => '/assets/audio/' + (t.id === '013' ? '013-flow' : t.id) + '.mp3' + revision(t)
 
 export function listening(tracks, remember, reduce) {
   const audio = $('#flow'),
@@ -139,14 +141,14 @@ export function listening(tracks, remember, reduce) {
     const requested = track
     loading = requested
     try {
-      const data = await loadRoll(requested.id)
+      const data = await loadRoll(requested.id, revision(requested))
       if (requested !== track) return
       notes = data.notes
       pedal = data.pedal
       $('#trackByline').textContent = 'Jack Luo · ' + describe()
       beats = data.beats
       bars = data.bars
-      sheet.load(track.id, data)
+      sheet.load(track.id, data, revision(requested))
       $('#watchPiano').disabled = false
       showView()
     } catch {
@@ -161,6 +163,28 @@ export function listening(tracks, remember, reduce) {
     }
   }
 
+  function showDuration() {
+    const total = clock(Math.round(track.duration))
+    $('#duration').textContent = $('#length').textContent = total
+    buttons.get(track).querySelector('time').textContent = total
+    seek.max = scrub.max = track.duration
+  }
+
+  // The catalog is a fallback until the selected player knows its actual length.
+  function setDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0 || seconds === track.duration) return
+    track.duration = seconds
+    chartFor = null
+    showDuration()
+    tick()
+    draw()
+  }
+
+  function readDuration() {
+    if (player === audio && audio.readyState >= 1 && audio.currentSrc === audio.src)
+      setDuration(audio.duration)
+  }
+
   function tick() {
     countListen(track, player)
     const time = player.currentTime || 0,
@@ -171,10 +195,11 @@ export function listening(tracks, remember, reduce) {
         '--progress',
         Math.min(100, (100 * time) / duration) + '%'
       )
-    const spoken = clock(time) + ' of ' + clock(Math.round(duration))
+    const elapsed = clock(player.ended ? Math.round(duration) : time)
+    const spoken = elapsed + ' of ' + clock(Math.round(duration))
     scrub.setAttribute('aria-valuetext', spoken)
     seek.setAttribute('aria-valuetext', spoken)
-    $('#current').textContent = $('#elapsed').textContent = clock(time)
+    $('#current').textContent = $('#elapsed').textContent = elapsed
     buttons.get(track).style.setProperty('--played', String(Math.min(1, time / duration)))
     if (reduce.matches || player.paused) draw()
   }
@@ -235,16 +260,17 @@ export function listening(tracks, remember, reduce) {
     else sync()
   }
   function seekTo(seconds) {
-    const t = Math.max(0, Math.min(track.duration, seconds))
-    if (track.cloud) player.seek(t)
+    const target = () => Math.max(0, Math.min(track.duration, seconds))
+    if (track.cloud) player.seek(target())
     else if (audio.readyState === 0) {
       audio.onloadedmetadata = () => {
         audio.onloadedmetadata = null
-        audio.currentTime = t
+        readDuration()
+        audio.currentTime = target()
         tick()
       }
-      audio.load()
-    } else audio.currentTime = t
+      audio.preload = 'metadata'
+    } else audio.currentTime = target()
     tick()
     draw()
   }
@@ -287,10 +313,11 @@ export function listening(tracks, remember, reduce) {
       $('#watchPiano').disabled = false
       loading = null
       if (track.cloud) {
-        player = stream(track, $('#stream'), sync, tick, finish)
+        player = stream(track, $('#stream'), sync, tick, finish, setDuration)
       } else {
         player = audio
-        audio.src = '/assets/audio/' + (track.id === '013' ? '013-flow' : track.id) + '.mp3'
+        audio.preload = 'metadata'
+        audio.src = mp3(track)
         audio.load()
       }
     }
@@ -312,19 +339,22 @@ export function listening(tracks, remember, reduce) {
     $('#trackFiles').hidden = !hasMidi(track)
     $('#pianoCredit').hidden = !track.transcription || !!track.originalAudio
     $('#uprightCredit').hidden = !['008', '010'].includes(track.id)
-    download('#downloadAudio', hasMidi(track) && !track.cloud, base + '.mp3')
+    download('#downloadAudio', hasMidi(track) && !track.cloud, mp3(track))
     download('#downloadMidi', hasMidi(track), base + '.mid')
     $('#downloadMidi').textContent = track.ensemble ? 'Piano MIDI' : 'MIDI'
     download('#downloadEnsemble', track.ensemble, base + '-ensemble.mid')
     download('#downloadScore', hasScore(track), base + '.pdf')
-    download('#downloadOriginal', track.originalTake, '/assets/audio/originals/' + track.id + '.mp3')
+    download(
+      '#downloadOriginal',
+      track.originalTake,
+      '/assets/audio/originals/' + track.id + '.mp3'
+    )
     $('#downloadOriginal').textContent = track.id === '004' ? 'Original take' : 'Original sketch'
     if (track.transcription) seek.parentElement.style.setProperty('--wave', 'url(' + base + '.svg)')
     else seek.parentElement.style.removeProperty('--wave')
     seek.parentElement.classList.toggle('hasWave', !!track.transcription)
     showView()
-    $('#duration').textContent = $('#length').textContent = clock(Math.round(track.duration))
-    seek.max = scrub.max = track.duration
+    showDuration()
     roll.setAttribute('aria-label', 'Piano roll for ' + title)
     grand.setAttribute('aria-label', 'Full piano roll for ' + title)
     if (plate.dataset.record !== track.id) {
@@ -408,7 +438,10 @@ export function listening(tracks, remember, reduce) {
   $('#nextTrack').onclick = $('#concertNext').onclick = () => select(offset(1), true)
   document.querySelectorAll('[data-spin],#sound,#concertPlay').forEach(b => (b.onclick = toggle))
   for (const slider of [seek, scrub]) slider.oninput = () => seekTo(Number(slider.value))
+  window.addEventListener('pageshow', readDuration)
   for (const [event, fn] of Object.entries({
+    loadedmetadata: readDuration,
+    durationchange: readDuration,
     play: sync,
     pause: sync,
     ended: finish,

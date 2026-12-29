@@ -97,7 +97,7 @@ const seconds = Math.round(featured?.duration ?? 132.864)
             type="range"
             min="0"
             max={featured?.duration ?? 132.864}
-            step=".1"
+            step="any"
             value="0"
             aria-label="Playback position in seconds"
           />
@@ -196,7 +196,7 @@ const seconds = Math.round(featured?.duration ?? 132.864)
         <span id="elapsed">0:00</span>
         <div class="scoreStrip">
           <canvas id="phrases" width="1600" height="84" aria-hidden="true"></canvas>
-          <input id="concertSeek" aria-label="Playback position in seconds" type="range" min="0" step=".05" value="0" />
+          <input id="concertSeek" aria-label="Playback position in seconds" type="range" min="0" step="any" value="0" />
         </div>
         <span id="length"></span>
       </div>

@@ -17,7 +17,7 @@ function loadAPI() {
   return api
 }
 
-export function stream(track, container, sync, tick, done) {
+export function stream(track, container, sync, tick, done, setDuration) {
   let playing = false,
     stamp = 0,
     position = 0,
@@ -67,6 +67,9 @@ export function stream(track, container, sync, tick, done) {
       bind('READY', () => {
         ready = true
         status.textContent = ''
+        widget.getDuration?.(ms => {
+          if (!closed) setDuration(ms / 1000)
+        })
         if (cue !== null) widget.seekTo(cue)
         if (intent) widget.play()
         sync()

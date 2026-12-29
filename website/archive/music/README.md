@@ -14,8 +14,14 @@ The music player reads `src/data/room.json`. Each active record has a fixed ID. 
 
 ## Updating an edition
 
+The new scores cover 23 measures of Dread and Ghost, 32 of TBC and 36 of Imperfect. The printed note values group small variations in attack time into readable rhythms. The MIDI keeps those variations. Every recorded attack has a score position. Imperfect also has positions for the rests that open measures 5 and 7.
+
+Keep the catalog durations in seconds for the list and first render. Once a track loads, the media element or SoundCloud widget supplies the duration for the list, both clocks and both seek controls. The build fingerprints the recording, roll and score artwork together so a revision can replace cached files on the same paths.
+
 The browser plays the recording and reads the roll in milliseconds. It does not synthesize the MIDI. Set `midi`, `score`, `ensemble` and `originalTake` independently of the audio source. The older `transcription` flag still enables the original set of downloads and waveform.
 
 The editable LilyPond sources are in `scores/`. For a new engraving, update the print PDF, the fixed-height SVG systems and the notehead coordinates in the roll together. Each system contains pairs of onset time in milliseconds and horizontal position in ten-thousandths. Keep the sample library, project backups and session recordings outside the repository.
 
-Run `python3 scripts/check-piano-editions.py` from `website/` with Mido installed. This checks the seven editions and the ensemble file against the site data. It does not test the musical accuracy of a transcription against a recording.
+Run `python3 scripts/check-piano-editions.py` from `website/` with Mido installed. This checks the seven editions and the ensemble file against the site data. With ffprobe installed it also compares each local catalog duration to its MP3. Check musical interpretation separately by listening.
+
+After building, run `npm run preview` and then `node scripts/check-piano-player.mjs http://localhost:4321` with the preview URL. Use `WEBKIT=1` for the WebKit pass. The test deliberately substitutes the short sketch durations in its own page, verifies that actual playback corrects them, and exercises measure navigation and downloads on mobile and desktop.
