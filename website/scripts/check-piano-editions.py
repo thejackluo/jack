@@ -62,5 +62,5 @@ def check(track_id):
 
 
 if __name__ == "__main__":
-    for song in ("004", "008", "010", "011", "015", "memories-v2"):
+    for song in ("004", "008", "010", "011", "015", "memories-v2", "solace"):
         check(song)
