@@ -1,0 +1,93 @@
+#offlineButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font: 500 13px/1.3 system-ui, sans-serif;
+  white-space: nowrap;
+}
+#offlineButton svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round }
+#offlineButton[data-saved=yes] { color: #13513f; background: #f5fff6eb }
+#offlineButton[data-saved=yes] .down, #offlineButton:not([data-saved=yes]) .done { display: none }
+#landing #offlineButton {
+  position: absolute;
+  z-index: 2;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 12px;
+  color: #34281c;
+  min-height: 37px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #fffdf0dc;
+}
+#offlinePanel {
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  width: min(440px, 93vw);
+  max-width: 95vw;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: clamp(19px, 5vw, 30px);
+  border: 1px solid #fff8e8;
+  color: #282721;
+  background: #fdf9ef;
+  box-shadow: 0 26px 100px #17130766;
+  border-radius: 13px;
+  font: 15px/1.52 system-ui, sans-serif;
+  text-align: left;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color-scheme: light;
+}
+#offlinePanel::backdrop { background: #1d190f85; backdrop-filter: blur(6px) }
+#offlinePanel .offlineClose {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  min-height: 42px;
+  color: #664b3c;
+  background: transparent;
+  font: 27px/1 Georgia, serif;
+  border: 0;
+  padding: 0;
+}
+#offlinePanel .offlineKicker { font-size: 11px; font-weight: 600; letter-spacing: .13em; color: #894828; text-transform: uppercase }
+#offlinePanel h2 { margin: 15px 0 10px; font: 400 33px/1.1 Georgia, serif; letter-spacing: -.03em }
+#offlinePanel p { margin: 0 0 14px }
+#offlinePanel small, #offlinePanel .offlineTip { font: 13px/1.5 system-ui, sans-serif; color: #64594e }
+#offlinePanel small { display: block }
+#offlinePanel progress { width: 100%; accent-color: #206353; height: 11px; margin: 0 0 6px }
+#offlinePanel .offlineActions { margin: 16px 0 10px; display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: space-between }
+#offlinePanel .offlineActions button { font: 500 14px/1.4 system-ui, sans-serif; min-height: 44px; color: #654935; padding: 0 2px; background: transparent }
+#offlinePanel #offlineStart { color: #fffdf5; background: #252b25; width: 100%; border-radius: 6px; min-height: 49px; font-size: 16px }
+#offlinePanel #offlineStart:disabled { opacity: .65 }
+#offlinePanel #offlineStart:hover { background: #743c26 }
+#offlinePanel .offlineBooks { border-top: 1px solid #d8cdbf; padding-top: 16px; margin-top: 19px }
+#offlinePanel .offlineBooks strong { font-weight: 600 }
+#offlinePanel .offlineBooks a { display: flex; justify-content: space-between; align-items: center; color: #873c23; font-size: 14px; min-height: 42px; text-decoration: none }
+#offlinePanel .offlineBooks a:hover { text-decoration: underline }
+#offlinePanel .offlineBooks span { font-size: 13px; white-space: nowrap }
+#offlinePanel :focus-visible, #offlineButton:focus-visible { outline: 2px solid #9e5224; outline-offset: 2px }
+@media (max-width: 540px) {
+  #title .top .right { gap: 5px }
+  #title .top .glass { padding: 0 10px; min-width: 38px }
+  #title .top [data-action=music] span { display: none }
+  #title .top [data-action=music], #title .top .glass.sound { padding: 0; width: 38px }
+}
+@media (max-width: 370px) {
+  #title .top { left: 9px; right: 9px }
+  #title .top .glass { padding: 0 7px; font-size: 12px; gap: 4px }
+}
+@media (max-aspect-ratio: 1/1) {
+  #landing #offlineButton { top: env(safe-area-inset-top, 0px); right: 2px; font-size: 12px }
+  #landing #hero { top: calc(46px + env(safe-area-inset-top, 0px)) }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #landing .return { top: calc(54px + env(safe-area-inset-top, 0px)); right: 12px }
+}
+@media (max-height: 430px) and (orientation: portrait) {
+  #landing #hero h2 { display: none }
+}

@@ -2,6 +2,14 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2026-12-29 · After Rain · Offline reading for 4.2
+
+[PR #62](https://github.com/thejackluo/jack/pull/62) · [Reading on a plane](../LIMINAL.md#reading-on-a-plane) · [Production notes](after-rain/README.md#saved-web-edition)
+
+- Added **Save offline** to both covers and a Home Screen launch for the web edition. The 81 MB download contains 1,263 files across 41 packages. It includes all 997 recordings, the game, both readers, art, gallery, sampler and opening film. It supports pause, resume, verification, repair, updates and removal.
+- Added an automatic text fallback for all 15 sections with its own chapter and scroll position. The separate manga, live publications and author tools still require a connection. Kept the 4.2 text, save keys, author store and approved 4.0 EPUB files unchanged.
+- Checked an interrupted download, a full browser restart with the server stopped, title and reader routes, speech with ambience, media ranges, the gallery, repair and removal in Chromium and desktop WebKit. Ran the build, editor fixture, portable story and guide checks, release, sound and seven viewport checks. A physical iPhone test remains outstanding.
+
 ## 2026-12-28 · After Rain · 4.2
 
 [PR #61](https://github.com/thejackluo/jack/pull/61) · [Production notes](after-rain/README.md) · [Read with sound](https://jack-luo.com/liminal/reader/)

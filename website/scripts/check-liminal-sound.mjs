@@ -6,6 +6,9 @@ const engine = process.env.WEBKIT ? webkit : chromium
 const browser = await engine.launch({ executablePath: process.env.BROWSER_PATH || undefined })
 try {
   const page = await browser.newPage({
+    // WebKit bypasses page.route fixtures on worker-controlled pages. Exercise
+    // the real worker and offline network separately in check-liminal-offline.
+    serviceWorkers: process.env.WEBKIT ? 'block' : 'allow',
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     reducedMotion: 'reduce',

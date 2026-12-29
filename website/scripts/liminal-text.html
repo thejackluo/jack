@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf7ef">
+<title>Limbinal · Text edition</title>
+<style>
+*{box-sizing:border-box}
+html{background:#faf7ef;color:#302b23;--accent:#98411d;--rule:#bba88666;color-scheme:light dark}
+body{margin:0;font:clamp(18px,2vw,21px)/1.7 Georgia,serif}
+main{max-width:39em;padding:1.8em 6% 5em;margin:auto}
+header{position:sticky;top:0;background:inherit;background-color:#faf7ef;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 5%;border-bottom:1px solid var(--rule)}
+button,select,small,.note,footer{font:14px/1.5 system-ui,sans-serif}
+button,select{color:inherit;background:transparent;border:1px solid var(--rule);border-radius:6px;padding:9px;max-width:64vw;text-overflow:ellipsis}
+button{cursor:pointer}small{color:var(--accent);text-transform:uppercase;letter-spacing:.12em}
+h1{font-size:2.15em;line-height:1.05;font-weight:400;margin:.25em 0 1em}
+h2{font-weight:400;margin:0;font-size:1.6em}
+.note{margin:6px 0 1.8em;padding-bottom:1em;border-bottom:1px solid var(--rule)}
+hr{width:20%;border:0;border-bottom:1px solid var(--rule);margin:2em auto}
+footer{display:flex;gap:1em;justify-content:space-between;margin-top:2em}
+@media(prefers-color-scheme:dark){html,header{background:#21211f;color:#f4ecdc;--accent:#ffbd91}}
+</style>
+<header><select aria-label="Contents"><!-- contents --></select><button id="retry">Reconnect</button></header>
+<main>
+<h2>Limbinal · Last Orders</h2>
+<div class="note">Jack Luo &nbsp; / &nbsp; Offline text edition<br>All 15 sections are here. Reconnect and choose Save offline on the cover for illustrations, sound and the visual novel.</div>
+<!-- chapters -->
+<footer hidden><button id="prev">‹ Previous</button><button id="next">Next chapter ›</button></footer>
+</main>
+<script>
+const chapters = [...document.querySelectorAll('section')]
+const menu = document.querySelector('select')
+const key = 'limbinal.offline.text'
+const back = document.querySelector('#prev'), forward = document.querySelector('#next')
+history.scrollRestoration = 'manual'
+let initial
+try { initial = JSON.parse(localStorage.getItem(key)) } catch {}
+function remember() {
+  try { localStorage.setItem(key, JSON.stringify({ chapter: menu.selectedIndex, y: scrollY })) } catch {}
+}
+function show(index, y = 0) {
+  menu.selectedIndex = chapters[index] ? index : 0
+  chapters.forEach((c,i) => c.hidden = i !== menu.selectedIndex)
+  back.disabled = !menu.selectedIndex
+  forward.disabled = menu.selectedIndex === chapters.length - 1
+  scrollTo(0, y)
+}
+document.querySelector('footer').hidden = false
+show(initial?.chapter, initial?.y)
+menu.onchange = () => { show(menu.selectedIndex); remember() }
+back.onclick = () => { show(menu.selectedIndex-1); remember() }
+forward.onclick = () => { show(menu.selectedIndex+1); remember() }
+document.querySelector('#retry').onclick = () => location.reload()
+let timer
+addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(remember, 150) })
+addEventListener('pagehide', remember)
+</script>
+</html>

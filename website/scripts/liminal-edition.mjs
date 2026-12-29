@@ -6,9 +6,16 @@ const root = fileURLToPath(new URL('../public/liminal/', import.meta.url))
 const read = f => fs.readFile(path.join(root, f), 'utf8')
 const file = process.argv[2]
 if (!file) throw Error('Provide an output file or an empty directory for --private-site')
-let html = (await read('index.html')).replace('<base href="/liminal/">', '')
+const stripOffline = text => text.replace(/<!-- offline -->[\s\S]*?<!-- \/offline -->/g, '')
+let html = stripOffline(await read('index.html'))
+  .replace('<base href="/liminal/">', '')
 if (process.argv.includes('--private-site')) {
-  await fs.cp(root, file, { recursive: true })
+  await fs.cp(root, file, {
+    recursive: true,
+    filter: src => !['offline', 'offline-worker.js', 'offline-store.js', 'offline.js', 'offline.css', 'site.webmanifest']
+      .includes(path.relative(root, src)),
+  })
+  await fs.writeFile(path.join(file, 'reader/index.html'), stripOffline(await read('reader/index.html')))
   html = html.replace(
     '<script src="common.js">',
     '<script>window.LIMINAL_PERSONAL=true</script><script src="common.js">'

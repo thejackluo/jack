@@ -30,6 +30,13 @@ await page('/liminal/novel/', /id="play"/)
 await page('/liminal/manga/', /data-book="liminal"/)
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 for (const name of [
+  'offline-worker.js',
+  'offline-store.js',
+  'offline.js',
+  'offline.css',
+  'site.webmanifest',
+  'offline/index.json',
+  'offline/text.txt',
   'common.js',
   'sound.js',
   'art/detail-ferry.webp',
@@ -76,6 +83,9 @@ for (const name of [
 ]) {
   const res = await request('/liminal/' + name)
   assert.equal(res.status, 200, name)
+  if (name === 'offline-worker.js')
+    assert.equal(res.headers.get('service-worker-allowed'), '/liminal')
+  if (name.startsWith('offline/')) assert(!res.redirected)
   if (name.endsWith('.epub')) {
     assert.match(res.headers.get('content-type') || '', /^application\/epub\+zip/i)
     assert.match(res.headers.get('content-disposition') || '', /^attachment/i)
@@ -87,6 +97,20 @@ for (const name of [
   )
   console.log('Matches checkout', name)
 }
+const offline = JSON.parse(await readFile(new URL('offline/index.json', root), 'utf8'))
+assert.equal(offline.version, digest(JSON.stringify(offline.packs)))
+assert.equal(offline.text, digest(await readFile(new URL('offline/text.txt', root))))
+for (let i = 0; i < offline.packs.length; i += 4) {
+  await Promise.all(offline.packs.slice(i, i + 4).map(async pack => {
+    const res = await request('/liminal/offline/' + pack.sha + '.bin')
+    assert.equal(res.status, 200, pack.sha)
+    assert(!res.redirected)
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    assert.equal(bytes.byteLength, pack.bytes)
+    assert.equal(digest(bytes), pack.sha)
+  }))
+}
+console.log('Verified all', offline.packs.length, 'offline blocks,', offline.bytes, 'bytes')
 const legacy = await request('/liminal/Liminal-Last-Orders.epub')
 assert.equal(new URL(legacy.url).pathname, '/liminal/Limbinal.epub')
 assert.equal(legacy.status, 200)
