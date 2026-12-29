@@ -1,6 +1,8 @@
 """Check MIDI timing, notes, pedals and score coordinates. Requires mido."""
 
 import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import mido
@@ -8,6 +10,23 @@ import mido
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO = ROOT / "public/assets/audio"
 TRACKS = {t["id"]: t for t in json.loads((ROOT / "src/data/room.json").read_text())["tracks"]}
+
+
+def check_durations():
+    """Catch stale list times even on devices that defer loading audio until Play."""
+    if not shutil.which("ffprobe"):
+        print("Skipped local duration checks. Install ffprobe to enable them.")
+        return
+    for track in TRACKS.values():
+        if track.get("cloud"):
+            continue
+        stem = "013-flow" if track["id"] == "013" else track["id"]
+        seconds = float(subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "csv=p=0", str(AUDIO / (stem + ".mp3")),
+        ]))
+        # MP3 frame padding can change the reported length by a few hundredths.
+        assert abs(seconds - track["duration"]) < 0.15, (stem, seconds, track["duration"])
 
 
 def midi_notes(path):
@@ -54,7 +73,10 @@ def check(track_id):
             assert system[0][0] in roll["bars"]
             assert all(0 < x < y < 10000 for (_, x), (_, y) in zip(system, system[1:]))
         marks = [t for system in roll["systems"] for t, _ in system]
-        assert marks == sorted({cue[2] for cue in cues}), track_id
+        # A measure can start with a rest (Imperfect, bars 5 and 7).
+        # Its downbeat still needs a position for seeking and following the music.
+        assert marks == sorted({cue[2] for cue in cues} | set(roll["bars"])), track_id
+        assert set(roll["bars"]).issubset(roll["beats"]), track_id
     if track.get("ensemble"):
         ensemble = midi_notes(AUDIO / f"{track_id}-ensemble.mid")
         assert len({note[0] for note in ensemble}) == 7
@@ -62,5 +84,6 @@ def check(track_id):
 
 
 if __name__ == "__main__":
+    check_durations()
     for song in ("004", "008", "010", "011", "015", "memories-v2", "solace"):
         check(song)

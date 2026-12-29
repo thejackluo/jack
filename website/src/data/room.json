@@ -112,6 +112,7 @@
     {
       "id": "004",
       "title": "Dread and Ghost",
+      "score": true,
       "duration": 101.9,
       "originalTake": true,
       "midi": true,
@@ -138,6 +139,7 @@
     {
       "id": "008",
       "title": "TBC",
+      "score": true,
       "duration": 62.78,
       "originalTake": true,
       "midi": true,
@@ -146,6 +148,7 @@
     {
       "id": "010",
       "title": "Imperfect",
+      "score": true,
       "duration": 89.962,
       "originalTake": true,
       "midi": true,
