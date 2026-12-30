@@ -71,7 +71,7 @@ The installer verifies the complete game before replacing the cached copy. The H
 
 **Updating an installed game.** From an older copy, open **Settings → Offline play → Open online version** while connected, then choose **Settings → Offline play → Prepare offline**. If you see **Refresh copy**, use that instead. Wait for **Ready offline · v16** before disconnecting. From v14 on, the installed game checks a small version file when connected and can show an update button on the pad. It never interrupts a flight to install an update. A downloaded desktop HTML file stays at the edition you downloaded. Export your career before moving to a new file.
 
-The four local slots share the existing save keys on the same origin. Browser profiles, Home Screen installations and desktop files can each have separate storage. Use **Export slot** at the pad and keep the JSON file somewhere safe. **Import save** asks for confirmation before switching to a vacant slot and never replaces an occupied one. Backups contain career progress. Finish a flight before switching devices. Browser cleanup or storage eviction can remove offline files and local saves.
+Browser profiles, Home Screen installations and desktop files can each have separate storage. Use **Saves → Export JSON** and keep the file somewhere safe. Clearing browser data or running out of storage can remove offline files and local saves.
 
 ## Piloting
 
