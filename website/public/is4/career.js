@@ -74,7 +74,7 @@ const milestoneTracks=[
       [11,'Eleventh hour',750,'Cross eleven gates clean'],[12,'Glass hull',1200,'Reach orbit with twelve clean gates']]},
   {name:'Flight tests',icon:'clock',unit:'tests',value:v=>testFlights.filter(j=>v.jobs.includes(j.id)).length,first:14,firstTarget:4,
     note:'Complete different Cape Sol tests. Replays improve times but count only once.',
-    goals:[[8,'Check pilot',480,'Pass eight different tests'],[12,'Instructor',950,'Pass twelve tests'],[14,'Chief pilot',2200,'Pass all fourteen tests']]},
+    goals:[[8,'Check pilot',480,'Pass eight different tests'],[12,'Instructor',950,'Pass twelve tests'],[14,'Chief pilot',2200,'Pass fourteen different tests']]},
   {name:'Freight routes',icon:'stack',unit:'routes',value:v=>v.shipments.length,first:19,
     note:'Each new cargo route counts once, when you dock at the destination.',
     goals:[[3,'Mail run',620,'Deliver on three routes'],[6,'Longshore',1100,'Serve six routes'],[11,'Full manifest',2700,'Complete all eleven deliveries']]},
@@ -208,16 +208,29 @@ const testFlights=[
  [18,'Upper limit',8,290,'Use ≤ 210 fuel units',f=>f.burnTime<=210,1120,0,
   'The transfer cell is sealed for the deep-space fleet. Stay under budget by gliding near redline and intercepting slipstreams. Collecting fuel cannot reset the meter.'],
  [19,'Beacon drop',9,400,'Retain 10 upper-stage fuel',f=>f.stage===f.spec.stages&&f.fuel>=10,1750,.05,
-  'Complete the relay chain. Reach the transfer line on the final stage with 10 fuel units left to deploy the 50 kg navigation beacon. Watch the reserve gauge.']
+  'Complete the relay chain. Reach the transfer line on the final stage with 10 fuel units left to deploy the 50 kg navigation beacon. Watch the reserve gauge.'],
+ [26,'Switchback II',4,43,'Score 4 gold centers',f=>f.centers>=4,460,0,
+  'The weather crew moved the flags out beyond the tower. Catch four centers over seven turns. Start each reversal as you cross the last gate.'],
+ [27,'Switchback III',6,119,'Score 5 moving centers',f=>f.centers>=5,975,0,
+  'Nine alternating gates drift across the climb. Lead the blue bar, cross every gate and hit five gold centers.'],
+ [28,'Eclipse patrol',6,124,'Destroy 7 of 8 UFOs',f=>f.hunt.kills>=7,1060,0,
+  'Eight ships sweep across the night side. Hold a steady lock for 0.9 seconds within 12° of vertical. A second escape ends the test.'],
+ [29,'Clock drift',7,171,'Collect 4 moving radios intact',f=>f.radios===4&&!f.damage,1190,.04,
+  'Carry the observatory clock through eight gates. The moving receivers are on even gates. One impact invalidates the clock.']
 ].map(([id,name,badge,h,task,test,pay,load,brief,turnAt],i)=>({id,number:i+1,name,badge,h,task,test,pay:Math.round(pay*1.25),load,brief,turnAt}))
 const projects=Object.fromEntries(testFlights.map(j=>[j.id,j]))
 // Half aperture in metres, nominal lateral offset and crossing altitudes
 // in km. Horizontal variations belong to this launch, never to the camera.
 const patrols={
   22:{need:3,dwell:.5,angle:20,range:2000,wave:51,pay:15},
+  28:{need:7,dwell:.9,angle:12,range:5300,wave:86,pay:48},
   23:{need:5,dwell:.8,angle:14,range:3700,wave:78,pay:35}
 }
 const testRoutes={
+  26:[78,217,2.1,5.8,10,16,23,31,42],
+  27:[74,230,3,8.5,16,26,38,53,71,93,117],
+  28:[82,244,6,16,29,44,61,79,99,122],
+  29:[78,233,4.2,12,24,46,71,98,131,169],
   24:[85,175,1.4,3.8,6.1,8.9,11.65],
   25:[91,202,2.7,7.3,13.3,21.1],
   22:[88,193,3.5,7.8,12.5,17.8],
@@ -242,8 +255,8 @@ function buildCourse(f,id){
     const special=id===21
     const base=offset*(i%2?-1:1)*(.84+rng()*.33)
     const x=special?sign*outbound[i]:id===5&&i===2?f.dropX:Math.round(sign*base)
-    const radio=id===8&&i%2===1
-    const wave=patrols[id]?patrols[id].wave:radio?52:id===25?44:id===10?38:id===19&&i%3===2?45:0
+    const radio=(id===8||id===29)&&i%2===1
+    const wave=patrols[id]?patrols[id].wave:id===27?46:radio?52:id===25?44:id===10?38:id===19&&i%3===2?45:0
     return {x,y:Math.round(h*1000),r:radius,core:Math.round(radius*.45),radio,wave,phase:rng()*TAU}
   })
 }
@@ -380,6 +393,12 @@ function testProgress(f,key,dt,signal){
     case 25:
       if(f.hoses.count+f.course.length-f.cleared<3)fail('Two dry gates. Hold Down through the gate until you cross.')
       break
+    case 29:
+      if(f.damage)fail('The clock took a hit.')
+      break
+    case 26:case 27:
+      if(f.centers+f.course.length-f.cleared<(f.job.id===26?4:5))fail('Too few gold centers left.')
+      break
     case 24:
       if(f.centers+f.course.length-f.cleared<2)fail('Two gold centers needed.')
       break
@@ -404,7 +423,9 @@ function testStatus(f){
     case 5:return f.delivery?'Parcel away':Math.abs(f.x-f.dropX)>135?bearing(f.dropX-f.x):f.y<8000?'Hold lane to 8 km':'Coast '+f.dropHold.toFixed(1)+' / 0.5 s'
     case 25:return f.cleared===f.course.length?'Climb to 22 km':f.hoses.ready?'Ready · Hold Down':f.hoses.near?'COAST · Hold Down':'Gate '+(f.cleared+1)+' of 4'
     case 24:return f.centers<2?'Pass · '+f.centers+' / 2 gold':'Pass · Gold secured'
-    case 22:case 23:{
+    case 26:case 27:return f.centers+' / '+(f.job.id===26?4:5)+' gold centers'
+    case 29:return f.radios+' / 4 receivers · Clock intact'
+    case 22:case 23:case 28:{
       const h=f.hunt
       if(f.cleared===f.course.length)return 'Climb to '+f.job.h+' km'
       if(!h.inRange)return 'Track the next UFO'
@@ -474,8 +495,8 @@ function award(v,from=0){
 // independently from off-world launches and migrate earlier recorded peaks.
 function padBest(v,origin){
   if(origin==='earth')return v.bestAlt
-  const pad=origin==='moon'?1:origin==='mars'?2:4
-  return Math.max(v.padPeaks?.[origin]||0,launchRoute([0,3,4,null,8][pad]).gates[(v.openGates[pad]||0)-1]||0,
+  const pad=origin==='moon'?1:origin==='mars'?2:origin==='belt'?3:4
+  return Math.max(v.padPeaks?.[origin]||0,launchRoute([0,3,4,9,8][pad]).gates[(v.openGates[pad]||0)-1]||0,
     ...v.history.filter(r=>r.origin===origin).map(r=>r.peak))
 }
 function careerStart(){

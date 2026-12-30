@@ -15,6 +15,7 @@ function flightOptions(){
   }).join('')
   modal('options','Free flight',
     '<p>At '+site.turn/1000+' km, let the nose turn. Hold thrust to build '+dvText(site.orbitSpeed)+' sideways by '+site.peak+' km. Dock to save the ship.</p>'+
+    (hasOrbit(save)?'<p>'+['Cape Sol · Full traffic, crosswinds and storm fronts.','Tranquility · Low gravity, sparse rocks and no wind.','Red Mesa · Watch for low dust gusts.','Ore Exchange · Launch in a vacuum with almost no gravity.','Gale · Strong gravity and reversing winds in the cloud bands.'][save.origin]+'</p>':'')+
     (hasOrbit(save)?'<div class="switches">'+button('fleet','Fleet · '+save.fleet.length+' docked')+'</div>':'')+
     '<small>Launch from</small><div class="playmode pad-select">'+pads+'</div>'+
     (bayOpen(save)?'<div class="switches">'+button('payloads','Stage III · '+(triple(save.parts)?craftTypes[bayFor(save)].name:'Fit a Kick interstage'))+'</div>':'<p>A tier V spaceplane can deploy bases on the Moon and Mars.</p>')+
@@ -56,7 +57,7 @@ function freightAllowed(i){
 function takeCargo(i){
   if(show!=='port'||!freightAllowed(i))return
   f.freight=freights[i];f.target=f.freight.to
-  portPanel(f.freight.name+' loaded. Deliver to '+bodies[f.target].port+'.')
+  portPanel(f.freight.name+' loaded. Deliver to '+bodies[f.target].port+'.',1)
 }
 function deliverCargo(){
   if(!f.freight||f.freight.to!==f.dock)return ''
@@ -65,8 +66,9 @@ function deliverCargo(){
   save.credits+=pay;save.research+=Math.floor(pay/8);save.cycles++
   f.loot+=pay;f.banked+=pay;f.paid+=pay
   if(!save.shipments.includes(item.id))save.shipments.push(item.id)
+  addStock(f.dock,4)
   f.freight=null
-  return item.name+' delivered. +'+pay+' credits. '
+  return item.name+' delivered. +'+pay+' cr · +'+Math.floor(pay/8)+' RP'+(frontier[f.dock]?' · +4 colony units':'')+'. '
 }
 function startOrbit(climb){
   if(!climb||climb!==f||climb.phase!=='rise'||climb.altitude<climb.m.peak*1000||climb.vx<climb.m.orbitSpeed||climb.sim)return
@@ -93,7 +95,7 @@ function startOrbit(climb){
   const serial=save.nextHull++
   write()
   f=cruiseFlight(climb.parts,origin,story?story-1:save.target,climb)
-  f.serial=serial;f.story=story;f.report=climb.report;f.departedAt=f.epoch
+  useDiscoveries(f);f.serial=serial;f.story=story;f.report=climb.report;f.departedAt=f.epoch
   holdOrbit(f,origin)
   if(!story&&climb.bay)fitBay(f,climb.bay)
   f.startX=f.x;f.startY=f.y
@@ -107,7 +109,7 @@ function startOrbit(climb){
 }
 function startEncounter(){
   const v=f,id=v.story
-  if(!id||v.dock!==id-1||!eligible(save,id))return
+  if(!id||id===1||v.dock!==id-1||!eligible(save,id))return
   const landing=id===2||id===3
   const atPort=handover(v,landing?'land':'free')
   castOff(v)
@@ -121,13 +123,24 @@ function startEncounter(){
   tip(f,f.strip?'Match the glide path. Flare over the runway.':route[id].goal,4)
   audio.mode('survey');audio.play(landing?'land':'orbit')
 }
+function finishStationCore(){
+  let completed=''
+  if(f.story===1&&f.dock===0&&eligible(save,1)){
+    const first=save.progress===1,pay=reward(1,!first)
+    if(first)save.progress++
+    save.credits+=pay
+    if(f.total>0)save.records400[1]=Math.min(f.total,save.records400[1]||1e8)
+    save.mode='open';f.story=0;completed='Station core delivered · +'+pay+' cr. '
+  }
+  return completed
+}
 function berth(){
   if(!f||f.phase!=='space'||f.plan||f.dock!=null||f.ended||f.cinema)return
   const {w,ready}=portStatus(f)
   if(!ready){tip(f,'Approach the ring and brake below 82 km/s.',2);return}
   const due=f.captured===w.id?null:legQuote(f,w.id,f.departedAt??f.epoch)
   if(due&&w.id!==f.origin){
-    const stop=due.blocked||(w.id>=6&&due.error>.36?'Departure window missed':due.need>f.dv?'Capture requires '+dvText(due.need):'')
+    const stop=due.blocked||(w.id>=6&&due.error>(f.wideWindow?.72:.36)?'Departure window missed':due.need>f.dv?'Capture requires '+dvText(due.need):'')
     if(stop)return tip(f,stop+' · Plan from port',4)
   }
   if(!berthOpen(save,w.id)){
@@ -138,7 +151,7 @@ function berth(){
   if(due)f.dv-=due.need
   if(w.id!==f.origin)save.arrivals++
   f.origin=w.id;f.captured=null
-  f.dock=w.id
+  f.dock=w.id;useDiscoveries(f)
   f.visits.add(w.id)
   const first=!save.ports.includes(w.id)
   if(first){
@@ -147,14 +160,15 @@ function berth(){
     save.credits+=reward;f.loot+=reward;f.banked+=reward;f.paid+=reward
     write()
   }
-  const delivered=deliverCargo()
+  const completed=finishStationCore()
+  const delivered=completed+deliverCargo()
   const badges=award(save)
   recordRange(f);write();audio.play('docked')
   portPanel(delivered+(first?'New port charted. Discovery payment received. ':'')+badges.map(b=>b.name+' +'+b.cash).join(' · '))
 }
 function serviceCost(repair){
   const units=repair?f.spec.maxHp-f.hp:f.capacity-f.fuel
-  return Math.max(0,Math.ceil(units*(repair?.78:.54)*(save.buildings.includes(3)?.5:1)*(save.relays.includes(f.dock)?.75:1)-1e-6))
+  return Math.max(0,Math.ceil(units*(repair?.78:.54)*(save.buildings.includes(3)?.5:1)*(save.relays.includes(f.dock)?.75:1)*(settlement(f.dock).level>=2?.5:1)-1e-6))
 }
 function provision(repair){
   const cost=serviceCost(repair)
@@ -164,11 +178,12 @@ function provision(repair){
 function undock(){
   if(!atBerth())return
   const w=f.worlds[f.dock]
-  castOff(f);releasePort(f,w);audio.mode('orbit');closePanel();audio.play('latch');hud()
+  castOff(f);f.dock=null;holdOrbit(f,w.id);audio.mode('orbit');closePanel();audio.play('latch')
+  tip(f,'Aim with ← → · Burn to depart · Brake to descend',4);hud()
 }
 function landFromPort(){
   const w=f.worlds[f.dock]
-  if(w.b.land===undefined||f.freight||(f.dock&&!f.spec.plane))return
+  if(w.b.land===undefined||f.freight||f.story||(f.dock&&!f.spec.plane))return
   castOff(f)
   closePanel();f=beginLanding(f,w);if(f.parent.craft===2)configurePlane(f)
   if(f.spec.plane&&w.id!==1)prepareStrip(f,f.parent)
@@ -189,6 +204,7 @@ function finishOpen(){
     if(first){save.landed.push(w.id);save.credits+=150}
     holdOrbit(f,w.id);save.origin=w.id
     award(save);write();audio.play('touchdown')
+    if(landing.direct){f.dock=null;return berth()}
     portPanel('Safe landing. '+(first?'Base deployed. Surface pad online. +150 credits. ':'')+'Your ship has been serviced.')
     return
   }
@@ -203,3 +219,46 @@ function finishOpen(){
     '<p>Banked cargo and checkpoints &nbsp; '+trip.banked+' cr · Moving time &nbsp; +'+(trip.sortie.timePaid||0)+' cr</p>'+
     '<footer>'+button('hangar','To pad')+button('refit','Workshop')+button('retry','Relaunch','yellow')+'</footer>','result','hangar')
 }
+
+function enterApproach(){
+  const v=f,q=v.approach,id=q.id,w=v.worlds[id]
+  v.approach=null
+  const bill=v.captured===id||v.origin===id?null:legQuote(v,id,v.departedAt??v.epoch)
+  // Freight must clear customs and story encounters start at their station.
+  // A pass never spends a capture quote until an actual landing or docking.
+  const reason=v.freight?'Dock to deliver freight':v.story?'Dock to continue the mission':
+    !berthOpen(save,id)?'Dock full · Request a berth':bill&&bill.need>v.dv?'Need '+dvText(bill.need)+' to capture':
+    id===2&&!v.spec.plane?'Mars requires a winged ship':''
+  holdOrbit(v,id,q.a)
+  if(reason){resetControls();tip(v,'Approach waved off · '+reason,6);hud();return}
+  v.dock=id
+  f=beginLanding(v,w);f.direct=true
+  if(v.craft===2)configurePlane(f)
+  if(f.spec.plane&&id!==1){
+    prepareStrip(f,v);f.vx+=Math.min(28,q.speed*.045)
+  }else{
+    f.vy+=Math.min(id===1?145:65,q.speed*.2)
+  }
+  resetControls();bank=0;audio.mode('survey');audio.play('land');hud()
+  tip(f,f.strip?'Match the glide path · Flare over the runway':'Pulse thrust to slow your descent.',4)
+}
+function canClimbOut(l){
+  return l?.phase==='land'&&l.parent&&!l.disabled&&!l.ended&&!l.sim&&
+    l.y>l.startHeight*.22&&l.parent.dock!=null&&l.craft!==3
+}
+function climbOut(){
+  const l=f
+  if(show||!canClimbOut(l))return
+  const v=l.parent,id=v.dock,cost=recoveryCost(id)
+  if(l.fuel<cost)return tip(l,'Need '+cost+' fuel to regain orbit',2)
+  v.dock=null;v.hp=l.hp;v.heat=l.heat;v.spare=l.spare
+  v.fuel=Math.min(v.capacity,l.fuel-cost)
+  v.total=l.total;v.time+=l.time;v.epoch+=l.time;v.worlds=ephemeris(v.epoch)
+  holdOrbit(v,id);f=v;recordSkim(id);resetControls();bank=0;audio.mode('orbit');audio.play('orbit')
+  tip(v,'Orbit restored · '+cost+' fuel spent',4);hud()
+}
+function recordSkim(id){
+  if(save.skims.includes(id))return
+  save.skims.push(id);save.research+=120;write()
+}
+const recoveryCost=id=>Math.ceil([22,9,16][id]*(id!==1&&save.studies.includes(1)?.68:1))

@@ -177,7 +177,7 @@ function logDetail(n){
 // Four full-bleed plates, 12 paintings per plate. A single cell is shared
 // by its selector, hover preview, brief and debrief.
 const paintedSubjects=[0,1,7,9,10,14,16,17,18,19,3,20,13,12,11,23,24,24,25,30,31,27,4,29,15,7,41,43,42,44,17]
-const testArt=id=>({22:48,23:49,24:50,25:51})[id]??id
+const testArt=id=>({22:48,23:49,24:50,25:51,26:50,27:50,28:49,29:8})[id]??id
 function tankerPlate(){
   return '<path d="M0 128Q30 64 66 103Q85 79 120 126Q163 100 216 153L241 141V181H0Z" fill="#e1eee9" stroke="none" opacity=".6"/>'+
     '<g transform="translate(137 63) rotate(-8)"><path d="M-36 37Q-45 102 7 82Q27 75 4 57T-13 81Q-12 98 -32 95" stroke-width="9" stroke="#1b3142" fill="none"/>'+
@@ -236,29 +236,37 @@ function boardEntries(tab){
     cost,done:save.buildings.includes(i),need:!save.buildings.includes(i)&&save.credits<cost?'Earn '+(cost-save.credits)+' more credits':'',action:'facility'
   }]:[])
   if(tab!==5)return []
-  return freights.flatMap(({id,name,from,to,pay,mass})=>{
+  return freights.flatMap(({id,name,from,to,mass})=>{
     const done=save.shipments.includes(id)
     // Show instructions when the pickup port is known, even if the ship on
     // the pad cannot carry cargo. The right vehicle may already be docked.
     if(!done&&(requirement(9)||from!==0&&!save.ports.includes(from)))return []
+    const {status,loaded}=freightMatch(id)
     return [{id,art:30+id,name,kind:'Freight '+String(id+1).padStart(2,'0'),tag:Math.round(mass*1000)+' kg',
-      goal:bodies[from].name+' to '+bodies[to].name,note:'Dock at '+bodies[from].port+' → Freight → Load. '+(mass>.15?'Bring an Albatross or a Skylark with cargo cradle.':'Bring a spaceplane. Select for pickup instructions.'),
-      pay:Math.floor(pay*(save.buildings.includes(2)?1.35:1)),done,action:'freightBrief'}]
+      goal:bodies[from].port+' → '+bodies[to].port,note:status,loaded:!!loaded,
+      done,action:'freightBrief'}]
   })
 }
 function previewEntry(entry,tab){
   const e=entry
-  const badge=e.done?(tab===3?'Operational':tab===2?'Awarded':'Complete'):e.need?'Locked':tab===2?'Unclaimed':tab===5?'Pickup instructions':'Available'
-  const extra=tab===2?'One-time award':tab===3?'Construction':tab===5?'Freight fee':tab===1?'Mission + gates':'Test fee'
+  const badge=e.loaded?'On board':e.done?(tab===3?'Operational':tab===2?'Awarded':'Complete'):e.need?'Locked':tab===2?'Unclaimed':tab===5?'Pickup':'Available'
+  const extra=tab===2?'One-time award':tab===3?'Construction':tab===1?'Mission + gates':'Test reward'
   const value=e.cost??e.pay
+  const payout=tab===5?'<div class="freight-reward">'+freightPay(freights[e.id])+'</div>'+
+    button('freightBrief',e.loaded?'Continue delivery':'Pickup instructions','yellow','data-id="'+e.id+'"'):
+    '<div class="payout"><span>'+extra+'</span><strong>'+svg('coin')+value+'</strong></div>'
   return illustration(e.art,'dossier-art')+'<div class="dossier-copy">'+
     '<div class="callout"><span>'+e.kind+'</span><span class="'+(e.done?'success':e.need?'blocked':'ready')+'">'+badge+'</span></div>'+
     '<h3>'+e.name+'</h3><p class="objective">'+e.goal+'</p>'+
     (e.prize?'<div class="prize-tag">'+svg('medal')+e.prize+'</div>':'')+
     '<p class="mission-note">'+e.note+'</p>'+
     (e.need?'<div class="condition">'+svg('lock')+'<span>'+e.need+'</span></div>':'')+
-    '<div class="payout"><span>'+extra+'</span><strong>'+svg('coin')+value+'</strong></div></div>'
+    payout+'</div>'
 }
+const disciplines=[
+  ['Flight control',0,1,10],['Switchbacks',24,26,27],['UFO patrol',22,23,28],
+  ['Air services',5,8,25],['Propulsion',12,14,18],['Long range',21,29,19]
+]
 function missionBoard(tab,entries,selected){
   const cells=entries.map((e,i)=>{
     const act=e.need||e.action==='review'||tab===3&&e.done?'review':e.action
@@ -267,18 +275,25 @@ function missionBoard(tab,entries,selected){
       illustration(e.art)+'<span class="stencil">'+String(e.number??e.id+1).padStart(2,'0')+'</span>'+
       (e.done||e.need?'<span class="seal">'+svg(e.done?'tick':'lock')+'</span>':'')+
       '<span class="tile-legend"><span>'+e.tag+'</span><strong>'+e.name+'</strong></span></button>'
-  }).join('')
+  })
+  const rows=tab===0?disciplines.map(([name,...ids])=>{
+    const present=ids.map(id=>entries.findIndex(e=>e.id===id)).filter(i=>i>=0)
+    if(!present.length)return ''
+    return '<div class="test-line"><div class="test-group"><b>'+name+'</b><span>'+present.filter(i=>entries[i].done).length+' / '+present.length+'</span></div>'+
+      present.map(i=>cells[i]).join('')+'</div>'
+  }).join(''):cells.join('')
   const layout=entries.length===1?' solo':entries.length<=3?' shortlist':entries.length<=6?' compact':''
-  return '<div class="assignment-board set'+tab+layout+'" data-total="'+entries.length+'"><div class="assignment-grid">'+cells+'</div><aside class="dossier" aria-live="polite" aria-atomic="true">'+previewEntry(entries[selected],tab)+'</aside></div>'
+  return '<div class="assignment-board set'+tab+layout+'" data-total="'+entries.length+'"><div class="assignment-grid">'+rows+'</div><aside class="dossier" aria-live="polite" aria-atomic="true">'+previewEntry(entries[selected],tab)+'</aside></div>'
 }
 function bindBoard(tab,entries,current){
   const grid=panel.querySelector('.assignment-grid')
   if(!grid)return
   const preview=panel.querySelector('.dossier'),cells=grid.querySelectorAll('.assignment')
+  const byIndex=i=>Array.from(cells).find(b=>+b.dataset.index===i)
   function highlight(node){
     const i=Number(node?.dataset.index)
     if(i===current||!entries[i])return
-    const old=cells[current]
+    const old=byIndex(current)
     old.classList.remove('watching');old.setAttribute('aria-pressed','false')
     node.classList.add('watching');node.setAttribute('aria-pressed','true')
     current=i
@@ -287,13 +302,22 @@ function bindBoard(tab,entries,current){
   grid.onpointerover=event=>{if(event.pointerType!=='touch')highlight(event.target.closest('.assignment'))}
   grid.onfocusin=grid.onclick=event=>highlight(event.target.closest('.assignment'))
   grid.onkeydown=event=>{
+    if(tab===0){
+      const here=byIndex(current),row=here.parentElement
+      const next=event.key==='ArrowDown'?row.nextElementSibling:event.key==='ArrowUp'?row.previousElementSibling:null
+      const arr=Array.from(row.querySelectorAll('.assignment')),idx=arr.indexOf(here)
+      const other=next?.querySelectorAll('.assignment')
+      const cell=other?other[Math.min(idx,other.length-1)]:arr[idx+({ArrowLeft:-1,ArrowRight:1}[event.key]??NaN)]
+      if(cell){event.preventDefault();cell.focus()}
+      return
+    }
     const col=getComputedStyle(grid).gridTemplateColumns.split(' ').length
     const step={ArrowLeft:-1,ArrowRight:1,ArrowDown:col,ArrowUp:-col}[event.key]
     if(!step)return
     event.preventDefault()
     cells[current+step]?.focus()
   }
-  if(current)grid.scrollTop=Math.max(0,cells[current].offsetTop-grid.clientHeight*.42)
+  if(current)grid.scrollTop=Math.max(0,byIndex(current).offsetTop-grid.clientHeight*.42)
 }
 function facilityBrief(i){
   const e=boardEntries(3).find(entry=>entry.id===i)
@@ -410,12 +434,14 @@ function chart(tab=0,side=false){
     modal('control',heading,nav+'<p class="ledger">'+info+'</p><div class="route">'+rows+'</div>'+actions,'wide garage logbook')
     return
   }
-  let current=entries.findIndex(e=>!e.need&&!e.done)
+  let current=entries.findIndex(e=>e.loaded)
+  if(current<0)current=entries.findIndex(e=>!e.need&&!e.done)
   if(current<0)current=Math.max(0,entries.findIndex(e=>!e.done))
   const count=entries.filter(e=>e.done).length
   const guide=['Cape Sol flight tests','The lost Courier','Achievements','Launch facilities','','Cargo routes'][tab]
   const strip=milestones?medalTabs(true):'<div class="roster"><b>'+guide+'</b><span>'+count+' / '+entries.length+'</span></div>'
-  modal('control',heading,nav+strip+missionBoard(tab,entries,current)+actions,'wide garage logbook illustrated'+(entries.length<=3?' early':''))
+  const instructions=tab===5?'<div class="freight-note">Earn credits and research by hauling cargo. Select a route to find a ship, load at the first port, then dock at the second.</div>':''
+  modal('control',heading,nav+strip+instructions+missionBoard(tab,entries,current)+actions,'wide garage logbook illustrated'+(entries.length<=3?' early':''))
   bindBoard(tab,entries,current)
 }
 function build(id){
@@ -427,7 +453,7 @@ function paySlip(row){
   if(row?.timePay==null)return ''
   const pay=[['Flight time',row.timePay],['Altitude',row.altitudePay],['Checkpoints',row.gatePay],
     ['Ace × '+row.aces,row.acePay],['Banked pickups',row.pickupPay],['Medals',row.medalPay],
-    ['After ascent',row.transferPay],['First Light',row.storyPay],['Satellite',row.relayPay],['Flight skills',row.skillPay||0],['Test fee',row.bonus],['Time record',row.race?.extra],['Salvage',row.salvage]]
+    ['After ascent',row.transferPay],['First Light',row.storyPay],['Satellite',row.relayPay],['Flight skills',row.skillPay||0],['Test reward',row.bonus],['Time record',row.race?.extra],['Salvage',row.salvage]]
   return (row.launchFee?'<p>Launch fee paid at liftoff · '+row.launchFee+' cr</p>':'')+'<div class="payslip" aria-label="Flight earnings">'+pay.map(([name,total],i)=>
     i>5&&!total?'':'<span>'+name+'<b>+'+total+'</b></span>').join('')+'</div>'
 }

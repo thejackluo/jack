@@ -63,6 +63,10 @@ test('a late facility and freight route keep the correct identity when other ent
   assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[0,6])
   chart(5)
   assert.match(target.html,/data-action="freightBrief" data-id="0"/)
+  assert.match(target.html,/Pickup instructions/)
+  assert.match(target.html,/No carrier here/)
+  assert.match(target.html,/\+1400 cr · \+175 RP · \+4 colony units/)
+  assert.doesNotMatch(target.html,/Freight fee/)
   save.parts[10]=8
   assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[0,6])
   save.ports=[2]

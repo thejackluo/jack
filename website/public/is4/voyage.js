@@ -5,7 +5,7 @@ const bodies=[
   {name:'Earth',art:'earth',port:'Sky Harbor',orbit:2350,angle:0,r:202,mu:1800000,pad:0,land:0,desc:'Blue atmosphere, light crosswinds. Return to Cape Sol or service the ship at Sky Harbor.'},
   {name:'Moon',art:'moon',port:'Tranquility',orbit:1370,angle:-Math.PI/2,r:112,mu:525000,pad:3,land:2,desc:'Low gravity. Use a powered descent to settle on the crater floor.'},
   {name:'Mars',art:'mars',port:'Red Mesa',orbit:5940,angle:-.52,r:167,mu:1050000,pad:4,land:3,desc:'Gusts reverse over the mesa. Save propellant for braking and lateral corrections.'},
-  {name:'Asteroid belt',art:'belt',port:'Ore Exchange',orbit:6710,angle:.96,r:126,mu:90000,desc:'A moving mining depot and staging point for the giant planets.'},
+  {name:'Asteroid belt',art:'belt',port:'Ore Exchange',pad:9,orbit:6710,angle:.96,r:126,mu:90000,desc:'Mine nickel here. Build a habitat to open a 40 km mass driver launch.'},
   {name:'Jupiter',art:'jupiter',port:'Gale Station',orbit:7520,angle:-2.42,r:335,mu:6800000,pad:8,desc:'The strongest planetary pull. Skim the outer edge to bend your course toward Neptune.'},
   {name:'Sun',art:'sun',port:'Helios Array',orbit:0,angle:0,r:437,mu:5350000,desc:'Inside 1,650 km the hull heats up. A ram scoop gathers fuel from the solar wind while coasting.'},
   {name:'Neptune',art:'neptune',port:'Cold Storage',orbit:12620,angle:2.28,r:263,mu:2840000,desc:'The Courier’s final beacon. Fit nuclear propulsion here to reach Pluto.'},
@@ -41,9 +41,11 @@ const rangeTo=(f,w)=>dist(f,w)-w.b.r
 const approachSpeed=(f,w)=>Math.hypot(f.vx-w.vx,f.vy-w.vy)
 const closestWorld=f=>f.worlds.reduce((p,w)=>rangeTo(f,p)<rangeTo(f,w)?p:w)
 const captureRadius=315, approachLimit=82
+const parkingHeight=w=>w.b.pad==null?205:launchRoute(w.b.pad).peak
+const portRadius=w=>Math.max(captureRadius,parkingHeight(w)+35)
 function portStatus(f){
   const w=closestWorld(f),speed=approachSpeed(f,w),d=rangeTo(f,w)
-  return {w,speed,d,ready:d<=captureRadius&&speed<=approachLimit&&d>0}
+  return {w,speed,d,ready:!f.entry&&d<=portRadius(w)&&(f.holding===w.id||speed<=approachLimit)&&d>0}
 }
 function cruiseFlight(parts,origin=0,target=1,climb=null,seed=climb?.seed??flightSeed()){
   const f=flight(1,parts,'free',null,seed,climb?.rig),s=f.spec
@@ -108,7 +110,7 @@ function service(f,repair=false){
 }
 function releasePort(f,w){
   f.dock=null;f.holding=null;f.warp=1
-  const a=Math.atan2(f.y-w.y,f.x-w.x),r=w.b.r+captureRadius+6
+  const a=Math.atan2(f.y-w.y,f.x-w.x),r=w.b.r+portRadius(w)+6
   f.x=w.x+Math.cos(a)*r;f.y=w.y+Math.sin(a)*r
   f.vx=w.vx+Math.cos(a)*109;f.vy=w.vy+Math.sin(a)*109
   f.omega=0;f.tilt=a+Math.PI/2;f.departure=2;f.heat*=.33;f.warn=''
@@ -122,9 +124,10 @@ function trajectory(f,steps=50,dt=.19){
     return out
   }
   if(f.holding!=null){
+    const w=f.worlds[f.holding],omega=Math.sqrt(w.b.mu/(w.b.r+parkingHeight(w))**3)
     for(let i=1;i<=steps;i++){
       const point={}
-      setOrbitPoint(point,ephemeris(f.epoch+i*dt)[f.holding],f.orbitAngle+.026*i*dt)
+      setOrbitPoint(point,ephemeris(f.epoch+i*dt)[f.holding],f.orbitAngle+omega*i*dt)
       out.push(point)
     }
     return out
@@ -141,10 +144,13 @@ function trajectory(f,steps=50,dt=.19){
 }
 function spaceTick(f,key,dt,signal){
   if(f.dock!=null)return
+  if(f.entry)return entryTick(f,key,dt,signal)
   if(f.plan)return transferTick(f,dt,signal)
   if(f.holding!=null){
-    if(!key.up&&!key.down&&!key.boost)return holdTick(f,key,dt)
-    f.departedAt=f.epoch;f.holding=null;f.predicted=null
+    if(key.transfer&&!f.pump)transferFuel(f,signal)
+    f.pump=!!key.transfer
+    if((!key.up&&!key.down&&!key.boost)||f.fuel+f.kick<=0)return holdTick(f,key,dt)
+    f.departedAt=f.epoch;f.holding=null;f.predicted=null;f.timer=0;f.localPath=null
   }
   const s=f.spec
   f.time+=dt;f.total+=dt;f.epoch+=dt;f.timer-=dt;f.fault-=dt;f.inv-=dt
@@ -168,13 +174,22 @@ function spaceTick(f,key,dt,signal){
   f.tilt+=f.omega*dt
   let [gx,gy]=field(f.x,f.y,f.worlds)
   if(near.id===8&&rangeTo(f,near)<2200)gx+=Math.cos(f.epoch*.69)*16
-  const force=(burn===1?121:89)*s.vac*s.thrust/(s.mass+(f.freight?.mass||0))
+  // Positive work costs more as velocity builds. Steering and coasting
+  // remain cheap. Never grant a full step of thrust on a trace of fuel.
+  const forward=(f.vx*Math.sin(f.tilt)-f.vy*Math.cos(f.tilt))*burn
+  const load=brake?5.8:burn?5.3+3.4*Math.max(0,forward)/f.limit:s.speed>=410?.023:.088
+  const factor=f.recovery?.86:1
+  const rate=s.flow*s.burn*(s.speed>=410?.79:1)*load*(1+(f.freight?.mass||0))+(steering?.24*s.trimCost:0)
+  const draw=dt*rate*factor/motorFor(f).eff
+  const duty=draw>0?Math.min(1,(f.kick+f.fuel)/draw):1
+  f.drawRate=draw*duty/dt
+  const force=(burn===1?121:89)*s.vac*s.thrust*duty/(s.mass+(f.freight?.mass||0))
   if(brake){
     const w=rangeTo(f,near)<1000?near:null
     const rx=f.vx-(w?.vx||0),ry=f.vy-(w?.vy||0)
-    const fraction=Math.min(1,dt*209*s.brake/Math.max(.01,Math.hypot(rx,ry)))
+    const fraction=Math.min(1,dt*duty*209*s.brake/Math.max(.01,Math.hypot(rx,ry)))
     f.vx-=rx*fraction;f.vy-=ry*fraction
-    gx=0;gy=0
+    gx*=1-duty;gy*=1-duty
   }else{
     f.vx+=Math.sin(f.tilt)*burn*force*dt
     f.vy-=Math.cos(f.tilt)*burn*force*dt
@@ -182,25 +197,23 @@ function spaceTick(f,key,dt,signal){
   f.vx+=gx*dt;f.vy+=gy*dt
   f.fire=!brake&&burn>0?1:0;f.retro=burn<0||brake
   const speed=Math.hypot(f.vx,f.vy)
-  // The high-energy drives reduce hotel loads during long, unpowered transfers.
-  const rate=s.flow*s.burn*(s.speed>=410?.79:1)*(brake?3.5:burn?3.1:s.speed>=410?.023:.088)*(1+(f.freight?.mass||0))+(steering?.24*s.trimCost:0)
   f.harvest=s.scoop&&sun<1650&&!burn&&!brake
-  const draw=dt*rate/motorFor(f).eff
   const aux=Math.min(f.kick,draw)
   f.kick-=aux
   if(aux&&!f.kick){f.stage=f.spec.stages;signal('separate');tip(f,'Stage II empty · Stage III online',2)}
   f.fuel=clamp(f.fuel+aux-draw+(f.harvest?2.45*dt:0),0,f.capacity)
   const solar=clamp((1650-sun)/1150,0,1)*16.8
-  const stress=Math.max(0,(speed-f.limit)*.31)
   const radiation=near.id===4?clamp((2000-rangeTo(f,near))/1600,0,1)*7:0
-  const heating=(stress+solar+radiation)*(s.shield?.51:1)*s.insulation
+  const heating=(solar+radiation)*(s.shield?.51:1)*s.insulation
   f.heat=Math.max(0,f.heat+dt*(heating||-8))
-  const alert=f.heat>=66?'heat':speed>f.limit?'speed':''
+  const alert=f.heat>=66?'heat':''
   if(alert&&alert!==f.warn&&f.events<=0){signal(alert);f.events=4}
   f.warn=alert
   if(f.fuel<.18*f.capacity&&!f.low){signal('low');f.low=true}
+  const x0=f.x,y0=f.y
   f.x+=f.vx*dt;f.y+=f.vy*dt
   f.km+=speed*dt
+  if(interceptEntry(f,x0,y0,dt,signal))return
   f.best=Math.max(f.best,Math.hypot(f.x-f.startX,f.y-f.startY))
   if(f.time>=f.sampleAt){
     f.sampleAt=f.time+.16;f.trail.push({x:f.x,y:f.y})
@@ -226,7 +239,7 @@ function spaceTick(f,key,dt,signal){
   }
   f.dry=f.fuel+f.kick>0||f.spare>0?0:f.dry+dt
   const cause=f.hp<=0?'Hull breached. Reinforce the hull.':
-    f.heat>=100?(solar?'Solar heat breached the hull. Approach from farther out.':'Velocity too high. Brake before the needle reaches red.'):
+    f.heat>=100?(solar?'Solar heat breached the hull. Approach from farther out.':'Radiation breached the hull. Fit shielding or leave the inner belt.'):
     rangeTo(f,near)<20?'Impact with '+near.b.name+'. Brake in the yellow ring and request docking.':
     f.dry>15?'Tanks dry. Look for fuel on radar, carry a reserve or refuel in port.':''
   if(cause){f.ended=true;f.reason=cause;f.win=false;return 'loss'}
@@ -247,4 +260,91 @@ function beginLanding(voyage,w){
 function scanBeacon(w,t){
   const a=w.id*.82+t*(w.id===4?.037:.021),radius=w.b.r+(w.id===4?810:590)
   return {x:w.x+radius*Math.cos(a),y:w.y+radius*Math.sin(a)}
+}
+
+// In the local view the world is fixed at the focus of the instantaneous
+// two-body conic. Open-space guidance still uses all the moving attractors.
+const entryHeight=id=>[100,50,150][id]||0
+function localOrbit(v,w){
+  const x=v.x-w.x,y=v.y-w.y,r=Math.hypot(x,y),u=v.vx-w.vx,z=v.vy-w.vy
+  const h=x*z-y*u,radial=(x*u+y*z)/r,p=h*h/w.b.mu
+  const a=p/r-1,b=radial*Math.abs(h)/w.b.mu,e=Math.hypot(a,b)
+  const pe=p/(1+e)-w.b.r,ap=e<1?p/(1-e)-w.b.r:Infinity
+  const edge=w.b.r+(entryHeight(w.id)||20),pts=[{x,y}]
+  const angle=Math.atan2(y,x),dir=h<0?-1:1
+  const out={pts,pe,ap,radial,turn:h/r,extent:r}
+  if(p<.001){
+    const inbound=radial<=0||ap!==Infinity
+    if(radial>0&&inbound)pts.push({x:x*(ap+w.b.r)/r,y:y*(ap+w.b.r)/r})
+    const end=inbound?edge:4*r
+    pts.push({x:x*end/r,y:y*end/r})
+    out.intercept=inbound;out.extent=Math.max(r,end);return out
+  }
+  for(let i=1;i<=240;i++){
+    const t=i*TAU/240,d=1+a*Math.cos(t)-b*Math.sin(t)
+    if(d<=0)break
+    const radius=p/d
+    if(radius>Math.max(4*r,5000))break
+    const len=Math.max(radius,edge),theta=angle+t*dir
+    pts.push({x:len*Math.cos(theta),y:len*Math.sin(theta)})
+    out.extent=Math.max(len,out.extent)
+    if(radius<=edge){out.intercept=true;break}
+  }
+  return out
+}
+function interceptEntry(v,x,y,dt,signal){
+  // Segment against translating sphere. A fast pass cannot tunnel through
+  // a body between steps, even if both sampled endpoints are outside.
+  for(let id=0;id<3;id++){
+    const w=v.worlds[id],edge=w.b.r+entryHeight(id)
+    const dx=v.x-x-w.vx*dt,dy=v.y-y-w.vy*dt
+    const u=v.x-w.x-dx,z=v.y-w.y-dy
+    if(Math.abs(u)>edge+Math.abs(dx)||Math.abs(z)>edge+Math.abs(dy))continue
+    const r2=u*u+z*z,d2=dx*dx+dy*dy,dot=u*dx+z*dy
+    const k=clamp(-dot/(d2||1),0,1)
+    if((u+k*dx)**2+(z+k*dy)**2>edge*edge)continue
+    if(r2>=edge*edge&&dot>=0)continue
+    const t=r2<=edge*edge?0:k-Math.sqrt(Math.max(0,edge*edge-(u+k*dx)**2-(z+k*dy)**2)/(d2||1))
+    const a=Math.atan2(u+Math.max(0,t)*dx,-z-Math.max(0,t)*dy)
+    const speed=approachSpeed(v,w)
+    v.entry={id,a,depth:0,sink:.056+Math.min(.065,speed*.00015),speed,age:0}
+    v.holding=null;v.warp=1;v.retro=false;v.fire=0;v.timer=0;v.trail=[];v.scan=null
+    v.x=w.x+edge*Math.sin(a);v.y=w.y-edge*Math.cos(a)
+    signal('entry')
+    return true
+  }
+  return false
+}
+// Compress the descent into an interactive approach. The Moon has no
+// aerodynamic braking. Boost to climb back across the entry line.
+function entryTick(v,key,dt,signal){
+  const q=v.entry,id=q.id,air=id!==1
+  q.age+=dt;v.epoch+=dt;v.time+=dt;v.total+=dt
+  v.worlds=ephemeris(v.epoch)
+  const w=v.worlds[id]
+  if(key.transfer&&!v.pump)transferFuel(v,signal)
+  v.pump=!!key.transfer
+  const powered=q.age>.45&&v.fuel+v.kick>0
+  const pull=powered&&key.up,brake=powered&&!pull&&key.boost
+  const thrust=pull?1:brake?.36:0
+  const drain=(v.recovery?.86:1)*(v.aerobrake&&air?.68:1)/motorFor(v).eff
+  v.drawRate=thrust*5.2*drain
+  const cost=Math.min(v.drawRate*dt,v.fuel+v.kick),kick=Math.min(cost,v.kick)
+  v.kick-=kick;v.fuel=Math.max(0,v.fuel+kick-cost)
+  if(kick&&!v.kick){v.stage=v.spec.stages;signal('separate')}
+  q.speed=Math.max(0,q.speed*Math.exp(-dt*(air?(v.aerobrake?.38:.19):0))-thrust*dt*105)
+  const nominal=.058+Math.min(.048,q.speed*.00014)
+  const desired=pull?-.14:brake?.025:key.down?.215:nominal
+  q.sink+=(desired-q.sink)*(1-Math.exp(-dt*1.35))
+  q.depth+=q.sink*dt;q.a+=dt*.04
+  const r=w.b.r+entryHeight(id)*(1-clamp(q.depth,0,1))
+  v.x=w.x+r*Math.sin(q.a);v.y=w.y-r*Math.cos(q.a)
+  v.tilt=q.a+Math.PI*.5;v.fire=pull?1:0;v.retro=!!brake
+  v.heat=clamp(v.heat+dt*((air?Math.min(14,q.speed*.018)*(v.aerobrake?.45:1):0)-6),0,91)
+  if(q.depth<0&&q.sink<0){
+    holdOrbit(v,id,q.a);signal('skipOut');tip(v,'Orbit restored · Dock or burn to depart',4)
+  }else if(q.depth>=1){
+    v.entry=null;v.approach=q
+    return 'approach'
+  }
 }

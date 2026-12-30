@@ -1,5 +1,13 @@
 # Into Space 4 release log
 
+## 17 · December 30, 2026 · Flight paths and settlements
+
+- Added local orbital trajectories, a fitted dial, entry predictions and an adaptive camera. Removed overspeed heating in space. High-speed acceleration costs more. Standard and Express offer different guided fuel budgets.
+- Added recoverable approaches over Earth, Mars and the airless Moon. The runway now uses the local sky. The first station mission completes on real docking. The simulator retains lunar and Martian landing practice.
+- Added field research, explicit cargo handoffs and persistent production at four ports. A local shipyard can commission a ship into Fleet. The Mars lift is a space elevator.
+- Added a 40 km asteroid launch and reduced off-world traffic. Limited polar lights to Earth. Grouped 18 Earth tests in six rows, including four new contracts.
+- Preserved browser slots and earlier JSON backups. See the [design brief](FRONTIER.md) and [pilot guide](README.md).
+
 ## 16 · December 30, 2026 · Portable careers
 
 - Added Export JSON and Import JSON to the pad’s Saves menu. Export other populated slots without switching careers. Browsers with file sharing can also open the native share sheet.

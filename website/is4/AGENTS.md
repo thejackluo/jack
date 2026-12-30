@@ -47,9 +47,9 @@ For a quick balance comparison, run `node tools/playtest.mjs 90 pilot 42` before
 
 ## Know the version boundaries
 
-The web release, career schema and checkpoint layout use independent version numbers. In v16 these are 16, 5 and 6. The localTape flag migrates off-world records once. The active catalog has seven tuning rows. Middle tank is index 6. Keep the six-category mastery achievement. The [baseline](DESIGN.md#balance-baseline-and-test-flights) records four careers for comparison.
+The web release, career schema and checkpoint layout use independent version numbers. In v17 these are 17, 5 and 6. The localTape flag migrates off-world records once. The active catalog has seven tuning rows. Middle tank is index 6. Keep the six-category mastery achievement. The [baseline](DESIGN.md#balance-baseline-and-test-flights) records four careers for comparison.
 
-- Keep ascent, transfer and landing in one sortie. On meeting the local height and speed requirements, successful and missed objectives both lead into space. See the [v15 specification](ORBIT.md). Check First Light with and without a ring, Sky Harbor docking and a missed test before changing the handoff.
+- Keep ascent, transfer and landing in one sortie. On meeting the local height and speed requirements, successful and missed objectives both lead into space. See the [v15 specification](ORBIT.md) and [v17 flight plan](FRONTIER.md). Check First Light with and without a ring, Sky Harbor docking and a missed test before changing the handoff.
 - Keep hardware and pickup thresholds independent of checkpoint heights. A checkpoint change needs a height-based conversion for prior gate records. Do not rewrite past receipts or re-award earlier medals.
 - For changes to the mixer, test initial launch, retry, pause, cutoff, relight, boost and a full transfer. Keep the same flight track from the countdown through the landing. The five flight effect filenames are listed in [the sound notes](DESIGN.md#sound-and-offline-ownership).
 - Check the intro through Settings → Replay intro. Its seen flag belongs to the browser. Resetting a career slot has no effect on the flag.

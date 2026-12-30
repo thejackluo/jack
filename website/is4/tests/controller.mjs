@@ -72,7 +72,9 @@ test('new altitude records preserve old parts, banked cash and mission unlocks',
 })
 test('training and debrief audio leave campaign data intact',()=>{
   const {game,writes,soundUpdates}=session({credits:600,progress:4,current:4})
-  for(const id of [1,2,3]){
+  game.train(1)
+  assert.equal(game.flight(),null)
+  for(const id of [2,3]){
     game.train(id)
     assert.equal(game.flight().id,id)
     Object.assign(game.flight(),{win:true,ended:true,loot:33})
@@ -295,7 +297,7 @@ test('all boards retain illustrations after qualification',()=>{
   game.save.ports=[...Array(9).keys()]
   game.save.progress=8;game.save.parts[10]=9;game.save.credits=50000
   const art=new Set()
-  for(const [tab,n] of [[0,14],[1,8],[3,4],[5,11],[2,game.medals.length]]){
+  for(const [tab,n] of [[0,18],[1,8],[3,4],[5,11],[2,game.medals.length]]){
     game.chart(tab,tab===2)
     const html=elements.panel.innerHTML
     assert.equal(html.match(/class="assignment /g).length,n)
@@ -306,8 +308,13 @@ test('all boards retain illustrations after qualification',()=>{
     assert.equal(paintings.length,tab===2?31:n)
     if(tab!==2)for(const id of paintings)art.add(id)
     if(!tab){
-      assert.equal(html.match(/data-action="project"/g).length,14)
+      assert.equal(html.match(/data-action="project"/g).length,18)
       assert.match(html,/Weather desk/)
+      const groups=html.split('class="test-line"').slice(1)
+      assert.equal(groups.length,6)
+      const row=name=>Array.from(groups.find(line=>line.includes('<b>'+name+'</b>')).matchAll(/data-action="project" data-id="(\d+)"/g),m=>Number(m[1]))
+      assert.deepEqual(row('Switchbacks'),[24,26,27])
+      assert.deepEqual(row('UFO patrol'),[22,23,28])
       assert.match(html,/Reach 6 km/)
     }
   }
@@ -1186,8 +1193,12 @@ test('all launch modes transfer at 400 km with orbital velocity and First Light 
     if(id===1){
       game.berth()
       assert.equal(b.dock,0)
+      assert.equal(v.progress,2)
+      const paid=v.credits
       game.action('encounter')
-      assert.equal(game.flight().phase,'free')
+      assert.equal(game.flight().phase,'space')
+      assert.equal(v.credits,paid)
+      assert.equal(b.story,0)
     }else{
       game.startOrbit(a)
       assert.equal(game.flight(),b)
@@ -1580,4 +1591,136 @@ test('an interrupted import reports a storage error without switching careers',a
   assert.match(elements.carryInfo.textContent,/Could not save/)
   assert.equal(storage.has('beyond-blue:expedition:5:B'),false)
   assert.equal(game.career().credits,209)
+})
+
+test('freight funds a working settlement and a local ship survives a JSON restore',()=>{
+  const {game:g,elements}=session({version:5,credits:85000,research:6000})
+  const v=insertShip(g)
+  g.save.medals.push(9)
+  g.action('park');g.action('control',5)
+  assert.match(elements.panel.innerHTML,/is waiting at Sky Harbor/)
+  g.action('freightBrief',0)
+  assert.match(elements.panel.innerHTML,/Habitat seals/)
+  assert.match(elements.panel.innerHTML,/4 colony units/)
+  g.action('haul',v.serial)
+  assert.equal(g.screen(),'port')
+  g.action('cargo',0)
+  assert.match(elements.panel.innerHTML,/Plan delivery/)
+  g.action('park');g.action('control',5)
+  assert.match(elements.panel.innerHTML,/Continue delivery/)
+  assert.match(elements.panel.innerHTML,/has the cargo at Sky Harbor/)
+  g.action('freightBrief',0);g.action('haul',v.serial)
+  flyLeg(g,1)
+  const base=g.save.colonies[0]
+  assert.equal(base.stock,4)
+  g.action('study',0)
+  assert.deepEqual([...g.save.studies],[0])
+  assert.equal(g.flight().recovery,true)
+  const total=g.save.credits
+  g.action('study',0)
+  assert.equal(g.save.credits,total)
+  g.action('portTab',4)
+  assert.match(elements.panel.innerHTML,/Ice bore/)
+  g.action('settle',0);g.action('settle',1)
+  assert.equal(base.level,2);assert.equal(base.stock,0)
+  g.action('study',2);g.action('extract')
+  assert.equal(base.stock,7)
+  const before=g.save.credits
+  g.action('settle',2)
+  assert.equal(base.level,2);assert.equal(g.save.credits,before)
+  g.action('extract')
+  const cost=g.legQuote(g.flight(),0).need
+  g.action('settle',2)
+  assert.equal(g.legQuote(g.flight(),0).need,cost*.8)
+  assert.equal(g.launchPrice(g.save,1),70)
+  g.action('extract');g.action('settle',3)
+  assert.equal(base.level,4)
+  g.action('extract');g.action('settle',4)
+  assert.equal(g.save.fleet.length,2)
+  assert.equal(base.stock,0)
+  g.action('extract');g.action('extract')
+  const cash=g.save.credits
+  g.action('settle',4)
+  assert.equal(g.save.credits,cash)
+  assert.equal(base.stock,14)
+  const restored=g.parseBackup(g.backupData(g.save))
+  const s=session(restored).game
+  assert.equal(s.save.colonies[0].stock,14)
+  assert.equal(s.save.colonies[0].level,4)
+  assert.equal(s.save.fleet.length,2)
+  const hull=s.save.fleet.find(a=>a.serial!==v.serial)
+  s.action('board',hull.serial)
+  assert.equal(s.flight().dock,1);assert.equal(s.flight().dv,3350)
+  assert.ok(s.flight().lift&&s.flight().recovery)
+  assert.equal(s.flight().freight,null)
+  for(const broken of [{colonies:[base,base]},{colonies:[{id:1,stock:-2,level:2}]},{studies:[8]},{skims:[3]}]){
+    assert.throws(()=>g.parseBackup(g.backupData({...g.save,...broken})))
+  }
+})
+test('Mars builds a space elevator and the belt habitat unlocks an actual launch',()=>{
+  for(const id of [2,3]){
+    const {game:g,elements}=session({version:5,credits:90000})
+    const v=insertShip(g)
+    v.dv=28000;flyLeg(g,id)
+    g.action('portTab',4)
+    g.action('settle',0);g.action('extract');g.action('settle',1)
+    if(id===2)assert.match(elements.panel.innerHTML,/Space elevator/)
+    if(id===3){
+      assert.ok(g.save.landed.includes(3))
+      g.action('park');g.action('options');g.action('origin',3)
+      assert.equal(g.save.origin,3)
+      g.hangar();g.fly()
+      assert.equal(g.flight().m.origin,'belt')
+      assert.equal(g.flight().m.peak,40)
+      assert.equal(g.parseBackup(g.backupData(g.save)).origin,3)
+    }
+  }
+})
+test('a direct lunar pass can descend, regain orbit and dock without cloning the carrier',()=>{
+  const {game:g}=session({version:5,credits:25000})
+  const v=insertShip(g)
+  g.action('undock')
+  const w=v.worlds[1]
+  assert.equal(v.holding,0)
+  Object.assign(v,{holding:null,x:w.x,y:w.y-w.b.r-51,vx:w.vx,vy:w.vy+200})
+  const before=v.dv
+  g.tick(v,{},1/120,g.signal)
+  assert.equal(v.entry.id,1)
+  let result
+  for(let i=0;i<1800&&!result;i++)result=g.tick(v,{down:true},1/120,g.signal)
+  assert.equal(result,'approach');g.fly(result)
+  const l=g.flight()
+  assert.equal(l.id,2);assert.equal(l.phase,'land')
+  assert.equal(l.strip,undefined)
+  const fuel=l.fuel
+  g.action('berth')
+  assert.equal(g.flight(),v)
+  assert.equal(v.holding,1);assert.equal(v.fuel,fuel-9)
+  assert.equal(v.dv,before);assert.equal(g.save.fleet.length,0)
+  assert.deepEqual(Array.from(g.save.skims),[1])
+  g.berth()
+  assert.equal(v.dv,before-1200)
+  g.action('study',1)
+  assert.equal(v.aerobrake,true)
+  assert.equal(g.save.fleet.length,1)
+  assert.equal(g.save.fleet[0].serial,v.serial)
+})
+test('a fast Earth approach enters the winged circuit and preserves the landing option',()=>{
+  const {game:g}=session({version:5,credits:25000})
+  const v=insertShip(g)
+  g.action('undock')
+  const w=v.worlds[0]
+  Object.assign(v,{holding:null,x:w.x,y:w.y-w.b.r-102,vx:w.vx,vy:w.vy+400})
+  let event
+  for(let i=0;i<2700&&!event;i++)event=g.tick(v,{},1/120,g.signal)
+  assert.equal(event,'approach');g.fly(event)
+  const land=g.flight()
+  assert.equal(land.strip,true);assert.ok(land.vx>80)
+  land.y=70
+  g.action('berth')
+  assert.equal(g.flight(),land)
+  Object.assign(land,{win:true,ended:true});g.finish()
+  assert.equal(g.screen(),'port')
+  assert.equal(g.save.wingLandings,1)
+  assert.equal(g.save.fleet.length,1)
 })

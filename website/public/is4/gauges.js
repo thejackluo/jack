@@ -11,10 +11,10 @@ function face(x,y,R,fill){
 }
 function speedometer(x,y,s,f){
   at(x,y,s)
-  const descent=f.phase==='land'
+  const descent=f.phase==='land',vacuum=f.phase==='space'
   const speed=descent?Math.abs(f.vy):Math.hypot(f.vx,f.vy)
-  const max=descent?Math.max(280,Math.ceil(entryLimit(f)/200)*200):f.phase==='space'?Math.ceil(f.limit/200)*200:f.phase==='free'?400:f.y>=f.m.turn?Math.ceil(vLimit(f)/500)*500:Math.ceil((climbRating(f)+45)/400)*400
-  const limit=f.limit||vLimit(f)
+  const max=descent?Math.max(280,Math.ceil(entryLimit(f)/200)*200):vacuum?100*2**Math.max(0,Math.ceil(Math.log2(Math.max(1,speed)/94))):f.phase==='free'?400:f.y>=f.m.turn?Math.ceil(vLimit(f)/500)*500:Math.ceil((climbRating(f)+45)/400)*400
+  const limit=vacuum?Infinity:f.limit||vLimit(f)
   face(0,0,103,grad(0,-95,0,100,'#e7e1d4','#fffef7','#fffbdc'))
   const sweep=1.48*Math.PI,angle=t=>Math.PI*.76+t*sweep
   for(let i=0;i<=40;i++){
@@ -25,8 +25,10 @@ function speedometer(x,y,s,f){
     end()
     if(i%5===0)label(Math.round(i*max/40),Math.cos(a)*56,Math.sin(a)*58,max>500?11:13,carbon)
   }
-  at(0,0,1,angle(clamp(limit/max,0,1)))
-  p('M98 -6L82 0L98 6Z','#e33027',carbon,1.3);end()
+  if(!vacuum){
+    at(0,0,1,angle(clamp(limit/max,0,1)))
+    p('M98 -6L82 0L98 6Z','#e33027',carbon,1.3);end()
+  }
   o(0,0,31,'#36516b',carbon,2.4)
   miniShip(f,0,0,.148)
   at(0,0,1,angle(clamp(speed/max,0,1)))
@@ -47,7 +49,7 @@ function altimeter(x,y,h,f){
   for(let i=0;i<32;i++)o(left+2+(i*19.56)%36,top+8+(i*53.14)%(height*.46),.9,'#ffffffd6')
   if(f.phase==='land')planet(left+20,top+height-18,21,f.m.body)
   else planet(left+20,top+20,14,'moon')
-  if(f.phase!=='land'&&f.m.origin!=='moon')for(let i=0;i<4;i++)cloudTile(left+(i%2)*37,top+height*(.94-i*.047),57,i,.94)
+  if(f.phase!=='land'&&atmospheres[f.m.origin].drag)for(let i=0;i<4;i++)cloudTile(left+(i%2)*37,top+height*(.94-i*.047),57,i,.94)
   p('M'+left+' '+(top+height-21)+'l10 -7 12 9 10 -12 12 5v31h-46Z','#bf8d6a',carbon,1)
   for(let j=1;j<25;j++)r(left,top+height*j/25,j%5===0?10:4,1.5,'#f5edd4')
   const tape=h=>f.phase==='rise'?Math.pow(h/max,.61):h/max
@@ -281,7 +283,7 @@ function instruments(f){
   const precise=f.job?.id===12&&!f.testFail&&stageReady(f)
   const notice=f.transferNote?.until>f.time?f.transferNote.text:precise?(touch?'Tap the bolt now!':'Separate now!'):f.disabled?'Ship disabled · Falling to ground':f.awaiting?(touch?'Stage empty! Tap the bolt':'Stage empty! Press Space to separate'):f.warn==='heat'?(land?'HOT!  Brake now':f.id===6&&!rise?'HEAT  ·  Find coolant':'HOT!  Coast to cool'):
     f.warn==='speed'?(land?'Brake now':rise?'Over speed  ·  Coast':'Over speed  ·  Brake'):
-    rise&&f.falling&&f.dropTime>2.4?(f.spare>0?'Falling · Transfer reserve fuel':'Falling · '+kmText(f.y)+' to ground'):checkpoint?stamps[f.gates-1]+'  +'+f.prize+(f.aceBonus?'   Ace +'+f.aceBonus:' banked'):rise&&f.recordAt&&f.time-f.recordAt<1.65?'New altitude record!':f.timer>0?f.notice:
+    rise&&f.falling&&f.dropTime>2.4?(f.spare>0?'Falling · Transfer reserve fuel':'Falling · '+kmText(f.y)+' to ground'):checkpoint?checkpointName(f.m,f.gates-1)+'  +'+f.prize+(f.aceBonus?'   Ace +'+f.aceBonus:' banked'):rise&&f.recordAt&&f.time-f.recordAt<1.65?'New altitude record!':f.timer>0?f.notice:
     stageReady(f)&&f.manual?(touch?'Tap the bolt to stage':'Space to separate'):''
   if(notice){
     const textScale=Math.min(1,(W*.70)/(notice.length*14))

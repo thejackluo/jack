@@ -28,13 +28,13 @@ function homeInfo(){
   $('number').textContent=open?'Free flight':job?'Flight test':'Mission 0'+(id+1)
   $('title').textContent=open?m.from:job?job.name:m.name
   const stageHint=!save.manual?'Empty stages separate automatically.':isTouchDeck()?'Tap the bolt to stage.':'Press Space to stage.'
-  $('goal').textContent=open?(best<gateKm.length?'Next checkpoint at '+gateKm[best]+' km. '+(save.flights<3?stageHint:stamps[best]+' · +'+gatePay(m,best+1)+' credits.'):'Reach orbit and choose a destination.'):job?job.task+' · '+job.h+' km':m.goal
+  $('goal').textContent=open?(best<gateKm.length?'Next checkpoint at '+gateKm[best]+' km. '+(save.flights<3?stageHint:checkpointName(m,best)+' · +'+gatePay(m,best+1)+' credits.'):'Reach orbit and choose a destination.'):job?job.task+' · '+job.h+' km':m.goal
   $('rewardLabel').textContent=open?'Best altitude':'Reward'
   $('reward').textContent=open?kmText(padPeak):job?jobFee(save,job):reward(id,id<save.progress)+m.gatePay
   $('pad').className=open?'openflight':'storyflight'
   if(open&&bayFor(save))$('goal').textContent='Stage III · '+craftTypes[save.payload].name+' aboard. '+(best<gateKm.length?'Next gate at '+gateKm[best]+' km.':'Reach orbit and choose a destination.')
   $('baseName').textContent=m.from
-  $('flightNo').textContent=String(['earth','moon','mars','jupiter'].indexOf(m.origin)+1).padStart(2,'0')
+  $('flightNo').textContent=String(['earth','moon','mars','jupiter','belt'].indexOf(m.origin)+1).padStart(2,'0')
   $('track').title='Furthest checkpoint '+best+' of '+gateKm.length
   $('track').innerHTML=gateKm.map((height,i)=>'<i class="'+(best>i?'lit':i===best?'on':'')+'"></i>').join('')
   $('mapTarget').textContent=bodies[save.target].name
@@ -180,6 +180,8 @@ function handover(f,phase){
 }
 function fly(phase){
   if(phase&&f?.phase==='rise'){logAscent(save,f);write()}
+  if(phase==='climbOut')return climbOut()
+  if(phase==='approach')return enterApproach()
   if(phase==='space')return startOrbit(f)
   if(phase&&f)check=handover(f,phase)
   const id=drill?.id??padId()
@@ -229,7 +231,7 @@ function hud(){
     f.recordAt=f.time
     audio.play('record')
   }
-  const txt=f.strip?'← Brake     → Thrust     ↑ Flare     ↓ Dive':f.plan?'T  Time warp     N  Chart     Esc  Pause':space?'← →  Turn     ↑  Burn     ↓  Reverse     Space  Brake     N  Chart':
+  const txt=f.entry?'↑  Climb out     Space  Brake     ↓  Descend':f.strip?'← Brake     → Thrust     ↑ Flare     ↓ Dive':f.plan?'T  Time warp     N  Chart     Esc  Pause':space?'← →  Turn     ↑  Burn     ↓  Reverse     Space  Brake     N  Chart':
     f.phase==='rise'?'← →  Turn     '+(f.boostMax?'↑  Boost     ':'')+'↓  Coast     Space  Stage':
     f.phase==='land'?'← →  Steer     ↑  Brake     ↓  Descend':'Arrow keys  Thrust      Space  Brake'
   if($('tips').textContent!==txt)$('tips').textContent=txt
@@ -237,10 +239,10 @@ function hud(){
   const stage=$('stageKey')
   const ready=stageReady(f)
   if(stage.classList)stage.classList.toggle('stage-ready',ready)
-  $('navButton').hidden=!space
+  $('navButton').hidden=!space||!!f.entry
   const warp=$('warpButton')
   $('hullButtons').hidden=!!f.strip
-  warp.hidden=!space||f.holding!=null||!f.plan&&portStatus(f).ready
+  warp.hidden=!!f.entry||!space||f.holding!=null||!f.plan&&portStatus(f).ready
   warp.textContent='Time ×'+(f.warp||1)
   warp.disabled=!!f.retro||!f.plan&&space&&portStatus(f).d<3000
   $('repairButton').hidden=!!f.strip||!save.repairKit||f.sim||f.disabled
@@ -251,7 +253,7 @@ function hud(){
     if(pump.textContent!==amount)pump.textContent=amount
   }
   const deploy=$('deployButton')
-  deploy.hidden=!!f.plan||!bayInReach(f)
+  deploy.hidden=!!f.entry||!!f.plan||!bayInReach(f)
   if(!deploy.hidden){
     const readyToDeploy=releaseCheck(f).ready
     const caption=(isTouchDeck()?'':'Q · ')+(readyToDeploy?'Deploy':'Payload')
@@ -265,24 +267,31 @@ function hud(){
     }
   }
   const port=space?portStatus(f):null
-  $('dockButton').hidden=!port?.ready||!!f.plan
+  const escape=canClimbOut(f)
+  $('dockButton').hidden=!escape&&(!port?.ready||!!f.plan)
+  $('dockButton').disabled=!!escape&&f.fuel<recoveryCost(f.parent.dock)
+  if(escape)$('dockButton').textContent=($('dockButton').disabled?'Orbit needs ':'Regain orbit · ')+recoveryCost(f.parent.dock)+' fuel (E)'
   if(port?.ready&&$('dockButton').textContent!==('Dock at '+port.w.b.port+'  (E)'))$('dockButton').textContent='Dock at '+port.w.b.port+'  (E)'
 }
 function simulator(){
   if(!canTrain(save))return
   modal('training','Flight simulator',
     '<p>Practise a difficult approach with your fitted rocket. Training flights leave your cash and mission record untouched.</p>'+
-    '<div class="trainer">'+button('train',illustration(45,'drill-art')+'Dock at Sky Harbor','','data-id="1"')+
+    '<div class="trainer">'+
     button('train',illustration(46,'drill-art')+'Lunar touchdown','','data-id="2"')+button('train',illustration(47,'drill-art')+'Mars reentry','','data-id="3"')+'</div>'+
     '<footer>'+button('close','To pad')+'</footer>')
 }
 function train(id){
-  if(!canTrain(save)||![1,2,3].includes(id))return
-  hangar();drill={id,phase:id===1?'free':'land'}
+  if(!canTrain(save)||![2,3].includes(id))return
+  hangar();drill={id,phase:'land'}
   $('pad').hidden=true;fly(drill.phase)
 }
 // Deposit only the difference from the preceding line. Aborting cannot duplicate a reward.
 function signal(name){
+  if(name==='entry'||name==='skipOut'){
+    if(name==='skipOut')recordSkim(f.holding)
+    resetControls();audio.play(name==='entry'?'land':'orbit');return
+  }
   if(name==='arrival'){resetControls();audio.play('link');return recordRange(f)}
   if(name==='range')return recordRange(f)
   if(name==='survey'&&f.phase==='space'){
@@ -305,7 +314,7 @@ function signal(name){
 }
 function confirmDestruct(){
   if(!f||f.ended||show&&show!=='settings')return
-  modal('destruct','Self-destruct?', '<p>End this flight and open the recap. '+(f.sim?'This is a simulator flight.':f.testPass?'You keep the test fee, banked credits, medals and your altitude record.':'You keep banked credits, earned medals and your altitude record.')+'</p>'+
+  modal('destruct','Self-destruct?', '<p>End this flight and open the recap. '+(f.sim?'This is a simulator flight.':f.testPass?'You keep the test reward, banked credits, medals and your altitude record.':'You keep banked credits, earned medals and your altitude record.')+'</p>'+
     '<footer>'+button('close','Resume','yellow')+button('abortNow','Self-destruct')+'</footer>','abort')
 }
 function abortNow(){
@@ -340,9 +349,9 @@ function finish(){
   if(win&&id===1)audio.play('docked')
   if(win&&id===7)audio.play('home')
   if(drill){
-    const summary=f.phase==='land'?'Descent '+Math.round(Math.abs(f.vy))+' m/s · Drift '+Math.round(Math.abs(f.vx))+' m/s · Tilt '+Math.abs(pitchDeg(f))+'°':'Final speed '+Math.round(Math.hypot(f.vx,f.vy))+' m/s'
+    const summary='Descent '+Math.round(Math.abs(f.vy))+' m/s · Drift '+Math.round(Math.abs(f.vx))+' m/s · Tilt '+Math.abs(pitchDeg(f))+'°'
     modal('result',win?'Exercise complete':'Try again',
-      '<p><b>'+f.m.place+' simulator</b></p><p>'+(win?(id===1?'Hard dock confirmed.':'Touchdown confirmed.'):f.reason)+'</p><div class="goal">'+summary+'</div>'+
+      '<p><b>'+f.m.place+' simulator</b></p><p>'+(win?'Touchdown confirmed.':f.reason)+'</p><div class="goal">'+summary+'</div>'+
       '<footer>'+button('hangar','To pad')+button('train','Retry','yellow','data-id="'+id+'"')+'</footer>','result','hangar')
     return
   }
@@ -473,10 +482,12 @@ function help(){
     '<p><b>Tanker run</b> · Follow the moving gates. Hold Down or drag down when COAST appears. Keep holding until the rocket crosses. Make three green hookups. A gold hookup needs the green light and the center stripe together.</p>'+
     '<p><b>Time trials</b> · The test clock stops when you pass. On replays, green splits mean you are on pace or ahead of your best. Finish at least one second faster to earn an extra 30% of the original fee.</p>'+
     '<p><b>Staging</b> · Press Space or the bolt when fuel drops below 20%. Empty stages drop automatically. Disable Auto stage in Settings for manual control. Third bell always requires manual separation. Boost requires auxiliary motors.</p>'+
-    '<p><b>Space</b> · Above 300 km on Earth, the autopilot turns east. Keep burning to reach 4 km/s sideways at 400 km. Dock immediately or turn to aim. Thrust releases the ship from orbit. Turn, thrust with ↑ and reverse with ↓. White shows velocity. Cyan dots predict coasting under gravity. Hold Space to brake relative to a nearby world. N opens the chart. Tab changes the target.</p>'+
+    '<p><b>Space</b> · Above 300 km on Earth, the autopilot turns east. Keep burning to reach 4 km/s sideways at 400 km. Dock immediately or turn to aim. Thrust releases the ship from orbit. Turn, thrust with ↑ and reverse with ↓. White shows velocity. Cyan traces the local orbit and the small dial fits the whole path. Gold marks entry. Pe and Ap are the low and high points. In open space, cyan dots show the predicted coast. Accelerating at high speed uses extra fuel. Hold Space to brake relative to a nearby world. N opens the chart. Tab changes the target.</p>'+
     '<p><b>Ports</b> · Slow below 82 km/s in a dashed port ring, then press E or tap Dock. Docking saves the ship. Select Fleet on the pad to resume it. Use Freight to load a spaceplane.</p>'+
     '<p><b>Transfers</b> · Plan transfer shows the required Δv. Advance to an efficient window for free. Tap Time or press T for up to 16× speed. Your pilot brakes automatically. Manual flight also costs Δv on capture.</p>'+
     '<p><b>Range</b> · Take a second rocket to the same port. Use Build → Retire ship to leave its propellant in the depot. A refinery can produce more. Research a drive, then fit it to each ship.</p>'+
+    '<p><b>Reentry</b> · Brake from orbit for a low pass. During entry, hold ↑ to climb back into orbit or ↓ to descend. The Moon has no air. Use the bolt or Space to brake. Regain orbit with E or the onscreen button during high approach.</p>'+
+    '<p><b>Colonies</b> · Visit the Moon, Mars, the belt or Jupiter. At the dock open Colony. Build an extractor and run shifts, or ship supplies here. Build a habitat, a lift and a yard to commission new ships.</p>'+
     '<p><b>Surveys</b> · Equip a scanning instrument in Upper stage. Track a port, then match the velocity of the blue survey ring for 1.8 seconds. Cameras earn extra research from gold rings on ascent.</p>'+
     '<p><b>Landing</b> · Winged ships on Earth and Mars fly to a runway. Pull up below 32 m to flare. Use rockets on the Moon. Pulse ↑ or Space to stay under the falling red mark. Countersteer to keep tilt and drift low. Reach 32 km to open the simulator.</p>'+
     '<p><b>Esc / P</b> pauses. <b>M</b> mutes. On the pad, open Saves → Export JSON. Move the file to your other device and choose Import JSON. Dock first to keep your ship.</p><small>Into Space 4 · Unofficial fan project</small>'+
@@ -532,7 +543,7 @@ function action(a,i){
     case 'atlas':plotTarget=f?.target??save.target;atlas();break
     case 'plot':plotTarget=i;atlas();break
     case 'track':if(!f?.plan){save.target=plotTarget;if(f)f.target=plotTarget;else save.mode='open';write()}closePanel();break
-    case 'berth':berth();break
+    case 'berth':if(canClimbOut(f))climbOut();else berth();break
     case 'undock':undock();break
     case 'refuel':provision(false);break
     case 'repair':provision(true);break
@@ -622,6 +633,7 @@ addEventListener('keydown',e=>{
     if(e.code==='Escape')hangar()
     return
   }
+  if(e.code==='KeyE'&&!e.repeat&&canClimbOut(f)){e.preventDefault();climbOut();return}
   if(f?.phase==='space'&&!e.repeat){
     if(e.code==='KeyT'){e.preventDefault();action('warp');return}
     if(e.code==='KeyN'){e.preventDefault();action('atlas');return}
@@ -670,7 +682,7 @@ function showStick(v){
   const x=clamp(v.x0,52,innerWidth-52),y=clamp(v.y0,54,innerHeight-54)
   el.style.transform='translate3d('+x+'px,'+y+'px,0)'
   $('knob').style.transform='translate3d('+v.dx*.59+'px,'+v.dy*.65+'px,0)'
-  const vertical=f.strip?(v.y>0?'Dive':'Flare'):f.phase==='rise'?(v.y>0?'Coast':!f.spec.pods?'Fit boosters':f.boost<=0?'Boost empty':'Boost'):
+  const vertical=f.entry?(v.y>0?'Descend':'Climb out'):f.strip?(v.y>0?'Dive':'Flare'):f.phase==='rise'?(v.y>0?'Coast':!f.spec.pods?'Fit boosters':f.boost<=0?'Boost empty':'Boost'):
     f.phase==='space'?(v.y>0?'Reverse':'Burn'):f.phase==='land'?(v.y>0?'Descend':'Brake'):(v.y>0?'Down':'Up')
   const label=f.plan?'Guided transfer':v.y?vertical:v.axis?(f.strip?(v.axis<0?'Brake':'Thrust'):v.axis<0?'Left':'Right')+' '+Math.round(Math.abs(v.axis)*100)+'%':'Steer'
   const tag=$('stickLabel')
@@ -793,6 +805,8 @@ function frame(ms){
         // 120 Hz, including the last step before braking or crossing a port.
         for(let i=0;i<(f.warp||1);i++){
           event=tick(f,input,1/120,signal)
+          if(!event&&f.phase==='land'&&f.vy<0&&f.y>=f.startHeight&&canClimbOut(f)&&
+              f.fuel>=recoveryCost(f.parent.dock))event='climbOut'
           if(event||f.ended||f.holding!=null)break
         }
         if(!save.shake)f.shake=0;
