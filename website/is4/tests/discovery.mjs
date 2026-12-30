@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-const sources=['flight','career','voyage','interface','control','payloads','offline'].map(name=>
+const sources=['flight','career','voyage','orbital','interface','ports','control','payloads','offline'].map(name=>
   readFileSync(new URL('../../public/is4/'+name+'.js',import.meta.url),'utf8')).join('\n')
 function desk(){
   const target={querySelector:()=>null}
@@ -60,16 +60,18 @@ test('a late facility and freight route keep the correct identity when other ent
   assert.equal(target.id,'facility')
   assert.match(target.html,/640/)
   reach(400)
-  assert.equal(boardEntries(5).length,0)
+  assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[0,6])
+  chart(5)
+  assert.match(target.html,/data-action="freightBrief" data-id="0"/)
   save.parts[10]=8
   assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[0,6])
   save.ports=[2]
-  assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[0,6])
+  assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[0,3,4,6])
   save.parts[10]=9
   assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[0,3,4,6])
   save.shipments=[4]
   save.parts[10]=0
-  assert.deepEqual(Array.from(boardEntries(5),e=>e.id),[4])
+  assert.deepEqual(Array.from(boardEntries(5).filter(e=>e.done),e=>e.id),[4])
 })
 test('workshop reveals usable tiers only and remembers previously purchased modules',()=>{
   const {save,reach,canInspect,inspect,target,rackAvailable}=desk()
@@ -102,4 +104,15 @@ test('workshop reveals usable tiers only and remembers previously purchased modu
   save.owned[0].push(2)
   assert.equal(canInspect(save,0,4),true)
   assert.equal(canInspect(save,0,6),false)
+})
+test('altitude and Ace each have a single row with every rank in ascending order',()=>{
+  const {save,reach,chart,target}=desk()
+  reach(400);save.flights=1
+  chart(2)
+  const rows=target.html.split('class="medal-row"').slice(1)
+  for(const [name,ranks] of [['Altitude record',[5,10,15,32,58,95,145,200,211,295,400]],['Ace pilot',[3,5,8,11,12]]]){
+    const found=rows.filter(s=>s.includes('<strong>'+name+'</strong>'))
+    assert.equal(found.length,1)
+    assert.deepEqual(Array.from(found[0].matchAll(/<b>(\d+)<\/b>/g),m=>Number(m[1])),ranks)
+  }
 })

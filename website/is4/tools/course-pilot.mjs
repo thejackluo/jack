@@ -2,6 +2,7 @@
 // removing traffic or modifying fuel. Commands change at 10 Hz.
 export function missionPilot(f,waypointX){
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max))
+  if(f.y>=f.m.turn)return {boost:!!f.awaiting}
   const q=f.course[f.cleared],id=f.job.id
   let target=0
   if(q){

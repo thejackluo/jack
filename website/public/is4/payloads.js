@@ -50,6 +50,7 @@ const bayInReach=v=>!!(v?.open&&v.bay&&!v.sim&&!v.story&&!v.ended&&!v.wreck&&
   (v.phase==='space'||v.phase==='rise'&&v.stage===3))
 function releaseCheck(v){
   const result=(reason,world)=>({ready:!reason,reason,world})
+  if(v?.plan)return result('Wait for orbital insertion.')
   if(!bayInReach(v))return result('Separate the lower stages first.')
   if(v.disabled||v.hp<=0)return result('Hull disabled.')
   if(v.freight)return result('Deliver your freight first.')
@@ -64,7 +65,7 @@ function releaseCheck(v){
     }else if(v.dock==null&&(port.d>950||port.speed>110))return result('Approach within 950 km and slow below 110 km/s, or dock.')
     return result('',id)
   }
-  if(v.phase!=='space')return result('Reach the 400 km transfer line.')
+  if(v.phase!=='space')return result('Reach the '+v.m.peak+' km transfer line.')
   if(v.bay===3){
     if(v.dock==null||bodies[v.dock].land===undefined)return result('Dock at Sky Harbor, Tranquility or Red Mesa first.')
     if(v.fuel<20)return result('Refuel to at least 20 units before separating.')
@@ -100,6 +101,7 @@ function releaseCraft(){
   }
   audio.play('separate')
   if(id===3){
+    castOff(f)
     const land=beginLanding(f,f.worlds[f.dock])
     land.craft=3;land.spec.plane=false;land.spec.mass*=.82;land.spec.soft*=1.25
     land.capacity=82;land.fuel=Math.min(land.capacity,land.fuel);land.spare=0;land.spec.reserve=0
@@ -117,7 +119,7 @@ function releaseCraft(){
     award(save);write();audio.play('link')
     message=bodies[w].name+' relay online · +600 cr · +120 RP'
   }else{
-    configurePlane(f);write()
+    configurePlane(f);f.kick=0;f.stage=f.spec.stages;write()
     message='Peregrine free · Flight controls transferred'
   }
   f.release={id,time:f.time}

@@ -1,6 +1,6 @@
 # Into Space 4 design notes
 
-Updated December 28, 2026 for v14. [Play](https://jack-luo.com/is4/) · [Player guide](README.md) · [Code and release guide](AGENTS.md) · [Change history](CHANGELOG.md)
+Updated December 30, 2026 for v16. [Original v15 design brief](ORBIT.md) · [Play](https://jack-luo.com/is4/) · [Player guide](README.md) · [Code and release guide](AGENTS.md) · [Change history](CHANGELOG.md)
 
 ## The experience to preserve
 
@@ -10,34 +10,67 @@ Free flight is the heart of the game. A pilot who just wants to beat a record ne
 
 Keep the industrial, hand-drawn look. A fin, booster or payload belongs to one attachment on the ship. Keep the red fins, dark outlines, mechanical dials and strong silhouettes legible on a phone. Keep the rocket’s apparent size stable as the sky changes. One thumb can steer and cut thrust. A hard turn can take the vehicle all the way upside down. Releasing the controls damps rotation and leaves the pilot responsible for the angle.
 
+## Portable saves in v16
+
+Use the disk button on the pad to move one career between independent browsers, preview and live sites, or the web and offline editions. An exported file carries the same format 1 envelope and schema 5 career as before. The edition and UTC export time are optional metadata. This lets v14 and v15 backups pass through the same parser. The native share action appears only when the browser supports sharing JSON files.
+
+The active slot exports its current in-memory career. Other slots export a read-only copy. Imports run the existing structural, inventory and fleet checks, show a preview and list empty slots excluding the active one. If another tab takes the selected slot before confirmation, the import stops. A failed or canceled read never activates a different career. Never put personal test saves in Git.
+
+## Why keep the first ship?
+
+The next objective after Cape Sol is a dock with a ship in it. A player can stop for the evening, earn money on a different contract, and return to the same freighter. The first trip has no window penalty, no research prerequisite and generous propellant margin. Loading seals for the Moon adds one step to that same trip. The first Mars attempt should expose a useful shortage and offer **Prepare tanker**. It should never require staring at an empty sky for five minutes.
+
+### What the flight director does
+
+The local profile is the single source of truth for the pad, checkpoint scale, gauges, flight director and release check. Above the last quarter of the climb the pitch command is a quadratic ease toward horizontal, plus up to 20° of pilot trim. Horizontal thrust accumulates speed. Cutting the engine removes that acceleration. Arrival needs both height and velocity. Until then the recorded altitude is capped one metre short, so a failed vertical coast cannot buy a medal. The 3.8 s pullback suspends physics. Skip ends it immediately and reduced motion bypasses it.
+
+The four arcade targets are in the [flight director table](ORBIT.md#flight-director). Gale floats above the densest Jovian atmosphere. A straight pilot with the advanced test stack and rank II tuning cleared all four sites on seed 250805. The same untuned stack fell short at Jupiter on that seed. Unused middle-stage fuel travels with the upper stage and burns first. Releasing a separate Peregrine leaves the stack behind.
+
+### The two fuel readings
+
+Δv is an integer budget in m/s. A launch supplies 3,000 plus up to 350 from upper-stage reserves and 8 per unit of retained Stage II fuel. The local tank handles maneuvering, cruise consumption and descent. A fuel service alone cannot refill mission Δv. This keeps the second launch meaningful. Tankers and synthesized stock share a local depot. A guided departure takes only the shortage and leaves the rest there. A manual pilot must carry the capture cost on board.
+
+At best alignment an unladen chemical ship from Earth needs 1,200 m/s for Tranquility, 5,400 for Red Mesa and 8,400 for Gale. The other route costs use differences in a tuned radial table, with a minimum leg cost. Multiply by cargo load, divide by drive efficiency and round up to 10 m/s. A higher drive rating also shortens the guided coast. The player guide lists prices and per-ship refits.
+
+The ideal phase angle comes from the half-period of a transfer ellipse at the mean radius. The departure phase penalty varies smoothly between 1 and 1.48. The Moon uses Earth's heliocentric path. Solar and local Earth–Moon transfers skip the phase check. Saturn, Uranus, Neptune and Pluto require a phase error at most 0.36 rad. The wait action advances the map clock only. The guided flight interpolates a bowed arc to a predicted moving endpoint, with 12-second burns at both ends. It is an arcade approximation. The manual path still integrates the gravity field. Arrival speed and port limits apply to manual captures. A planned capture has already paid for insertion.
+
+Warp repeats the 120 Hz step up to sixteen times per input slice. Guided braking, manual control and a nearby manual approach return the game to normal speed. The travel tape estimates real time left including automatic braking. Steering while held lets the player aim without falling. A thrust or brake input resumes local physics.
+
+### Dock and save invariants
+
+- Each berth holds one serialized manifest in one browser career slot. The manifest includes the original rig and parts, never executable behavior, derived ship stats or payout flags from an imported simulation. A shared clock prevents one parked ship from winding back another ship’s map.
+- Dock, delivery, servicing, cargo loading, fitting and construction refresh that manifest. Resuming starts a new receipt without a launch charge. Every departure consumes the berth entry. A lost or interrupted flight is not resumable until the next successful dock. A successful runway approach or Courier encounter returns the carrier to port.
+- The career schema stays at 5. The old Earth tape remains at schema 6. The local tape flag converts historic Moon and Mars heights once, preserving the prior record. Existing IDs stay stable. The 200 km award is appended, then sorted into the original altitude row. Test backups with duplicate ship numbers, invalid fittings and a full port before shipping.
+- Credits buy access to technology and equipment. Committed RP is separate from career RP, preserving earned parts. A launch fee applies on liftoff only after the first insertion and cannot take the last 100 credits. Endgame cash also buys berths, local production, individual ships’ refits and the Gale platform.
+
 ## Follow one launch through the source
 
 1. `game.js` runs the opening, pad, countdown and input queue. The three five-second shots draw through `introScene` in `climb.js`. Skip is immediate. The separate `cape-sol:courier-intro` flag is per browser storage area. Replay in Settings. Reduced motion holds each illustration still.
 2. `flight.js` builds one ship from the equipped parts and tuning. `tick` advances at 120 Hz. Ascent and descent use metres and seconds. Positive vertical speed means up on ascent and down during landing. Space uses map kilometres and seconds. Only the flight clock advances flight pay. Pausing releases held inputs.
 3. `career.js` handles qualification, contracts and single-flight accounting. `signal` banks a checkpoint delta. `logAscent` closes the climb exactly once. `recordFlight` follows the same `sortie` object through every subsequent phase and settles only the additional moving-time credits.
-4. At 400 km, a functioning rocket returns `space`. `game.js` calls `fly('space')` and `interface.js` creates the moving map through `startOrbit`. A missed objective leaves the pilot in control. First Light requires a gold signal ring for story credit. Sky Harbor starts near Earth’s ring, where the pilot must dock to begin the station encounter.
-5. `voyage.js` owns the moving bodies, local gravity, hazards and port approaches. `interface.js` handles port operations. Docking requires 315 km or closer to the surface and at most 82 km/s relative speed, outside the body. The separate station exercise uses 70 m/s. `beginLanding` carries the voyage, receipt and consumables into a descent. On a safe landing, the pilot can leave the serviced port or return to the pad.
+4. After meeting its pad’s height and speed targets, a functioning rocket returns `space`. `game.js` calls `fly('space')` and `interface.js` creates the moving map through `startOrbit`. A missed objective leaves the pilot in control. First Light requires a gold signal ring for story credit. Sky Harbor starts near Earth’s ring, where the pilot must dock to begin the station encounter.
+5. `voyage.js` owns the moving bodies, local gravity and port approaches. `interface.js` handles handoffs. `orbital.js` handles orbital guidance, flight plans, manifests and runway physics. `ports.js` handles fleet operations and the dock. Docking requires 315 km or closer to the surface and at most 82 km/s relative speed, outside the body. The separate station exercise uses 70 m/s. `beginLanding` carries the voyage, receipt and consumables into a descent. On a safe landing, the pilot can leave the serviced port or return to the pad.
 6. `gauges.js` draws instruments. `navigation.js` draws the transfer display. `game.js` and `expansion.css` align the small destructive switch and the wrench above Hull. Keep the 44 px hit areas even though the switches look smaller. Self-destruct requires confirmation. When the hull fails on ascent, let the wreck fall to the ground.
 
 ## Numbers worth changing together
 
-| Mechanic | v14 setting | Where to test an adjustment |
+| Mechanic | v15 setting | Where to test an adjustment |
 | --- | --- | --- |
 | Earth ascent | Rated speed holds through 52 km, then rises linearly to 1.94 times the base rating at 400 km. High-altitude thrust gains up to 22%. | `climbRating`, `vLimit` and the thrust regulator in `tick`. Check the analog gauge and the overspeed warning together. |
 | Crosswind | Seeded alternating currents from 50 to 100 km above Earth. They act on lateral velocity. Ordinary lower-air wind remains. | `shearAt` and `climb.js` streamers. Fly the same seed twice and check drift without a pitch change. |
-| Traffic | Earth aircraft below 89 km. Scout patrols and 1.5× satellites higher up. Center-lane rocks begin at 156 km or above. No rock spawns inside 1,600 map km of Earth’s center. | `ascentTraffic`, `extendSky`, `localTraffic` and `seedSectors`. Verify drawing scale and contact radius together. Mission scouts have separate cannon rules. |
-| Checkpoints | 5, 15, 32, 51, 72, 95, 121, 152, 192, 244, 312, 400 km. Ace adds half for a damage-free crossing. | `gateKm`, `stamps` and `gateWeights` must stay aligned. Never derive existing medal IDs or supply thresholds from the checkpoint index. |
-| Fuel and cash | One gas draw per shuffled group of six before cash clusters. Cans hold 2, 4, 6 or 8. Cash pays 6, 18, 65 or 240. Tiers change at 15, 58 and 145 km. | `pickupTier`, `supplyValues`, `catchCell` and `supplyGuide`. Record remaining fuel per object when leaving a sector. A partial cell counts once. |
+| Traffic | Earth aircraft below 89 km. Scout patrols and 1.5× satellites higher up. Center-lane rocks begin at 156 km or above. Traffic tapers between 80% and 100% of each turn height. No collidable traffic in the turn or open space. | `ascentTraffic`, `extendSky`, `localTraffic` and `seedSectors`. Verify drawing scale and contact radius together. Mission scouts have separate cannon rules. |
+| Checkpoints | 5, 15, 32, 51, 72, 95, 121, 152, 192, 244, 312, 400 km on Earth. Scale these heights to the launch site. Each payout is the local multiplier times the nearest whole number to 7 × 1.41 raised to the zero-based gate index. Ace adds half for a damage-free crossing. | `gateKm`, `stamps` and `gateWeights` must stay aligned. Never derive existing medal IDs or supply thresholds from the checkpoint index. |
+| Fuel and cash | One gas draw per shuffled group of six before cash clusters. Cans hold 2, 4, 6 or 8. Cash pays 6, 18, 65 or 192. Tiers change at 15, 58 and 145 km. | `pickupTier`, `supplyValues`, `catchCell` and `supplyGuide`. Record remaining fuel per object when leaving a sector. A partial cell counts once. |
 | Stage II | Kick S, M, L and XL provide 30, 44, 68 and 103 nominal units. All three tanks use the 0.78 stack factor. Fuel tanks gives 5% per rank. Middle tank multiplies its capacity again by 1 + 0.06 × rank. | `stats`, `stageBurns`, `tuningOffer` and `benchValues`. Two-stage ships ignore the middle rank. A fitted Kick is required to buy it. Auto stage defaults on. Third bell requires manual timing. |
 | Consumables | One successful reserve transfer per launch. Overflow vents. A full active tank preserves the bottle. Port fuel and pickups cannot reload it. One 160-credit kit repairs up to 40 hull points and restores damaged controls. | `transferFuel`, `service` and `usePatch`. Check the parent ship after a landing. A repair keeps the damage counter for Ace. |
-| Transfer | Map scale 60. Drive ratings of 175, 245, 325, 430 and 515 km/s before bonuses. Earth to Moon is 82,200 map km center to center. Earth to Mars starts near 244,300 km and changes with orbital phase. | `bodies` and `ephemeris`. The earlier map already exceeded 1,000 and 3,000 km. The meaningful constraint is travel time after the climb. Test coast consumption, approach speed and the ability to reach the next service port. |
-| Entry | Moon begins at 50 km and 650 m/s. Mars begins at 150 km and 1,260 m/s. Arrival mismatch can add speed. Earth’s local return remains 2.67 km. | `descent`, `entryLimit`, `thermal` and `limits`. Keep approach advice separate from final drift, angle and touchdown tests. Verify the Cricket’s 82-unit tank. |
+| Transfer | Map scale 60. Chemical limits of 289, 404, 536, 710 and 850 km/s before perks and refits. Earth to Moon is 82,200 map km center to center. Earth to Mars starts near 244,300 km and changes with orbital phase. | `bodies` and `ephemeris`. The earlier map already exceeded 1,000 and 3,000 km. The meaningful constraint is travel time after the climb. Test coast consumption, approach speed and the ability to reach the next service port. |
+| Entry | Moon begins at 50 km and 650 m/s. Winged approaches on Mars and Earth begin 5,600 m short of the runway at 750 m with 80 m/s airspeed and 10 m/s sink. Powered Mars descent starts at 150 km and 1,260 m/s. Arrival mismatch can add speed. Earth’s powered return remains 2.67 km. | `descent`, `entryLimit`, `thermal` and `limits`. Keep approach advice separate from final drift, angle and touchdown tests. Verify the Cricket’s 82-unit tank. |
 
 ### How to audit a payout
 
-Measure motion with `movingPay`. Count whole moving seconds at a speed of at least one local unit per second, including controlled coasting and falling. Near a port, use speed relative to the body. A stationary, docked, disabled, paused or simulator ship earns no moving-time credits.
+Measure motion with `movingPay`. Count whole moving seconds at a speed of at least one local unit per second, including controlled coasting and falling. Near a port, use speed relative to the body. A stationary, held, docked, disabled, paused or simulator ship earns no moving-time credits.
 
-With `m` completed minutes and `s` additional whole seconds, pay `30 × m × (m + 1) + s × (m + 1)`. Check 60, 61, 120 and 121 moving seconds for 60, 62, 180 and 183 credits. Time never resets at a checkpoint or during a transfer. For example, 60 seconds of ascent, 60 in space and 1 in descent yield 60 credits on the ascent receipt and 123 more after ascent.
+With `m` completed minutes and `s` additional whole seconds, pay `30 × m × (m + 1) + s × (m + 1)`. Check 60, 61, 120 and 121 moving seconds for 60, 62, 180 and 183 credits. In space, divide simulated time by the warp factor and pay 80% of the marginal rate up to 8 credits per real second. Carry tenths to avoid rounding each step. A 60-second climb, 60 real seconds in transit and 1 in descent earn 60 + 96 + 3 credits.
 
 `loot` includes unbanked pickups. `banked` marks the protected portion and `paid` tracks the amount already deposited. The moving-time receipt is independent. A test fee, an achievement and a checkpoint can all arrive on one tick. Repeated HUD draws, opening the recap and returning to the pad must leave the balance unchanged.
 
@@ -64,15 +97,18 @@ do
 done
 ```
 
-| Measured outcome | v13 | v14 |
+| Measured outcome | v14 | v15 |
 | --- | ---: | ---: |
-| First peak in four careers | 10.03 to 10.29 km | 9.95 to 10.80 km |
-| First launch to reach 400 km | 37 to 38 | 34 to 35 |
-| Time airborne across that career | 120.8 to 123 min | 109.8 to 112.3 min |
-| Duration of the successful ascent | 365 to 377 s | 276 to 282 s |
-| Peak speed of that ascent | 1,168 to 1,202 m/s | 2,352 m/s |
+| First peak in four careers | 9.95 to 10.80 km | 9.95 to 10.80 km |
+| First orbit by seed 0, 42, 100, 1024 | 35, 34, 34, 34 | 35, 33, 34, 34 |
+| Time airborne across that career | 109.8 to 112.3 min | 107.2 to 112.3 min |
+| Duration of the successful ascent | 276 to 282 s | 286 to 290 s |
+| Peak total speed of that ascent | 2,352 m/s | 4,553 to 4,560 m/s |
+| Credits on reaching orbit | 18,390 to 22,590 | 23,787 to 25,837 |
 
-In `tests/expedition.mjs`, the advanced fixture and seed 250805 reach the lunar port in 207.6 seconds from the default orbital start. The return takes 199.8 seconds. Standalone advanced descents take about 142 seconds on the Moon and 237 seconds on Mars. The all-ports test services the ship between legs. Deep routes can take tens of minutes. These figures measure separate phases. They do not predict a single uninterrupted flight with a different loadout.
+All four pilots kept the exact same first peak. The successful ascent took 4 to 10 seconds longer. The higher peak now includes the tangential burn. The extra credits buy a drive license and give the player a choice between a new port and a second rocket. These runs stop at first orbit. They do not measure how many real players discover the fleet.
+
+Follow the controller tests for a parked freighter, a two-launch Mars transfer, a three-launch Jupiter transfer and a funded expedition to Pluto. The last uses a fixture with prerequisite visits. It tests the route and costs without simulating an entire career to the outer planets.
 
 ### Before shipping
 
@@ -84,6 +120,6 @@ In `tests/expedition.mjs`, the advanced fixture and seed 250805 reach the lunar 
 ## Ideas to test next
 
 - Compare player drift and recovery between 50 and 100 km. If reversals feel arbitrary, forecast the next gust in the streamers before changing the force.
-- Try a small preview of fuel at the next port for long coasts. Measure missed docks and dry approaches with the same drive and payload.
-- Evaluate the economy after a long Neptune leg. The per-second rate keeps climbing. Measure how much of the remaining catalog one flight buys before deciding whether prices need adjustment.
+- Measure how often a first-time pilot can park, close the game, find Fleet and deliver the first cargo without reading the guide.
+- Compare how often players choose tankers, lunar production and the ion refit. If one always wins, adjust its cost alongside cargo pay and travel time.
 - Record a short replay from the saved seed, exact fitted parts and time-stamped inputs. A seed alone cannot reproduce steering choices. Keep any replay local and optional.

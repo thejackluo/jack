@@ -4,7 +4,7 @@ const colors={
   jupiter:['#fff5d1','#e6a86a','#9a4835'],sun:['#fff99b','#ffb122','#f64a24'],
   earth:['#b9f5fd','#36a5db','#195296'],neptune:['#a4f2ff','#4094ef','#2545a7'],
   saturn:['#fff1c9','#d6ae77','#9f785c'],uranus:['#d5fff0','#77d1cf','#347c99'],
-  belt:['#c1a69b','#966f66','#553e4d']
+  pluto:['#fde5cd','#c59782','#775c66'],belt:['#c1a69b','#966f66','#553e4d']
 };
 function planet(x,y,size,name,night=true){
   at(x,y,size/100);
@@ -26,6 +26,9 @@ function planet(x,y,size,name,night=true){
     }
     p('M-55 -44L-41 -68L-21 -61L4 -69L44 -32L32 -19L5 -23L-5 4L-32 -7L-40 -29Z M-19 11L-12 2L32 11L24 35L7 54L5 69L-5 73L-11 55L-7 39Z','#69b95e',null);
     for(let i=0;i<12;i++)o(rand()*160-80,rand()*180-90,rand()*43+10,'#fffdebcc',null,1,3.3);
+  }else if(name==='pluto'){
+    for(let j=0;j<20;j++)o(rand()*180-90,rand()*164-82,rand()*28+8,j%2?'#8f534544':'#fff0c742')
+    p('M17 66C0 36 -55 0 -21 -25Q-1 -37 18 -13C53 -52 94 -16 74 9Z','#fff2da',null)
   }else if(name==='moon'||name==='belt'){
     for(let i=0;i<19;i++){
       let x=rand()*185-95,y=rand()*182-91,rr=4+rand()*14;
@@ -375,6 +378,7 @@ function token(x,y,k,s,t,solar=false,tier=-1,remaining){
 function drawFlight(f,t){
   let s,x,y,px,py; const angle=f.tilt;
   at((Math.random()-.5)*f.shake,(Math.random()-.5)*f.shake);
+  if(f.strip){runwayScene(f,t);end();return}
   if(f.phase==='space'){drawSpace(f,t);end();return}
   if(f.phase==='rise'){
     drawClimb(f,t)
@@ -546,4 +550,70 @@ function descentScene(f,t){
     const status=Math.abs(f.pad-f.x)>v.w?'ALIGN':Math.abs(f.vx)>v.x?'DRIFT':Math.abs(pitchDeg(f))>v.angle?'LEVEL':f.vy>v.y?'BRAKE':'ON TARGET'
     label(status,px,py-159*k-15,20,status==='ON TARGET'?lime:gold,'center',carbon,5)
   }
+}
+
+// Side elevation of the final approach. The runway and approach lights
+// scroll in true proportion to ground speed, with parallax in the hills.
+function runwayScene(v,t){
+  const mars=v.id===3,k=clamp(W/1100,.55,1.12)
+  const x=W*.36,y=H*.51,deck=y+v.y*k+26*k
+  r(0,0,W,H,grad(0,0,0,H,mars?'#512f48':'#215e9e',mars?'#f4aa72':'#a2dcfa','#fff1bb'))
+  planet(W*.74,H*.235,52,mars?'sun':'moon')
+  for(let i=0;i<9;i++)cloudTile(wrap(i*237-v.x*.037,W+350)-165,H*(.15+.12*(i%3)),270,i%4,.54)
+  for(let j=0;j<3;j++){
+    const step=193+j*52
+    for(let i=-1;i<=W/step+2;i++){
+      const left=i*step-wrap(v.x*(.08+j*.04),step),base=deck-(2-j)*45
+      const peak=base-128+42*Math.sin(i+3*j)
+      p('M'+(left-step)+' '+base+'L'+left+' '+peak+'L'+(left+step)+' '+base+'Z',
+        (mars?['#be7759','#95553f','#723b34']:['#7da1b3','#648993','#486e75'])[j],null)
+    }
+  }
+  r(0,deck,W,H,mars?'#aa644c':'#5e8a68',ink,3)
+  const start=x-v.x*k
+  at(start,deck,k)
+  r(0,0,1450,73,'#424d5b',ink,4)
+  for(let i=0;i<29;i++){
+    r(i*50,4,27,6,ivory);r(i*50+4,33,23,4,'#adb5b4')
+    o(i*50,-4,4,i<4?lime:i>25?red:ivory,ink,1)
+  }
+  for(let i=1;i<13;i++){
+    const px=-i*55
+    r(px,4,5,31,'#ebe3d0',ink,1)
+    o(px,0,6,i<5?gold:paper,ink,2)
+  }
+  label(mars?'RED MESA   09':'CAPE SOL   09',34,55,18,paper,'left')
+  end()
+  const trim=v.tilt
+  at(x,y,k,-trim)
+  const color=liveries[v.parts[8]][0]
+  if(v.fire){at(-83,-2,.76,Math.PI/2);plume(0,0,1,t,v.fire);end()}
+  p('M-80 4L-102 -40H-74L-42 -8Z',color,ink,4)
+  p('M-83 -10L13 -12L36 -24Q55 -30 77 -9Q119 0 84 9H-70L-84 3Z',metalColor(),ink,4)
+  p('M31 -13L43 -22Q56 -25 68 -13Z','#387ea4',ink,2)
+  p('M-82 -5H86L71 1H-79Z',color,null)
+  p('M13 1L-35 19H-60L-22 0Z',steel,ink,3)
+  label(v.craft===2?'P-02':'SOL',-24,-4,12,paper)
+  for(const px of [-36,58]){
+    r(px-2,10,5,12,steel,ink,2);o(px,21,6,ink);o(px,21,2.4,ice)
+  }
+  end()
+  impact(v,x,y,t)
+}
+function runwayInstruments(v){
+  const k=Math.min(1,W/700),speed=v.vx,sink=v.vy
+  const target=clamp((400-v.x)/8,0,750),err=v.y-target
+  const cue=speed<58?'STALL · ADD POWER':v.y<32&&v.x>-150?'FLARE · HOLD ↑':err>35?'HIGH · NOSE DOWN':err< -35?'LOW · PULL UP':'ON GLIDE PATH'
+  at(W/2,135,k)
+  steelBox(-254,-14,508,132)
+  r(-245,-6,490,114,'#162636')
+  label(cue,0,18,23,cue.startsWith('ON')?lime:brass)
+  label('ALT '+Math.ceil(v.y)+' m    IAS '+Math.round(speed)+' m/s    SINK '+sink.toFixed(1),0,49,20,paper)
+  label('Touch down at 58–98 m/s   ·   Sink ≤ '+flareLimit(v)+' m/s',0,79,17,ice)
+  end()
+  at(W*.5,H*.72,k)
+  r(-231,-35,462,88,'#162636e8',ink,2,6)
+  label(v.x<0?'Runway in '+Math.ceil(-v.x)+' m':'Runway left '+Math.floor(1450-v.x)+' m',0,-13,20,brass)
+  label('← Brake     → Thrust     ↑ Flare     ↓ Dive',0,20,18,paper)
+  end()
 }

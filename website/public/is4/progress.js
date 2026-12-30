@@ -77,9 +77,9 @@ function updateNotices(ms){
 }
 function showSaves(){
   if(f||launching)return
-  pendingReset=null
+  pendingReset=null;portableCareer=null
   if(!canSave){
-    modal('saves','Save games','<p>Browser storage is unavailable. Progress lasts until you close this tab.</p><footer>'+button('reset','Restart this session','','data-id="'+activeSlot+'"')+button('close','Back','yellow')+'</footer>')
+    modal('saves','Save games','<p>Browser storage is unavailable. Export your career before closing this tab.</p>'+transferControls()+'<footer>'+button('reset','Restart this session','','data-id="'+activeSlot+'"')+button('close','Back','yellow')+'</footer>','save-panel')
     return
   }
   const files=letters.map((letter,i)=>{
@@ -88,13 +88,14 @@ function showSaves(){
   const info=files.map((v,i)=>{
     const current=i===activeSlot,id='data-id="'+i+'"',name='Slot '+letters[i]
     const patch=v?'<canvas width="140" height="164" data-save="'+i+'" aria-hidden="true"></canvas>':svg('disk')
-    const stats=v?'<span>'+v.flights+' flight'+(v.flights===1?'':'s')+' · '+kmText(v.bestAlt)+' best</span><span class="slot-credits">'+svg('coin')+v.credits.toLocaleString('en-US')+' &nbsp; '+svg('medal')+v.medals.length+'</span>':'<span>'+(v===false?'Cannot read this slot':'Empty slot')+'</span>'
+    const stats=v?'<span>'+v.flights+' flight'+(v.flights===1?'':'s')+' · '+kmText(v.bestAlt)+' best</span><span class="slot-credits">'+svg('coin')+v.credits.toLocaleString('en-US')+' &nbsp; '+svg('medal')+v.medals.length+(v.fleet.length?' · '+v.fleet.length+' docked':'')+'</span>':'<span>'+(v===false?'Cannot read this slot':'Empty slot')+'</span>'
     return '<div class="save-file '+(current?'active-file':v?'':'empty-file')+'"><div class="profile">'+patch+'</div>'+
       '<div class="slot-summary"><b>'+name+(current?' <small>Active</small>':'')+'</b>'+stats+'</div>'+
       '<div class="file-actions">'+(v===false?'':button(v?'loadSlot':'newSlot',v?'Continue':'New game',current?'yellow':'',id+' aria-label="'+(v?'Continue':'New game in')+' '+name+'"'))+
-      (v?'<button class="file-reset" data-action="reset" '+id+' aria-label="Reset '+name+'">Reset</button>':'')+'</div></div>'
+      (v?'<div class="slot-tools">'+(!current?'<button data-action="exportCareer" '+id+' aria-label="Export '+name+' as JSON">Export</button>':'')+'<button class="file-reset" data-action="reset" '+id+' aria-label="Reset '+name+'">Reset</button></div>':'')+'</div></div>'
   }).join('')
-  modal('saves','Save games','<p>Progress saves automatically in this browser.</p><div class="save-files">'+info+'</div><footer>'+button('offline','Offline play &amp; save transfer')+'</footer>','save-panel')
+  modal('saves','Save games',transferControls()+'<div class="save-files">'+info+'</div><footer>'+button('offline','Offline play')+button('close','Back to pad')+'</footer>','save-panel')
+  bindBackupInput()
   for(const el of panel.querySelectorAll('canvas[data-save]')){
     const parts=files[+el.dataset.save].parts,old=c
     c=el.getContext('2d');c.lineJoin=c.lineCap='round'
@@ -114,8 +115,11 @@ function selectSlot(i,create){
     const next=existing||careerStart()
     if(!existing)localStorage.setItem(slotKey(i),JSON.stringify(next))
     localStorage.setItem(firstKey+':active',letters[i])
-    save=next;activeSlot=i
+    activateSlot(i,next)
   }catch{canSave=false;return showSaves()}
+}
+function activateSlot(i,next){
+  save=next;activeSlot=i
   resetNotices();restoreMilestones();slot=0;shelf=0;hangar();audio.volume()
 }
 function askReset(i){
