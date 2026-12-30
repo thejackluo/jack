@@ -43,9 +43,8 @@ function freightPay(q){
   const pay=Math.floor(q.pay*(save.buildings.includes(2)?1.35:1))
   return '+'+pay+' cr · +'+Math.floor(pay/8)+' RP'+(frontier[q.to]?' · +4 colony units':'')
 }
-function freightBrief(i){
-  if(f||!freights[i])return
-  const q=freights[i],from=bodies[q.from],to=bodies[q.to],heavy=q.mass>.15
+function freightMatch(i){
+  const q=freights[i],from=bodies[q.from],heavy=q.mass>.15
   const loaded=save.fleet.find(a=>a.cargo===i)
   const ship=loaded||localFleet(save,q.from).find(a=>{
     const s=stats(a.parts,a.rig)
@@ -54,8 +53,16 @@ function freightBrief(i){
   const needed=heavy?'Fit an Albatross, or a Skylark with cargo cradle.':'Fit a Skylark or Albatross, or deploy Peregrine at the dock.'
   const status=loaded?frameName(ship)+' has the cargo at '+bodies[ship.port].port+'.':
     ship?frameName(ship)+' is waiting at '+from.port+'.':'No carrier here. '+needed
+  return {ship,loaded,status}
+}
+function freightBrief(i){
+  if(f||!freights[i])return
+  const q=freights[i],from=bodies[q.from],to=bodies[q.to]
+  const {ship,loaded,status}=freightMatch(i)
+  const pickup=loaded?'Loaded · '+q.name:
+    (ship?'':'Dock at <b>'+from.port+'</b> first. ')+'Choose <b>Freight → Load '+q.name+'</b>.'
   modal('manifest',q.name,'<div class="port-id">'+orbIcon(to)+'<div><small>'+from.port+' → '+to.port+'</small><h3>'+Math.round(q.mass*1000)+' kg · '+to.name+'</h3><span>'+freightPay(q)+'</span></div></div>'+
-    '<p>'+status+'</p><ol class="freight-steps"><li>'+(loaded?'Loaded · '+q.name:'Dock at <b>'+from.port+'</b> above '+from.name+'. Choose <b>Freight → Load '+q.name+'</b>.')+'</li>'+
+    '<p>'+status+'</p><ol class="freight-steps"><li>'+pickup+'</li>'+
     '<li>Choose <b>Plan delivery</b>. Check fuel, then depart for '+to.name+'.</li>'+
     '<li>Dock at <b>'+to.port+'</b> to unload and collect payment automatically.</li></ol>'+
     '<footer>'+button('control','Back to freight','','data-id="5"')+
@@ -299,7 +306,7 @@ function colonyDesk(){
     site.stock<stock?'Need '+(stock-site.stock)+' more units.':save.credits<price?'Need '+(price-save.credits)+' more credits.':''
   const done=Array.from({length:site.level},(_,i)=>settlementStep(id,i)[0])
   return '<div class="budget"><span>Stock<b>'+site.stock+' units</b></span><span>Settlers<b>'+(site.level>=2?12:0)+'</b></span><span>Built<b>'+site.level+' / 4</b></span></div>'+
-    '<p>'+note+' Inbound freight brings 4 units. '+(done.length?'Online · '+done.join(' · '):'Start by building a '+tool.toLowerCase()+'.')+'</p>'+
+    '<p>'+note+' Inbound freight brings 4 units. '+(done.length?'Online · '+done.join(' · '):'Build the '+tool.toLowerCase()+' to start extracting '+resource+'.')+'</p>'+
     (site.level?'<div class="dispatch"><div><b>'+tool+'</b><span>Extract '+extraction(id)+' units of '+resource+'.</span></div>'+
       button('extract','Run shift · 320 cr','',save.credits<320||site.stock>999-extraction(id)?'disabled':'')+'</div>':'')+
     '<div class="dispatch"><div><b>'+name+' · '+stock+' units</b><span>'+benefit+'</span>'+

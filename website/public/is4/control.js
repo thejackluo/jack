@@ -236,28 +236,32 @@ function boardEntries(tab){
     cost,done:save.buildings.includes(i),need:!save.buildings.includes(i)&&save.credits<cost?'Earn '+(cost-save.credits)+' more credits':'',action:'facility'
   }]:[])
   if(tab!==5)return []
-  return freights.flatMap(({id,name,from,to,pay,mass})=>{
+  return freights.flatMap(({id,name,from,to,mass})=>{
     const done=save.shipments.includes(id)
     // Show instructions when the pickup port is known, even if the ship on
     // the pad cannot carry cargo. The right vehicle may already be docked.
     if(!done&&(requirement(9)||from!==0&&!save.ports.includes(from)))return []
+    const {status,loaded}=freightMatch(id)
     return [{id,art:30+id,name,kind:'Freight '+String(id+1).padStart(2,'0'),tag:Math.round(mass*1000)+' kg',
-      goal:bodies[from].port+' → '+bodies[to].port,note:'Dock at '+bodies[from].port+' → Freight → Load. '+(mass>.15?'Bring an Albatross or a Skylark with cargo cradle.':'Bring a spaceplane. Select for pickup instructions.'),
-      pay:Math.floor(pay*(save.buildings.includes(2)?1.35:1)),done,action:'freightBrief'}]
+      goal:bodies[from].port+' → '+bodies[to].port,note:status,loaded:!!loaded,
+      done,action:'freightBrief'}]
   })
 }
 function previewEntry(entry,tab){
   const e=entry
-  const badge=e.done?(tab===3?'Operational':tab===2?'Awarded':'Complete'):e.need?'Locked':tab===2?'Unclaimed':tab===5?'Pickup instructions':'Available'
-  const extra=tab===2?'One-time award':tab===3?'Construction':tab===5?'Freight fee':tab===1?'Mission + gates':'Test fee'
+  const badge=e.loaded?'On board':e.done?(tab===3?'Operational':tab===2?'Awarded':'Complete'):e.need?'Locked':tab===2?'Unclaimed':tab===5?'Pickup':'Available'
+  const extra=tab===2?'One-time award':tab===3?'Construction':tab===1?'Mission + gates':'Test reward'
   const value=e.cost??e.pay
+  const payout=tab===5?'<div class="freight-reward">'+freightPay(freights[e.id])+'</div>'+
+    button('freightBrief',e.loaded?'Continue delivery':'Pickup instructions','yellow','data-id="'+e.id+'"'):
+    '<div class="payout"><span>'+extra+'</span><strong>'+svg('coin')+value+'</strong></div>'
   return illustration(e.art,'dossier-art')+'<div class="dossier-copy">'+
     '<div class="callout"><span>'+e.kind+'</span><span class="'+(e.done?'success':e.need?'blocked':'ready')+'">'+badge+'</span></div>'+
     '<h3>'+e.name+'</h3><p class="objective">'+e.goal+'</p>'+
     (e.prize?'<div class="prize-tag">'+svg('medal')+e.prize+'</div>':'')+
     '<p class="mission-note">'+e.note+'</p>'+
     (e.need?'<div class="condition">'+svg('lock')+'<span>'+e.need+'</span></div>':'')+
-    '<div class="payout"><span>'+extra+'</span><strong>'+svg('coin')+value+'</strong></div></div>'
+    payout+'</div>'
 }
 const disciplines=[
   ['Flight control',0,1,10],['Switchbacks',24,26,27],['UFO patrol',22,23,28],
@@ -430,7 +434,8 @@ function chart(tab=0,side=false){
     modal('control',heading,nav+'<p class="ledger">'+info+'</p><div class="route">'+rows+'</div>'+actions,'wide garage logbook')
     return
   }
-  let current=entries.findIndex(e=>!e.need&&!e.done)
+  let current=entries.findIndex(e=>e.loaded)
+  if(current<0)current=entries.findIndex(e=>!e.need&&!e.done)
   if(current<0)current=Math.max(0,entries.findIndex(e=>!e.done))
   const count=entries.filter(e=>e.done).length
   const guide=['Cape Sol flight tests','The lost Courier','Achievements','Launch facilities','','Cargo routes'][tab]
@@ -448,7 +453,7 @@ function paySlip(row){
   if(row?.timePay==null)return ''
   const pay=[['Flight time',row.timePay],['Altitude',row.altitudePay],['Checkpoints',row.gatePay],
     ['Ace × '+row.aces,row.acePay],['Banked pickups',row.pickupPay],['Medals',row.medalPay],
-    ['After ascent',row.transferPay],['First Light',row.storyPay],['Satellite',row.relayPay],['Flight skills',row.skillPay||0],['Test fee',row.bonus],['Time record',row.race?.extra],['Salvage',row.salvage]]
+    ['After ascent',row.transferPay],['First Light',row.storyPay],['Satellite',row.relayPay],['Flight skills',row.skillPay||0],['Test reward',row.bonus],['Time record',row.race?.extra],['Salvage',row.salvage]]
   return (row.launchFee?'<p>Launch fee paid at liftoff · '+row.launchFee+' cr</p>':'')+'<div class="payslip" aria-label="Flight earnings">'+pay.map(([name,total],i)=>
     i>5&&!total?'':'<span>'+name+'<b>+'+total+'</b></span>').join('')+'</div>'
 }

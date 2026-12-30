@@ -314,7 +314,7 @@ function signal(name){
 }
 function confirmDestruct(){
   if(!f||f.ended||show&&show!=='settings')return
-  modal('destruct','Self-destruct?', '<p>End this flight and open the recap. '+(f.sim?'This is a simulator flight.':f.testPass?'You keep the test fee, banked credits, medals and your altitude record.':'You keep banked credits, earned medals and your altitude record.')+'</p>'+
+  modal('destruct','Self-destruct?', '<p>End this flight and open the recap. '+(f.sim?'This is a simulator flight.':f.testPass?'You keep the test reward, banked credits, medals and your altitude record.':'You keep banked credits, earned medals and your altitude record.')+'</p>'+
     '<footer>'+button('close','Resume','yellow')+button('abortNow','Self-destruct')+'</footer>','abort')
 }
 function abortNow(){

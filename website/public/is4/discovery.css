@@ -152,5 +152,9 @@ dialog.illustrated.early{width:min(96vw,45em)}
 .test-group span{color:#c0d7e4;font-size:.81em}
 .set0 .test-line button.assignment{aspect-ratio:1.55}
 .set0 .test-line .tile-legend strong{font-size:clamp(11px,1.52vh,16px)}
+.freight-reward{margin:auto 0 .45em;padding-top:.45em;border-top:1px solid #9db2bc77;color:#d5f498;font-weight:bold;font-size:.88em}
+.set5 .dossier .button{font-size:.9em;min-height:42px}
+.set5 .dossier-art{flex-basis:min(18dvh,11em)}
+@media(max-width:660px){.set5 .dossier-art{display:none}.set5 .dossier{min-height:175px}.set5 .dossier-copy{min-width:0}}
 .freight-note{font-size:.92em;color:#20364a;line-height:1.28;margin:0 0 .6em}
 @media(max-width:660px){.set0 .test-line button.assignment{aspect-ratio:1.13}}
