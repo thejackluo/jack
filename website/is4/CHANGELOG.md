@@ -1,5 +1,16 @@
 # Into Space 4 release log
 
+## 15 · December 30, 2026 · The second launch
+
+[Flight and fleet design](ORBIT.md) · [Player guide](README.md) · [Balance comparison](DESIGN.md#balance-baseline-and-test-flights)
+
+- Added a guided turn, sideways-speed target, skippable camera pullback and stable parking orbit. Earth keeps its opening 300 km. The Moon, Mars and Jovian cloud platform have their own launch profiles.
+- Dock to save a ship. Choose Fleet on the pad to resume it. Each port has two expandable berths. Cargo, repairs, reserve state, payloads and remaining middle-stage fuel stay aboard. Freight instructions are available from the mission board.
+- Added a moving-window planner with Δv estimates, an instant alignment option, guided departures, 2× through 16× warp, automatic braking and Pluto. Manual flight retains local gravity. Removed open-space obstacle traffic.
+- Added post-subsidy launch fees, tanker retirement, local propellant production, ship refits and research into cryogenic feed, ion propulsion, nuclear thermal engines and lifting bodies. Spaceplanes flare over a runway on Earth and Mars.
+- Changed checkpoint payouts to geometric growth, raised test fees by 25% and reduced top cash pickups and transfer time income by 20%. Transfer time pay is capped at 8 credits per real second. Grouped 74 achievements into skill rows and the illustrated collection.
+- Preserved four career slots and existing export keys. Export before testing a different build. A browser or device change requires importing that backup. In-flight sessions resume only after the ship docks.
+
 ## 14 · December 28, 2026
 
 The [player guide](README.md) lists the controls and upgrade path. The [design notes](DESIGN.md) explain the tuning decisions and how to reproduce the measurements.

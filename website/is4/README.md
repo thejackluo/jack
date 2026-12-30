@@ -6,6 +6,51 @@ The survey ship Courier disappeared thirty years ago. Last night, a receiver at 
 
 This is an unofficial single-player arcade game. The opening runs for 15 seconds on your first visit. Choose **Skip intro** or replay it from **Settings → Replay intro**.
 
+## Your first trip to the Moon
+
+1. Climb normally from Cape Sol. Above 300 km, let go of the steering keys. The nose turns east. Keep burning until both readings reach 400 km and 4.0 km/s sideways. The short camera pullback can be skipped.
+2. Your ship circles Earth safely. Tap **Dock at Sky Harbor** or press **E**. The dock saves the ship immediately. **Save & return to pad** leaves it there. Use **Fleet → Resume** to board that same ship for free.
+3. For an optional first delivery, fly a Skylark or Albatross, or deploy Peregrine in orbit. At Sky Harbor choose **Freight → Load Habitat seals**. The contract pays 1,400 credits when you dock at Tranquility. Cargo increases the fuel bill. Ordinary ships can take the same trip without freight.
+4. Choose **Plan transfer → Moon → Depart**. Press **T** or tap **Time** to cycle 1×, 2×, 4×, 8× and 16×. The pilot brakes at normal speed for the last 12 seconds. Dock again to save, collect freight pay and service the ship. The Moon has no runway. Land with powered descent or a Cricket.
+
+| Site | Turn starts | Orbit | Sideways speed | Standard launch fee |
+| --- | ---: | ---: | ---: | ---: |
+| Cape Sol, Earth | 300 km | 400 km | 4.0 km/s | 350 cr |
+| Lunar base | 60 km | 80 km | 1.4 km/s | 140 cr |
+| Red Mesa, Mars | 187.5 km | 250 km | 2.8 km/s | 240 cr |
+| Gale platform, Jupiter | 330 km | 440 km | 4.4 km/s | 410 cr |
+
+These are game targets. The government pays for launches through your first orbit. After that, you pay at liftoff. The subsidy covers any shortfall to protect your last 100 credits. Training and canceled countdowns stay free.
+
+Each port starts with two berths. Expand to five in **Build**. The ship keeps its own hardware, damage, fuel, reserve, middle stage, mission, cargo, fitted drive and payload when you switch ships or close the game. A departure, manual undock or landing releases the berth. **Dock before quitting.** A flight in progress cannot be restored. Saves live in the current browser and career slot.
+
+## A second launch for Mars
+
+The planner shows three numbers. **Ship Δv** is propulsion available on board. **Depot** is propellant stored at this port for any ship. **Required** includes cargo, drive efficiency and the positions of both worlds. The separate fuel gauge supplies local engines, braking and landing. A basic port refuel replenishes that gauge only. Usable Stage II fuel travels with Stage III and burns first.
+
+| Empty ship from Earth, best window | Chemical Δv | Typical launches |
+| --- | ---: | ---: |
+| Moon | 1.20 km/s | 1 |
+| Mars | 5.40 km/s | 2 |
+| Jupiter | 8.40 km/s | 3 |
+
+Choose **Advance to window** to skip ahead to a cheaper alignment at no real-time cost. Leaving early can cost up to 48% more. Outer ports require a suitable departure angle.
+
+When short, choose **Prepare tanker** at an unlocked launch site with a free berth. This parks the first ship and selects the local pad. Launch a second ship, dock at the same port and open **Build → Retire ship → Retire and deposit**. Retirement permanently removes the tanker and saves its remaining Δv. Resume the first ship. Departure automatically draws only the difference from the depot.
+
+A fuel plant can produce repeated batches of 3 km/s at that port. Try the Moon’s Ice works before sending the elevator to Mars. At Gale Station, build a floating launch platform for 8,400 credits. Its 440 km climb rewards a tuned rocket. The platform is above the clouds.
+
+## Research and refits
+
+Earn RP by flying, surveying and carrying freight. Research a design once, then buy a refit on each ship that needs it. Your lifetime research still counts toward workshop qualifications. A better drive covers more distance with the same propellant. Lifting body can be combined with any drive.
+
+| Project | License | Refit | Benefit |
+| --- | ---: | ---: | --- |
+| Cryogenic feed | 600 RP + 5,200 cr | 1,150 cr | Hydrolox, 1.16× Δv efficiency and 1.20× top speed |
+| Ion drive | 1,250 RP + 10,500 cr | 2,400 cr | Xenon, 1.52× efficiency and 1.55× speed. Visit Tranquility and research cryogenics first. Opens Uranus and Neptune. |
+| Nuclear thermal | 2,100 RP + 17,600 cr | 4,200 cr | Hydrogen, 1.82× efficiency and 2.05× speed. Visit Gale Station and research ion propulsion first. Opens Pluto. |
+| Lifting body | 800 RP + 6,400 cr | 1,700 cr | Spaceplanes gain 25% tank capacity, lower cruise consumption and a 7 m/s touchdown allowance. |
+
 ## Moving a saved game
 
 Open the previous edition in the browser that holds your progress. From the pad, select **Settings → Offline play → Export slot**. On the [new site](https://jack-luo.com/is4), use **Settings → Offline play → Import save**. Pick your JSON file, check the credits and altitude, then confirm a vacant slot. A Home Screen app may use separate storage. Import from the app if you plan to play there.
@@ -18,7 +63,7 @@ On a phone, install from the browser first. On iPhone use Safari’s Share menu,
 
 The installer verifies the complete game before replacing the cached copy. The Home Screen shortcut prefers that copy. The [regular game URL](https://jack-luo.com/is4/) loads the live release while online. The worker stores the game separately from saves, sign-in responses and personal recordings.
 
-**Updating an installed game.** For v13, open **Settings → Offline play → Open online version** while connected, then choose **Settings → Offline play → Prepare offline**. If you see **Refresh copy**, use that instead. Wait for **Ready offline · v14** before disconnecting. From v14 on, the installed game checks a small version file when connected and can show an update button on the pad. It never interrupts a flight to install an update. A downloaded desktop HTML file stays at the edition you downloaded. Export your career before moving to a new file.
+**Updating an installed game.** From an older copy, open **Settings → Offline play → Open online version** while connected, then choose **Settings → Offline play → Prepare offline**. If you see **Refresh copy**, use that instead. Wait for **Ready offline · v15** before disconnecting. From v14 on, the installed game checks a small version file when connected and can show an update button on the pad. It never interrupts a flight to install an update. A downloaded desktop HTML file stays at the edition you downloaded. Export your career before moving to a new file.
 
 The four local slots share the existing save keys on the same origin. Browser profiles, Home Screen installations and desktop files can each have separate storage. Use **Export slot** at the pad and keep the JSON file somewhere safe. **Import save** asks for confirmation before switching to a vacant slot and never replaces an occupied one. Backups contain career progress. Finish a flight before switching devices. Browser cleanup or storage eviction can remove offline files and local saves.
 
@@ -30,7 +75,9 @@ The four local slots share the existing save keys on the same origin. Browser pr
 | Climb | A/D or left/right to turn, W/up to boost, S/down to coast | Release the key to hold your pitch. Countersteer to straighten up. Holding a turn can roll the ship upside down. Auxiliary motors add a limited boost. |
 | Separation | Space or the bolt | Empty stages detach automatically. Separate early below 20% if needed. Toggle **Auto stage** in Settings on the pad. The Third bell test always uses manual staging. |
 | Stage III | Q or tap Payload | Open the release checklist in the final stage of free flight. A gold Deploy button means the release conditions are met. |
-| Transfers | Left/right to rotate, up for thrust, down for reverse | Coast to save propellant. The gold arrow tracks a world. White shows velocity. Cyan dots predict the coast path. |
+| Guided transfer | T or Time | Cycle warp up to 16×. Wait for automatic braking, then dock. |
+| Runway | Left to slow, right for power, up to flare, down to dive | Keep 58 to 98 m/s and flare near 32 m above the strip. |
+| Manual transfer | Left/right to rotate, up for thrust, down for reverse | Coast to save propellant. The gold arrow tracks a world. White shows velocity. Cyan dots predict the coast path. |
 | Docking | N for the chart, Tab cycles targets, Space brakes, E docks | Approach within 315 km of the surface at less than 82 km/s relative speed. Use the dashed ring to avoid impacts. |
 | Station missions | Arrows or WASD thrust in the chosen direction, Space brakes | Stay below 70 m/s in the station ring for just over half a second. Follow the pointer back to the next target. |
 | Descent | Left/right to steer, up or Space to brake, down to descend | Keep drift and descent speed low. Control heat and pitch. Use the pad direction and distance when the landing zone leaves the screen. |
@@ -48,24 +95,24 @@ Crossrange measures your greatest horizontal displacement from the launch pad. I
 
 ## Career
 
-The 12 yellow checkpoints sit at **5, 15, 32, 51, 72, 95, 121, 152, 192, 244, 312 and 400 km**. Each crossing banks its reward plus pickup money since the previous line. A pristine rocket earns another 50% for Ace. Cape Sol free flight pays 14, 20, 28, 38, 50, 66, 86, 112, 146, 190, 244 and 316 credits before Ace. The red stripe in the sky and red flag on the right altimeter mark the previous peak for this pad. Your first flight sets the moving record. All launches start on the ground.
+The 12 yellow checkpoints on Earth sit at **5, 15, 32, 51, 72, 95, 121, 152, 192, 244, 312 and 400 km**. Each crossing banks its reward plus pickup money since the previous line. A pristine rocket earns another 50% for Ace. Cape Sol free flight pays 14, 20, 28, 40, 56, 78, 110, 156, 218, 308, 434 and 614 credits before Ace. The red stripe in the sky and red flag on the right altimeter mark the previous peak for this pad. Your first flight sets the moving record. All launches start on the ground.
 
 Above Earth, countersteer through alternating wind currents from 50 to 100 km. Watch the streamers and the direction readout. A strong storm may flash once low in the climb. Thin air and a lighter rocket let the engine accelerate toward almost twice its rated speed by 400 km. Watch for large satellites and mint-colored UFO contacts. Dodge scouts during ordinary flights. Only the two hunt contracts arm a cannon.
 
-A dry rocket slows down and falls back. You can separate late, collect a fuel cell or draw on a reserve on the way down. Upper-stage cutoff blends in extra downward acceleration. The same physical clock runs through the peak and descent. Impact or a confirmed **Self-destruct** brings up a flight recap with the altitude trace, record, earnings and remaining distance to the next checkpoint. Passing a flight test secures the fee and lets you keep flying. Every functioning rocket automatically enters free space at 400 km. Missing a test or the First Light ring costs the objective while the flight continues. For Sky Harbor, brake and dock at Earth to begin station assembly.
+A dry rocket slows down and falls back. You can separate late, collect a fuel cell or draw on a reserve on the way down. Upper-stage cutoff blends in extra downward acceleration. The same physical clock runs through the peak and descent. Impact or a confirmed **Self-destruct** brings up a flight recap with the altitude trace, record, earnings and remaining distance to the next checkpoint. Passing a flight test secures the fee and lets you keep flying. Each pad requires both the altitude and the sideways speed in the table above. Missing a test or the First Light ring costs the objective while the flight continues. For Sky Harbor, brake and dock at Earth to begin station assembly.
 
 | Ascent altitude | Cash | Fuel |
 | --- | --- | --- |
 | Below 15 km | Bill · 6 | Jerrycan · 2 |
 | 15 to 58 km | Bundle · 18 | Barrel · 4 |
 | 58 to 145 km | Money bag · 65 | Pressure cylinder · 6 |
-| From 145 km | Suitcase · 240 | Twin tanks · 8 |
+| From 145 km | Suitcase · 192 | Twin tanks · 8 |
 
-Cells are scarce. They fill only the active tank. Unused fuel remains in the cell for another pass, even after leaving the area. A cell counts once when it first adds fuel. Pause to check tank levels and the cell count. In free space, a cash cache pays 240 credits and a full cell supplies up to 8 units.
+Cells are scarce. They fill only the active tank. Unused fuel remains in the cell for another pass, even after leaving the area. A cell counts once when it first adds fuel. Pause to check tank levels and the cell count. In free space, a cash cache pays 192 credits and a full cell supplies up to 8 units.
 
-**Moving time pays progressively.** The first 60 moving seconds earn 60 credits, the next 60 earn 120 and the next 60 earn 180. After three minutes the total is 360 credits. Keep the same rate through stage changes, transfer and landing. Coasting and falling count while you have control. Pauses, docking, training, sitting still and a disabled fall do not earn time pay.
+**Moving time pays progressively.** The first 60 moving seconds earn 60 credits, the next 60 earn 120 and the next 60 earn 180. After three minutes the total is 360 credits. Transfer time earns 80% of the normal rate up to 8 credits per real second. Time warp never multiplies income. Stable orbit pays nothing. Coasting and falling count while you have control. Pauses, docking, training, sitting still and a disabled fall do not earn time pay.
 
-A mission gate pays 3 credits for a pass or 7 for a gold center, multiplied by the altitude tier from one to four. Skills pay even when a test fails. Medal rewards pay once per career. The flight recap shows each source of income.
+Flight-test fees rose by 25% in v15, rounded to the nearest credit. A mission gate pays 3 credits for a pass or 7 for a gold center, multiplied by the altitude tier from one to four. Skills pay even when a test fails. Medal rewards pay once per career. The flight recap shows each source of income.
 
 Twelve of the fourteen Earth tests use ordered gates. Line up the center of the rocket as it crosses the blue opening. The gold band counts as a precision hit. Switchback opens at 10 km and requires five gates with two gold centers. Saucer patrol opens at 15 km and Night raid at 58 km. In these two hunts, line up below each UFO and hold the nose near vertical until the automatic cannon fires. The first hunt needs three of four kills and pays 15 per hit. The second needs five of six and pays 35 per hit.
 
@@ -85,7 +132,7 @@ Each Earth test keeps a separate fastest clear per save. The clock stops at the 
 Other objectives include a quiet instrument scan, a precision mail drop, radio recovery, storm flying, paired stage separations, a long-range turn, a hot speed run and two fuel challenges. A failed test leaves you free to continue the flight. Earlier results and completed contract IDs remain in your records.
 
 - New careers show one 5 km goal. The first contracts open at 5 km. Earned medals and new assignments appear on the right with separate sound cues. The flight simulator opens at 32 km. Training leaves career data alone.
-- **Missions** contains 14 Earth tests, eight story missions, 49 achievements, four facilities, flight records and 11 cargo routes. Hover, focus or tap an illustration to check its objective, reward and unlock conditions. Select an available assignment to open its briefing. Use the arrow keys to explore the grid. The story is optional.
+- **Missions** contains 14 Earth tests, eight story missions, 74 achievements, four ground facilities, flight records and 11 cargo routes. Hover, focus or tap an illustration to check its objective, reward and unlock conditions. Select an available assignment to open its briefing. Use the arrow keys to explore the grid. The story is optional.
 - **Missions → Records** shows the last 50 ascents. Toggle the plot between altitude and crossrange, then select a flight to compare equipment changes, speed, distance and pay with the preceding launch.
 - **Workshop** contains five departments with 15 equipment categories. Each has two options in each of five tiers, including the default hardware. Initially only the engine, tank, fins and paint categories are visible. Milestones reveal new categories and research opens higher tiers. Paint is cosmetic. Preview the actual fitted assembly and changes to the instruments before buying.
 - At 5 km, **Workshop → Tuning** opens seven permanent upgrades with five ranks each. Higher ranks open at 15, 32, 95 and 211 km. Fuel tanks adds 5% capacity per rank. Aerodynamics cuts drag by 8% and adds 2.5% rated speed. Pickup magnet adds 24 m of reach. Weight reduction saves 30 kg. Hull plating adds 14 hull points and 4% impact protection. Booster fuel adds two seconds of boost and 4% boost power. Middle tank adds 6% per rank to a fitted Kick interstage, on top of Fuel tanks.
@@ -93,18 +140,25 @@ Other objectives include a quiet instrument scan, a precision mail drop, radio r
 - Choose **Lower stage → Interstage** to compare Kick S, M, L and XL. The preview shows the fuel in stages I, II and III. A matched high-tier build can carry roughly 91, 80 and 88 units. An upper-stage spaceplane carries freight and builds bases. Heavy freight needs an Albatross or cargo cradle. Scan a moving blue ring for 1.8 seconds with a suitable instrument to earn research.
 - Build the recovery shed, tracking dish, payload lab and orbital depot to change salvage, research income, contract fees and servicing costs.
 
-Reach 400 km for the interconnected solar system. Earth, the Moon and Mars have surface pads. The asteroid belt, Jupiter, the Sun, Saturn, Uranus and Neptune have service ports. The Moon follows Earth and other worlds move around the Sun. The orbital plane uses compressed distances and arcade gravity. Fly to a different world regardless of the tracked target. Solar heat, debris, radiation, magnetic deflection and the amount of fuel left for descent all matter.
+The ten ports share a moving solar map. Open space has no traffic to hit. Manual pilots still need to manage gravity, planetary impacts, solar heat, radiation near Jupiter and magnetic deflection near Uranus. The Moon circles Earth at 82,200 map km. The map uses compressed distances. Use the same drive and departure window as a planned trip to meet capture requirements. Warp cancels on manual thrust, steering or final approach.
 
-Earth and the Moon are 82,200 map km apart center to center. Mars starts about 244,300 km from Earth and moves. Choose a transfer drive for the whole trip. Thrust to build speed, coast across open space and brake early. Use the relative speed reading to enter a port. A stock transfer drive is much slower and less efficient than a late one.
-
-**Landing** starts 50 km over the Moon and 150 km over Mars. Refuel in port before committing. Budget at least 70 units for the Moon or 80 for Mars, depending on handling and equipment. Pulse the brake to stay below the changing speed limit. Keep a margin for the last few kilometres. Watch for Martian crosswinds, then check drift, tilt, pad alignment and touchdown speed. Train without risking career progress in the simulator after reaching 32 km on Earth.
+**Landing** starts 50 km over the Moon. Refuel before committing and aim for at least 70 units. A spaceplane at Earth or Mars starts the final approach 750 m above the ground. Keep the wheels over the runway at touchdown, hold 58 to 98 m/s and limit sink to 5 m/s or 7 with the lifting body. Try the Mars simulator with a spaceplane fitted. A Cricket or conventional rocket keeps the powered approach.
 
 ## Career milestones
 
-After your first flight, open **Missions → Medals → Milestones**. Each gauge opens a list of goals, earned medals and credit payouts. The Collection tab holds the illustrated medals. Each medal pays once per save.
+After your first flight, open **Missions → Medals → Milestones**. Each row groups all ranks in a skill. Select one to open a list of goals, earned medals and credit payouts. The Collection tab holds the illustrated medals. Each medal pays once per save.
 
 | Category | Targets | Payouts in credits |
 | --- | --- | --- |
+| Altitude in km | 5, 10, 15, 32, 58, 95, 145, 200, 211, 295, 400 | 15, 25, 35, 70, 120, 200, 280, 180, 350, 500, 800 |
+| Ace checkpoints | 3, 5, 8, 11, 12 | 55, 170, 370, 750, 1,200 |
+| Different tests | 4, 8, 12, 14 | 160, 480, 950, 2,200 |
+| Freight routes | 1, 3, 6, 11 | 700, 620, 1,100, 2,700 |
+| Parked ships | 2, 4, 8 | 400, 920, 1,800 |
+| Propellant plants | 1, 3, 6 | 350, 900, 1,900 |
+| Runway landings | 1, 3, 10 | 480, 900, 2,100 |
+| Ports discovered | 5, 7, 9, 10 | 2,600, 1,300, 2,000, 4,000 |
+| Research designs | 2, 4 | 440, 1,350 |
 | Longest flight | 90 s, 3 min, 5 min | 55, 140, 350 |
 | Career airtime | 30 min, 2 h | 150, 650 |
 | Ascent record | 400, 750, 1,000, 1,300 m/s | 60, 130, 275, 650 |
@@ -125,7 +179,7 @@ Choose a Kick interstage in the Lower stage rack. After reaching 32 km on Earth,
 | --- | ---: | ---: | ---: | --- |
 | Kite relay | 32 km | 16 kg | 360 | Ascend above 145 km within 22° of vertical. In orbit, match within 110 km/s and approach within 950 km, or dock. Each world supports one permanent relay for 600 credits, 120 RP and a 25% local service discount. |
 | Cricket lander | 95 km | 38 kg | 1,150 | Dock at Earth, Moon or Mars with 20 or more units. Fly down with at most 82 fuel and no reserve. The landing legs tolerate 25% more speed. A safe touchdown opens a launch pad and returns you to the carrier. |
-| Peregrine spaceplane | 145 km | 46 kg | 1,780 | Transfer control at 400 km or in port. Trade 15% of main tank capacity for 20% lower cruise consumption, 25% stronger braking, surface flight and freight up to 150 kg. |
+| Peregrine spaceplane | 145 km | 46 kg | 1,780 | Transfer control in orbit or in port. Trade 15% of main tank capacity for 20% lower cruise consumption, 25% stronger braking, surface flight and freight up to 150 kg. |
 
 Deliver cargo and cool the hull to 65% or lower before release. Simulator and story loadouts keep their original specifications.
 
@@ -147,10 +201,10 @@ Use `node tools/playtest.mjs 90 pilot 42` to replay the second series below. The
 
 | Series | First peak | Launch reaching orbit | Successful ascent | Flight minutes |
 | --- | ---: | ---: | ---: | ---: |
-| 0 | 10.12 km | 35 | 277 s | 109.8 |
-| 42 | 10.78 km | 34 | 276 s | 112.3 |
-| 100 | 10.80 km | 34 | 282 s | 110.1 |
-| 1024 | 9.95 km | 34 | 280 s | 110.0 |
+| 0 | 10.12 km | 35 | 287 s | 112.3 |
+| 42 | 10.78 km | 33 | 286 s | 107.2 |
+| 100 | 10.80 km | 34 | 286 s | 110.3 |
+| 1024 | 9.95 km | 34 | 290 s | 110.5 |
 
 Times exclude menus and countdowns. Different pilots, routes and equipment will change these figures.
 
@@ -159,6 +213,7 @@ Times exclude menus and countdowns. Different pilots, routes and equipment will 
 | Files | Responsibilities |
 | --- | --- |
 | flight.js, career.js | Vehicles, air, terrain encounters, damage, flight contracts, research, prices, unlocks and migration |
+| orbital.js, ports.js, orbital.css | Transfer windows, guided paths, fleet, depot, construction, lab, glide approach and port controls |
 | voyage.js, navigation.js, interface.js | Moving worlds, transfer physics, trajectories, ports, services and freight |
 | vehicle.js, climb.js, worlds.js, gauges.js, art.js | Modular ship, range, planetary scenes, instruments and rendering |
 | payloads.js, expansion.css | Release rules, extra vehicles, supplies chart and mobile controls |

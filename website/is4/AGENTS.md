@@ -29,6 +29,7 @@ Use a separate browser profile for destructive save tests. On an iPhone, the ins
 | Controls, countdown and pauses | `game.js` has `frame`, `control`, `readControls`, `installStick`, `action` and `hud` | `tests/controller.mjs` and a phone in both orientations |
 | Economy, missions and medals | `career.js` has `testFlights`, `award`, `recordFlight`, `logAscent` and `loadCareer`. Check menus in `control.js` and `bench.js` | `tests/discovery.mjs`, `tests/controller.mjs`, flight recap and a loaded career |
 | Planets, freight and landing | `voyage.js` simulates the map. `interface.js` controls orbit entry, docking, trade and landing. `navigation.js` draws the map | Dock, undock, approach a second world, land and verify the new pad |
+| Fleet and research | `ports.js` owns dock transactions. `orbital.js` owns manifests, profiles for propulsion, transfer planning and runway flight | Reload a freighter, pool tanker stock, complete an aligned trip and check for duplicate fees or rewards |
 | Stage III | `payloads.js` defines the rack, `releaseCheck`, `releaseCraft` and illustrations. `vehicle.js` draws mounted gear | Deploy each payload and verify the bay clears once per sortie |
 | Graphics | `art.js` supplies drawing helpers. `climb.js` draws the atmosphere. `worlds.js` renders pickup cells and surfaces. `gauges.js` draws instruments | `tests/clouds.mjs`, Flight guide and a real ascent |
 | Music and effects | `sound.js` maps recordings to cues and handles playback. Keep filenames literal for packing | `tests/sound.mjs`, relaunch from the recap and test after disconnecting |
@@ -46,9 +47,9 @@ For a quick balance comparison, run `node tools/playtest.mjs 90 pilot 42` before
 
 ## Know the version boundaries
 
-The web release, career schema and checkpoint layout use independent version numbers. In v14 these are 14, 5 and 6. The active catalog has seven tuning rows. Middle tank is index 6. Keep the six-category mastery achievement. The [baseline](DESIGN.md#balance-baseline-and-test-flights) records four careers for comparison.
+The web release, career schema and checkpoint layout use independent version numbers. In v15 these are 15, 5 and 6. The localTape flag migrates off-world records once. The active catalog has seven tuning rows. Middle tank is index 6. Keep the six-category mastery achievement. The [baseline](DESIGN.md#balance-baseline-and-test-flights) records four careers for comparison.
 
-- Keep ascent, transfer and landing in one sortie. At 400 km, successful and missed objectives both lead into space. Check First Light with and without a ring, Sky Harbor docking and a missed test before changing the handoff.
+- Keep ascent, transfer and landing in one sortie. On meeting the local height and speed requirements, successful and missed objectives both lead into space. See the [v15 specification](ORBIT.md). Check First Light with and without a ring, Sky Harbor docking and a missed test before changing the handoff.
 - Keep hardware and pickup thresholds independent of checkpoint heights. A checkpoint change needs a height-based conversion for prior gate records. Do not rewrite past receipts or re-award earlier medals.
 - For changes to the mixer, test initial launch, retry, pause, cutoff, relight, boost and a full transfer. Keep the same flight track from the countdown through the landing. The five flight effect filenames are listed in [the sound notes](DESIGN.md#sound-and-offline-ownership).
 - Check the intro through Settings → Replay intro. Its seen flag belongs to the browser. Resetting a career slot has no effect on the flag.
