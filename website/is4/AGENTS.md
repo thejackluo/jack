@@ -47,7 +47,7 @@ For a quick balance comparison, run `node tools/playtest.mjs 90 pilot 42` before
 
 ## Know the version boundaries
 
-The web release, career schema and checkpoint layout use independent version numbers. In v15 these are 15, 5 and 6. The localTape flag migrates off-world records once. The active catalog has seven tuning rows. Middle tank is index 6. Keep the six-category mastery achievement. The [baseline](DESIGN.md#balance-baseline-and-test-flights) records four careers for comparison.
+The web release, career schema and checkpoint layout use independent version numbers. In v16 these are 16, 5 and 6. The localTape flag migrates off-world records once. The active catalog has seven tuning rows. Middle tank is index 6. Keep the six-category mastery achievement. The [baseline](DESIGN.md#balance-baseline-and-test-flights) records four careers for comparison.
 
 - Keep ascent, transfer and landing in one sortie. On meeting the local height and speed requirements, successful and missed objectives both lead into space. See the [v15 specification](ORBIT.md). Check First Light with and without a ring, Sky Harbor docking and a missed test before changing the handoff.
 - Keep hardware and pickup thresholds independent of checkpoint heights. A checkpoint change needs a height-based conversion for prior gate records. Do not rewrite past receipts or re-award earlier medals.

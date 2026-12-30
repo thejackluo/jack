@@ -1,5 +1,12 @@
 # Into Space 4 release log
 
+## 16 · December 30, 2026 · Portable careers
+
+- Added Export JSON and Import JSON to the pad’s Saves menu. Export other populated slots without switching careers. Browsers with file sharing can also open the native share sheet.
+- Named files by slot and export time. Review the incoming career and pick an empty slot before confirming. Recheck the slot immediately before writing.
+- Kept the previous JSON format and the Offline play entry point. The downloaded edition and the website use the same save rules.
+- Added tests for a freighter moving between isolated profiles, old files, canceled or delayed reads, malformed uploads, storage errors, full slots and sharing.
+
 ## 15 · December 30, 2026 · The second launch
 
 [Flight and fleet design](ORBIT.md) · [Player guide](README.md) · [Balance comparison](DESIGN.md#balance-baseline-and-test-flights)

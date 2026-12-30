@@ -53,7 +53,13 @@ Earn RP by flying, surveying and carrying freight. Research a design once, then 
 
 ## Moving a saved game
 
-Open the previous edition in the browser that holds your progress. From the pad, select **Settings → Offline play → Export slot**. On the [new site](https://jack-luo.com/is4), use **Settings → Offline play → Import save**. Pick your JSON file, check the credits and altitude, then confirm a vacant slot. A Home Screen app may use separate storage. Import from the app if you plan to play there.
+1. **On your first device**, dock and choose **Save & return to pad** if you are in orbit. From the pad open **New game / Saves** (the disk button on small screens). The active slot is highlighted. Choose **Export JSON** to download it. For a different career, use **Export** on that slot’s row without switching.
+2. Save the dated file in Downloads or Files. Send it to your other device using your usual file transfer method. **Share file** appears on browsers that can send JSON through a native share sheet.
+3. **On your second device**, open [the game](https://jack-luo.com/is4/) in the browser or installed app that you plan to use. Choose **Saves → Import JSON**. Check the credits, altitude, medals, research and docked ships, select an empty slot and press **Import**. The game switches to that career. Open **Fleet** to resume a docked ship.
+
+Each JSON file is a snapshot of one career. Progress continues locally on each device. Export again to move subsequent progress. A flight in progress, recordings chosen from your device and other slots stay behind. If the destination is full, make a backup before freeing another slot. A transfer never replaces a populated slot.
+
+In an older v14 or v15 copy, export through **Settings → Offline play → Export slot**. The current game accepts those files. In v16, **Settings → Offline play** also provides the new transfer buttons.
 
 ## Taking the game offline
 
@@ -63,7 +69,7 @@ On a phone, install from the browser first. On iPhone use Safari’s Share menu,
 
 The installer verifies the complete game before replacing the cached copy. The Home Screen shortcut prefers that copy. The [regular game URL](https://jack-luo.com/is4/) loads the live release while online. The worker stores the game separately from saves, sign-in responses and personal recordings.
 
-**Updating an installed game.** From an older copy, open **Settings → Offline play → Open online version** while connected, then choose **Settings → Offline play → Prepare offline**. If you see **Refresh copy**, use that instead. Wait for **Ready offline · v15** before disconnecting. From v14 on, the installed game checks a small version file when connected and can show an update button on the pad. It never interrupts a flight to install an update. A downloaded desktop HTML file stays at the edition you downloaded. Export your career before moving to a new file.
+**Updating an installed game.** From an older copy, open **Settings → Offline play → Open online version** while connected, then choose **Settings → Offline play → Prepare offline**. If you see **Refresh copy**, use that instead. Wait for **Ready offline · v16** before disconnecting. From v14 on, the installed game checks a small version file when connected and can show an update button on the pad. It never interrupts a flight to install an update. A downloaded desktop HTML file stays at the edition you downloaded. Export your career before moving to a new file.
 
 The four local slots share the existing save keys on the same origin. Browser profiles, Home Screen installations and desktop files can each have separate storage. Use **Export slot** at the pad and keep the JSON file somewhere safe. **Import save** asks for confirmation before switching to a vacant slot and never replaces an occupied one. Backups contain career progress. Finish a flight before switching devices. Browser cleanup or storage eviction can remove offline files and local saves.
 

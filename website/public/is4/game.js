@@ -479,7 +479,7 @@ function help(){
     '<p><b>Range</b> · Take a second rocket to the same port. Use Build → Retire ship to leave its propellant in the depot. A refinery can produce more. Research a drive, then fit it to each ship.</p>'+
     '<p><b>Surveys</b> · Equip a scanning instrument in Upper stage. Track a port, then match the velocity of the blue survey ring for 1.8 seconds. Cameras earn extra research from gold rings on ascent.</p>'+
     '<p><b>Landing</b> · Winged ships on Earth and Mars fly to a runway. Pull up below 32 m to flare. Use rockets on the Moon. Pulse ↑ or Space to stay under the falling red mark. Countersteer to keep tilt and drift low. Reach 32 km to open the simulator.</p>'+
-    '<p><b>Esc / P</b> pauses. <b>M</b> mutes. Progress is saved in this browser.</p><small>Into Space 4 · Unofficial fan project</small>'+
+    '<p><b>Esc / P</b> pauses. <b>M</b> mutes. On the pad, open Saves → Export JSON. Move the file to your other device and choose Import JSON. Dock first to keep your ship.</p><small>Into Space 4 · Unofficial fan project</small>'+
     '<footer>'+button('close','Done','yellow')+'</footer>')
 }
 function action(a,i){
@@ -493,8 +493,11 @@ function action(a,i){
     case 'testOffline':if(show==='offline'&&!pocketEdition())location.assign(pocketURL);break
     case 'onlineGame':if(show==='offline'&&pocketEdition())location.assign('./');break
     case 'saveGameFile':if(show==='offline'&&packedFile)downloadCopy(packedFile,'Into-Space-4-Offline.html');break
-    case 'exportCareer':exportCareer();break
-    case 'importCareer':if(show==='offline')$('carryInput').click();break
+    case 'exportCareer':exportCareer(i);break
+    case 'shareCareer':exportCareer(activeSlot,true);break
+    case 'importCareer':pickBackup();break
+    case 'chooseImport':chooseImport(i);break
+    case 'cancelImport':cancelImport();break
     case 'restore':importCareer();break
     case 'payloads':bayPanel();break
     case 'equipBay':equipBay(i);break
@@ -602,7 +605,7 @@ document.addEventListener('click',e=>{
   if(b?.id==='pumpButton'&&e.detail&&performance.now()-pumpTap<600)return
   if(b&&!b.disabled){if(b.dataset.slot!==undefined)slot=+b.dataset.slot;action(b.dataset.action,Number(b.dataset.id))}
 });
-panel.oncancel=e=>{e.preventDefault();action(show==='port'?'park':['planner','tanker'].includes(show)?'portBack':show==='manifest'?'freights':show==='confirm'?'saves':show==='bench'||show==='payloads'?'workshop':show==='deployment'&&f?.dock!=null?'portBack':'close')};
+panel.oncancel=e=>{e.preventDefault();action(show==='restore'?'cancelImport':show==='port'?'park':['planner','tanker'].includes(show)?'portBack':show==='manifest'?'freights':show==='confirm'?'saves':show==='bench'||show==='payloads'?'workshop':show==='deployment'&&f?.dock!=null?'portBack':'close')};
 panel.oninput=e=>{if(e.target.dataset.range){save[e.target.dataset.range]=Number(e.target.value);write();audio.volume()}};
 const bindings={KeyR:'transfer',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Space:'boost'};
 addEventListener('keydown',e=>{

@@ -1,6 +1,6 @@
 # Into Space 4 design notes
 
-Updated December 30, 2026 for v15. [Original v15 design brief](ORBIT.md) · [Play](https://jack-luo.com/is4/) · [Player guide](README.md) · [Code and release guide](AGENTS.md) · [Change history](CHANGELOG.md)
+Updated December 30, 2026 for v16. [Original v15 design brief](ORBIT.md) · [Play](https://jack-luo.com/is4/) · [Player guide](README.md) · [Code and release guide](AGENTS.md) · [Change history](CHANGELOG.md)
 
 ## The experience to preserve
 
@@ -9,6 +9,12 @@ The first reachable goal at Cape Sol is a yellow line at 5 km. Even a failed fli
 Free flight is the heart of the game. A pilot who just wants to beat a record never needs to select a mission. Tests put a price on a skill such as coasting through a moving tanker gate. A precision reward changes the next rocket. The expedition gives those skills a purpose. A survey ship called the Courier went silent thirty years ago. A faint three-note call sign leads from a weather-beaten dish on Earth to the final encounter at Neptune.
 
 Keep the industrial, hand-drawn look. A fin, booster or payload belongs to one attachment on the ship. Keep the red fins, dark outlines, mechanical dials and strong silhouettes legible on a phone. Keep the rocket’s apparent size stable as the sky changes. One thumb can steer and cut thrust. A hard turn can take the vehicle all the way upside down. Releasing the controls damps rotation and leaves the pilot responsible for the angle.
+
+## Portable saves in v16
+
+Use the disk button on the pad to move one career between independent browsers, preview and live sites, or the web and offline editions. An exported file carries the same format 1 envelope and schema 5 career as before. The edition and UTC export time are optional metadata. This lets v14 and v15 backups pass through the same parser. The native share action appears only when the browser supports sharing JSON files.
+
+The active slot exports its current in-memory career. Other slots export a read-only copy. Imports run the existing structural, inventory and fleet checks, show a preview and list empty slots excluding the active one. If another tab takes the selected slot before confirmation, the import stops. A failed or canceled read never activates a different career. Never put personal test saves in Git.
 
 ## Why keep the first ship?
 

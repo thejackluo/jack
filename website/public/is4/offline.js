@@ -1,7 +1,7 @@
 'use strict'
 // Only install on request. Existing saves continue to use the original slot keys.
 const pocketEdition=()=>document.documentElement?.dataset?.edition==='offline'
-const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=15
+const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=16
 let packing=false,packedFile=null,packMessage='',portableCareer=null
 let updateText=''
 function updateHint(message){
@@ -47,6 +47,7 @@ function packNote(text){
 }
 function showOffline(){
   if(f||launching)return
+  portableCareer=null
   const local=pocketEdition(),installed=local&&location.protocol!=='file:'
   const kit=local?
     '<div class="goal">'+svg('disk')+' Offline edition · v'+kitVersion+' · All game files included</div><p>Play in airplane mode. '+(installed?'To update, open the online version and select Settings → Offline play → Prepare offline. Your saves stay on this device.':'Keep this file in the same folder and use the same browser to retain progress.')+'</p>':
@@ -58,11 +59,8 @@ function showOffline(){
   modal('offline','Offline play','<strong id="releaseHint" role="status">'+updateText+'</strong>'+kit+
     (installed?'<div class="switches">'+button('onlineGame','Open online version')+'</div>':'')+
     (packedFile?'<div class="switches">'+button('saveGameFile','Download game file')+'</div>':'')+
-    '<h3>Carry your career</h3><p>Export slot '+letters[activeSlot]+' to a file. Import it into an empty slot on another device or in the Home Screen app. Saves stay on each device. To move from the old game link, export there first.</p>'+
-    '<input hidden id="carryInput" type="file" accept=".json,application/json">'+
-    '<div class="switches">'+button('exportCareer','Export slot '+letters[activeSlot])+button('importCareer','Import save','',canSave?'':'disabled')+'</div>'+
-    '<p role="status" id="carryInfo"></p><footer>'+button('saves','Save games')+button('close','To pad')+'</footer>','offline-panel')
-  $('carryInput').onchange=event=>readBackup(event.target.files?.[0])
+    transferControls()+'<footer>'+button('saves','Save games')+button('close','To pad')+'</footer>','offline-panel')
+  bindBackupInput()
   if(!local){
     $('packStatus').textContent=packMessage||'Prepare once on this device while online. Allow 25 MB.'
     if(!packing)checkPacked()
@@ -155,12 +153,63 @@ async function prepareKit(){
     if(show==='offline')showOffline()
   }
 }
-function backupData(v){return JSON.stringify({game:'Cape Sol',format:1,career:v})}
-function exportCareer(){
-  if(show!=='offline'||f)return
-  downloadCopy(new Blob([backupData(save)],{type:'application/json'}),'Cape-Sol-Slot-'+letters[activeSlot]+'.json')
+// Format 1 remains readable on older editions. The UTC date and release
+// only describe the file. The career is the sole source of restored state.
+function backupData(v,stamp=new Date()){
+  return JSON.stringify({game:'Cape Sol',format:1,edition:kitVersion,exportedAt:stamp.toISOString(),career:v})
 }
-function parseBackup(data){
+const transferOpen=()=>!f&&!launching&&(show==='saves'||show==='offline')
+function canShareBackup(){
+  try{
+    return typeof navigator!=='undefined'&&!!navigator.share&&
+      !!navigator.canShare?.({files:[new File(['{}'],'career.json',{type:'application/json'})]})
+  }catch{return false}
+}
+function transferControls(){
+  return '<div class="save-transfer"><div class="transfer-head"><b>Move between devices</b><span>Slot '+letters[activeSlot]+'</span></div>'+
+    '<p>Saves stay in this browser. Export your career and docked ships, then import the file on another device.</p>'+
+    '<input hidden id="carryInput" type="file" accept=".json,application/json">'+
+    '<div class="transfer-actions">'+button('exportCareer','Export JSON','yellow')+
+    (canSave?button('importCareer','Import JSON'):'')+
+    (canShareBackup()?button('shareCareer','Share file'):'')+'</div>'+
+    '<p role="status" id="carryInfo"></p></div>'
+}
+function bindBackupInput(){
+  const input=$('carryInput')
+  input.onchange=()=>readBackup(input.files?.[0])
+}
+function pickBackup(){
+  if(!transferOpen()||!canSave)return
+  const input=$('carryInput')
+  // An immediate retry with the same file must fire change again.
+  input.value=''
+  $('carryInfo').textContent=''
+  input.click()
+}
+async function exportCareer(i,share=false){
+  if(!transferOpen())return
+  const info=$('carryInfo')
+  if(!Number.isInteger(i))i=activeSlot
+  if(!letters[i])return
+  try{
+    const career=i===activeSlot?save:storedCareer(i)
+    if(!career){info.textContent='That slot is empty. Reopen Saves to refresh.';return}
+    const now=new Date(),date=now.toISOString().slice(0,19).replaceAll(':','-')
+    const name='Into-Space-4-Slot-'+letters[i]+'-'+date+'Z.json'
+    const data=backupData(career,now)
+    if(share){
+      const file=new File([data],name,{type:'application/json'})
+      await navigator.share({files:[file]})
+      info.textContent='Shared slot '+letters[i]+'. Select Import JSON on the other device.'
+    }else{
+      downloadCopy(new Blob([data],{type:'application/json'}),name)
+      info.textContent='Slot '+letters[i]+' · '+career.flights+' flights. Keep the .json file from Downloads or Files.'
+    }
+  }catch(error){
+    info.textContent=error.name==='AbortError'?'':share?'Sharing unavailable. Choose Export JSON to download the file.':'Could not export this slot. Check the browser’s download settings.'
+  }
+}
+function parseBackup(data,meta){
   const bad=()=>{throw Error('Invalid save')}
   if(data.length>1500000)bad()
   const obj=JSON.parse(data,(key,value)=>{
@@ -170,6 +219,10 @@ function parseBackup(data){
     if(Array.isArray(value)&&value.length>1024)bad()
     return value
   })
+  if(meta&&typeof obj?.exportedAt==='string'){
+    const date=new Date(obj.exportedAt)
+    if(Number.isFinite(date.getTime()))meta.date=date.toLocaleString()
+  }
   const v=obj?.career
   const id=(n,list)=>Number.isInteger(n)&&n>=0&&(list===projects?!!(projects[n]||retiredTests[n]):n<list.length)
   const parts=arr=>Array.isArray(arr)&&arr.length===catalog.length&&catalog.every((row,i)=>id(arr[i],row))
@@ -197,31 +250,77 @@ function parseBackup(data){
   }
   return loadCareer(v)
 }
-function vacantSlot(){
-  return letters.findIndex((_,i)=>i!==activeSlot&&!storedCareer(i))
+// An unreadable slot is occupied. Never replace another career, including
+// one created by a second tab while the confirmation dialog was open.
+function freeSlots(){
+  const slots=[]
+  for(let i=0;i<letters.length;i++){
+    if(i===activeSlot)continue
+    try{if(!storedCareer(i))slots.push(i)}catch{}
+  }
+  return slots
 }
+let readingBackup=0
 async function readBackup(file){
-  if(!file||show!=='offline'||!canSave)return
+  if(!file||!transferOpen()||!canSave)return
+  const source=show,input=$('carryInput'),info=$('carryInfo'),token=++readingBackup
+  const current=()=>token===readingBackup&&show===source&&input===$('carryInput')&&transferOpen()
   portableCareer=null
+  info.textContent='Checking save file…'
+  if(file.size>1500000){info.textContent='This file is too large. Choose a career JSON under 1.5 MB.';return}
   try{
-    if(file.size>1500000)throw Error()
-    const v=parseBackup(await file.text())
-    if(show!=='offline'||f||launching)return
-    const i=vacantSlot()
-    if(i<0){$('carryInfo').textContent='No empty slot. Export an old save before resetting a slot.';return}
-    portableCareer={v,i}
-    modal('restore','Import to slot '+letters[i]+'?',
-      '<p>'+v.flights+' flights · '+v.credits.toLocaleString('en-US')+' credits · '+kmText(v.bestAlt)+' best</p><p>Keep all existing saves and switch to this career.</p>'+
-      '<footer>'+button('offline','Cancel')+button('restore','Import','yellow')+'</footer>','','offline')
-  }catch{if(show==='offline')$('carryInfo').textContent='Choose an unmodified Into Space 4 save file.'}
+    const data=await file.text()
+    if(!current())return
+    const meta={},v=parseBackup(data.replace(/^\uFEFF/,''),meta),slots=freeSlots()
+    if(!slots.length){
+      info.textContent='All slots are in use. Export a backup and free a different slot in Saves before importing.'
+      return
+    }
+    portableCareer={v,source,slots,meta}
+    chooseImport(slots[0])
+  }catch{
+    if(current())info.textContent='Cannot read this save. Choose a JSON file made by Into Space 4. Your slots are unchanged.'
+  }
+}
+function chooseImport(i){
+  if(!portableCareer||!portableCareer.slots.includes(i)||f||launching)return
+  const {v,slots,meta}=portableCareer
+  portableCareer.i=i
+  const choices=slots.map(n=>button('chooseImport','Slot '+letters[n],n===i?'yellow':'','data-id="'+n+'" aria-pressed="'+(n===i)+'"')).join('')
+  const fields=[['Flights',v.flights],['Credits',v.credits],['Best altitude',kmText(v.bestAlt)],['Medals',v.medals.length],['Research',v.research],['Docked ships',v.fleet.length]]
+  const summary=fields.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value.toLocaleString('en-US')+'</dd></div>').join('')
+  const ships=bodies.filter((w,id)=>dockCount(v,id)).map(w=>w.port).join(' · ')
+  modal('restore','Import to slot '+letters[i]+'?',
+    (meta.date?'<p>Exported '+meta.date+'</p>':'')+'<dl class="save-preview">'+summary+'</dl>'+
+    (ships?'<p>'+ships+'</p>':'')+
+    '<p>Choose an empty slot. Your existing saves stay on this device.</p>'+
+    '<div class="transfer-actions">'+choices+'</div><footer>'+button('cancelImport','Cancel')+button('restore','Import','yellow')+'</footer>','save-review','cancelImport')
+}
+function cancelImport(){
+  if(show!=='restore')return
+  const source=portableCareer?.source
+  portableCareer=null
+  if(source==='offline')showOffline()
+  else showSaves()
 }
 function importCareer(){
   if(!portableCareer||show!=='restore'||!canSave||f||launching)return
   const {v,i}=portableCareer
   portableCareer=null
+  if(!freeSlots().includes(i)){
+    showSaves()
+    $('carryInfo').textContent='That slot is no longer empty. Nothing was replaced. Choose Import JSON to try again.'
+    return
+  }
+  let saved=false
   try{
-    if(i===activeSlot||storedCareer(i))return showSaves()
     localStorage.setItem(slotKey(i),JSON.stringify(v))
-    showSaves();selectSlot(i,false)
-  }catch{showOffline();$('carryInfo').textContent='Could not save. Check available device storage.'}
+    saved=true
+    localStorage.setItem(firstKey+':active',letters[i])
+  }catch{
+    showSaves()
+    $('carryInfo').textContent=saved?'Saved in slot '+letters[i]+'. Select Continue to switch.':'Could not save. Check the available storage on this device.'
+    return
+  }
+  activateSlot(i,v)
 }

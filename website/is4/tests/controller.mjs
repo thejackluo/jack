@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const script = ['art','flight','career','voyage','orbital','climb','navigation','interface','ports','control','payloads','offline','bench','progress','game'].map(name=>
   readFileSync(new URL('../../public/is4/'+name+'.js',import.meta.url),'utf8')).join('\n')
-function session(prior={},buttons=[]){
+function session(prior={},buttons=[],options={}){
+  const downloads=[]
   const events=[], display=[], writes=[], soundUpdates=[], modes=[]
   const noop=()=>{}
   const elements={},storage=new Map([[prior.version===5?'beyond-blue:expedition:5':'beyond-blue:expedition:1',JSON.stringify(prior)]])
@@ -20,16 +21,18 @@ function session(prior={},buttons=[]){
   const game=runInNewContext(script+`
     padScene=()=>{}
     countdown=t=>display.push(Math.ceil(t))
+    downloadCopy=(file,name)=>downloads.push({file,name})
     ;({tick,legQuote,flightPlan,validFleet,portStatus,prepareStrip,holdOrbit,launchPrice,launch,frame,train,hangar,signal,finish,fly,save,rocketScale,control,startOrbit,berth,provision,undock,landFromPort,go,
        flight:()=>f,keys:()=>pilotInput(keys),action,canTrain,chart,parseBackup,readBackup,backupData,releaseCheck,serviceCost,freightAllowed,bayFor,career:()=>save,screen:()=>show,eligible,jobAllowed,loadCareer,logAscent,award,recordFlight,medals,spend,write})
   `,{
     document,innerWidth:1366,innerHeight:900,devicePixelRatio:1,
-    localStorage:{getItem:k=>storage.get(k)||null,removeItem:k=>storage.delete(k),setItem:(k,data)=>{storage.set(k,data);if(data.startsWith('{'))writes.push(JSON.parse(data))}},
+    Blob,File,downloads,navigator:options.navigator,
+    localStorage:{getItem:k=>storage.get(k)||null,removeItem:k=>storage.delete(k),setItem:(k,data)=>{if(options.denyWrite?.(k))throw Error('Storage full');storage.set(k,data);if(data.startsWith('{'))writes.push(JSON.parse(data))}},
     performance:{now:()=>200},requestAnimationFrame:noop,addEventListener:noop,
     audio:{start:noop,volume:noop,menuName:()=>'Menu Music',mode:m=>modes.push(m),play:key=>events.push(key),update:(_,paused)=>soundUpdates.push(paused)},
     drawFlight:noop,instruments:noop,orbitScene:noop,display
   })
-  return {game,events,display,writes,soundUpdates,elements,storage,modes,surface,document}
+  return {game,events,display,writes,soundUpdates,elements,storage,modes,surface,document,downloads}
 }
 test('countdown holds the pad for three full seconds and calls each number once',()=>{
   const {game,display,events}=session()
@@ -1475,4 +1478,106 @@ test('a parked Peregrine keeps the deployed vehicle, wing refit and usable tank 
   assert.equal(ship.wings,true);assert.equal(ship.bay,0)
   assert.equal(ship.spec.flow,v.spec.flow)
   assert.equal(ship.fuel,v.fuel)
+})
+
+test('JSON download moves one whole career to a separate device and chosen free slot',async()=>{
+  const from=session({version:5,credits:38000,research:2400})
+  const v=insertShip(from.game)
+  from.game.action('cargo',0);from.game.action('plant')
+  from.game.action('research',0);from.game.action('fitTech',0)
+  from.game.action('park');from.game.action('saves')
+  assert.match(from.elements.panel.innerHTML,/Export JSON/)
+  assert.match(from.elements.panel.innerHTML,/Import JSON/)
+  from.game.action('exportCareer',NaN)
+  const {name,file}=from.downloads[0]
+  assert.match(name,/^Into-Space-4-Slot-A-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\dZ\.json$/)
+  assert.equal(file.type,'application/json')
+  const original=JSON.parse(await file.text())
+  assert.equal(original.format,1)
+  assert.ok(Number.isFinite(Date.parse(original.exportedAt)))
+  const to=session({version:5,credits:1234})
+  const key='beyond-blue:expedition:5',untouched=to.storage.get(key)
+  to.game.action('saves')
+  let opened=0
+  to.elements.carryInput.click=()=>{opened++}
+  to.game.action('importCareer')
+  assert.equal(opened,1)
+  assert.equal(to.elements.carryInput.value,'')
+  to.elements.carryInput.files=[file]
+  await to.elements.carryInput.onchange()
+  assert.match(to.elements.panel.innerHTML,/Sky Harbor/)
+  assert.match(to.elements.panel.innerHTML,/Docked ships/)
+  to.game.action('chooseImport',0)
+  assert.match(to.elements.panel.innerHTML,/Import to slot B/)
+  to.game.action('chooseImport',3)
+  assert.match(to.elements.panel.innerHTML,/Import to slot D/)
+  assert.equal(to.storage.has(key+':D'),false)
+  to.game.action('restore')
+  assert.equal(to.storage.get(key),untouched)
+  assert.equal(to.storage.get(key+':active'),'D')
+  assert.deepEqual(JSON.parse(to.storage.get(key+':D')),original.career)
+  to.game.action('fleet');to.game.action('board',v.serial)
+  assert.equal(to.game.flight().freight.id,0)
+  assert.equal(to.game.flight().drive,1)
+  assert.equal(to.game.flight().kick,v.kick)
+})
+test('exporting an inactive slot leaves the active career and other device slots alone',async()=>{
+  const {game,storage,elements,downloads}=session({version:5,credits:710})
+  const key='beyond-blue:expedition:5'
+  storage.set(key+':C',JSON.stringify({version:5,credits:8800,flights:15}))
+  const before=Array.from(storage)
+  game.action('saves')
+  assert.match(elements.panel.innerHTML,/Export Slot C as JSON/)
+  game.action('exportCareer',2)
+  assert.match(downloads[0].name,/Slot-C-/)
+  assert.equal(game.parseBackup(await downloads[0].file.text()).credits,8800)
+  assert.equal(game.career().credits,710)
+  assert.deepEqual(Array.from(storage),before)
+})
+test('native sharing is optional and receives a single JSON file after an explicit click',async()=>{
+  const shared=[]
+  const navigator={canShare:({files})=>files.length===1,share:async input=>shared.push(...input.files)}
+  const {game,elements}=session({version:5,credits:389},[],{navigator})
+  game.action('saves')
+  assert.match(elements.panel.innerHTML,/Share file/)
+  assert.equal(shared.length,0)
+  game.action('shareCareer')
+  assert.equal(shared.length,1)
+  assert.equal(shared[0].type,'application/json')
+  assert.equal(game.parseBackup(await shared[0].text()).credits,389)
+})
+test('old format, cancellation, late reads, bad files and full storage keep existing slots intact',async()=>{
+  const {game,storage,elements}=session({version:5,credits:1021})
+  const data=JSON.stringify({game:'Cape Sol',format:1,career:game.save})
+  const old=new Blob([data])
+  game.action('saves')
+  const before=Array.from(storage)
+  await game.readBackup(old)
+  game.action('cancelImport');game.action('restore')
+  assert.equal(game.screen(),'saves')
+  let finish
+  const late=game.readBackup({text:()=>new Promise(resolve=>{finish=resolve})})
+  await game.readBackup(new Blob(['bad file']))
+  finish(data);await late
+  assert.match(elements.carryInfo.textContent,/Cannot read/)
+  assert.equal(game.screen(),'saves')
+  await game.readBackup({size:1500001,text:async()=>data})
+  assert.match(elements.carryInfo.textContent,/too large/)
+  assert.deepEqual(Array.from(storage),before)
+  for(const letter of ['B','C','D']){
+    storage.set('beyond-blue:expedition:5:'+letter,letter==='C'?'unreadable':JSON.stringify(game.save))
+  }
+  const full=Array.from(storage)
+  await game.readBackup(old);game.action('restore')
+  assert.match(elements.carryInfo.textContent,/All slots/)
+  assert.deepEqual(Array.from(storage),full)
+})
+test('an interrupted import reports a storage error without switching careers',async()=>{
+  const {game,storage,elements}=session({version:5,credits:209},[],{denyWrite:k=>k.endsWith(':B')})
+  game.action('offline')
+  await game.readBackup(new Blob([game.backupData(game.save)]))
+  game.action('restore')
+  assert.match(elements.carryInfo.textContent,/Could not save/)
+  assert.equal(storage.has('beyond-blue:expedition:5:B'),false)
+  assert.equal(game.career().credits,209)
 })

@@ -93,3 +93,33 @@ svg.profile-chart:not([aria-hidden]){width:45%;height:auto;overflow:hidden;backg
  #pad:has(#practice[hidden]) #saves{top:auto;bottom:auto;left:3.3vw;right:auto;width:45vw;top:calc(100% - 6.2vh);min-height:2.4em;font-size:clamp(12px,1.54vh,18px)}
  #pad:has(#practice[hidden]) #saves span{display:inline}
 }
+
+/* Portable careers sit above the four local slots, even on a narrow phone. */
+.save-transfer{margin:0 0 .9em;padding:.8em .84em .88em;border:2px solid #182737;background:linear-gradient(112deg,#344d67,#192d47);box-shadow:inset 0 0 0 2px #718498;color:#fff4d8}
+.offline-panel .save-transfer{margin-top:1.2em}
+.transfer-head{display:flex;align-items:center;justify-content:space-between;gap:.45em;font:1.08em/1.15 Panel,sans-serif}
+.transfer-head span{white-space:nowrap;color:#ffe188}
+.save-transfer p{color:#dbe8f6;font-size:.88em;line-height:1.36;margin:.5em 0 .8em}
+.transfer-actions{display:flex;flex-wrap:wrap;gap:.53em;justify-content:center;align-items:stretch}
+.transfer-actions .button{flex:1 1 7em;min-height:44px;font-size:.94em;padding:.42em .4em .5em;white-space:normal;line-height:1.1}
+.save-transfer #carryInfo{margin:.75em 0 0;color:#ffdf8a}
+.save-transfer #carryInfo:empty{display:none}
+.slot-tools{display:flex;align-items:center;justify-content:space-evenly;gap:.16em}
+.slot-tools button{min-height:34px;padding:.2em .3em;font-size:.82em;color:#d9ebff;text-decoration:underline;text-underline-offset:.2em}
+.slot-tools .file-reset{color:#ffe1b9}
+.slot-tools button:hover{color:white}
+.save-preview{margin:.62em 0 1em;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:2px solid #223044;background:#627b97}
+.save-preview div{background:#273c54;color:#d5e6f4;padding:.67em .22em;text-align:center}
+.save-preview dt{font-size:.82em}
+.save-preview dd{color:#fff0bd;margin:.22em 0 0;font:1.03em/1.2 Panel,sans-serif;overflow-wrap:anywhere}
+.save-review .transfer-actions .button{flex-basis:4.7em}
+@media(max-width:620px){
+ .save-transfer{padding:.72em .65em .8em}
+ .transfer-actions{gap:.4em}
+ .transfer-head{font-size:1em}
+ .slot-tools button{font-size:13px;min-height:36px}
+ .slot-credits{flex-wrap:wrap}
+ .slot-credits svg{height:1.15em;width:1.15em}
+ .save-review section{padding:.8em}
+ .save-preview{grid-template-columns:1fr 1fr}
+}
