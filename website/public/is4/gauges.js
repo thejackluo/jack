@@ -13,7 +13,7 @@ function speedometer(x,y,s,f){
   at(x,y,s)
   const descent=f.phase==='land'
   const speed=descent?Math.abs(f.vy):Math.hypot(f.vx,f.vy)
-  const max=descent?Math.max(280,Math.ceil(entryLimit(f)/200)*200):f.phase==='space'?600:f.phase==='free'?400:Math.ceil((climbRating(f)+45)/400)*400
+  const max=descent?Math.max(280,Math.ceil(entryLimit(f)/200)*200):f.phase==='space'?Math.ceil(f.limit/200)*200:f.phase==='free'?400:f.y>=f.m.turn?Math.ceil(vLimit(f)/500)*500:Math.ceil((climbRating(f)+45)/400)*400
   const limit=f.limit||vLimit(f)
   face(0,0,103,grad(0,-95,0,100,'#e7e1d4','#fffef7','#fffbdc'))
   const sweep=1.48*Math.PI,angle=t=>Math.PI*.76+t*sweep
@@ -70,12 +70,14 @@ function altimeter(x,y,h,f){
     r(tip-2,high-4,70,8,'#fb2738','#520d14',2.2)
     r(tip,high-2,66,2,'#ffb294')
     p('M'+(x+69)+' '+(high-10)+'l-15 10 15 10Z','#ff4146','#4c101b',2.2)
-    at(tip,yTab)
-    p('M0 0L-13 -21H-126V21H-13Z',grad(0,-21,0,21,'#ee5350','#c12125','#8d171e'),'#411625',2.6)
-    p('M-122 -17H-14L-5 -3',null,'#ffae90',1.6)
-    label(f.previousBest?'RECORD':'PEAK',-69,-8,12,'#ffdeb2')
-    label(kmText(record),-69,8,17,paper,'center','#6c111a',2)
-    end()
+    if(f.y<f.m.turn||W/H>=.92){
+      at(tip,yTab)
+      p('M0 0L-13 -21H-126V21H-13Z',grad(0,-21,0,21,'#ee5350','#c12125','#8d171e'),'#411625',2.6)
+      p('M-122 -17H-14L-5 -3',null,'#ffae90',1.6)
+      label(f.previousBest?'RECORD':'PEAK',-69,-8,12,'#ffdeb2')
+      label(kmText(record),-69,8,17,paper,'center','#6c111a',2)
+      end()
+    }
   }
   p('M'+(x-5)+' '+(position-9)+'l17 9 -17 9Z','#7eeeff',carbon,2)
   steelBox(x-92,y+h+2,151,53)
@@ -195,6 +197,7 @@ function hullControls(x,base,k,h){
   if(node.style.bottom!==bottom+'px')node.style.bottom=bottom+'px'
 }
 function instruments(f){
+  if(f.strip){runwayInstruments(f);return}
   if(f.phase==='space'){spaceInstruments(f);return}
   const mobile=W/H<.92,touch=isTouchDeck(),compact=touch&&!mobile&&innerHeight<=520
   const k=mobile?.74:compact?1.09:1,base=H-(touch?(keyStrip||82)/scale:17),margin=(mobile?13:24)+deckSide
@@ -228,10 +231,10 @@ function instruments(f){
     }else{
       checkmark(318,f.gates===gateKm.length,'Checkpoints '+f.gates+'/'+gateKm.length)
       if(!f.id)checkmark(350,!!f.found,'Catch a gold ring')
-      checkmark(f.id?350:382,f.y>=cruise,'Reach 400 km')
+      checkmark(f.id?350:382,f.y>=f.m.peak*1000,'Reach '+f.m.peak+' km')
     }
     const yy=f.id||f.open||f.job?385:417
-    const next=gateKm[f.gates]
+    const next=f.m.gates[f.gates]/1000
     if(next)label('Next  '+next+' km  +'+gatePay(f.m,f.gates+1),10,yy,18,'#ffeb88','left',carbon,4)
     if(f.shear)label('Wind '+(f.shear>0?'→':'←')+' '+Math.round(Math.abs(f.shear))+' m/s²',10,yy+32,19,'#acf8ff','left',carbon,4)
     else if(f.recordAt)label('New best  '+kmText(f.altitude),10,yy+32,18,'#ff9b94','left','#500d1c',4)
@@ -241,7 +244,7 @@ function instruments(f){
     }
   }else if(!land){
     const q=closest(f)
-    checkmark(318,!f.sim||!!q&&dist(f,q)<105,f.sim?'Approach station':'Reach 400 km')
+    checkmark(318,!f.sim||!!q&&dist(f,q)<105,f.sim?'Approach station':'Reach '+f.m.peak+' km')
     checkmark(350,isDocked(f)&&q?.dock&&dist(f,q)<105,q?.dock?'Brake under 70 m/s':f.id===2?'Reach the Moon':'Targets '+f.found+'/'+f.targets.length)
     if(q)label(Math.round(dist(f,q))+' m  to target',12,385,20,'#ffe58f','left',carbon,4)
   }else{
@@ -292,7 +295,14 @@ function instruments(f){
   const besidePump=mobile&&f.spare>=.001
   at(W*(besidePump?.45:.5),(mobile?129:45)+deckTop,hudScale)
   if(besidePump)c.scale(.86,1)
-  if(land||rise){
+  if(rise&&f.y>=f.m.turn){
+    const speed=f.vx/1000,target=f.m.orbitSpeed/1000
+    steelBox(-157,-27,314,101)
+    r(-148,-19,296,85,'#162433')
+    label('ORBIT   /   '+f.m.peak+' KM',0,-2,18,ice)
+    label(speed.toFixed(2)+' / '+target.toFixed(1)+' km/s →',0,26,23,speed>=target?lime:gold)
+    r(-131,47,262,7,'#3b4e60');r(-131,47,262*clamp(speed/target,0,1),7,speed>=target?lime:gold)
+  }else if(land||rise){
     const degrees=pitchDeg(f)
     steelBox(-119,-27,238,54)
     r(-111,-19,222,39,'#272d36',carbon,1,2)

@@ -169,12 +169,22 @@ function rangeScenery(width,y,range,t=0){
   }
 }
 function siteBase(id,t,x,y,s,open=0,h=0,range=0){
-  const origin=route[id].origin
+  const origin=launchRoute(id).origin
   if(origin==='earth'){
     const ch=H, cw=Math.max(W,H*1.42), offset=Math.min(h*.121,H);
     r(0,0,W,H,'#5489c4');
     rangeScenery(cw,offset,range,t)
     if(offset>0)r(0,offset-2,W,H*.16,grad(0,offset-2,0,offset+H*.16,'#5489c4','#5489c400'))
+  }else if(origin==='jupiter'){
+    atmosphere(0,0,t,range,origin)
+    for(let i=0;i<18;i++)cloudTile((i*.43%1)*W,H*(.55+(i%6)*.089),W*.5,i%4,.54)
+    at(x,y,s)
+    for(const sign of [-1,1]){
+      o(200*sign,120,115,'#ebc593',ink,4,43)
+      r(170*sign-7,75,14,100,steel,ink,3)
+    }
+    r(-370,61,740,22,metalColor(),ink,4)
+    end()
   }else surface(origin==='moon'?2:3,x,y+75*s,s,t,true)
   o(x,y+100*s,s*288,'#1519314d',null,0,20*s)
   if(origin==='earth'&&save.buildings.length){
@@ -225,6 +235,7 @@ function atmosphere(u,h,t,x,origin,seed=0){
   const index=Math.max(1,firmament.findIndex(a=>a[0]>=u)),a=firmament[index-1],b=firmament[index]
   const k=ease(a[0],b[0],u)
   let zen=mixColor(a[1],b[1],k),low=mixColor(a[2],b[2],k)
+  if(origin==='jupiter'){zen=mixColor('#99442e','#110e1b',u);low=mixColor('#ffd382','#191328',u)}
   if(origin==='mars'){zen=mixColor('#aa564a','#03030d',ease(0,.72,u));low=mixColor('#f6b77d','#03051a',ease(.05,.87,u))}
   if(origin==='moon'){zen='#010208';low='#060c1f'}
   r(0,0,W,H,grad(0,0,0,H,zen,low))
@@ -536,10 +547,18 @@ function drawClimb(f,t){
   const reach=sz*(Math.abs(axis)*(axis>0?tail:127)+Math.abs(Math.sin(f.tilt))*46)
   const ground=p0.y+90*p0.s*ease(139,198,Math.abs(f.x*track)/p0.s)
   const py=mix(ground-reach,H*(.56+.105*look),rise)-Math.min(h,1550)*.04*(1-rise)
-  const u=clamp(h/cruise,0,1)
+  const u=clamp(h/(m.peak*1000),0,1)
   const fade=ease(610,3400,h)
   if(fade<1)siteBase(f.id,t,center,p0.y+h*.202,p0.s,1,h,f.x)
   if(fade>0){c.save();c.globalAlpha=fade;atmosphere(u,h,t,f.x,m.origin,f.seed);c.restore()}
+  if(h>m.turn){
+    const u=ease(m.turn,m.peak*1000,h)
+    c.save();c.globalAlpha=u
+    const radius=H*1.4
+    o(W*.42,H*.86+radius,radius+8,colors[m.origin][0])
+    planet(W*.42,H*.86+radius,radius,m.origin)
+    c.restore()
+  }
   if(f.weather&&h<39000&&m.origin==='earth'){
     const a=clamp(f.weather*(1-h/39000)*.17,0,.5)
     r(0,0,W,H,'rgba(61,74,108,'+a+')')
@@ -571,7 +590,7 @@ function drawClimb(f,t){
   // Keep the entire route on the altimeter, but announce only the next gate.
 
   const next=m.gates[f.gates],gateY=next?project(next):Infinity
-  if(f.previousBest>0)recordLine(project(Math.min(cruise,f.previousBest)),f,gateY)
+  if(f.previousBest>0)recordLine(project(Math.min(m.peak*1000,f.previousBest)),f,gateY)
   if(next)goldLine(gateY,f.gates+1,next)
   for(const item of f.items){
     if(item.used)continue

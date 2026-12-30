@@ -1,7 +1,7 @@
 // Replays a modest feedback pilot against production physics at the 120 Hz tick.
 import {missionPilot} from './course-pilot.mjs'
 import {readFileSync} from 'node:fs'
-const js=['art','flight','career','voyage'].map(i=>readFileSync(new URL('../../public/is4/'+i+'.js', import.meta.url),'utf8')).join('\n')
+const js=['art','flight','career','voyage','orbital'].map(i=>readFileSync(new URL('../../public/is4/'+i+'.js', import.meta.url),'utf8')).join('\n')
 const api=new Function('document','innerWidth','innerHeight','devicePixelRatio','addEventListener',js+';return {waypointX,spend,flight,stats,catalog,tick,careerStart,logAscent,lockReason,gateKm,projects,jobAllowed,grade,award,earnAltitude,random,assignTest}')({querySelector:()=>({getContext:()=>({setTransform(){}})})},1366,800,1,()=>{})
 const {flight,stats,catalog,tick,careerStart,logAscent,lockReason,gateKm,projects,jobAllowed,grade,award,earnAltitude,random,assignTest}=api
 const v=careerStart(),steps=+(process.argv[2]||80)
@@ -43,6 +43,7 @@ for(let n=1;n<=steps;n++){
         if(f.job)keys=missionPilot(f,api.waypointX)
         if(f.vy>.98*f.limit&&!f.awaiting)keys.down=true
       }
+      if(f.y>=f.m.turn)keys={boost:!!f.awaiting}
     }
     result=tick(f,keys,1/120,k=>{
       if(k==='checkpoint'){v.credits+=f.banked-(f.paid||0);f.paid=f.banked;earnAltitude(v,f)}

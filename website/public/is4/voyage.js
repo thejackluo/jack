@@ -3,14 +3,15 @@
 // Each moving port shares the velocity of its parent body. The Moon orbits Earth.
 const bodies=[
   {name:'Earth',art:'earth',port:'Sky Harbor',orbit:2350,angle:0,r:202,mu:1800000,pad:0,land:0,desc:'Blue atmosphere, light crosswinds. Return to Cape Sol or service the ship at Sky Harbor.'},
-  {name:'Moon',art:'moon',port:'Tranquility',orbit:1370,angle:-Math.PI/2,r:112,mu:525000,pad:3,land:2,desc:'Low gravity. Approach the crater from the side to miss the debris field.'},
+  {name:'Moon',art:'moon',port:'Tranquility',orbit:1370,angle:-Math.PI/2,r:112,mu:525000,pad:3,land:2,desc:'Low gravity. Use a powered descent to settle on the crater floor.'},
   {name:'Mars',art:'mars',port:'Red Mesa',orbit:5940,angle:-.52,r:167,mu:1050000,pad:4,land:3,desc:'Gusts reverse over the mesa. Save propellant for braking and lateral corrections.'},
-  {name:'Asteroid belt',art:'belt',port:'Ore Exchange',orbit:6710,angle:.96,r:126,mu:90000,desc:'A moving mining depot inside the rubble belt. Bring a magnet to haul in more salvage.'},
-  {name:'Jupiter',art:'jupiter',port:'Gale Station',orbit:7520,angle:-2.42,r:335,mu:6800000,desc:'The strongest planetary pull. Skim the outer edge to bend your course toward Neptune.'},
+  {name:'Asteroid belt',art:'belt',port:'Ore Exchange',orbit:6710,angle:.96,r:126,mu:90000,desc:'A moving mining depot and staging point for the giant planets.'},
+  {name:'Jupiter',art:'jupiter',port:'Gale Station',orbit:7520,angle:-2.42,r:335,mu:6800000,pad:8,desc:'The strongest planetary pull. Skim the outer edge to bend your course toward Neptune.'},
   {name:'Sun',art:'sun',port:'Helios Array',orbit:0,angle:0,r:437,mu:5350000,desc:'Inside 1,650 km the hull heats up. A ram scoop gathers fuel from the solar wind while coasting.'},
-  {name:'Neptune',art:'neptune',port:'Cold Storage',orbit:12620,angle:2.28,r:263,mu:2840000,desc:'Ice fragments surround the last service station. Keep flying beyond it for a distance record.'},
-  {name:'Saturn',art:'saturn',port:'Cassini Pier',orbit:9180,angle:-1.49,r:295,mu:4250000,desc:'The ring plane is littered with ice. Slow down before crossing the inner bands.'},
-  {name:'Uranus',art:'uranus',port:'Tilt Station',orbit:10850,angle:.48,r:242,mu:2100000,desc:'A slanted magnetic field pushes you sideways. Countersteer through the final approach.'}
+  {name:'Neptune',art:'neptune',port:'Cold Storage',orbit:12620,angle:2.28,r:263,mu:2840000,desc:'The Courier’s final beacon. Fit nuclear propulsion here to reach Pluto.'},
+  {name:'Saturn',art:'saturn',port:'Cassini Pier',orbit:9180,angle:-1.49,r:295,mu:4250000,desc:'A hydrogen supply stop on the road to Neptune.'},
+  {name:'Uranus',art:'uranus',port:'Tilt Station',orbit:10850,angle:.48,r:242,mu:2100000,desc:'A slanted magnetic field pushes you sideways. Countersteer through the final approach.'},
+  {name:'Pluto',art:'pluto',port:'Heart Station',orbit:15700,angle:-.84,r:94,mu:380000,desc:'At the far edge of the survey, a pale heart of nitrogen ice. A nuclear thermal drive is required.'}
 ]
 // Scale the transfer distances, leaving the final approach at local flight scale.
 const mapScale=60
@@ -47,7 +48,8 @@ function portStatus(f){
 function cruiseFlight(parts,origin=0,target=1,climb=null,seed=climb?.seed??flightSeed()){
   const f=flight(1,parts,'free',null,seed,climb?.rig),s=f.spec
   // The unlit transfer cell holds 70%. The upper stage can supply the other 30%.
-  const fraction=climb?climb.fuel/climb.capacity:1
+  const kick=climb&&s.stages===3&&climb.stage<=2?Math.max(0,climb.stage===2?climb.fuel:climb.burns[1]):0
+  const fraction=climb&&climb.stage===s.stages?climb.fuel/climb.capacity:1
   const worlds=ephemeris(climb?.epoch||0),home=worlds[origin]
   const bearing=(climb?.x||0)/1000/(home.b.r+314)
   const angle=(climb?.tilt||0)+bearing
@@ -64,13 +66,17 @@ function cruiseFlight(parts,origin=0,target=1,climb=null,seed=climb?.seed??fligh
     loot:climb?.loot||0,banked:climb?.banked||0,paid:climb?.paid||0})
   if(climb?.sortie)f.sortie=climb.sortie
   if(climb?.origin!=null)f.launchPad=climb.origin
+  f.kick=kick;f.stage=kick?2:s.stages
+  f.dv=3000+Math.round(350*fraction)+Math.round(kick*8)
+  f.bay=0;f.drive=0;f.warp=1;f.limit=spaceLimit(f)
+  if(climb?.guided)holdOrbit(f,origin)
   f.startX=f.x;f.startY=f.y
   f.scanTime=0;f.surveyed=new Set()
   f.notice='Gold points to '+bodies[target].name+'. White shows your velocity.';f.timer=4
   seedSectors(f)
   return f
 }
-// Repeatable sparse debris and supply caches even beyond the last orbit.
+// Repeatable supply caches even beyond the last orbit. No collidable traffic.
 // Reconstructing a sector cannot respawn a collected cache on the same voyage.
 function seedSectors(f){
   const size=1310,cx=Math.floor(f.x/size),cy=Math.floor(f.y/size)
@@ -89,9 +95,9 @@ function seedSectors(f){
     const density=rings?11:belt?8:local?5:rnd()>.994?5:rnd()<.29?2:0
     for(let i=0;i<density;i++){
       const tag=cell+'/'+i,xx=(x+rnd())*size,yy=(y+rnd())*size
-      let k=i===0&&rnd()<.30?'gas':i<3?'coin':i===3&&rnd()>.68?'cool':rnd()<.7?'rock':'scrap'
-      if(k==='rock'&&Math.hypot(xx-f.worlds[0].x,yy-f.worlds[0].y)<1600)k='scrap'
-      const j={x:xx,y:yy,cell,tag,k,r:hitObject({k})?23+rnd()*23:23,dx:10+rnd()*29}
+      if(i>=4)break
+      const k=i===0&&rnd()<.30?'gas':i<3?'coin':'cool'
+      const j={x:xx,y:yy,cell,tag,k,r:23,dx:10+rnd()*29}
       if(!f.usedPacks.has(tag)&&Math.hypot(xx-f.startX,yy-f.startY)>250)f.items.push(restoreSupply(f,j))
     }
   }
@@ -101,7 +107,7 @@ function service(f,repair=false){
   else {f.fuel=f.capacity;f.low=false;f.dry=0}
 }
 function releasePort(f,w){
-  f.dock=null
+  f.dock=null;f.holding=null;f.warp=1
   const a=Math.atan2(f.y-w.y,f.x-w.x),r=w.b.r+captureRadius+6
   f.x=w.x+Math.cos(a)*r;f.y=w.y+Math.sin(a)*r
   f.vx=w.vx+Math.cos(a)*109;f.vy=w.vy+Math.sin(a)*109
@@ -111,6 +117,18 @@ function releasePort(f,w){
 // Forecast from current velocity alone, using the same moving attractors as the flight.
 function trajectory(f,steps=50,dt=.19){
   const out=[]
+  if(f.plan){
+    for(let i=1;i<=steps;i++)out.push(coursePoint(f.plan,Math.min(f.plan.duration,f.plan.elapsed+i*dt)))
+    return out
+  }
+  if(f.holding!=null){
+    for(let i=1;i<=steps;i++){
+      const point={}
+      setOrbitPoint(point,ephemeris(f.epoch+i*dt)[f.holding],f.orbitAngle+.026*i*dt)
+      out.push(point)
+    }
+    return out
+  }
   let {x,y,vx,vy}=f
   for(let i=0;i<steps;i++){
     const worlds=ephemeris(f.epoch+i*dt)
@@ -122,11 +140,18 @@ function trajectory(f,steps=50,dt=.19){
   return out
 }
 function spaceTick(f,key,dt,signal){
+  if(f.dock!=null)return
+  if(f.plan)return transferTick(f,dt,signal)
+  if(f.holding!=null){
+    if(!key.up&&!key.down&&!key.boost)return holdTick(f,key,dt)
+    f.departedAt=f.epoch;f.holding=null;f.predicted=null
+  }
   const s=f.spec
   f.time+=dt;f.total+=dt;f.epoch+=dt;f.timer-=dt;f.fault-=dt;f.inv-=dt
   f.departure-=dt;f.shake*=Math.exp(-dt*7);f.events-=dt
   f.worlds=ephemeris(f.epoch)
   const near=closestWorld(f),sun=Math.hypot(f.x,f.y)
+  if(f.warp>1&&(rangeTo(f,near)<Math.max(3000,approachSpeed(f,near)*9)||key.up||key.down||key.boost||key.left||key.right||key.axis))f.warp=1
   if(s.science&&s.rangeScan){
     const target=f.worlds[f.target],point=scanBeacon(target,f.epoch)
     f.scan=point
@@ -138,7 +163,7 @@ function spaceTick(f,key,dt,signal){
   if(key.transfer&&!f.pump)transferFuel(f,signal)
   f.pump=!!key.transfer
   const steering=key.axis??(+!!key.right- +!!key.left)
-  const burn=f.fuel>0?(+!!key.up- +!!key.down):0,brake=key.boost&&f.fuel>0
+  const burn=f.fuel+f.kick>0?(+!!key.up- +!!key.down):0,brake=key.boost&&f.fuel+f.kick>0
   f.omega+=(steering*2.05*s.rot*s.turn/s.mass-f.omega)*(1-Math.exp(-dt*7.5*(steering?1:s.damping)))
   f.tilt+=f.omega*dt
   let [gx,gy]=field(f.x,f.y,f.worlds)
@@ -160,7 +185,11 @@ function spaceTick(f,key,dt,signal){
   // The high-energy drives reduce hotel loads during long, unpowered transfers.
   const rate=s.flow*s.burn*(s.speed>=410?.79:1)*(brake?3.5:burn?3.1:s.speed>=410?.023:.088)*(1+(f.freight?.mass||0))+(steering?.24*s.trimCost:0)
   f.harvest=s.scoop&&sun<1650&&!burn&&!brake
-  f.fuel=clamp(f.fuel+dt*((f.harvest?2.45:0)-rate),0,f.capacity)
+  const draw=dt*rate/motorFor(f).eff
+  const aux=Math.min(f.kick,draw)
+  f.kick-=aux
+  if(aux&&!f.kick){f.stage=f.spec.stages;signal('separate');tip(f,'Stage II empty · Stage III online',2)}
+  f.fuel=clamp(f.fuel+aux-draw+(f.harvest?2.45*dt:0),0,f.capacity)
   const solar=clamp((1650-sun)/1150,0,1)*16.8
   const stress=Math.max(0,(speed-f.limit)*.31)
   const radiation=near.id===4?clamp((2000-rangeTo(f,near))/1600,0,1)*7:0
@@ -195,8 +224,8 @@ function spaceTick(f,key,dt,signal){
       if(j.k==='coin'){f.banked=f.loot;signal('salvage')}
     }
   }
-  f.dry=f.fuel>0||f.spare>0?0:f.dry+dt
-  const cause=f.hp<=0?'Hull breached. Avoid debris or reinforce the hull.':
+  f.dry=f.fuel+f.kick>0||f.spare>0?0:f.dry+dt
+  const cause=f.hp<=0?'Hull breached. Reinforce the hull.':
     f.heat>=100?(solar?'Solar heat breached the hull. Approach from farther out.':'Velocity too high. Brake before the needle reaches red.'):
     rangeTo(f,near)<20?'Impact with '+near.b.name+'. Brake in the yellow ring and request docking.':
     f.dry>15?'Tanks dry. Look for fuel on radar, carry a reserve or refuel in port.':''

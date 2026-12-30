@@ -67,12 +67,40 @@ const milestoneTracks=[
     goals:[[1800,'Half an hour',150,'Log 30 minutes of flight time'],
       [7200,'Veteran pilot',650,'Log 2 hours of flight time']]},
   {name:'Cells in one flight',icon:'stack',unit:'cells',value:v=>v.totals.bestCells,
-    goals:[[8,'Fuel convoy',220,'Collect 8 cells in one flight']]}
+    goals:[[8,'Fuel convoy',220,'Collect 8 cells in one flight']]},
+  {name:'Ace pilot',icon:'wing',unit:'gates',value:v=>v.bestAce,first:25,firstTarget:3,
+    note:'Pass successive checkpoints in one ascent without taking damage. Repairs do not reset hits.',
+    goals:[[5,'Silk gloves',170,'Cross five gates clean'],[8,'Needle threader',370,'Cross eight gates clean'],
+      [11,'Eleventh hour',750,'Cross eleven gates clean'],[12,'Glass hull',1200,'Reach orbit with twelve clean gates']]},
+  {name:'Flight tests',icon:'clock',unit:'tests',value:v=>testFlights.filter(j=>v.jobs.includes(j.id)).length,first:14,firstTarget:4,
+    note:'Complete different Cape Sol tests. Replays improve times but count only once.',
+    goals:[[8,'Check pilot',480,'Pass eight different tests'],[12,'Instructor',950,'Pass twelve tests'],[14,'Chief pilot',2200,'Pass all fourteen tests']]},
+  {name:'Freight routes',icon:'stack',unit:'routes',value:v=>v.shipments.length,first:19,
+    note:'Each new cargo route counts once, when you dock at the destination.',
+    goals:[[3,'Mail run',620,'Deliver on three routes'],[6,'Longshore',1100,'Serve six routes'],[11,'Full manifest',2700,'Complete all eleven deliveries']]},
+  {name:'Orbital fleet',icon:'tools',unit:'ships',value:v=>v.fleet.length,
+    note:'Park ships at any combination of ports. Earned medals survive a later retirement.',
+    goals:[[2,'Formation',400,'Keep two ships docked'],[4,'Squadron',920,'Keep four ships docked'],[8,'Flotilla',1800,'Keep eight ships docked']]},
+  {name:'Port construction',icon:'tools',unit:'plants',value:v=>v.plants.length,
+    note:'Build a permanent propellant plant in a port. A plant can serve every ship in the fleet.',
+    goals:[[1,'First fuel',350,'Build a fuel plant'],[3,'Supply chain',900,'Build three fuel plants'],[6,'Industrial orbit',1900,'Build six fuel plants']]},
+  {name:'Runway landings',icon:'wing',unit:'landings',value:v=>v.wingLandings,
+    note:'Flare a spaceplane inside the marked strip on Earth or Mars. Simulator runs do not count.',
+    goals:[[1,'Wheels down',480,'Land on a runway'],[3,'Test captain',900,'Make three runway landings'],[10,'Feather touch',2100,'Make ten runway landings']]},
+  {name:'Exploration',icon:'wing',unit:'ports',value:v=>v.ports.length,first:21,firstTarget:5,
+    note:'Discover all ten ports, including Heart Station beyond Neptune.',
+    goals:[[7,'Far horizons',1300,'Dock at seven ports'],[9,'Deep sky',2000,'Dock at nine ports'],[10,'Grand tour',4000,'Visit every port']]},
+  {name:'Propulsion lab',icon:'cell',unit:'projects',value:v=>v.tech.length,
+    note:'Fund research in port. Each project unlocks hardware for every ship.',
+    goals:[[2,'Propulsion engineer',440,'Complete two projects'],[4,'Flight director',1350,'Complete the research program']]},
+  // Additions to the original altitude row must not shift older IDs.
+  {name:'Altitude record',icon:'wing',unit:'km',value:v=>v.bestAlt/1000,
+    goals:[[200,'Halfway to orbit',180,'Reach 200 km above Cape Sol']]}
 ]
 const milestoneById=new Map()
 for(const track of milestoneTracks){
   track.steps=[]
-  if(track.first!=null)track.steps.push({id:track.first,target:1})
+  if(track.first!=null)track.steps.push({id:track.first,target:track.firstTarget||1})
   for(const [target,name,pay,goal] of track.goals){
     const id=medals.length
     medals.push([name,goal,v=>track.value(v)>=target,pay])
@@ -181,7 +209,7 @@ const testFlights=[
   'The transfer cell is sealed for the deep-space fleet. Stay under budget by gliding near redline and intercepting slipstreams. Collecting fuel cannot reset the meter.'],
  [19,'Beacon drop',9,400,'Retain 10 upper-stage fuel',f=>f.stage===f.spec.stages&&f.fuel>=10,1750,.05,
   'Complete the relay chain. Reach the transfer line on the final stage with 10 fuel units left to deploy the 50 kg navigation beacon. Watch the reserve gauge.']
-].map(([id,name,badge,h,task,test,pay,load,brief,turnAt],i)=>({id,number:i+1,name,badge,h,task,test,pay,load,brief,turnAt}))
+].map(([id,name,badge,h,task,test,pay,load,brief,turnAt],i)=>({id,number:i+1,name,badge,h,task,test,pay:Math.round(pay*1.25),load,brief,turnAt}))
 const projects=Object.fromEntries(testFlights.map(j=>[j.id,j]))
 // Half aperture in metres, nominal lateral offset and crossing altitudes
 // in km. Horizontal variations belong to this launch, never to the camera.
@@ -203,7 +231,7 @@ const testRoutes={
   21:[220,0,8,24,39,54],
   14:[72,233,6.1,17.4,27.5,47,69,92],
   18:[65,232,4.2,13,25,48,66,103,127,164,203,247,284],
-  19:[59,251,5.8,16,27,42,63,87,111,132,169,199,234,264,298,338,376,396]
+  19:[59,251,5.8,16,27,42,63,87,111,132,169,199,234,264,298]
 }
 function buildCourse(f,id){
   const [radius,offset,...heights]=testRoutes[id]
@@ -446,12 +474,12 @@ function award(v,from=0){
 // independently from off-world launches and migrate earlier recorded peaks.
 function padBest(v,origin){
   if(origin==='earth')return v.bestAlt
-  const pad=origin==='moon'?1:2
-  return Math.max(v.padPeaks?.[origin]||0,1000*(gateKm[(v.openGates[pad]||0)-1]||0),
+  const pad=origin==='moon'?1:origin==='mars'?2:4
+  return Math.max(v.padPeaks?.[origin]||0,launchRoute([0,3,4,null,8][pad]).gates[(v.openGates[pad]||0)-1]||0,
     ...v.history.filter(r=>r.origin===origin).map(r=>r.peak))
 }
 function careerStart(){
-  return {version:5,gateSchema:6,repairKit:false,payload:0,payloads:[0],relays:[],credits:0,totals:emptyTotals(),bestAce:0,rig:{levels:upgrades.map(()=>0),chips:[],perks:[]},parts:catalog.map(()=>0),owned:catalog.map(()=>[0]),mode:'open',origin:0,target:1,
+  return {...fleetDefaults(),version:5,localTape:true,gateSchema:6,repairKit:false,payload:0,payloads:[0],relays:[],credits:0,totals:emptyTotals(),bestAce:0,rig:{levels:upgrades.map(()=>0),chips:[],perks:[]},parts:catalog.map(()=>0),owned:catalog.map(()=>[0]),mode:'open',origin:0,target:1,
     ports:[],landed:[0],bestRange:0,openGates:[],noMusic:false,progress:0,records400:[],gateRecords:[],current:0,mute:false,
     voice:84,music:61,effects:65,shake:true,medals:[],jobs:[],courseBests:{},shipments:[],padPeaks:{},bestAlt:0,topSpeed:0,flights:0,
     research:0,history:[],contract:0,fast:false,manual:false,buildings:[],scans:[],cycles:0}
@@ -493,6 +521,20 @@ function loadCareer(raw,legacy){
     v.medals=medals.flatMap((m,i)=>m[2](v)?[i]:[])
     if(legacy.mode==='story'&&eligible(v,v.current))v.mode='story'
   }
+  if(!raw?.localTape){
+    for(const [id,pad] of [[1,'moon'],[2,'mars']]){
+      const height=Math.max(v.padPeaks[pad]||0,1000*(gateKm[v.openGates[id]-1]||0))
+      if(height)v.padPeaks[pad]=height
+      if(v.openGates[id])v.openGates[id]=launchRoute(id===1?3:4).gates.filter(h=>h<=height).length
+    }
+    route.forEach((m,i)=>{
+      if(v.gateRecords[i]&&m.origin!=='earth'){
+        const height=1000*(gateKm[v.gateRecords[i]-1]||0)
+        v.gateRecords[i]=m.gates.filter(h=>h<=height).length
+      }
+    })
+    v.localTape=true
+  }
   for(const [j,row] of catalog.entries()){
     if(!row[v.parts[j]])v.parts[j]=0
     v.owned[j]=Array.from(new Set([0,v.parts[j],...(v.owned[j]||[]).filter(i=>row[i])]))
@@ -500,7 +542,11 @@ function loadCareer(raw,legacy){
   const uniqueIds=(ids,max)=>[...new Set(Array.isArray(ids)?ids:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<=max)
   v.payloads=uniqueIds([0,...(Array.isArray(v.payloads)?v.payloads:[])],3)
   if(!v.payloads.includes(v.payload))v.payload=0
-  v.relays=uniqueIds(v.relays,8)
+  v.relays=uniqueIds(v.relays,9)
+  if(!validFleet(v))Object.assign(v,fleetDefaults())
+  v.nextHull=Math.max(1,v.nextHull,...v.fleet.map(a=>a.serial+1))
+  v.commercial||=v.medals.includes(9)||v.bestAlt>=cruise
+  v.landed=uniqueIds(v.landed,4).filter(i=>padIds.includes(i))
   // Import only complete records for known, completed tests. Old debriefs
   // contain the duration through impact, so cannot establish a course time.
   const records=v.courseBests
@@ -536,7 +582,11 @@ const workshops=[
 function jobFee(v,j){return Math.round(jobReward(v,j)*(v.buildings.includes(2)?1.35:1))}
 const unlockedCount=v=>testFlights.filter(j=>jobAllowed(v,j.id)).length+route.filter((_,i)=>eligible(v,i)).length
 const clearance=v=>licenses.filter((_,g)=>qualified(v,g)).length
-const altitudeAwards=[5000,10000,15000,32000,58000,95000,145000,211000,295000,400000]
+const originalHeights=[5,10,15,32,58,95,145,211,295,400]
+const altitudeTrack=milestoneTracks.find(track=>track.unit==='km')
+altitudeTrack.steps.push(...originalHeights.map((target,id)=>({target,id})))
+altitudeTrack.steps.sort((a,b)=>a.target-b.target)
+const altitudeAwards=altitudeTrack.steps.map(step=>step.target*1000)
 // A gate can unlock a medal while the rocket is still in the air.
 // Store that payment once and carry its receipt forward to the debrief.
 function earnAltitude(v,f){
@@ -597,7 +647,7 @@ function logAscent(v,f){
   const row={n:v.flights,peak,unlockedJobs,unlockedParts,parts:f.parts.slice(),origin:f.m.origin,job:f.job?.id,climb:Math.round(f.maxClimb),speed:Math.floor(f.maxSpeed),sec:Math.round(f.time),distance:Math.round(f.maxSide),
     fuel:Math.round(f.burnTime),data,earned:cash+f.banked+found.reduce((x,y)=>x+y.cash,0),salvage,bonus,
     gained:found.map(a=>a.name),delta:peak-old,hits:f.damage,failure:f.faultName||'',stage:f.stage}
-  row.outcome=f.selfDestruct?'Self-destruct':f.win?'Test passed':f.ended&&f.y<=0?'Ground impact':peak>=cruise?'Transfer':'Flight ended'
+  row.outcome=f.selfDestruct?'Self-destruct':f.win?'Test passed':f.ended&&f.y<=0?'Ground impact':peak>=f.m.peak*1000?'Transfer':'Flight ended'
   row.gates=f.gates;row.coinCount=f.coins||0;row.cells=f.cans||0
   row.speedRecord=row.speed>(f.previousSpeed||0)
   row.fuelCollected=f.recoveredFuel||0
@@ -622,6 +672,7 @@ function logAscent(v,f){
       row.perk=id
     }
   }
+  row.launchFee=f.launchFee||0
   row.acePay=f.acePay;row.aces=f.aces;row.gatePay=f.gatePay
   row.altitudePay=fee;row.timePay=f.timePay
   if(f.relayPay){row.released=1;row.relayWorld=f.origin}

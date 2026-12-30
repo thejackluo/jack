@@ -7,7 +7,7 @@ import {runInNewContext} from 'node:vm'
 
 const load = path => readFileSync(new URL('../../public/is4/'+path,import.meta.url),'utf-8')
 const rules = new Function('document','innerWidth','innerHeight','devicePixelRatio','addEventListener',
-  ['art','flight','career','voyage'].map(x=>load(x+'.js')).join('\n')+
+  ['art','flight','career','voyage','orbital'].map(x=>load(x+'.js')).join('\n')+
   '\nreturn {movingPay,recordFlight,climbRating,shearAt,entryLimit,tuningOffer,pickup,extendSky,mastered,loadCareer,logAscent,careerStart,waypointX,gatePay,flight,route,tick,stats,limits,closest,dist,catalog,gateKm,cruiseFlight,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}')(
   {querySelector:()=>({getContext:()=>({setTransform(){}})})},1366,768,1,()=>{})
 const {route,tick,stats,limits,closest,dist,catalog,gateKm,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}=rules
@@ -58,10 +58,11 @@ for(const [id,m] of route.entries())test(m.name+' completes its flight objective
   f.items=f.items.filter(it=>it.k==='ring')
   let gates=[],stages=[]
   const result=simulate(f,pilot,n=>{if(n==='separate')stages.push(f.stage);if(n==='checkpoint')gates.push(f.m.gates[f.gates-1])})
-  assert.deepEqual(gates,gateKm.map(k=>k*1000))
-  assert.deepEqual(stages,[2,3])
+  assert.deepEqual(gates,m.gates)
+  assert.deepEqual(stages,Array.from({length:f.stage-1},(_,i)=>i+2))
+  assert.ok(f.vx>=m.orbitSpeed)
   if(m.origin==='earth')assert.ok(f.time>=265&&f.time<305)
-  else assert.ok(f.time>250&&f.time<290)
+  else assert.ok(f.time>65&&f.time<245)
   assert.ok(f.banked>=m.gatePay)
   assert.equal(result,'space')
   if(id===0){assert.equal(f.win,true);return}
@@ -184,8 +185,8 @@ test('gate spacing expands throughout the climb with higher pay at altitude',()=
   assert.ok(delta.every((v,i)=>!i||v>delta[i-1]))
   assert.equal(gateKm.at(-1),400)
   const pay=gateKm.map((km,i)=>rules.gatePay(route[0],i+1))
-  assert.deepEqual(pay,[14,20,28,38,50,66,86,112,146,190,244,316])
-  for(const m of route)assert.equal(m.gatePay,655*m.bounty)
+  assert.deepEqual(pay,[14,20,28,40,56,78,110,156,218,308,434,614])
+  for(const m of route)assert.equal(m.gatePay,1038*m.bounty)
 })
 test('all three free pads lead into the same system and require no story objective',()=>{
   for(const [origin,id] of [0,3,4].entries()){
@@ -196,8 +197,8 @@ test('all three free pads lead into the same system and require no story objecti
     const v=cruiseFlight(advanced,origin,6,climb)
     assert.equal(v.hp,climb.hp)
     assert.equal(v.total,climb.total)
-    assert.ok(Math.abs(v.fuel-v.capacity*(.7+.3*climb.fuel/climb.capacity))<1e-8)
-    assert.equal(v.worlds.length,9)
+    assert.ok(Math.abs(v.fuel-v.capacity*(climb.stage===3?.7+.3*climb.fuel/climb.capacity:1))<1e-8)
+    assert.equal(v.worlds.length,10)
     assert.equal(v.target,6)
     assert.equal(portStatus(v).w.id,origin)
   }
@@ -547,7 +548,7 @@ test('self-destruct preserves flight data and cannot settle twice',()=>{
 test('every supply tier grants distinct money and fuel at its checkpoint',()=>{
   for(const [tier,h] of [1100,15000,58000,145000].entries()){
     const f=flight(0,advanced)
-    const cash=[6,18,65,240][tier],fuel=[2,4,6,8][tier]
+    const cash=[6,18,65,192][tier],fuel=[2,4,6,8][tier]
     assert.equal(pickupTier(h),tier)
     if(tier)assert.equal(pickupTier(h-1),tier-1)
     assert.equal(pickupAmount('gas',h),fuel)
@@ -785,7 +786,7 @@ test('earned precision rewards affect active stages, persist on other hardware a
   }
   const f=flight(0,stock,null,null,3,rig)
   const trip=cruiseFlight(f.parts,0,1,f)
-  assert.equal(trip.limit,f.spec.speed)
+  assert.equal(trip.limit,Math.round(1.65*f.spec.speed))
   assert.equal(beginLanding(trip,trip.worlds[1]).spec.burn,f.spec.burn)
 })
 test('each new tuning rank produces a measurable improvement in its target system',()=>{
@@ -1114,7 +1115,8 @@ test('each Earth sky contains patrols, large satellites, scarce cans and a clear
     const a=flight(0,stock,null,null,seed)
     assert.ok(a.items.every(j=>j.k!=='rock'||j.y>150000))
     const kind=k=>a.centerItems.filter(j=>j.k===k)
-    assert.ok(kind('ufo').length>=5)
+    assert.ok(kind('ufo').length>=2)
+    assert.ok(a.items.every(j=>j.y<300000))
     assert.ok(kind('gas').length*3<kind('coin').length)
     for(const j of kind('sat')){assert.equal(j.r,72);sats++}
   }
@@ -1157,14 +1159,14 @@ test('motion credits follow one receipt through ascent, relative motion in orbit
   orbit.vy+=50;orbit.dock=0;rules.movingPay(orbit,20)
   orbit.dock=null;rules.movingPay(orbit,60)
   rules.recordFlight(v,orbit);rules.recordFlight(v,orbit)
-  assert.equal(v.credits,prior+120)
+  assert.equal(v.credits,prior+96)
   const land=beginLanding(orbit,w)
   rules.movingPay(land,1)
   rules.recordFlight(v,land);rules.recordFlight(v,orbit)
-  assert.equal(v.credits,prior+123)
-  assert.equal(report.earned,earned+123)
-  assert.equal(report.transferPay,123)
-  assert.equal(orbit.sortie.timePaid,183)
+  assert.equal(v.credits,prior+99)
+  assert.equal(report.earned,earned+99)
+  assert.equal(report.transferPay,99)
+  assert.equal(orbit.sortie.timePaid,159)
 })
 test('long lunar and Martian approaches reward controlled braking and punish an unattended descent',()=>{
   for(const [id,h,min] of [[2,50000,120],[3,150000,200]]){
@@ -1175,4 +1177,42 @@ test('long lunar and Martian approaches reward controlled braking and punish an 
     assert.ok(a.time>min)
     assert.equal(simulate(flight(id,advanced,'land'),()=>({})),'loss')
   }
+})
+
+test('all four launch sites taper traffic and finish their own speed and altitude program',()=>{
+  for(const [id,km,speed] of [[0,400,4000],[3,80,1400],[4,250,2800],[8,440,4400]]){
+    // A Jovian launch carries a rank II tune, well below the rank V ceiling.
+    const rig=id===8?{levels:[2,2,2,2,2,2,2],chips:[],perks:[]}:undefined
+    const v=flight(id,advanced,null,null,250805,rig)
+    v.open=true
+    assert.equal(v.m.turn,km*750)
+    assert.equal(v.m.orbitSpeed,speed)
+    assert.equal(simulate(v,f=>f.y>=f.m.turn?{}:pilot(f)),'space',v.m.origin)
+    assert.equal(v.gates,12)
+    assert.equal(v.altitude,km*1000)
+    assert.ok(v.vx>=speed)
+    assert.ok(v.items.every(item=>item.y<v.m.turn))
+  }
+})
+test('an unpowered vertical crossing cannot pay the transfer gate or insert',()=>{
+  const f=flight(0,advanced)
+  Object.assign(f,{y:399999,altitude:399999,vx:0,vy:350,gates:11,stage:3,items:[]})
+  for(let i=0;i<120;i++)assert.equal(tick(f,{down:true},1/120),undefined)
+  assert.equal(f.vx,0);assert.equal(f.gates,11)
+  assert.equal(f.altitude,399999)
+})
+test('a stable orbit is free to wait in and warp pays for real time only',()=>{
+  const v=cruiseFlight(advanced,0,1,{guided:true,stage:2,fuel:8,seed:42,vy:450})
+  const fuel=v.fuel
+  for(let i=0;i<120*30;i++)tick(v,{},1/120)
+  const trim=v.tilt
+  for(let i=0;i<60;i++)tick(v,{left:true},1/120)
+  assert.ok(v.tilt<trim-.5)
+  assert.equal(v.holding,0);assert.equal(portStatus(v).ready,true)
+  assert.equal(v.fuel,fuel);assert.equal(v.kick,8);assert.ok(!v.sortie.timePay)
+  assert.ok(v.limit>v.spec.speed*1.6)
+  assert.ok(v.items.every(it=>!['rock','scrap'].includes(it.k)))
+  v.holding=null;v.warp=16
+  for(let i=0;i<120*16*10;i++)rules.movingPay(v,1/120)
+  assert.equal(v.sortie.timePay,8)
 })

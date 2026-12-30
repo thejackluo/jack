@@ -68,7 +68,7 @@ function shop(){
     slot===9&&now.pods?item[2]+' Boost lasts '+Number(now.boostSeconds.toFixed(1))+' s.':item[2]
   const display=s=>[Math.round(1000*s.mass),Math.round((23.2+3.45*s.engine+s.auxPower)*s.thrust*100)/100,
     Math.round(stageBurns(s).reduce((a,b)=>a+b)/s.burn),Math.round(s.turn*100/s.mass),s.maxHp,
-    Math.round(s.drag*100),Math.round(s.tank+s.reserve),s.speed]
+    Math.round(s.drag*100),Math.round(s.tank+s.reserve),spaceLimit({spec:s})]
   now.mass+=bayMass(save,parts);was.mass+=bayMass(save,save.parts)
   const scores=display(now),before=display(was)
   const groups=departments.map(group=>group.slice(1).filter(j=>rackAvailable(save,j)))
@@ -135,7 +135,7 @@ function courseReport(row){
 function testBrief(id){
   if(!jobAllowed(save,id))return
   const j=projects[id]
-  const launchTest=id===12&&!triple(save.parts)?button('kick','Fit interstage','yellow'):button('test','Launch test','yellow','data-id="'+id+'"')
+  const launchTest=id===12&&!triple(save.parts)?button('kick','Fit interstage','yellow'):button('test',save.commercial?launchText(save,0):'Launch test','yellow','data-id="'+id+'"')
   const hunt=patrols[id]
   modal('brief',j.name,'<div class="test-card">'+illustration(testArt(id),'brief-art')+'<div class="story"><div><small>Cape Sol / Test '+j.number+'</small><h3>'+jobFee(save,j)+' credits</h3></div></div></div><p>'+j.brief+'</p><div class="goal"><b>'+j.task+'</b><span>Reach '+j.h+' km</span></div>'+
     (hunt?'<div class="course-intro">Align inside the blue bar within '+(hunt.range/1000)+' km below a UFO. Hold to 100% lock for +'+hunt.pay+' credits. You can miss one.</div>':
@@ -150,7 +150,7 @@ function recorder(list,side){
   const rows=list.slice().reverse()
   const values=rows.map(r=>Math.max(0,Number(side?r.distance:r.peak)||0))
   const peak=Math.max(1,...values)
-  const scale=side?Math.ceil(peak/500)*500:(gateKm.find(n=>n*1000>=peak-50)||400)*1000
+  const scale=side?Math.ceil(peak/500)*500:(gateKm.find(n=>n*1000>=peak-50)||Math.ceil(peak/10000)*10)*1000
   const cells=values.map((h,i)=>{
     const pct=Math.min(100,h*100/scale)
     return '<i class="'+(rows[i].delta>0?'record':'')+'" style="height:'+pct.toFixed(2)+'%" title="Flight '+rows[i].n+' · '+kmText(h)+'"></i>'
@@ -166,7 +166,7 @@ function logDetail(n){
   const r=save.history[i],prior=save.history[i+1]
   const compare=(v,unit)=>(v>0?'+':'')+v+' '+unit
   const diffs=prior&&r.parts&&prior.parts?r.parts.flatMap((id,k)=>prior.parts[k]===id?[]:[slots[k]+' · '+catalog[k][id][0]]):[]
-  const title=projects[r.job]?.name||retiredTests[r.job]||({earth:'Cape Sol',moon:'Lunar base',mars:'Mars base'}[r.origin]||'Flight record')
+  const title=projects[r.job]?.name||retiredTests[r.job]||({earth:'Cape Sol',moon:'Lunar base',mars:'Mars base',jupiter:'Gale platform'}[r.origin]||'Flight record')
   modal('detail','Launch '+r.n,
     '<h3>'+title+'</h3>'+reportBlock(r)+
     (prior?'<p>Since launch '+prior.n+' · '+compare((r.peak-prior.peak)/1000,'km altitude')+' · '+compare(r.distance-prior.distance,'m crossrange')+' · '+compare(r.speed-prior.speed,'m/s')+'</p>'+
@@ -218,7 +218,7 @@ function boardEntries(tab){
     goal:(patrols[j.id]?'':(testRoutes[j.id].length-2)+' gates · ')+j.task+' · Reach '+j.h+' km',prize:prizeNote(j.id),note:(save.courseBests[j.id]?'Best '+courseTime(save.courseBests[j.id].finish)+' · ':'')+j.brief,pay:jobFee(save,j),need:requirement(j.badge),done:save.jobs.includes(j.id),action:'project'
   }))
   if(tab===1)return route.flatMap((m,i)=>eligible(save,i)||i<save.progress?[{
-    id:i,art:22+i,name:m.name,kind:'Mission 0'+(i+1),tag:m.place,goal:m.goal,note:'Launch from '+m.from+'. '+(i>=2?'Climb to 400 km and dock at '+m.place+'.':m.brief),
+    id:i,art:22+i,name:m.name,kind:'Mission 0'+(i+1),tag:m.place,goal:m.goal,note:'Launch from '+m.from+'. '+(i>=2?'Climb to '+m.peak+' km and dock at '+m.place+'.':m.brief),
     pay:reward(i,i<save.progress)+m.gatePay,need:requirement(storyBadges[i])||(!storyReady(i)?'Fit a tier V spaceplane':''),
     done:i<save.progress,action:'route'
   }]:[])
@@ -236,19 +236,19 @@ function boardEntries(tab){
     cost,done:save.buildings.includes(i),need:!save.buildings.includes(i)&&save.credits<cost?'Earn '+(cost-save.credits)+' more credits':'',action:'facility'
   }]:[])
   if(tab!==5)return []
-  const ship=stats(save.parts),canDeployPlane=bayFor(save)===2
   return freights.flatMap(({id,name,from,to,pay,mass})=>{
     const done=save.shipments.includes(id)
-    const need=requirement(9)||(canDeployPlane&&mass<=.15?'':!ship.plane?'Fit a tier V spaceplane or Peregrine':mass>.15&&!ship.heavyFreight&&ship.kit!==4?'Fit an Albatross or cargo cradle':'')
-    if(!done&&(need||from!==0&&!save.ports.includes(from)))return []
+    // Show instructions when the pickup port is known, even if the ship on
+    // the pad cannot carry cargo. The right vehicle may already be docked.
+    if(!done&&(requirement(9)||from!==0&&!save.ports.includes(from)))return []
     return [{id,art:30+id,name,kind:'Freight '+String(id+1).padStart(2,'0'),tag:Math.round(mass*1000)+' kg',
-      goal:bodies[from].name+' to '+bodies[to].name,note:(canDeployPlane&&!ship.plane?'Deploy Peregrine first. ':'')+'Load at '+bodies[from].port+'. Deliver to '+bodies[to].port+'.',
-      pay:Math.floor(pay*(save.buildings.includes(2)?1.35:1)),done,need,action:'review'}]
+      goal:bodies[from].name+' to '+bodies[to].name,note:'Dock at '+bodies[from].port+' → Freight → Load. '+(mass>.15?'Bring an Albatross or a Skylark with cargo cradle.':'Bring a spaceplane. Select for pickup instructions.'),
+      pay:Math.floor(pay*(save.buildings.includes(2)?1.35:1)),done,action:'freightBrief'}]
   })
 }
 function previewEntry(entry,tab){
   const e=entry
-  const badge=e.done?(tab===3?'Operational':tab===2?'Awarded':'Complete'):e.need?'Locked':tab===2?'Unclaimed':tab===5?'Load in orbit':'Available'
+  const badge=e.done?(tab===3?'Operational':tab===2?'Awarded':'Complete'):e.need?'Locked':tab===2?'Unclaimed':tab===5?'Pickup instructions':'Available'
   const extra=tab===2?'One-time award':tab===3?'Construction':tab===5?'Freight fee':tab===1?'Mission + gates':'Test fee'
   const value=e.cost??e.pay
   return illustration(e.art,'dossier-art')+'<div class="dossier-copy">'+
@@ -312,9 +312,7 @@ function firstQualification(){
 }
 // The existing medal collection keeps its numbered artwork. New, related
 // awards share enamel insignia with different ribbons for successive ranks.
-const altitudeTrack={name:'Altitude record',icon:'wing',unit:'km',value:v=>v.bestAlt/1000,
-  steps:altitudeAwards.map((m,id)=>({id,target:m/1000}))}
-const goalTracks=[altitudeTrack,...milestoneTracks]
+const goalTracks=[altitudeTrack,...milestoneTracks.filter(track=>track!==altitudeTrack)]
 function timeMark(seconds){
   const pair=n=>String(Math.floor(n)%60).padStart(2,'0')
   return seconds>=3600?Math.floor(seconds/3600)+':'+pair(seconds/60)+':'+pair(seconds):
@@ -362,14 +360,18 @@ function goalMeter(track,step,idx,detail=false){
 function goalList(){
   const cards=goalTracks.map((track,index)=>{
     const step=track.steps.find(s=>!save.medals.includes(s.id))||track.steps.at(-1)
-    return goalMeter(track,step,index)
+    const ranks=track.steps.map((s,i)=>'<span class="rank-stamp '+(save.medals.includes(s.id)?'earned':step===s?'next':'')+'" title="'+medals[s.id][0]+'">'+
+      ribbon(track,i+1)+'<b>'+goalValue(track,s.target)+'</b></span>').join('')
+    const units=track.unit==='time'?'':' '+track.unit
+    return '<button class="medal-row" data-action="milestone" data-id="'+index+'"><span><strong>'+track.name+'</strong><small>'+
+      goalValue(track,track.value(save))+' / '+goalValue(track,step.target)+units+'</small></span><span class="rank-line">'+ranks+'</span></button>'
   }).join('')
-  return '<div class="career-goals">'+cards+'</div>'
+  return '<div class="career-goals medal-lines">'+cards+'</div>'
 }
 function goalDetail(index){
   const track=goalTracks[index]
   if(!track||show!=='control')return
-  const note={
+  const note=track.note||{
     wing:'Your highest flight from Cape Sol.',
     clock:'A single flight can include ascent, orbit and landing. Pauses and training do not count.',
     hours:'Time in flight across every launch on this save. The clock stops while paused or docked.',
@@ -426,7 +428,7 @@ function paySlip(row){
   const pay=[['Flight time',row.timePay],['Altitude',row.altitudePay],['Checkpoints',row.gatePay],
     ['Ace × '+row.aces,row.acePay],['Banked pickups',row.pickupPay],['Medals',row.medalPay],
     ['After ascent',row.transferPay],['First Light',row.storyPay],['Satellite',row.relayPay],['Flight skills',row.skillPay||0],['Test fee',row.bonus],['Time record',row.race?.extra],['Salvage',row.salvage]]
-  return '<div class="payslip" aria-label="Flight earnings">'+pay.map(([name,total],i)=>
+  return (row.launchFee?'<p>Launch fee paid at liftoff · '+row.launchFee+' cr</p>':'')+'<div class="payslip" aria-label="Flight earnings">'+pay.map(([name,total],i)=>
     i>5&&!total?'':'<span>'+name+'<b>+'+total+'</b></span>').join('')+'</div>'
 }
 function reportBlock(row){
@@ -449,7 +451,7 @@ function profileChart(f,row){
   return '<svg class="profile-chart" viewBox="0 0 280 90" role="img" aria-label="Altitude over '+row.sec+' seconds. Peak '+kmText(row.peak)+'">'+
     '<path d="M8 11H272M8 34H272M8 57H272M8 80H272M74 8V82M140 8V82M206 8V82" stroke="#718fa0" stroke-opacity=".42" fill="none"/>'+
     '<polygon points="8,80 '+line+' 272,80" fill="#6ad0bb" fill-opacity=".16"/>'+
-    gateKm.filter(g=>g*1000<=max).map(g=>mark(g*1000,'#efc646')).join('')+
+    f.m.gates.filter(g=>g<=max).map(g=>mark(g,'#efc646')).join('')+
     (old&&old<=max?mark(old,'#ff4a51'):'')+
     '<polyline points="'+line+'" stroke="#bcefb0" stroke-width="2.5" stroke-linejoin="round" fill="none"/>'+
     '<circle cx="272" cy="'+y(Math.min(max,Math.max(0,f.y)))+'" r="3.5" fill="#fff4c2"/></svg>'
@@ -464,6 +466,7 @@ function testReport(){
   else if(record&&!f.recordAt&&!row.gained.length)audio.play('record')
   const change=record?'New record  +'+kmText(row.delta):'Best  '+kmText(padBest(save,f.m.origin))
   const desc=clear?f.job.name+' passed. +'+row.bonus+' credits. '+(f.reason||''):(f.job?(f.testFail||'Test incomplete. '+f.job.task+' at '+f.job.h+' km.')+' ':'')+f.reason
+  const gateKm=f.m.gates.map(h=>h/1000)
   const next=gateKm.find(n=>n*1000>row.peak)
   const gap=next?'Next checkpoint at '+next+' km (+'+gatePay(f.m,gateKm.indexOf(next)+1)+') · '+(next-row.peak/1000).toFixed(2)+' km to go':'Transfer altitude reached'
   const metrics=[['Top speed',row.speed+' m/s'],['Duration',row.sec+' s'],['Crossrange',row.distance+' m'],['Fuel spent',row.fuel+' u'],['Cash stacks',row.coinCount],['Fuel cans',row.cells],['Impacts',row.hits],['Checkpoints',f.gates+' / '+gateKm.length]]

@@ -1,7 +1,7 @@
 'use strict'
 // Only install on request. Existing saves continue to use the original slot keys.
 const pocketEdition=()=>document.documentElement?.dataset?.edition==='offline'
-const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=14
+const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=15
 let packing=false,packedFile=null,packMessage='',portableCareer=null
 let updateText=''
 function updateHint(message){
@@ -180,11 +180,12 @@ function parseBackup(data){
     if(typeof base!==typeof v[k]||v[k]===null||Array.isArray(base)!==Array.isArray(v[k]))bad()
   }
   for(const k of ['credits','research','flights','bestAlt','topSpeed'])if(!(Number.isFinite(v[k])&&v[k]>=0))bad()
-  if(!id(v.origin,bodies.slice(0,3))||!id(v.target,bodies)||!Array.isArray(v.owned)||v.owned.length!==catalog.length)bad()
+  if(!padIds.includes(v.origin)||!id(v.target,bodies)||!Array.isArray(v.owned)||v.owned.length!==catalog.length)bad()
   for(const [i,row] of v.owned.entries())if(!Array.isArray(row)||!row.every(n=>id(n,catalog[i])))bad()
-  for(const [k,list] of Object.entries({medals,jobs:projects,landed:bodies.slice(0,3),ports:bodies,scans:bodies,buildings:workshops,shipments:freights})){
+  for(const [k,list] of Object.entries({medals,jobs:projects,landed:bodies,ports:bodies,scans:bodies,buildings:workshops,shipments:freights})){
     if(!Array.isArray(v[k])||!v[k].every(n=>id(n,list)))bad()
   }
+  if(!v.landed.every(i=>padIds.includes(i))||!validFleet({...fleetDefaults(),...v}))bad()
   if(!Array.isArray(v.history)||v.history.length>50)bad()
   for(const row of v.history){
     if(!row||row.parts&&!parts(row.parts)||row.n!=null&&!Number.isInteger(row.n)||!Number.isFinite(row.peak)||!Number.isFinite(row.sec))bad()

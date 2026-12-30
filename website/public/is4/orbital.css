@@ -1,0 +1,78 @@
+/* Pressed steel console, with a dark telemetry strip like the flight dials. */
+#skipOrbit{position:absolute;top:2vh;right:3vw;z-index:8;min-height:44px}
+#warpButton{position:absolute;bottom:16vh;left:50%;transform:translateX(-50%);min-height:44px;font-size:clamp(15px,2.1vh,23px)}
+#fleetButton{min-height:2.6em}
+#launchLabel{white-space:nowrap}
+#panel.orbitalDesk{width:min(94vw,42em);max-height:92dvh;overflow-y:auto;touch-action:pan-y}
+.orbitalDesk section{padding:1em 1.15em 1.3em}
+.orbitalDesk h2{gap:.7em}
+.ledgerCr{font-size:.72em;white-space:nowrap;color:#ffe192}
+.orbitalDesk p{margin:.75em 0;line-height:1.35}
+.orbitalDesk .fineprint{font-size:.87em;color:#3c4855}
+.orbitalDesk .button{min-height:44px;white-space:normal;line-height:1.16;padding:.45em .83em .52em;font-size:1em}
+.orbitalDesk .button:disabled{opacity:.64;color:#313639}
+.port-id{background:radial-gradient(ellipse at 6% 40%,#416689,#203952 37%,#142333);border:3px solid #202839;box-shadow:inset 0 0 0 2px #637988,0 2px #e9f1e7;display:flex;align-items:center;gap:.88em;color:#fff4da;padding:.74em .9em;line-height:1.32}
+.port-id small{color:#bbd7e4;font-size:.81em}
+.port-id canvas{width:4.7em;filter:drop-shadow(3px 4px 1px #121c2d);flex:none}
+.port-id b{margin-left:auto;text-align:right;font-size:.92em;line-height:1.5;color:#ffdf86;font-variant-numeric:tabular-nums}
+.port-id h3{margin:.06em 0;font-size:1.36em;color:ivory;line-height:1.16}
+.port-id span{color:#bce6f6;font-size:.9em}
+.orbitalDesk nav,.orbitalDesk .destinations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:#1f2936;margin:.7em 0}
+.orbitalDesk .destinations{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+.orbitalDesk nav button,.orbitalDesk .destinations button{font:1em/1.1 Panel,sans-serif;min-height:44px;padding:.3em .16em;background:linear-gradient(#647587,#334558);border:1px solid #97a4ad;color:ivory;text-shadow:0 2px #132633}
+.orbitalDesk button[aria-pressed=true]{color:#242538;border-color:#fff0bf;text-shadow:0 1px #ffffbf;background:linear-gradient(#ffeb97,#efaa35)}
+.orbitalDesk .command-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65em}
+.orbitalDesk .dispatch{display:flex;gap:.74em;justify-content:space-between;align-items:center;border-bottom:1px solid #818b8e;padding:.8em .24em}
+.orbitalDesk .dispatch span{display:block;color:#334659;font-size:.91em;line-height:1.3;margin-top:.18em}
+.orbitalDesk .dispatch b{font:1.12em/1.1 Panel,sans-serif}
+.orbitalDesk .dispatch strong{font-size:.88em;color:#744221;text-align:right}
+.orbitalDesk .dispatch>*:last-child:not(:only-child){max-width:37%;flex-shrink:0}
+.orbitalDesk .dispatchNote,.orbitalDesk .holdNotice{background:#d7e6d9;border:1px solid #789882;border-left:5px solid #256555;padding:.59em .67em;color:#184334}
+.orbitalDesk .holdNotice{background:#fae3b2;border-color:#ab7333;color:#603619}
+.orbitalDesk .budget{display:grid;grid-template-columns:1fr 1fr 1fr;background:#293646;color:#c3d6e4;text-align:center;padding:.5em 0;font-size:.9em}
+.orbitalDesk .budget span+span{border-left:1px solid #627183}
+.orbitalDesk .budget b{display:block;color:#fff4ce;font-size:1.17em;font-variant-numeric:tabular-nums}
+.orbitalDesk .berth{margin:1em 0}
+.orbitalDesk footer{gap:.74em}
+.medal-board .medal-lines{display:flex;flex-direction:column}
+.medal-row{display:flex;align-items:center;gap:1em;padding:.6em 1em;text-align:left;background:linear-gradient(115deg,#425a72,#243447);border-top:2px solid #8495a4;color:ivory;touch-action:pan-y}
+.medal-row strong{display:block;font:1.05em Panel,sans-serif}
+.medal-row small{color:#ffdc91;letter-spacing:0;font-size:.82em;text-transform:none}
+.rank-line{display:flex;align-items:center;flex:1;justify-content:flex-end;gap:.7em}
+.rank-stamp{flex:0 1 4em;display:grid;justify-items:center;min-width:0;gap:3px}
+.rank-stamp .ribbon{width:100%;max-width:3em;filter:grayscale(1) brightness(.66)}
+.rank-stamp b{font-size:.78em;color:#c8dae8}
+.rank-stamp.next .ribbon{filter:saturate(.6) brightness(.96)}
+.rank-stamp.next b{color:#ffda8b}
+.rank-stamp.earned .ribbon{filter:drop-shadow(1px 2px 2px #15273b)}
+.rank-stamp.earned b{color:#bffaab}
+@media (hover:hover){.medal-row:hover,.orbitalDesk nav button:hover,.destinations button:hover{filter:brightness(1.13)}}
+@media(max-aspect-ratio: 92/100){
+ #routes:has(#fleetButton:not([hidden])) #orbitalStart{display:none}
+ #warpButton{bottom:22vh}
+ #dock #launch{padding-inline:.34em}
+ #launchLabel{font-size:.86em}
+}
+@media(max-width:670px){
+ .playmode.pad-select:has(:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .orbitalDesk section{padding:.75em .65em .92em}
+ .orbitalDesk .button{font-size:.94em;padding:.36em .58em}
+ .port-id{gap:.54em;padding:.58em .52em}
+ .port-id canvas{width:2.75em}
+ .port-id small,.port-id b,.port-id span{font-size:.76em}
+ .port-id h3{font-size:1.07em}
+ .orbitalDesk .budget b{font-size:.94em}
+ .orbitalDesk nav button,.orbitalDesk .destinations button{font-size:.88em}
+ .orbitalDesk footer{gap:.44em}
+ .medal-row{display:grid;gap:.42em;padding:.5em}
+ .medal-row>span:first-child{display:flex;align-items:center;justify-content:space-between}
+ .rank-line{gap:.27em;justify-content:flex-start}
+ .rank-stamp{flex:0 1 3em;font-size:.89em}
+ .rank-stamp b{font-size:clamp(10px,2.56vw,13px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #routes:has(#fleetButton:not([hidden])) #orbitalStart{display:none}
+ #routes:has(#fleetButton:not([hidden])){top:48%}
+ #warpButton{bottom:12vh}
+ .orbitalDesk section{padding:.7em}
+}

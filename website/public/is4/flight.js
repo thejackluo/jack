@@ -8,7 +8,7 @@ const route = [
   {name:'Moonfall',place:'Moon',goal:'Land the first lunar base on the marked pad.',body:'moon',
     brief:'Fly to the Moon, then set the base down on the striped pad. Dodge the rocks and brake in pulses. Touch down below 26 m/s with less than 22 m/s of drift. Landing legs add margin.',win:'The base is standing. Inside the crater we found an empty case marked COURIER. The next transmission came from Mars.'},
   {name:'Red Thread',place:'Mars',goal:'Deliver a space elevator to Mars.',body:'mars',
-    brief:'Launch from the Moon with the cable spool and land in the Martian wind. Use short burns to limit entry heat, then center over the narrow pad below 20 m/s. Watch the wind and leave fuel for the flare.',win:'The first elevator car has left the ground. We found three splinters of a radio antenna in the tracking data. They are drifting in the asteroid belt.'},
+    brief:'Launch from the Moon with the cable spool and land in the Martian wind. Fly the runway in gusting winds. Keep 58 to 98 m/s, then hold Up below 32 m to flare.',win:'The first elevator car has left the ground. We found three splinters of a radio antenna in the tracking data. They are drifting in the asteroid belt.'},
   {name:'Rock Garden',place:'Asteroid belt',goal:'Collect three antenna fragments.',body:'belt',
     brief:'Launch from Mars and collect all three yellow fragments. Watch for drifting rocks. A magnet can pull fragments in from farther away.',win:'The antenna fits together perfectly. A recording plays, signed by the crew of the lost survey ship Courier. A storm on Jupiter is masking the rest.'},
   {name:'Storm Chaser',place:'Jupiter',goal:'Service two relays in the jet streams.',body:'jupiter',
@@ -23,23 +23,34 @@ const gateKm=[5,15,32,51,72,95,121,152,192,244,312,400]
 const stamps=['Cloud deck','Jet stream','High winds','Shear layer','Blue hour','Twilight','First satellite','Polar lights','Night watch','Relay belt','Cargo lane','Transfer']
 // Cargo markings and values change together at the original hardware milestones.
 function pickupTier(y){return y>=145000?3:y>=58000?2:y>=15000?1:0}
-const supplyValues={coin:[6,18,65,240],gas:[2,4,6,8]}
+const supplyValues={coin:[6,18,65,192],gas:[2,4,6,8]}
 function pickupAmount(k,y){return supplyValues[k]?.[pickupTier(y)]||0}
 const aircraftKinds=['balloon','blimp','heli','jet']
 const aircraftScale=k=>aircraftKinds.includes(k)?1.30:k==='sat'?1.5:1
 // Keep the first payout familiar as the gaps and bounties grow.
-const gateWeights=[7,10,14,19,25,33,43,56,73,95,122,158]
+const gateWeights=gateKm.map((_,i)=>Math.round(7*1.41**i))
 const cruise=gateKm.at(-1)*1000
 const gatePay=(m,n)=>m.bounty*gateWeights[n-1]
 // Surface pads, never a midair respawn.
+const corridors={
+  earth:[400,4000],moon:[80,1400],mars:[250,2800],jupiter:[440,4400]
+}
+// Preserve the Earth tape and the number of ranks at every port.
+function flightProfile(m){
+  ;[m.peak,m.orbitSpeed]=corridors[m.origin]
+  m.turn=m.peak*750
+  m.gates=gateKm.map(km=>Math.round(km*m.peak/400*10)*100)
+  m.gatePay=m.gates.reduce((sum,h,k)=>sum+gatePay(m,k+1),0)
+  return m
+}
+const galePad=flightProfile({origin:'jupiter',from:'Gale platform',name:'Cloud launch',body:'jupiter',bounty:3})
+const launchRoute=id=>id===8?galePad:route[id]
 route.forEach((m,i)=>{
   m.origin=['earth','earth','earth','moon','mars','mars','moon','mars'][i]
   m.from={earth:'Cape Sol',moon:'Lunar base',mars:'Mars base'}[m.origin]
-  m.peak=cruise/1000
   m.pay=[90,145,220,300,415,540,720,950][i]
-  m.gates=gateKm.map(km=>km*1000)
-  m.bounty=2+2*Math.floor(i/2)
-  m.gatePay=m.gates.reduce((sum,h,k)=>sum+gatePay(m,k+1),0)
+  m.bounty=m.origin==='earth'?2:3
+  flightProfile(m)
 })
 const reward=(id,cleared)=>Math.round(route[id].pay*(cleared?.25:1))
 // The same part number selects the shop preview, performance and flight assembly.
@@ -83,7 +94,7 @@ const catalog=[
   b?'Broad steering surfaces. Hold coast to deploy airbrakes.':'Knife edge. Less drag and faster lateral response.',
   {air:b?1.08:1-.075*g,turn:1+.06*g+.13*b,brakes:b,steer:1+.126*g+.08*b}]),
  family('Cold gas|Kicker|Ion|Vector|Arc jet|Plasma|Pulsar|Solar jet|Fusion|Torch',1.65,(g,b)=>[
-  (b?'High thrust for fast course changes. ':'Economical drive for coasting. ')+[175,245,325,430,515][g]+' km/s cruise limit.',
+  (b?'High thrust for fast course changes. ':'Economical drive for coasting. ')+Math.round(1.65*[175,245,325,430,515][g])+' km/s cruise limit.',
   {vac:.67+.12*g+.26*b,flow:1.55-.18*g+.14*b,rot:1+.07*g,brake:1+.12*g+.17*b,speed:[175,245,325,430,515][g]}]),
  family('Feed pump|Backup|Recycler|Reserve|Turbopump|Bladder|Ram scoop|Duo cell|Solar sail|Cryo vault',.62,(g,b)=>[
   b?'Tap Reserve or press R to pump '+(5+6*g)+' units from the spare tank.':'More efficient flow.'+(g>=3?' Harvest fuel while coasting near the Sun.':''),
@@ -229,7 +240,7 @@ function ascentDistance(alt,h){
 // Roll once at liftoff. Sector streams use this value for the entire trip.
 function flightSeed(){return Math.floor(Math.random()*4294967296)}
 function flight(id,parts,phase=null,checkpoint=null,seed=checkpoint?.seed??flightSeed(),rig=checkpoint?.rig){
-  const m=route[id],spec=stats(parts,rig)
+  const m=launchRoute(id),spec=stats(parts,rig)
   const f={id,m,spec,seed,rig,parts:[...parts],phase:phase||'rise',gates:0,omega:0,stage:1,detached:[],coast:0,banked:checkpoint?.banked||0,altitude:checkpoint?.altitude||0,time:0,total:checkpoint?.total||0,loot:checkpoint?.loot||0,
     x:0,y:0,vx:0,vy:0,tilt:0,fuel:spec.tank,hp:100,boost:100,heat:0,power:0,inv:0,shake:0,found:0,hold:0,pad:0,
     items:[],targets:[],ended:false,fire:0,delta:0,notice:'',timer:0};
@@ -291,12 +302,13 @@ function entryLimit(f){
   return Math.sqrt(flare*flare+Math.max(0,h-(moon?1900:2700))*(moon?11:13))
 }
 const vLimit=f=>f.phase==='land'?entryLimit(f):
+  f.phase==='rise'&&f.y>=f.m.turn?Math.hypot(climbRating(f),f.m.orbitSpeed)*1.06:
   f.phase==='rise'?Math.min(climbRating(f)+45,520+Math.max(0,f.y)*.035):330
 const isDocked=f=>Math.hypot(f.vx,f.vy)<70
 const burnCost=f=>f.spec.burn*(1+f.id*.024)
 
 const atmospheres={
-  earth:{gravity:9.81,drag:.000043,scale:19300},moon:{gravity:2.4,drag:0,scale:1},mars:{gravity:4.7,drag:.000018,scale:14500}
+  jupiter:{gravity:11,drag:.000032,scale:15500},earth:{gravity:9.81,drag:.000043,scale:19300},moon:{gravity:2.4,drag:0,scale:1},mars:{gravity:4.7,drag:.000018,scale:14500}
 }
 const zones=['Lower air','Jet stream','Stratosphere','Mesosphere','Thermosphere','Suborbital','Orbital approach','High orbit']
 function conditions(f){
@@ -357,6 +369,9 @@ function ascentTraffic(f,rand){
     if(!f.items.some(q=>q.k==='ufo'&&Math.abs(q.y-y)<10000))
       f.items.push({x:(rand()<.5?-1:1)*(122+rand()*142),y,k:'ufo',r:48,dx:100+rand()*65})
   }
+  // Filter after dealing the deck so a new ceiling never reshuffles early flight.
+  const taper=random(f.seed^17011)
+  f.items=f.items.filter(q=>q.y<f.m.turn&&(!hitObject(q)||taper()>(q.y/f.m.turn-.8)*5))
   f.centerItems=f.items.map((q,i)=>{
     q.band=0;q.tag='0:'+i
     return {...q}
@@ -392,7 +407,7 @@ function extendSky(f){
       const tag=j+':'+i
       const x=j?j*1050+(rng()-.5)*740:o.x
       const item={k:o.k,x,y,dx:o.dx||0,r:o.r,tag,band:j}
-      if(!f.spent.has(tag)&&clearOfGates(f,item))f.items.push(restoreSupply(f,item))
+      if(y<f.m.turn&&!f.spent.has(tag)&&clearOfGates(f,item))f.items.push(restoreSupply(f,item))
     }
   }
 }
@@ -603,7 +618,7 @@ function stageReady(f){
 // The sortie follows the player across ascent, ports, encounters and landing.
 // Use the local frame near a port so being parked beside a moving world pays zero.
 function movingPay(f,dt){
-  if(f.sim||f.disabled||f.dock!=null||f.phase==='rise'&&f.y<=0)return
+  if(f.sim||f.disabled||f.dock!=null||f.holding!=null||f.phase==='rise'&&f.y<=0)return
   let speed=Math.hypot(f.vx,f.vy)
   if(f.phase==='space'){
     const near=closestWorld(f)
@@ -611,14 +626,29 @@ function movingPay(f,dt){
   }
   if(speed<1)return
   const log=f.sortie
-  log.motion=(log.motion||0)+dt
-  const seconds=Math.floor(log.motion+1e-6),minutes=Math.floor(seconds/60)
-  log.timePay=30*minutes*(minutes+1)+(seconds%60)*(minutes+1)
+  // Pay for pilot time, not accelerated simulation. Keep the original curve
+  // through ascent. Cap the transfer rate to avoid a runaway multihour annuity.
+  const space=f.phase==='space'
+  log.motion=(log.motion||0)+dt/(space?f.warp||1:1)
+  const seconds=Math.floor(log.motion+1e-6)
+  if(seconds!==(log.paySeconds||0)){
+    const curve=n=>{
+      const m=Math.floor(n/60)
+      return 30*m*(m+1)+(n%60)*(m+1)
+    }
+    const before=log.paySeconds||0
+    const gross=space?n=>curve(Math.min(n,600))+10*Math.max(0,n-600):curve
+    log.tenths=(log.tenths||0)+(gross(seconds)-gross(before))*(space?8:10)
+    log.paySeconds=seconds
+    log.timePay=Math.floor(log.tenths/10)
+  }
+  log.timePay??=0
   if(f.phase==='rise'){f.airtime=log.motion;f.timePay=log.timePay}
 }
 function tick(f,key,dt,signal=()=>{}){
   if(f.ended)return
   movingPay(f,dt)
+  if(f.strip)return glideTick(f,key,dt)
   if(f.phase==='space')return spaceTick(f,key,dt,signal)
   const done=(win,reason)=>{f.ended=true;f.win=win;f.reason=reason;return win?'win':'loss'}
   if(f.disabled)key={}
@@ -657,7 +687,16 @@ function tick(f,key,dt,signal=()=>{}){
     f.coast=Math.max(0,f.coast-dt)
     const firing=!f.disabled&&f.fuel>0&&!key.down&&f.coast===0
     f.fire=firing?power:0
-    steer(f,key,side,dt)
+    const turning=h>=m.turn&&!f.disabled
+    if(turning){
+      if(!f.guided)tip(f,'Pitch program · Keep burning to build orbital speed',3)
+      f.guided=true
+      const u=clamp((h-m.turn)/(m.peak*1000-m.turn),0,1)
+      // A progressive gravity turn with ±20 degrees of manual trim.
+      const aim=u*(2-u)*Math.PI/2+side*.35
+      f.omega=clamp((aim-f.tilt)*2.1,-.95,.95)
+      f.tilt+=dt*f.omega
+    }else steer(f,key,side,dt)
     const heavy=f.stage===1
     const localMass=(1+(s.mass-1)*(heavy?1:.59)+(f.delivery?0:f.job?.load||0))*(1-(1-f.fuel/f.capacity)*(heavy?.13:.10))
     const gravity=atmospheres[m.origin].gravity/(1+h/900000)**2
@@ -684,7 +723,21 @@ function tick(f,key,dt,signal=()=>{}){
     // Lateral control jets act through the heading. Releasing a key arrests
     // rotation only. No spring to upright and no invisible range wall.
     const sideForce=Math.sin(f.tilt)*(push*8.6+(f.fuel>0&&!f.disabled?44:0))*s.steer
-    f.vx+=dt*(sideForce+f.wind-f.vx*(.58+.21*Math.exp(-h/55000)))
+    if(turning){
+      // In thin air the jets no longer cancel tangential velocity. Ease the
+      // vertical component out near insertion. No horizontal gain on cutoff.
+      const lateral=push*Math.sin(f.tilt)*3.9
+      f.vx=Math.min(m.orbitSpeed*1.04,f.vx+lateral*dt)
+      if(f.vy>0){
+        const distance=Math.max(0,m.peak*1000-h)
+        f.vy=Math.min(f.vy,Math.sqrt(150*distance+480**2))
+      }
+      if(h>=m.peak*1000&&f.vx<m.orbitSpeed){
+        f.y=m.peak*1000
+        f.vy=Math.min(0,f.vy)
+        if(firing)f.vy=0
+      }
+    }else f.vx+=dt*(sideForce+f.wind-f.vx*(.58+.21*Math.exp(-h/55000)))
     f.maxSide=Math.max(f.maxSide,Math.abs(f.x))
     if(f.job?.turnAt&&!f.returned){
       if(f.maxSide>=f.job.turnAt&&!f.outbound){
@@ -706,16 +759,19 @@ function tick(f,key,dt,signal=()=>{}){
       const thin=clamp((h-a.economyStart)/(a.economyFull-a.economyStart),0,1)
       const metering=1-a.maxSavings*thin*(1-governor)
       const slip=f.power>0&&h>=a.slipstreamHeight?a.slipstreamFlow:1
-      const flow=dt*burnCost(f)*(boost?1.14:1)*metering*slip
+      // A correctly aligned burn throttles back as the arc flattens.
+      const guidance=turning?.61+.27*Math.abs(side):1
+      const flow=dt*burnCost(f)*(boost?1.14:1)*metering*slip*guidance
       f.fuel=Math.max(0,f.fuel-flow)
       f.burnTime+=flow
     }
     if(key.down)f.coasted+=dt
-    extendSky(f)
+    if(!turning)extendSky(f)
     if(!f.disabled&&!f.returning)thermal(f,speed,dt,signal)
     if(f.heat>=100)disableShip(f,'Overspeed. Ease off the booster and coast to cool the hull.')
-    f.altitude=Math.max(f.altitude,Math.min(cruise,f.y))
-    if(!f.disabled&&f.gates<m.gates.length && f.y>=m.gates[f.gates]){
+    const inserted=!f.disabled&&f.y>=m.peak*1000&&f.vx>=m.orbitSpeed
+    f.altitude=Math.max(f.altitude,Math.min(m.peak*1000-(inserted?0:1),f.y))
+    if(!f.disabled&&f.gates<m.gates.length && f.altitude>=m.gates[f.gates]){
       f.gates++
       f.cross=f.time
       f.prize=gatePay(m,f.gates)
@@ -735,7 +791,7 @@ function tick(f,key,dt,signal=()=>{}){
       tip(f,'Test passed! Keep flying for a new record.',3)
       signal('win')
     }
-    if(!f.disabled&&f.y>=cruise){
+    if(inserted){
       // A missed contract changes the receipt, never the transfer trajectory.
       if(f.job)f.win=!!f.testPass
       if(!f.open&&!f.job&&f.id===0)f.win=f.found>0
@@ -813,7 +869,7 @@ function tick(f,key,dt,signal=()=>{}){
   }
   if(f.disabled)return
   if(f.phase!=='rise')localTraffic(f)
-  const candidates=f.phase==='rise'?nearbyAscentObjects(f):f.items
+  const candidates=f.phase==='rise'?(f.y>=f.m.turn?[]:nearbyAscentObjects(f)):f.items
   for(const j of candidates){
     if(j.used)continue
     if(j.loose){driftDebris(f,j,dt);continue}

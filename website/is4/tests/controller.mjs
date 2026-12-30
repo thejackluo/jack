@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-const script = ['art','flight','career','voyage','climb','navigation','interface','control','payloads','offline','bench','progress','game'].map(name=>
+const script = ['art','flight','career','voyage','orbital','climb','navigation','interface','ports','control','payloads','offline','bench','progress','game'].map(name=>
   readFileSync(new URL('../../public/is4/'+name+'.js',import.meta.url),'utf8')).join('\n')
 function session(prior={},buttons=[]){
   const events=[], display=[], writes=[], soundUpdates=[], modes=[]
@@ -20,7 +20,7 @@ function session(prior={},buttons=[]){
   const game=runInNewContext(script+`
     padScene=()=>{}
     countdown=t=>display.push(Math.ceil(t))
-    ;({launch,frame,train,hangar,signal,finish,fly,save,rocketScale,control,startOrbit,berth,provision,undock,landFromPort,go,
+    ;({tick,legQuote,flightPlan,validFleet,portStatus,prepareStrip,holdOrbit,launchPrice,launch,frame,train,hangar,signal,finish,fly,save,rocketScale,control,startOrbit,berth,provision,undock,landFromPort,go,
        flight:()=>f,keys:()=>pilotInput(keys),action,canTrain,chart,parseBackup,readBackup,backupData,releaseCheck,serviceCost,freightAllowed,bayFor,career:()=>save,screen:()=>show,eligible,jobAllowed,loadCareer,logAscent,award,recordFlight,medals,spend,write})
   `,{
     document,innerWidth:1366,innerHeight:900,devicePixelRatio:1,
@@ -118,7 +118,7 @@ test('new port payment, fuel purchase and a successful landing persist without s
   assert.equal(game.flight(),null)
   game.save.parts[10]=8
   game.fly()
-  game.flight().altitude=400000
+  game.flight().altitude=400000;game.flight().vx=4000
   game.startOrbit(game.flight())
   const trip=game.flight(),moon=trip.worlds[1]
   Object.assign(trip,{x:moon.x,y:moon.y-moon.b.r-130,vx:moon.vx,vy:moon.vy,fuel:50})
@@ -221,7 +221,7 @@ test('a freighter must dock at the origin and destination to get paid',()=>{
   game.save.parts[10]=8
   game.fly()
   const climb=game.flight()
-  climb.altitude=400000
+  climb.altitude=400000;climb.vx=4000
   game.startOrbit(climb)
   const trip=game.flight()
   const dockAt=id=>{
@@ -249,7 +249,7 @@ test('story Moonfall crosses the same physical transfer as free flight',()=>{
   const {game}=session({credits:1900,progress:2,current:2,mode:'story'})
   game.save.parts[10]=9
   game.fly()
-  const climb=game.flight();climb.altitude=400000
+  const climb=game.flight();climb.altitude=400000;climb.vx=4000
   game.fly('space')
   const trip=game.flight()
   assert.equal(trip.story,2)
@@ -288,18 +288,18 @@ test('flight records compare the parts flown and toggle between height and range
 
 test('all boards retain illustrations after qualification',()=>{
   const {game,elements}=session()
-  game.save.medals=[...Array(49).keys()]
+  game.save.medals=[...Array(game.medals.length).keys()]
   game.save.ports=[...Array(9).keys()]
   game.save.progress=8;game.save.parts[10]=9;game.save.credits=50000
   const art=new Set()
-  for(const [tab,n] of [[0,14],[1,8],[3,4],[5,11],[2,49]]){
+  for(const [tab,n] of [[0,14],[1,8],[3,4],[5,11],[2,game.medals.length]]){
     game.chart(tab,tab===2)
     const html=elements.panel.innerHTML
     assert.equal(html.match(/class="assignment /g).length,n)
     assert.match(html,/class="dossier"/)
     assert.match(html,/class="objective"/)
     const paintings=Array.from(html.matchAll(/class="painting (plate\d) " aria-hidden="true" style="--cell:([^"]+)"/g),m=>m[1]+m[2])
-    if(tab===2)assert.equal(html.match(/class="painting medal-art "/g).length,18)
+    if(tab===2)assert.equal(html.match(/class="painting medal-art "/g).length,game.medals.length-31)
     assert.equal(paintings.length,tab===2?31:n)
     if(tab!==2)for(const id of paintings)art.add(id)
     if(!tab){
@@ -446,7 +446,7 @@ test('a passed Earth test keeps flying and pays once after impact or self-destru
     assert.equal(game.screen(),'result')
     assert.match(elements.panel.innerHTML,/Weather desk passed/)
     assert.equal(game.save.flights,1)
-    assert.equal(game.save.history[0].bonus,64)
+    assert.equal(game.save.history[0].bonus,80)
     assert.equal(game.save.history[0].perk,0)
     assert.match(elements.panel.innerHTML,/Permanent upgrade · Trim jets/)
     assert.deepEqual([...game.save.rig.perks],[0])
@@ -541,8 +541,8 @@ test('Ace credits each pristine checkpoint, and time, altitude and medal payment
   }
   assert.equal(f.aces,3)
   assert.equal(f.acePay,31)
-  assert.equal(f.gatePay,100)
-  assert.equal(f.banked,131)
+  assert.equal(f.gatePay,102)
+  assert.equal(f.banked,133)
   assert.equal(f.aceBonus,0)
   game.action('destruct');game.action('abortNow')
   for(let n=1;n<9;n++)game.frame(ms+=180)
@@ -839,7 +839,7 @@ test('single-flight and cumulative counts follow the ship through orbit, landing
   const v=game.save
   game.fly()
   const f=game.flight()
-  Object.assign(f,{total:88.9,cans:3,altitude:400000})
+  Object.assign(f,{total:88.9,cans:3,altitude:400000,vx:4000})
   game.recordFlight(v,f);game.recordFlight(v,f)
   game.startOrbit(f)
   const trip=game.flight()
@@ -928,7 +928,7 @@ test('course clocks freeze on success and a whole second off the best pays exact
     return row
   }
   const first=finish(45.34,[910,1830,2710,3550,4320])
-  assert.equal(first.bonus,165)
+  assert.equal(first.bonus,206)
   assert.equal(first.race.extra,0)
   assert.match(elements.panel.innerHTML,/First timed clear/)
   assert.match(elements.panel.innerHTML,/Retry for upgrade/)
@@ -940,8 +940,8 @@ test('course clocks freeze on success and a whole second off the best pays exact
   assert.equal(close.race.extra,0)
   assert.equal(v.courseBests[24].finish,4435)
   const fast=finish(43.35,[840,1640,2540,3400,4250])
-  assert.equal(fast.bonus,41)
-  assert.equal(fast.race.extra,50)
+  assert.equal(fast.bonus,52)
+  assert.equal(fast.race.extra,62)
   assert.equal(fast.perk,undefined)
   assert.match(elements.panel.innerHTML,/Time record/)
   assert.match(elements.panel.innerHTML,/Record by 1.00 s/)
@@ -954,7 +954,7 @@ test('course clocks freeze on success and a whole second off the best pays exact
   assert.deepEqual([...restored.courseBests[24].splits],[833,1635,2525,3375,4180])
   game.hangar();game.action('project',24)
   assert.match(elements.panel.innerHTML,/Best <b>43.00 s/)
-  assert.match(elements.panel.innerHTML,/Beat it by 1 s <b>\+50 cr/)
+  assert.match(elements.panel.innerHTML,/Beat it by 1 s <b>\+62 cr/)
   game.action('close');game.action('saves');game.action('newSlot',1)
   assert.equal(game.career().courseBests[24],undefined)
 })
@@ -1000,7 +1000,7 @@ test('a passed test banks its fee when the player exits to the pad',()=>{
   Object.assign(f,{time:76,total:76,altitude:22500,cleared:4,centers:4,testPass:{time:63,goldHooks:2,centers:4}})
   Object.assign(f.hoses,{count:3,gold:2,fuel:8})
   game.hangar()
-  assert.equal(v.history[0].bonus,295)
+  assert.equal(v.history[0].bonus,369)
   assert.equal(v.history[0].goldHooks,2)
   assert.equal(v.history[0].perk,undefined)
   assert.equal(v.courseBests[25].finish,6300)
@@ -1039,11 +1039,12 @@ function payloadSession(id,alt=400000){
 function deployTrip(game,world){
   game.fly()
   const rise=game.flight()
-  rise.stage=3;rise.altitude=400000
+  rise.stage=3;rise.altitude=400000;rise.vx=4000
   game.fly('space')
   const v=game.flight()
   assert.equal(v.phase,'space')
   if(world!=null){
+    v.dv=12000 // Allow direct positioning in the payload fixture.
     const w=v.worlds[world]
     Object.assign(v,{x:w.x,y:w.y-w.b.r-125,vx:w.vx,vy:w.vy})
     game.berth()
@@ -1163,14 +1164,14 @@ test('Backups preserve a played career with archived jobs and cannot inject mark
   assert.equal(game.career().history[0].n,1)
 })
 
-test('all launches transfer at 400 km and First Light pays for a ring once',()=>{
+test('all launch modes transfer at 400 km with orbital velocity and First Light pays for a ring once',()=>{
   for(const [mode,id,found] of [['open',0,0],['story',0,0],['story',0,1],['story',1,0],['test',0,0]]){
     const {game}=session()
     const v=game.save
     Object.assign(v,{mode,current:id,progress:id,contract:0,medals:[0,6,9]})
     game.fly()
     const a=game.flight()
-    Object.assign(a,{y:400001,vy:1300,found,gates:11,items:[]})
+    Object.assign(a,{y:400001,vx:4000,vy:1300,found,gates:11,items:[]})
     game.frame(120)
     const b=game.flight(),balance=v.credits
     assert.equal(b.phase,'space')
@@ -1227,4 +1228,251 @@ test('v13 backups keep altitude, finances and tuning when upgraded to the 12-lin
   const again=game.parseBackup(game.backupData(upgraded))
   assert.deepEqual([...again.openGates],[12,4,10])
   assert.equal(again.repairKit,true)
+})
+
+// Start the controller at the end of a qualified three-stage launch. The fixed
+// step suite flies all four complete ascents with the same physics.
+function insertShip(game,kick=12){
+  for(const id of [3,10]){
+    game.save.parts[id]=9
+    game.save.owned[id]=[0,9]
+  }
+  game.fly()
+  const v=game.flight()
+  Object.assign(v,{stage:2,fuel:kick,y:v.m.peak*1000,altitude:v.m.peak*1000,vx:v.m.orbitSpeed,gates:12,total:290})
+  game.fly('space')
+  assert.equal(game.flight().phase,'space')
+  game.berth()
+  return game.flight()
+}
+function flyLeg(game,to){
+  game.action('planner');game.action('destination',to)
+  game.action('align');game.action('depart')
+  const v=game.flight()
+  assert.equal(v.plan?.to,to)
+  for(const warp of [2,4,8,16]){
+    game.action('warp')
+    assert.equal(v.warp,warp)
+  }
+  let braked=false
+  for(let i=0;i<120*5000&&v.plan;i++){
+    game.tick(v,{},1/120,game.signal)
+    if(v.retro){braked=true;assert.equal(v.warp,1)}
+  }
+  assert.equal(braked,true)
+  assert.equal(v.holding,to)
+  assert.equal(game.portStatus(v).ready,true)
+  game.berth()
+  assert.equal(v.dock,to)
+}
+test('park, export, switch hardware, resume, fly and deliver one manifest exactly once',()=>{
+  const {game,writes,elements}=session({version:5,credits:5000})
+  const v=insertShip(game)
+  assert.equal(game.screen(),'port')
+  assert.equal(v.stage,2);assert.equal(v.kick,12)
+  game.action('portTab',1)
+  assert.match(elements.panel.innerHTML,/Load Habitat seals/)
+  game.action('cargo',0);game.action('park')
+  assert.equal(game.flight(),null)
+  const data=writes.at(-1),price=data.credits
+  assert.ok(game.validFleet(data))
+  assert.equal(data.fleet[0].cargo,0)
+  const back=game.parseBackup(game.backupData(data))
+  assert.equal(back.fleet[0].dv,v.dv)
+  const broken=structuredClone(data)
+  broken.fleet.push(broken.fleet[0])
+  assert.throws(()=>game.parseBackup(game.backupData(broken)))
+  const next=session(data)
+  const g=next.game
+  g.save.parts[10]=0
+  g.action('fleet');g.action('board',v.serial)
+  assert.equal(g.screen(),'port')
+  assert.equal(g.save.credits,price)
+  const ship=g.flight()
+  assert.equal(ship.stage,2);assert.equal(ship.parts[10],9)
+  assert.equal(ship.freight.id,0)
+  const quote=g.flightPlan(ship,1)
+  flyLeg(g,1)
+  assert.equal(g.save.fleet.length,1)
+  assert.equal(ship.dv,v.dv-quote.need)
+  assert.ok(Math.abs(ship.kick+ship.fuel-(v.kick+v.fuel-quote.fuel))<1e-6)
+  assert.ok(ship.kick<12);assert.ok(ship.freight==null)
+  assert.equal(g.save.cycles,1)
+  assert.match(next.elements.panel.innerHTML,/Habitat seals delivered/)
+  g.action('park')
+  const cash=g.save.credits
+  const last=session(next.writes.at(-1)).game
+  last.action('board',v.serial)
+  assert.equal(last.flight().dock,1)
+  assert.equal(last.save.cycles,1);assert.equal(last.save.credits,cash)
+  last.action('undock')
+  assert.equal(last.save.fleet.length,0)
+})
+test('two and three chemical launches supply Mars and Jupiter, without spending on a rejected leg',()=>{
+  for(const [to,count,required] of [[2,2,5400],[4,3,8400]]){
+    const {game,elements}=session({version:5,credits:16000})
+    const v=insertShip(game)
+    const stock=v.dv
+    game.action('planner');game.action('destination',to)
+    const old=game.legQuote(v,to)
+    game.action('align');game.action('depart')
+    assert.equal(game.screen(),'planner')
+    assert.match(elements.panel.innerHTML,/Short by/)
+    assert.equal(game.legQuote(v,to).need,required)
+    assert.ok(old.need>=required)
+    assert.equal(v.dv,stock);assert.equal(game.save.fleet.length,1)
+    game.action('supply')
+    assert.equal(game.flight(),null)
+    assert.equal(game.save.mode,'open')
+    for(let i=1;i<count;i++){
+      const tanker=insertShip(game)
+      assert.equal(tanker.dv,stock)
+      game.action('tanker');game.action('portBack')
+      assert.equal(game.save.fleet.length,2)
+      game.action('tanker');game.action('donate')
+      assert.equal(game.save.fleet.length,1)
+      assert.equal(game.save.depots[0],stock*i)
+    }
+    game.action('board',v.serial)
+    flyLeg(game,to)
+    assert.equal(game.save.depots[0],count*stock-required)
+    assert.equal(game.save.fleet[0].port,to)
+    if(to===4){
+      game.action('platform')
+      assert.ok(game.save.landed.includes(4))
+      game.action('park');game.action('origin',4)
+      game.fly();assert.equal(game.flight().m.peak,440)
+    }
+  }
+})
+test('port capacity never evicts another pilot, and a berth purchase survives export',()=>{
+  const {game}=session({version:5,credits:12000})
+  const a=insertShip(game);game.action('park')
+  const b=insertShip(game);game.action('park')
+  const c=insertShip(game)
+  assert.equal(game.screen(),'capacity')
+  assert.equal(game.save.fleet.length,2)
+  game.action('addBerth')
+  assert.equal(game.screen(),'port')
+  assert.equal(game.save.extensions[0],1)
+  const restored=game.parseBackup(game.backupData(game.save))
+  assert.deepEqual(Array.from(restored.fleet,x=>x.serial),[a.serial,b.serial,c.serial])
+})
+test('research, refits and a fuel plant support an outer transfer after an alignment',()=>{
+  const {game,elements}=session({version:5,credits:160000,research:15000})
+  const v=insertShip(game)
+  const rp=game.save.research,limit=v.limit,tank=v.capacity
+  game.action('research',1)
+  assert.equal(game.save.tech.length,0)
+  game.action('planner');game.action('destination',9)
+  assert.match(elements.panel.innerHTML,/Nuclear thermal required/)
+  game.action('portBack');game.save.ports.push(1,4)
+  for(const i of [0,1,2,3]){
+    game.action('research',i);game.action('fitTech',i)
+  }
+  assert.equal(game.save.tech.length,4)
+  assert.equal(game.save.committedRP,4750)
+  assert.equal(game.save.research,rp)
+  assert.ok(v.limit>limit*2&&v.capacity>tank*1.2)
+  game.action('plant')
+  for(let i=0;i<3;i++)game.action('synthesize')
+  assert.equal(game.save.depots[0],9000)
+  game.action('planner');game.action('destination',9)
+  assert.match(elements.panel.innerHTML,/window closed/)
+  game.action('depart');assert.equal(game.screen(),'planner')
+  game.action('portBack');flyLeg(game,9)
+  const saved=game.parseBackup(game.backupData(game.save))
+  assert.equal(saved.fleet[0].drive,3);assert.equal(saved.fleet[0].wings,true)
+  assert.equal(saved.fleet[0].port,9)
+})
+test('subsidy ends only on insertion, bills only liftoff and protects the last 100 credits',()=>{
+  const {game}=session({version:5,credits:2500})
+  assert.equal(game.launchPrice(game.save),0)
+  insertShip(game);game.action('park')
+  const bank=game.save.credits
+  game.launch()
+  assert.equal(game.save.credits,bank)
+  game.frame(3200)
+  assert.equal(game.save.credits,bank-350)
+  game.hangar();game.save.credits=125
+  game.fly()
+  assert.equal(game.save.credits,100)
+  game.hangar();game.fly()
+  assert.equal(game.save.credits,100)
+})
+test('Earth and Mars spaceplanes flare on the runway, a hands-off touchdown is hard',()=>{
+  for(const id of [0,2])for(const flare of [true,false]){
+    const {game}=session({version:5,origin:id,landed:[0,1,2]})
+    insertShip(game)
+    game.landFromPort()
+    const v=game.flight()
+    assert.equal(v.strip,true)
+    for(let n=0;n<120*120&&!v.ended;n++)game.tick(v,{up:flare&&v.y<32},1/120)
+    assert.equal(v.win,flare,v.reason)
+    if(!flare)assert.match(v.reason,/Hard touchdown/)
+    else {
+      game.finish()
+      assert.equal(game.save.wingLandings,1)
+      assert.equal(game.save.fleet[0].port,id)
+    }
+  }
+})
+test('the frame clock accelerates guided coasts, pauses completely and resumes at the same warp',()=>{
+  const {game}=session({version:5,credits:6000})
+  const v=insertShip(game)
+  game.action('planner');game.action('depart')
+  for(let i=0;i<4;i++)game.action('warp')
+  game.frame(100);game.frame(200)
+  assert.ok(Math.abs(v.plan.elapsed-3.2)<.15)
+  const paused=v.plan.elapsed
+  game.action('pause');game.frame(330);game.frame(540)
+  assert.equal(v.plan.elapsed,paused)
+  assert.equal(v.warp,16)
+  game.action('close');game.frame(640)
+  assert.ok(Math.abs(v.plan.elapsed-paused-1.6)<.15)
+  assert.equal(v.sortie.timePay,0)
+})
+test('a v14 career migrates local launch records once and keeps each fleet in its own slot',()=>{
+  const {game}=session({version:5,gateSchema:6,credits:1000,landed:[0,1,2],openGates:[12,7,8],bestAlt:400000,medals:[9]})
+  assert.equal(game.save.commercial,true)
+  assert.equal(game.save.padPeaks.moon,121000)
+  assert.equal(game.save.openGates[1],12)
+  const v=insertShip(game)
+  game.action('park');game.action('saves');game.action('newSlot',1)
+  assert.equal(game.career().fleet.length,0)
+  assert.equal(game.career().commercial,false)
+  game.action('saves');game.action('loadSlot',0)
+  assert.equal(game.career().padPeaks.moon,121000)
+  assert.equal(game.career().fleet[0].serial,v.serial)
+})
+test('story ships still start an encounter after being parked, resumed and transferred',()=>{
+  const {game,writes}=session({credits:8000,progress:2,current:2,mode:'story'})
+  const v=insertShip(game)
+  game.action('park')
+  const g=session(writes.at(-1)).game
+  g.action('board',v.serial)
+  assert.equal(g.flight().story,2)
+  flyLeg(g,1);g.action('encounter')
+  assert.equal(g.flight().phase,'land')
+  assert.ok(!g.flight().strip)
+  Object.assign(g.flight(),{win:true,ended:true})
+  g.finish()
+  assert.equal(g.save.fleet[0].story,0)
+  assert.equal(g.save.fleet[0].port,1)
+  assert.equal(g.save.progress,3)
+})
+test('a parked Peregrine keeps the deployed vehicle, wing refit and usable tank after reloading',()=>{
+  const {game,writes}=payloadSession(2,450000)
+  const v=deployTrip(game,0)
+  game.action('deploy');game.action('releaseCraft')
+  game.action('research',3);game.action('fitTech',3)
+  assert.equal(v.wings,true)
+  game.action('park')
+  const g=session(writes.at(-1)).game
+  g.action('board',v.serial)
+  const ship=g.flight()
+  assert.equal(ship.capacity,v.capacity);assert.equal(ship.craft,2)
+  assert.equal(ship.wings,true);assert.equal(ship.bay,0)
+  assert.equal(ship.spec.flow,v.spec.flow)
+  assert.equal(ship.fuel,v.fuel)
 })
