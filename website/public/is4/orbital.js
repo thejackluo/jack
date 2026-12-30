@@ -1,11 +1,12 @@
 'use strict'
 // Distinct from the local RCS fuel gauge. Store delta-v in integer m/s so
 // combining two tankers and saving repeatedly cannot introduce rounding gain.
-const padIds=[0,1,2,4]
+const padIds=[0,1,2,3,4]
 const dvText=n=>(n/1000).toFixed(2)+' km/s'
 const padNumber=m=>padIds.find(n=>bodies[n].art===m.origin)
 function launchPrice(v,id=v.mode==='open'?v.origin:v.mode==='story'?padNumber(launchRoute(v.current)):0){
-  return v.commercial?Math.min(Math.max(0,v.credits-100),[350,140,240,0,410][id]):0
+  const lift=v.colonies?.some(c=>c.id===id&&c.level>=3)
+  return v.commercial?Math.min(Math.max(0,v.credits-100),[350,140,240,80,410][id]*(lift?.5:1)):0
 }
 const launchText=(v,id)=>v.commercial?'Launch · '+launchPrice(v,id)+' cr':'Launch'
 const researchPlans=[
@@ -48,7 +49,7 @@ function validShip(a){
     new Set(a.rig.perks).size===a.rig.perks.length
 }
 function fleetDefaults(){
-  return {fleet:[],extensions:[],depots:[],plants:[],tech:[],committedRP:0,nextHull:1,commercial:false,
+  return {colonies:[],skims:[],studies:[],fleet:[],extensions:[],depots:[],plants:[],tech:[],committedRP:0,nextHull:1,commercial:false,
     wingLandings:0,arrivals:0,tankerCount:0,epoch:0}
 }
 function validFleet(v){
@@ -60,6 +61,13 @@ function validFleet(v){
     if(!Array.isArray(arr)||arr.length>(indexed?bodies.length:max+1)||
        !arr.every(n=>indexed&&n==null||count(n,max))||!indexed&&new Set(arr).size!==arr.length)return false
   }
+  for(const [key,max] of [['skims',2],['studies',3]]){
+    const list=v[key]
+    if(!Array.isArray(list)||list.length>max+1||!list.every(i=>count(i,max))||new Set(list).size!==list.length)return false
+  }
+  if(!Array.isArray(v.colonies)||v.colonies.length>4||
+    !v.colonies.every(c=>c&&count(c.id,4)&&c.id>=1&&count(c.level,4)&&count(c.stock,999))||
+    new Set(v.colonies.map(c=>c.id)).size!==v.colonies.length)return false
   return Array.isArray(v.fleet)&&v.fleet.length<=bodies.length*5&&v.fleet.every(validShip)&&
     new Set(v.fleet.map(a=>a.serial)).size===v.fleet.length&&bodies.every((_,i)=>dockCount(v,i)<=dockLimit(v,i))
 }
@@ -99,7 +107,7 @@ function fitWingTanks(v){
   v.capacity=Math.round(v.capacity*1.25)
 }
 function setOrbitPoint(v,w,angle){
-  const radius=w.b.r+205,speed=radius*.026
+  const radius=w.b.r+parkingHeight(w),speed=Math.sqrt(w.b.mu/radius)
   const x=Math.sin(angle),y=-Math.cos(angle)
   v.x=w.x+radius*x;v.y=w.y+radius*y
   v.vx=w.vx-speed*y;v.vy=w.vy+speed*x
@@ -107,7 +115,7 @@ function setOrbitPoint(v,w,angle){
 }
 function holdOrbit(v,id,angle=0){
   v.holding=id;v.orbitAngle=angle;v.orbitTrim=0;v.omega=0;v.departure=0;v.warp=1
-  v.fire=0;v.retro=false;v.trail=[];v.predicted=null
+  v.fire=0;v.retro=false;v.trail=[];v.predicted=null;v.entry=null;v.drawRate=0;v.warn=''
   setOrbitPoint(v,v.worlds[id],angle)
 }
 function holdTick(v,key,dt){
@@ -115,7 +123,9 @@ function holdTick(v,key,dt){
   const side=key.axis??(+!!key.right- +!!key.left)
   v.orbitTrim+=side*1.72*dt
   v.orbitAngle=(v.orbitAngle+.026*dt)%TAU
-  v.epoch+=dt;v.worlds=ephemeris(v.epoch)
+  // Slow the parking clock, keeping position and inertial velocity consistent.
+  const w=v.worlds[v.holding]
+  v.epoch+=dt*.026*Math.sqrt((w.b.r+parkingHeight(w))**3/w.b.mu);v.worlds=ephemeris(v.epoch)
   setOrbitPoint(v,v.worlds[v.holding],v.orbitAngle)
   v.tilt+=v.orbitTrim
   v.timer-=dt
@@ -142,33 +152,33 @@ function legQuote(v,to,epoch=v.epoch,from=v.dock??v.origin){
   const radius=[0,0,5400,6550,8400,5800,15600,10700,13000,19900]
   const base=inner?1200:Math.max(2200,Math.abs(radius[to]-radius[from]))
   const window=1+.48*(1-Math.cos(error))/2
-  const need=Math.ceil(base*(1+(v.freight?.mass||0))*window/engine.eff/10)*10
+  const need=Math.ceil(base*(1+(v.freight?.mass||0))*window*(v.lift?.8:1)/engine.eff/10)*10
   const gate=to===9?3:to===6||to===8?2:0
   const blocked=v.drive<gate?researchPlans[gate-1].name+' required':''
   return {need:from===to?0:need,blocked,wait,error,from,to}
 }
 function flightPlan(v,to){
   const q=legQuote(v,to)
-  const speed=.86*v.limit
+  const speed=.86*v.limit*(v.express?1.55:1)
   let duration=dist(v.worlds[q.from],v.worlds[to])/speed+12
   for(let i=0;i<3;i++){
     const end=ephemeris(v.epoch+duration)[to]
     duration=dist(v.worlds[q.from],end)/speed+12
   }
-  const fuel=Math.ceil((7+duration*.009)*v.spec.flow*(v.wings?.8:1)*(1+(v.freight?.mass||0)))
+  const fuel=Math.ceil(((v.express?38:14)+duration*.009)*v.spec.flow*(v.wings?.8:1)*(1+(v.freight?.mass||0)))
   return {...q,duration,fuel}
 }
 function beginTransfer(v,plan){
   const {from,to,duration,need,fuel}=plan
   const start=v.worlds[from],end=ephemeris(v.epoch+duration)[to]
   const a=Math.atan2(end.y-start.y,end.x-start.x)
-  const offset=(w,sign)=>({x:w.x+sign*Math.cos(a)*(w.b.r+205),y:w.y+sign*Math.sin(a)*(w.b.r+205)})
+  const offset=(w,sign)=>({x:w.x+sign*Math.cos(a)*(w.b.r+parkingHeight(w)),y:w.y+sign*Math.sin(a)*(w.b.r+parkingHeight(w))})
   const p=offset(start,1),q=offset(end,-1)
   // Plot a shallow arc, bowing away from the Sun on conjunction routes.
   const side=Math.sign(p.y*Math.cos(a)-p.x*Math.sin(a))||1
   const bend=side*dist(p,q)*.056
   v.plan={from,to,duration,p,q,bx:-Math.sin(a)*bend,by:Math.cos(a)*bend,elapsed:0,fuel}
-  v.target=to;v.dv-=need;v.dock=null;v.holding=null;v.warp=1
+  v.express=false;v.target=to;v.dv-=need;v.dock=null;v.holding=null;v.warp=1
   v.x=p.x;v.y=p.y;v.departure=0;v.trail=[];v.predicted=null;v.timer=0
 }
 function coursePoint(plan,t){
@@ -186,7 +196,11 @@ function transferTick(v,dt,signal){
   v.vx=(p.x-v.x)/step;v.vy=(p.y-v.y)/step
   v.km+=dist(p,v);v.x=p.x;v.y=p.y
   v.best=Math.max(v.best,Math.hypot(v.x-v.startX,v.y-v.startY))
-  const spent=step*leg.fuel/leg.duration
+  // Spend most of the quote in the two powered intervals.
+  const overlap=(a,b)=>Math.max(0,Math.min(leg.elapsed,b)-Math.max(leg.elapsed-step,a))
+  const powered=overlap(0,12)+overlap(leg.duration-12,leg.duration)
+  const spent=leg.fuel*(.8*powered/24+.2*step/leg.duration)
+  v.drawRate=spent/step
   const aux=Math.min(v.kick,spent)
   v.kick-=aux
   if(aux&&!v.kick){v.stage=v.spec.stages;signal('separate')}
@@ -203,7 +217,7 @@ function transferTick(v,dt,signal){
   }
 }
 function cycleWarp(v){
-  if(!v||v.phase!=='space'||v.dock!=null||v.holding!=null||v.ended||v.retro)return
+  if(!v||v.phase!=='space'||v.entry||v.dock!=null||v.holding!=null||v.ended||v.retro)return
   if(!v.plan&&portStatus(v).d<3000)return tip(v,'Clear the port by 3,000 km for time warp.',2)
   v.warp=({1:2,2:4,4:8,8:16,16:1})[v.warp||1]||1
 }

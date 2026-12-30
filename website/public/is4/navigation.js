@@ -114,8 +114,15 @@ function drawMap(el,flight,target,small=false){
   c=old
 }
 function drawSpace(f,t){
+  if(f.entry)return approachScene(f,t)
   const closest=closestWorld(f),distance=rangeTo(f,closest)
-  const cx=W*.5,cy=H*.51,s=clamp(W/1370,.58,.88)
+  // Blend toward a wider, world-centred camera near the parking ring.
+  // Fade back to the ship on departure, including at the end of time warp.
+  const orbit=closest.b.r+parkingHeight(closest)
+  const focus=1-ease(orbit*1.08,orbit*2.35,distance+closest.b.r)
+  const normal=clamp(W/1370,.58,.88)
+  const s=mix(normal,Math.min(1.25,Math.min(W*.343,H*.295)/orbit),focus)
+  const cx=W*.5+(f.x-closest.x)*s*.50*focus,cy=H*.518+(f.y-closest.y)*s*.50*focus
   r(0,0,W,H,grad(0,0,W*.5,H,'#060915','#10213f','#13112a'))
   const fog=colors[closest.b.art][1]
   const dx=closest.x-f.x,dy=closest.y-f.y
@@ -131,7 +138,7 @@ function drawSpace(f,t){
     if(i%27===0)star(x,y,3.8+1.6*Math.sin(t+i),paper,null,0,4,.18)
     else if(z>.5){
       at(x,y,1,Math.atan2(f.vy,f.vx))
-      r(0,0,1.7+Math.hypot(f.vx,f.vy)*.031,1.56,'#beddfbba');end()
+      r(0,0,1.7+Math.min(96,Math.hypot(f.vx,f.vy)*.031),1.56,'#beddfbba');end()
     }else o(x,y,.7+z*2,i%3?'#afcfecab':paper)
   }
   // Local material orbits with the nearby world. The belt is denser than open space.
@@ -161,7 +168,7 @@ function drawSpace(f,t){
     const x=screenX(w),y=screenY(w),R=w.b.r*s
     if(x<-R-330||x>W+R+330||y<-R-330||y>H+R+330)continue
     const isTarget=f.target===w.id
-    const halo=R+captureRadius*s
+    const halo=R+portRadius(w)*s
     c.setLineDash([12,10])
     o(x,y,halo,'#ffdf7207',isTarget?brass:'#d9e3ed75',2.5)
     c.setLineDash([])
@@ -206,10 +213,16 @@ function drawSpace(f,t){
     }
   }
   for(const [i,z] of f.trail.entries())o(screenX(z),screenY(z),1.1+2*i/f.trail.length,'#f9f9e580')
-  if(!f.predicted||f.epoch>f.nextPath){
-    f.predicted=trajectory(f,55,.16);f.nextPath=f.epoch+.07
+  f.localPath=null
+  if(!f.plan&&distance<2400&&(f.holding!=null||closest.id!==8)){
+    f.localPath=localOrbit(f,closest)
+    orbitTrace(f.localPath,screenX(closest),screenY(closest),s)
+  }else{
+    if(!f.predicted||f.epoch>f.nextPath){
+      f.predicted=trajectory(f,55,.16);f.nextPath=f.epoch+.07
+    }
+    for(const z of f.predicted)o(screenX(z),screenY(z),2.65,signalBlue,'#0e454f',1)
   }
-  for(const z of f.predicted)o(screenX(z),screenY(z),2.65,signalBlue,'#0e454f',1)
   const dest=f.worlds[f.target],theta=Math.atan2(dest.y-f.y,dest.x-f.x)
   const v=Math.hypot(f.vx,f.vy)
   if(v>4){
@@ -228,6 +241,7 @@ function drawSpace(f,t){
   impact(f,cx,cy,t)
 }
 function spaceInstruments(f){
+  if(f.entry)return
   const mob=W/H<.92,touch=isTouchDeck()
   const k=mob?.72:1,base=H-(touch?(keyStrip||82)/scale:21)
   const q=f.worlds[f.holding??f.target],rel=approachSpeed(f,q),here=portStatus(f)
@@ -239,6 +253,8 @@ function spaceInstruments(f){
   at(84,166)
   for(let i of [25,49,71])o(0,0,i,null,'#98c6ce81',1.2)
   p('M0 -74V74 M-74 0H74',null,'#98c6ce81',1.3)
+  if(f.localPath)orbitDial(f,here.w,f.localPath)
+  else{
   if(!f.plan&&f.holding==null)for(const a of f.items){
     const x=(objX(a,f.time)-f.x)*.055,y=(a.y-f.y)*.055
     if(a.used||Math.hypot(x,y)>72)continue
@@ -252,10 +268,14 @@ function spaceInstruments(f){
     if(d<1450||a.id===f.target)o(x*z,y*z,clamp(a.b.r*.04,4,11),colors[a.b.art][1],paper,1.2)
   }
   at(0,0,1,f.tilt);p('M0 -11 L8 9L0 4L-8 9Z',paper,carbon,2);end()
+  }
   end()
-  label(f.visits.size+' / '+bodies.length+' ports',0,273,20,paper,'left',carbon,4)
+  const path=f.localPath
+  const altitude=path?path.intercept?'Entry · '+here.w.b.name:!Number.isFinite(path.ap)?'Escape · '+here.w.b.name:
+    Math.abs(path.ap-path.pe)<1?'Orbit · '+Math.round(path.pe)+' km':'Pe '+Math.round(path.pe)+' · Ap '+Math.round(path.ap):''
+  label(altitude||f.visits.size+' / '+bodies.length+' ports',0,273,altitude?17:20,path?signalBlue:paper,'left',carbon,4)
   label('Δv  '+dvText(f.dv),0,303,18,ice,'left',carbon,4)
-  label('Cruise ≤ '+f.limit+' km/s',0,332,18,ice,'left',carbon,4)
+  label('Flow  '+(f.drawRate||0).toFixed(1)+' / s',0,332,18,ice,'left',carbon,4)
   if(f.kick>0)label('Stage II  '+f.kick.toFixed(1),0,420,18,lime,'left',carbon,4)
   if(f.freight)label('Cargo to '+bodies[f.freight.to].name,0,361,18,brass,'left',carbon,4)
   else if(f.story)label('Dock at '+bodies[f.story-1].name,0,361,18,brass,'left',carbon,4)
@@ -265,7 +285,7 @@ function spaceInstruments(f){
   if(f.spec.radar&&!f.plan&&f.holding==null){
     const dx=q.x-f.x,dy=q.y-f.y,d=Math.max(.1,Math.hypot(dx,dy)),vx=f.vx-q.vx,vy=f.vy-q.vy
     const closing=(dx*vx+dy*vy)/d,cross=(dy*vx-dx*vy)/d
-    const eta=closing>1?Math.max(0,Math.round((d-q.b.r-315)/closing)):null
+    const eta=closing>1?Math.max(0,Math.round((d-q.b.r-portRadius(q))/closing)):null
     const estimate=eta===null?'Diverging':Math.floor(eta/60)+'m '+String(eta%60).padStart(2,'0')+'s'
     label('ETA  '+estimate+'   ·   Drift  '+cross.toFixed(1),center,(mob?211:120)+deckTop,18,paper,'center',carbon,4)
     if(f.scan&&!f.surveyed.has(f.target)&&d<2050)label('Blue ring  ·  below '+f.spec.rangeScan+' km/s',center,(mob?235:166)+deckTop,17,signalBlue,'center',carbon,3)
@@ -274,7 +294,7 @@ function spaceInstruments(f){
   steelBox(-171,-36,342,83)
   r(-164,-29,328,69,'#172431')
   label(q.b.name+(f.holding==null?'   '+Math.round(Math.max(0,rangeTo(f,q)))+' km':' · Stable orbit'),0,-10,23,brass)
-  label('Relative speed   '+rel.toFixed(0)+' km/s',0,20,17,rel<=82?lime:paper)
+  label('Relative speed   '+rel.toFixed(0)+' km/s',0,20,17,rel<=82||f.holding!=null?lime:paper)
   end()
   hullControls((mob?12:26)+deckSide,base,k,153)
   at((mob?12:26)+deckSide,base,k)
@@ -288,13 +308,13 @@ function spaceInstruments(f){
   end()
   if(f.plan){transitTape(f);return}
   if(f.holding!=null){
-    const line=f.timer>0?f.notice:'Dock to save · Burn to leave orbit'
-    label(line,W/2,mob?H*.65:145,Math.min(22,W*1.35/line.length),brass,'center',carbon,4)
+    const line=f.timer>0?f.notice:'Dock to save · Burn to depart'
+    label(line,W/2,mob?H*.275:145,Math.min(22,W*1.66/line.length),brass,'center',carbon,4)
     return
   }
-  const range=here.d<captureRadius+170&&f.departure<0
-  let msg=f.transferNote?.until>f.time?f.transferNote.text:f.dry>0?'Tanks dry  ·  '+Math.ceil(15-f.dry)+' s':f.warn==='heat'?'Heat critical  ·  leave the hot zone':f.warn==='speed'?'Overspeed  ·  hold brake':
-    range?(here.ready?'Docking clearance  ·  '+here.w.b.name:here.speed>approachLimit?here.w.b.name+'  ·  Brake below 82 km/s':'Enter the ring  ·  '+Math.ceil(here.d-captureRadius)+' km'):
+  const range=here.d<portRadius(here.w)+170&&f.departure<0
+  let msg=f.transferNote?.until>f.time?f.transferNote.text:f.timer>0&&f.notice?f.notice:f.dry>0?'Tanks dry  ·  '+Math.ceil(15-f.dry)+' s':f.warn==='heat'?'Heat critical  ·  leave the hot zone':
+    range?(here.ready?'Docking clearance  ·  '+here.w.b.name:here.speed>approachLimit?here.w.b.name+'  ·  Brake below 82 km/s':'Enter the ring  ·  '+Math.ceil(here.d-portRadius(here.w))+' km'):
     f.harvest?'Scoop active  +'+(2.45-.168*f.spec.flow*f.spec.burn).toFixed(1)+'/s':f.timer>0?f.notice:
     f.fuel<f.capacity*.18?(f.spare>0?'Low fuel  ·  transfer reserve':'Low fuel  ·  find a red can'):''
   if(msg)label(msg,W/2,mob?base-210:150,Math.min(22,W*1.52/msg.length),f.warn?'#ff9572':range?brass:paper,'center',carbon,5)
@@ -339,5 +359,70 @@ function transitTape(v){
   label(caption+'   ·   '+Math.ceil(Math.max(0,left-12)/v.warp+Math.min(left,12))+' s   ·   ×'+v.warp,0,-6,Math.min(w/14,20),paper)
   r(-w*.44,14,w*.88,5,'#476379');r(-w*.44,14,w*.88*u,5,brass)
   o(w*.88*(u-.5),16,6,paper,carbon,1.5)
+  end()
+}
+
+// One body-relative forecast drives the line in the window and the small,
+// fitted orbit display. The white marker is the ship, gold marks an intercept.
+function orbitTrace(path,x,y,scale,small=false){
+  const pts=path.pts
+  if(pts.length<2)return
+  c.save()
+  c.beginPath()
+  c.moveTo(x+pts[0].x*scale,y+pts[0].y*scale)
+  for(const z of pts)c.lineTo(x+z.x*scale,y+z.y*scale)
+  c.strokeStyle='#071327aa';c.lineWidth=small?4:6;c.stroke()
+  c.strokeStyle=signalBlue;c.lineWidth=small?1.8:2.6;c.stroke()
+  for(let i=small?32:22;i<pts.length;i+=small?90:48){
+    const a=pts[i-1],z=pts[i]
+    at(x+z.x*scale,y+z.y*scale,small?.48:.93,Math.atan2(z.y-a.y,z.x-a.x))
+    p('M-8 -7L9 0L-8 7L-4 0Z',signalBlue,carbon,1.3);end()
+  }
+  if(path.intercept){
+    const last=pts.at(-1),xx=x+last.x*scale,yy=y+last.y*scale
+    o(xx,yy,small?4:7,brass,carbon,1.6)
+    if(!small)label('ENTRY',xx,yy+22,16,brass,'center',carbon,4)
+  }
+  c.restore()
+}
+function orbitDial(v,w,path){
+  const k=70/path.extent,pt=path.pts[0]
+  c.save();c.beginPath();c.arc(0,0,74,0,TAU);c.clip()
+  o(0,0,Math.max(3,k*w.b.r),colors[w.b.art][1],colors[w.b.art][0],1.2)
+  orbitTrace(path,0,0,k,true)
+  at(pt.x*k,pt.y*k,1,v.tilt);p('M0 -9L6 7L0 4L-6 7Z',paper,carbon,1.5);end()
+  c.restore()
+}
+function approachScene(v,t){
+  const q=v.entry,id=q.id,moon=id===1,body=bodies[id],h=(1-q.depth)*entryHeight(id)*1000
+  const k=Math.min(W/720,H/605,1),x=W*.47,y=H*(.4+q.depth*.12)
+  atmosphere(h/(launchRoute(body.pad).peak*1000),h,t,v.time*150,body.art,v.seed)
+  const radius=H*(1.9+q.depth),horizon=H*(.88-.21*q.depth)
+  if(!moon)o(W*.5,horizon+radius,radius+8,id===0?'#84ddff':'#ffb582')
+  planet(W*.5,horizon+radius,radius,body.art)
+  const hot=!moon&&q.speed>100
+  if(hot){
+    at(x,y,k);c.globalAlpha=Math.min(.91,q.speed/430)
+    for(let i=-3;i<=3;i++){
+      const len=195+28*Math.cos(t*18+i)+i*10
+      o(-43,i*11,len,grad(-len,0,112,0,'#ff553300','#ff602c8c','#ffea95'),null,0,10)
+    }
+    end()
+  }
+  at(x,y,k,Math.PI*.5-(v.fire?.54:v.retro?.21:.06))
+  if(v.craft)drawCraft(v.craft,0,0,1.03,0,t,v.fire)
+  else ship(0,47,1,0,v.parts,v.stage,t,v.fire,false,v.bay)
+  end()
+  const u=Math.min(W/580,H/445,1)
+  at(W*.5,deckTop+H*.22,u)
+  steelBox(-241,-32,482,102);r(-233,-24,466,86,'#13263a')
+  label(moon?'MOON   /   POWERED DESCENT':body.name.toUpperCase()+'   /   REENTRY',0,-2,21,brass)
+  label((h/1000).toFixed(1)+' km   ·   '+Math.round(q.speed)+' km/s   ·   Fuel '+(v.fuel+v.kick).toFixed(1),0,26,18,paper)
+  r(-210,46,420,6,'#506478');r(-210,46,420*clamp(q.depth,0,1),6,lime)
+  end()
+  at(W*.5,H*.683,u)
+  const out=q.sink<0
+  label(out?'CLIMBING TO ORBIT':v.fuel+v.kick>0?'HOLD ↑ TO REGAIN ORBIT':'NO FUEL · DESCENDING',0,-10,24,out?lime:brass,'center',carbon,5)
+  label(isTouchDeck()?'Slide up to climb · Down to descend · Bolt to brake':'↓ Continue descent    ·    Space to brake',0,20,19,paper,'center',carbon,4)
   end()
 }

@@ -120,7 +120,7 @@ function capeSky(left,top,width,height,t=0){
 // Three independent depths carry the eye through the cloud layer. Distant
 // ice filaments stay in sight after the last low banks slip below the ship.
 function cloudLayers(h,t,x,origin,skySeed=0){
-  if(h>84000||origin==='moon')return
+  if(h>84000||origin==='moon'||origin==='belt')return
   const mars=origin==='mars',size=Math.min(1,W/970),widthScale=.47+.53*size
   function layer(seed,count,base,spread,parallax,lift,wind,fade,thin){
     if(fade<.003)return
@@ -175,6 +175,20 @@ function siteBase(id,t,x,y,s,open=0,h=0,range=0){
     r(0,0,W,H,'#5489c4');
     rangeScenery(cw,offset,range,t)
     if(offset>0)r(0,offset-2,W,H*.16,grad(0,offset-2,0,offset+H*.16,'#5489c4','#5489c400'))
+  }else if(origin==='belt'){
+    atmosphere(0,0,t,range,origin)
+    at(x,y,s)
+    const rng=random(675)
+    for(let i=-6;i<=6;i++){
+      const left=i*134,base=112+rng()*38
+      p('M'+left+' '+base+'l37 -49 63 8 48 30v780h-148Z',i%2?'#766663':'#574c50',ink,3)
+      p('M'+left+' '+base+'l37 -49 63 8 -44 38Z','#ba9883',ink,2)
+    }
+    for(const sign of [-1,1]){
+      r(sign*198-15,-140,30,241,steel,ink,4)
+      for(let j=0;j<7;j++)r(sign*198-19,-138+j*30,38,10,'#7fedff',ink,2)
+    }
+    end()
   }else if(origin==='jupiter'){
     atmosphere(0,0,t,range,origin)
     for(let i=0;i<18;i++)cloudTile((i*.43%1)*W,H*(.55+(i%6)*.089),W*.5,i%4,.54)
@@ -204,6 +218,10 @@ function siteBase(id,t,x,y,s,open=0,h=0,range=0){
     }
     if(save.buildings.includes(2))for(let i=0;i<3;i++){r(-432+i*44,-102,41,134,metalColor(),ink,3,19);r(-432+i*44,-76,41,17,red,ink,2)}
     end()
+  }
+  if(origin!=='earth'){
+    const region=save.colonies?.find(q=>bodies[q.id].art===origin)
+    if(region?.level)colonyScene(region.level,x,y,s,t)
   }
   launchpad(x,y,s,t,open,true)
 }
@@ -237,10 +255,11 @@ function atmosphere(u,h,t,x,origin,seed=0){
   let zen=mixColor(a[1],b[1],k),low=mixColor(a[2],b[2],k)
   if(origin==='jupiter'){zen=mixColor('#99442e','#110e1b',u);low=mixColor('#ffd382','#191328',u)}
   if(origin==='mars'){zen=mixColor('#aa564a','#03030d',ease(0,.72,u));low=mixColor('#f6b77d','#03051a',ease(.05,.87,u))}
+  if(origin==='belt'){zen='#100e20';low='#231d2e'}
   if(origin==='moon'){zen='#010208';low='#060c1f'}
   r(0,0,W,H,grad(0,0,0,H,zen,low))
   const rng=random(89034^seed)
-  const opacity=origin==='moon'?1:ease(.32,.68,u)
+  const opacity=origin==='moon'||origin==='belt'?1:ease(.32,.68,u)
   if(opacity>0){
     c.save();c.globalAlpha*=opacity
     for(let i=0;i<Math.floor(W*H/5300);i++){
@@ -249,10 +268,13 @@ function atmosphere(u,h,t,x,origin,seed=0){
       else o(xx,yy,.48+1.12*depth,i%3?'#d7e5ffbd':'#fffefa')
     }
     c.globalAlpha*=opacity*.93;
-    planet(W*.72-Math.tanh(x/2500)*W*.19,H*.17+h*.00032,Math.min(W*.054,68),origin==='moon'?'earth':'moon')
+    planet(W*.72-Math.tanh(x/2500)*W*.19,H*.17+h*.00032,Math.min(W*.054,68),origin==='moon'?'earth':origin==='belt'?'jupiter':origin==='mars'?'sun':'moon')
     c.restore()
   }
-  if(h>75000&&origin!=='moon'){
+  if(origin==='belt'){
+    for(let i=0;i<13;i++)planet((i*591+127)%W,H*(.24+.32*Math.sin(i*37))+(h%50000)*.002,6+(i*29)%16,'belt')
+  }
+  if(h>75000&&origin!=='moon'&&origin!=='belt'){
     // A receding, coloured limb gives the upper atmosphere a moving horizon.
     c.save()
     c.globalAlpha=ease(75000,142000,h)*(1-ease(235000,370000,h))*.79
@@ -263,7 +285,7 @@ function atmosphere(u,h,t,x,origin,seed=0){
     c.strokeStyle=origin==='mars'?'#ffdda0':'#b0e9fa';c.lineWidth=3;c.stroke()
     c.restore()
   }
-  if(h>215000&&h<340000){
+  if(origin==='earth'&&h>215000&&h<340000){
     c.save();c.globalAlpha=ease(215000,241000,h)*(1-ease(309000,340000,h))*.4
     for(let i=0;i<50;i++){
       const left=W*i/49;const y=H*(.72+.061*Math.sin(i*.22+t*.44)+.054*Math.sin(i*.46+t*.4))
@@ -426,7 +448,7 @@ function drawPatrol(f,t,center,track,project,px,py){
   if(!q||f.testFail||f.testPass)return
   const ty=project(q.y),tx=center+waypointX(q,f.time)*track
   if(ty< -72||ty>H+55)return
-  const lit=h.lock>0,armored=f.job.id===23
+  const lit=h.lock>0,armored=f.job.id!==22
   const glow=lit?'#aaff77':armored?'#ff8b67':'#99fdec'
   const centerY=Math.max(68,ty),centerX=clamp(tx,52,W-72)
   at(centerX,centerY)
@@ -718,4 +740,30 @@ function introScene(shot,t,still){
     const shutter=1-Math.min(ease(0,.27,t),1-ease(4.68,5,t))
     c.save();c.globalAlpha=shutter;r(0,0,W,H,'#091625');c.restore()
   }
+}
+
+function colonyScene(level,x,y,s,t){
+  at(x,y,s)
+  for(const u of [-315,-250]){
+    r(u-22,-34,44,104,metalColor(),ink,3,14)
+    r(u-22,-14,44,13,gold,ink,2)
+    r(u-10,-49,20,16,steel,ink,2)
+  }
+  if(level>=2){
+    o(259,39,89,'#8dc6dd',ink,4,82)
+    r(162,13,195,66,metalColor(),ink,4,8)
+    for(let i=0;i<5;i++)r(178+i*35,29,18,23,'#ffe792',ink,3,4)
+  }
+  if(level>=3){
+    r(363,-H*3/s,9,H*3/s+80,steel,ink,2)
+    r(345,-40-(t*47)%680,44,56,metalColor(),ink,3,6)
+    r(350,-31-(t*47)%680,34,11,gold,ink,1)
+  }
+  if(level>=4){
+    r(-429,-149,26,220,steel,ink,4)
+    r(-466,-170,272,25,gold,ink,3)
+    p('M-417 -175v-43l188 43',null,ink,5)
+    r(-224,-145,4,54,steel,ink,2)
+  }
+  end()
 }

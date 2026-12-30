@@ -144,3 +144,13 @@ dialog.illustrated.early{width:min(96vw,45em)}
  .milestone{padding:.49em;gap:.4em}
  .medal-switch button{min-height:34px}
 }
+
+/* Each discipline occupies one row, preserving catalog IDs in the dossier. */
+.assignment-board.set0 .assignment-grid{grid-template-columns:1fr;gap:.55em}
+.test-line{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.38em}
+.test-group{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;color:#ffe399;font:1em Panel,sans-serif;letter-spacing:.015em}
+.test-group span{color:#c0d7e4;font-size:.81em}
+.set0 .test-line button.assignment{aspect-ratio:1.55}
+.set0 .test-line .tile-legend strong{font-size:clamp(11px,1.52vh,16px)}
+.freight-note{font-size:.92em;color:#20364a;line-height:1.28;margin:0 0 .6em}
+@media(max-width:660px){.set0 .test-line button.assignment{aspect-ratio:1.13}}

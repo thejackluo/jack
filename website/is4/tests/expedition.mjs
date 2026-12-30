@@ -8,7 +8,7 @@ import {runInNewContext} from 'node:vm'
 const load = path => readFileSync(new URL('../../public/is4/'+path,import.meta.url),'utf-8')
 const rules = new Function('document','innerWidth','innerHeight','devicePixelRatio','addEventListener',
   ['art','flight','career','voyage','orbital'].map(x=>load(x+'.js')).join('\n')+
-  '\nreturn {movingPay,recordFlight,climbRating,shearAt,entryLimit,tuningOffer,pickup,extendSky,mastered,loadCareer,logAscent,careerStart,waypointX,gatePay,flight,route,tick,stats,limits,closest,dist,catalog,gateKm,cruiseFlight,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}')(
+  '\nreturn {localOrbit,holdOrbit,flightPlan,conditions,movingPay,recordFlight,climbRating,shearAt,entryLimit,tuningOffer,pickup,extendSky,mastered,loadCareer,logAscent,careerStart,waypointX,gatePay,flight,route,tick,stats,limits,closest,dist,catalog,gateKm,cruiseFlight,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}')(
   {querySelector:()=>({getContext:()=>({setTransform(){}})})},1366,768,1,()=>{})
 const {route,tick,stats,limits,closest,dist,catalog,gateKm,ephemeris,portStatus,beginLanding,releasePort,trajectory,collide,service,transferFuel,field,approachSpeed,seedSectors,projects,pickupTier,pickupAmount,destructFlight,assignTest,testFlights,testStatus}=rules
 // Keep physics regression courses replayable. Production rolls on every launch.
@@ -656,9 +656,9 @@ test('the six original tuning tracks affect flight and the modules travel throug
   assert.ok(power.boostSeconds<f.spec.boostSeconds&&power.boostPower>f.spec.boostPower)
 })
 
-test('fourteen flight tests retain stable IDs with distinct objectives and live guidance',()=>{
-  assert.equal(testFlights.length,14)
-  assert.equal(new Set(testFlights.map(j=>j.id)).size,14)
+test('eighteen flight tests retain stable IDs with distinct objectives and live guidance',()=>{
+  assert.equal(testFlights.length,18)
+  assert.equal(new Set(testFlights.map(j=>j.id)).size,18)
   for(const [index,job] of testFlights.entries()){
     const f=flight(0,advanced)
     assignTest(f,job)
@@ -727,7 +727,7 @@ test('two radios, the wind corridor and manual staging each depend on actual fly
 })
 
 test('climb through every early and midgame course from the ground on obtainable parts',()=>{
-  for(const [id,parts] of [[0,stock],[1,stock],[5,tier2],[24,tier2],[8,tier2],[25,tier2],[22,tier2],[10,tier3],[12,tier3],[23,tier3]]){
+  for(const [id,parts] of [[0,stock],[1,stock],[5,tier2],[24,tier2],[8,tier2],[25,tier2],[22,tier2],[10,tier3],[12,tier3],[23,tier3],[26,tier3],[27,advanced],[28,advanced]]){
     const f=flight(0,parts)
     assignTest(f,projects[id])
     for(let n=0,key={};n<120*240&&!f.testPass&&!f.ended&&!f.testFail;n++){
@@ -1179,8 +1179,8 @@ test('long lunar and Martian approaches reward controlled braking and punish an 
   }
 })
 
-test('all four launch sites taper traffic and finish their own speed and altitude program',()=>{
-  for(const [id,km,speed] of [[0,400,4000],[3,80,1400],[4,250,2800],[8,440,4400]]){
+test('all five launch sites taper traffic and finish their own speed and altitude program',()=>{
+  for(const [id,km,speed] of [[0,400,4000],[3,80,1400],[4,250,2800],[9,40,850],[8,440,4400]]){
     // A Jovian launch carries a rank II tune, well below the rank V ceiling.
     const rig=id===8?{levels:[2,2,2,2,2,2,2],chips:[],perks:[]}:undefined
     const v=flight(id,advanced,null,null,250805,rig)
@@ -1215,4 +1215,85 @@ test('a stable orbit is free to wait in and warp pays for real time only',()=>{
   v.holding=null;v.warp=16
   for(let i=0;i<120*16*10;i++)rules.movingPay(v,1/120)
   assert.equal(v.sortie.timePay,8)
+})
+
+test('Clock drift needs an intact run and can be flown through production traffic',()=>{
+  let clear=false,hit=false
+  for(const seed of [250805,0,42,100,1024,23,67]){
+    const f=flight(0,advanced,null,null,seed)
+    assignTest(f,projects[29])
+    for(let n=0,key={};n<120*285&&!f.testPass&&!f.ended&&!f.testFail;n++){
+      if(n%12===0)key=coursePilot(f)
+      tick(f,key,1/120)
+    }
+    if(f.testPass){assert.equal(f.radios,4);assert.equal(f.damage,0);clear=true}
+    if(f.damage&&f.testFail)hit=true
+    if(clear&&hit)break
+  }
+  assert.ok(clear&&hit)
+})
+test('speed is uncapped and acceleration is dearer than coasting or a low-speed burn',()=>{
+  const burn=(speed,up)=>{
+    const v=cruiseFlight(advanced)
+    Object.assign(v,{x:2000000,y:500000,vx:speed,vy:0,tilt:Math.PI/2})
+    const start=v.fuel
+    coast(v,{up},1)
+    assert.equal(v.heat,0);assert.ok(!v.ended&&!v.warn)
+    if(up)assert.ok(v.vx>speed+50)
+    return start-v.fuel
+  }
+  assert.ok(burn(3000,true)>burn(100,true)*2)
+  assert.ok(burn(100,true)>burn(3000,false)*30)
+  const v=cruiseFlight(advanced),a=rules.flightPlan(v,1)
+  v.express=true
+  const b=rules.flightPlan(v,1)
+  assert.ok(b.duration<a.duration&&b.fuel>a.fuel)
+})
+test('the body-relative projection closes a parking ring, then distinguishes entry, ellipse and escape',()=>{
+  const v=cruiseFlight(advanced)
+  rules.holdOrbit(v,0)
+  const w=v.worlds[0],circle=rules.localOrbit(v,w)
+  assert.ok(circle.pts.length>200)
+  assert.ok(dist(circle.pts[0],circle.pts.at(-1))<.001)
+  assert.ok(Math.abs(circle.ap-circle.pe)<.01)
+  assert.ok(Math.abs(circle.pe-400)<.01)
+  const circular=v.vx-w.vx
+  v.vx=w.vx+circular*.85
+  const skim=rules.localOrbit(v,w)
+  assert.ok(skim.pe>100&&!skim.intercept)
+  v.vx=w.vx+circular*.78
+  const low=rules.localOrbit(v,w)
+  assert.ok(low.intercept)
+  assert.ok(Math.abs(Math.hypot(low.pts.at(-1).x,low.pts.at(-1).y)-w.b.r-100)<.01)
+  v.vx=w.vx+circular*1.1
+  const raised=rules.localOrbit(v,w)
+  assert.ok(!raised.intercept&&raised.ap>raised.pe+10)
+  v.vx+=90
+  assert.equal(rules.localOrbit(v,w).ap,Infinity)
+})
+test('entry catches a full step across the Moon and a powered skip returns to the same orbit',()=>{
+  for(const id of [0,1,2]){
+    const v=cruiseFlight(advanced),w=v.worlds[id],events=[]
+    Object.assign(v,{x:w.x,y:w.y-700,vx:w.vx,vy:w.vy+210000,warp:16})
+    const fuel=v.fuel
+    tick(v,{},1/120,n=>events.push(n))
+    assert.equal(v.entry.id,id);assert.equal(v.warp,1)
+    assert.ok(!v.ended&&events.includes('entry'))
+    for(let i=0;i<600&&v.entry;i++)tick(v,{up:true},1/120,n=>events.push(n))
+    assert.equal(v.holding,id)
+    assert.ok(v.fuel<fuel&&events.includes('skipOut')&&portStatus(v).ready)
+  }
+})
+test('off-world traffic thins out and both airless pads are free of shear and drag',()=>{
+  function count(id){
+    const v=flight(id,advanced)
+    return v.centerItems.filter(q=>['rock','scrap','sat','ufo','heli','jet','blimp','balloon'].includes(q.k)).length
+  }
+  for(const id of [3,4,8,9])assert.ok(count(id)<count(0)*.6)
+  for(const id of [3,9]){
+    const v=flight(id,advanced)
+    v.weather=2;v.y=15000
+    const env=rules.conditions(v)
+    assert.equal(env.air,0);assert.equal(env.drag,0);assert.equal(Math.abs(env.wind),0)
+  }
 })

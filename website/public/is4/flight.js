@@ -4,7 +4,7 @@ const route = [
   {name:'First Light',place:'Earth',goal:'Catch a gold ring and climb to 400 km.',body:'earth',
     brief:'An old receiver at Cape Sol picked up three notes from the sky. Fly through any gold ring to lock onto the signal. Each extra ring earns 15 credits.',win:'Three notes, eleven seconds apart. The signal is coming from beyond the Moon. We need a permanent ear in the sky.'},
   {name:'Sky Harbor',place:'Earth orbit',goal:'Climb 400 km and dock the station core.',body:'earth',
-    brief:'The telescope needs a home. Carry its core past the weather balloons, then slow down inside the docking ring. Brake to below 70 m/s inside the ring.',win:'Sky Harbor is online. Its telescope found a matching signal under the dust of a lunar crater. Launch the lunar lander from Cape Sol. The station will guide it in.'},
+    brief:'The telescope needs a home. Carry its core into orbit and choose Dock at Sky Harbor. The crew will attach it when you arrive.',win:'Sky Harbor is online. Its telescope found a matching signal under the dust of a lunar crater. Launch the lunar lander from Cape Sol. The station will guide it in.'},
   {name:'Moonfall',place:'Moon',goal:'Land the first lunar base on the marked pad.',body:'moon',
     brief:'Fly to the Moon, then set the base down on the striped pad. Dodge the rocks and brake in pulses. Touch down below 26 m/s with less than 22 m/s of drift. Landing legs add margin.',win:'The base is standing. Inside the crater we found an empty case marked COURIER. The next transmission came from Mars.'},
   {name:'Red Thread',place:'Mars',goal:'Deliver a space elevator to Mars.',body:'mars',
@@ -33,7 +33,7 @@ const cruise=gateKm.at(-1)*1000
 const gatePay=(m,n)=>m.bounty*gateWeights[n-1]
 // Surface pads, never a midair respawn.
 const corridors={
-  earth:[400,4000],moon:[80,1400],mars:[250,2800],jupiter:[440,4400]
+  earth:[400,4000],moon:[80,1400],mars:[250,2800],belt:[40,850],jupiter:[440,4400]
 }
 // Preserve the Earth tape and the number of ranks at every port.
 function flightProfile(m){
@@ -44,7 +44,15 @@ function flightProfile(m){
   return m
 }
 const galePad=flightProfile({origin:'jupiter',from:'Gale platform',name:'Cloud launch',body:'jupiter',bounty:3})
-const launchRoute=id=>id===8?galePad:route[id]
+const orePad=flightProfile({origin:'belt',from:'Ore Exchange',name:'Mass driver',body:'belt',bounty:1})
+const launchRoute=id=>id===9?orePad:id===8?galePad:route[id]
+const localStamps={
+  moon:'Rim|Basalt|South ridge|Radio link|Far side|Crater rim|Low orbit|Earthrise|Beacon|Relay|Transfer|Tranquility',
+  mars:'Dust line|Thin air|Red flats|Canyon rim|Phobos track|Quiet sky|Relay|Red limb|High arc|Cable tip|Insertion|Red Mesa',
+  belt:'Launch rail|Mine shaft|Iron cliff|Ore bins|Outcrop|Free drift|Survey arc|Sunward|Rock field|Upper relay|Ore sling|Exchange',
+  jupiter:'Lower deck|Updraft|Amber band|Anvil|Shear|Great storm|White belt|Cloud tops|Wake|Clear sky|Relay|Gale Station'
+}
+const checkpointName=(m,i)=>localStamps[m.origin]?.split('|')[i]||stamps[i]
 route.forEach((m,i)=>{
   m.origin=['earth','earth','earth','moon','mars','mars','moon','mars'][i]
   m.from={earth:'Cape Sol',moon:'Lunar base',mars:'Mars base'}[m.origin]
@@ -94,7 +102,7 @@ const catalog=[
   b?'Broad steering surfaces. Hold coast to deploy airbrakes.':'Knife edge. Less drag and faster lateral response.',
   {air:b?1.08:1-.075*g,turn:1+.06*g+.13*b,brakes:b,steer:1+.126*g+.08*b}]),
  family('Cold gas|Kicker|Ion|Vector|Arc jet|Plasma|Pulsar|Solar jet|Fusion|Torch',1.65,(g,b)=>[
-  (b?'High thrust for fast course changes. ':'Economical drive for coasting. ')+Math.round(1.65*[175,245,325,430,515][g])+' km/s cruise limit.',
+  (b?'High thrust for fast course changes. ':'Economical drive for coasting. ')+Math.round(1.65*[175,245,325,430,515][g])+' km/s guided cruise rating.',
   {vac:.67+.12*g+.26*b,flow:1.55-.18*g+.14*b,rot:1+.07*g,brake:1+.12*g+.17*b,speed:[175,245,325,430,515][g]}]),
  family('Feed pump|Backup|Recycler|Reserve|Turbopump|Bladder|Ram scoop|Duo cell|Solar sail|Cryo vault',.62,(g,b)=>[
   b?'Tap Reserve or press R to pump '+(5+6*g)+' units from the spare tank.':'More efficient flow.'+(g>=3?' Harvest fuel while coasting near the Sun.':''),
@@ -156,7 +164,7 @@ const precisionAwards={
   8:{hits:3,name:'Field coil',effect:'+35 m pickup range',apply:s=>s.reach+=35},
   12:{hits:3,name:'Fast ignition',effect:'35% shorter stage delay',apply:s=>s.delay*=.65},
   14:{hits:4,name:'Ram nozzle',effect:'+7% rated climb speed',apply:s=>s.redline*=1.07},
-  19:{hits:6,name:'Cruise drive',effect:'+10% transfer speed limit',apply:s=>s.speed*=1.1},
+  19:{hits:6,name:'Cruise drive',effect:'+10% guided cruise speed',apply:s=>s.speed*=1.1},
   22:{kills:4,name:'Scout plating',effect:'+12 hull points',apply:s=>s.maxHp+=12},
   23:{kills:6,name:'Ceramic skin',effect:'16% less incoming heat',apply:s=>s.insulation*=.84},
   24:{hits:3,seconds:43,name:'Hot start',effect:'+2 s of booster fuel',apply:s=>{if(s.pods)s.boostSeconds+=2}},
@@ -308,16 +316,16 @@ const isDocked=f=>Math.hypot(f.vx,f.vy)<70
 const burnCost=f=>f.spec.burn*(1+f.id*.024)
 
 const atmospheres={
-  jupiter:{gravity:11,drag:.000032,scale:15500},earth:{gravity:9.81,drag:.000043,scale:19300},moon:{gravity:2.4,drag:0,scale:1},mars:{gravity:4.7,drag:.000018,scale:14500}
+  belt:{gravity:.62,drag:0,scale:1},jupiter:{gravity:11,drag:.000032,scale:15500},earth:{gravity:9.81,drag:.000043,scale:19300},moon:{gravity:2.4,drag:0,scale:1},mars:{gravity:4.7,drag:.000018,scale:14500}
 }
 const zones=['Lower air','Jet stream','Stratosphere','Mesosphere','Thermosphere','Suborbital','Orbital approach','High orbit']
 function conditions(f){
   const h=Math.max(0,f.y),origin=f.m.origin,airframe=atmospheres[origin],t=f.time
-  const air=origin==='moon'?0:Math.exp(-h/airframe.scale)
+  const air=!airframe.drag?0:Math.exp(-h/airframe.scale)
   const storm=(f.weather||0)*air
-  const wind=storm*(Math.sin(t*1.57)+.45*Math.sin(.82*t))*12
-  const temp=origin==='moon'?-142:Math.round((origin==='mars'?-52:15)-Math.min(69,h*.0064)+Math.sin(h/5700)*8)
-  const zone=origin==='moon'?'Vacuum':zones[[5000,15000,50000,85000,145000,211000,295000,Infinity].findIndex(x=>h<x)]
+  const wind=(origin==='jupiter'?air*34*Math.cos(h/6200+t*.27):origin==='mars'?air*16*Math.sin(t*.43):0)+storm*(Math.sin(t*1.57)+.45*Math.sin(.82*t))*12
+  const temp=origin==='belt'?-104:origin==='moon'?-142:Math.round((origin==='mars'?-52:15)-Math.min(69,h*.0064)+Math.sin(h/5700)*8)
+  const zone=!airframe.drag?'Vacuum':origin==='jupiter'&&h<59000?'Cloud bands':origin==='mars'&&h<18000?'Dust layer':zones[[5000,15000,50000,85000,145000,211000,295000,Infinity].findIndex(x=>h<x)]
   return {zone,temp,air,wind,drag:airframe.drag*air*f.spec.drag*(1+.07*storm)}
 }
 // Long alternating gusts in a seeded corridor. Wind acts on velocity, never pitch.
@@ -372,6 +380,16 @@ function ascentTraffic(f,rand){
   // Filter after dealing the deck so a new ceiling never reshuffles early flight.
   const taper=random(f.seed^17011)
   f.items=f.items.filter(q=>q.y<f.m.turn&&(!hitObject(q)||taper()>(q.y/f.m.turn-.8)*5))
+  if(f.m.origin!=='earth'){
+    const world=f.m.origin,rate={moon:.15,belt:.20,mars:.38,jupiter:.26}[world]
+    const keep=random(f.seed^9053)
+    f.items=f.items.filter(q=>!hitObject(q)||keep()<rate)
+    for(const q of f.items)if(hitObject(q)){
+      q.k=world==='jupiter'?'sat':world==='mars'&&q.k==='sat'?'scrap':'rock'
+      q.r=q.k==='rock'?32:44
+      q.dx=world==='belt'?14:world==='jupiter'?75:24
+    }
+  }
   f.centerItems=f.items.map((q,i)=>{
     q.band=0;q.tag='0:'+i
     return {...q}
@@ -387,6 +405,9 @@ function clearOfGates(f,q){
   if(!f.course)return true
   if(q.k==='ring')return false
   if(!hitObject(q))return true
+  // A controlled lane protects the instrument flight. A pilot cutting
+  // too far outside an alternating turn can still strike crossing traffic.
+  if(f.job.id===29&&Math.abs(q.x)<266+(q.dx||0))return false
   const margin=q.r+(q.dx||0)+70
   if(f.job.id===5&&q.y>=7800&&q.y<=11200&&Math.abs(q.x-f.dropX)<135+margin)return false
   return !f.course.some(g=>Math.abs(g.x-q.x)<g.r+g.wave+margin&&Math.abs(ascentDistance(q.y,g.y))<222+clamp((g.y-100000)*.0017,0,470))
@@ -717,7 +738,7 @@ function tick(f,key,dt,signal=()=>{}){
     const regulator=clamp((climbRating(f)-Math.abs(f.vy))/145,0,1)
     const governor=verticalThrust*f.vy<0?1:regulator
     f.vy+=dt*(verticalThrust*governor-gravity-pressure-recovery)
-    f.wind=m.origin!=='moon'&&h>4200&&h<100000?Math.sin(f.time*.43+f.id)*Math.min(26,h/1800)+weather.wind:0
+    f.wind=atmospheres[m.origin].drag&&h>4200&&h<100000?Math.sin(f.time*.43+f.id)*Math.min(26,h/1800)+weather.wind:0
     f.shear=shearAt(f,h)
     if(f.shear)f.wind=f.shear
     // Lateral control jets act through the heading. Releasing a key arrests

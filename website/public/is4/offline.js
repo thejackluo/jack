@@ -1,7 +1,7 @@
 'use strict'
 // Only install on request. Existing saves continue to use the original slot keys.
 const pocketEdition=()=>document.documentElement?.dataset?.edition==='offline'
-const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=16
+const pocketURL='./?play=offline',pocketCache='cape-sol-offline',kitVersion=17
 let packing=false,packedFile=null,packMessage='',portableCareer=null
 let updateText=''
 function updateHint(message){

@@ -104,7 +104,7 @@ function station(x,y,s,t,kind='station'){
 }
 function surface(id,x,y,s,t,base=false){
   const moon=id===2, [lit,mid,dark]=colors[moon?'moon':'mars'];
-  space(t,id);
+  if(moon){r(0,0,W,H,'#030612');starsheet(W,H,940)}else space(t,id)
   if(!moon)r(0,0,W,H,grad(0,0,0,H,'#b54f43aa','#fb955de6','#ffda90'));
   planet(W*.73,H*.23,moon?62:34,moon?'earth':'sun');
   // The terrain scrolls independently of the platform and never runs out.
@@ -557,9 +557,10 @@ function descentScene(f,t){
 function runwayScene(v,t){
   const mars=v.id===3,k=clamp(W/1100,.55,1.12)
   const x=W*.36,y=H*.51,deck=y+v.y*k+26*k
-  r(0,0,W,H,grad(0,0,0,H,mars?'#512f48':'#215e9e',mars?'#f4aa72':'#a2dcfa','#fff1bb'))
-  planet(W*.74,H*.235,52,mars?'sun':'moon')
-  for(let i=0;i<9;i++)cloudTile(wrap(i*237-v.x*.037,W+350)-165,H*(.15+.12*(i%3)),270,i%4,.54)
+  if(mars){
+    atmosphere(v.y/250000,v.y,t,v.x,'mars',v.seed)
+    planet(W*.73,H*.23,34,'sun')
+  }else rangeScenery(Math.max(W,H*1.42),0,v.x,t)
   for(let j=0;j<3;j++){
     const step=193+j*52
     for(let i=-1;i<=W/step+2;i++){
