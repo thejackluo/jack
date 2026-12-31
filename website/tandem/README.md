@@ -1,0 +1,51 @@
+# Tandem
+
+Use a Windows keyboard and mouse with a personal iPhone. [Open the desk](https://jack-luo.com/tandem/) or extract the local download and open **Tandem.html** in a desktop browser. Try the practice phone first. Click Notes, type a line and swipe up to return home. The notes stay in memory until you reset or reload.
+
+**Experimental hardware support.** The test suite uses native WebRTC in local Chromium sessions, simulated serial replies and synthetic video. Physical iPhone compatibility, end-to-end latency, Bluetooth pairing, corporate networks and any particular cloud agent still need validation.
+
+## Choose a setup
+
+| Goal | What you need |
+| --- | --- |
+| Practice | A browser. No device permissions. |
+| Type, click and swipe over USB | A finished dual-port CH9329 bridge with integrated USB serial, plus a compatible iPhone USB host adapter or hub. |
+| Bluetooth input | A prepared Adafruit Feather nRF52840 Express plugged into Windows over USB and paired to iPhone over Bluetooth. |
+| See the iPhone in Windows | A phone with wired display output, HDMI adapter or hub, HDMI cable and UVC capture device recognized by Windows as a camera. |
+| Connect a browser guest | A practice phone, or an input adapter **and** a video feed. Both browsers need live WebRTC. |
+
+The desk needs no desktop application, extension or iPhone app. Windows must already recognize the devices and permit Web Serial. Use only accessories, sites and sharing permitted by your workplace. If your PC needs new drivers or blocks the feature, use an approved computer. A normal charging or sync cable alone cannot provide the keyboard, mouse or video interfaces.
+
+## Local setup
+
+The hosted page works in desktop Chrome or Edge. For standalone use, extract the entire local ZIP and open **Tandem.html**. If your browser restricts local files, use the HTTPS site or, on a machine with Node 22+ already available, run `node serve.mjs` inside the extracted folder and open [the loopback desk](http://127.0.0.1:8792/tandem/). The server listens only on 127.0.0.1. Ctrl+C stops it.
+
+1. Enable **Settings → Accessibility → Touch → AssistiveTouch** on your iPhone. Set tracking sensitivity to taste. The secondary mouse button can be mapped to Home under Devices.
+2. For a cable, connect the HID side of a CH9329 to the unlocked phone through a host adapter or powered hub. Connect the serial side to Windows. Check the manufacturer's power and port labels. Use composite keyboard and mouse, protocol mode, address 0 and a known serial speed. A bare UART module is insufficient.
+3. Choose **USB cable**. Select 9,600 or 115,200 to match your adapter. Selecting a speed does not reprogram the bridge. Click **Connect adapter** and choose its COM port. For Bluetooth, see the [Feather instructions](feather/README.md) and use the kit in public/tandem. The board requires preparation once on a personal machine. Pair the phone and physically enable the board, then choose **Bluetooth**.
+4. Choose **Control iPhone** to capture input. Move the AssistiveTouch cursor, click to tap, hold the left button and drag to swipe or turn the mouse wheel to scroll. Click an editable field before typing. Escape releases capture. Blur and hiding the page release local input. If a key ever sticks after hardware loss, unplug the HID side.
+5. Direct typing uses physical keys. Match the iPhone hardware keyboard layout to your PC. **Type** accepts up to 160 US keyboard characters at a time. Windows and the browser keep some shortcuts. The app supports relative pointer movements and single-finger gestures. It cannot perform biometrics or multi-touch gestures.
+
+### Video and performance
+
+Look at the physical phone for the simplest setup. For video, connect a supported iPhone to a display adapter or powered hub with HDMI out. Connect the HDMI signal to a USB capture card on the PC. A laptop HDMI output cannot act as capture input. In wired mode, connect the HID side to the same hub. Choose **Add video** and select the capture card by name. The default camera can briefly activate while devices are identified. Examine the preview before use. Audio and desktop capture stay off. Protected video may appear blank.
+
+Local input goes directly to the serial port. The app waits for one reply at a time, combines nearby moves and preserves button changes. A backlog over 32 reports stops input. The latency number measures adapter round trip. It excludes phone rendering, Bluetooth processing beyond the board, capture and network delay. Frame rate measures received preview frames.
+
+### Supervised browser or agent
+
+- Try a practice session first. For hardware, verify the pointer is visible in the feed. Hide notifications. Anyone with control can interact with apps reachable on the unlocked phone and could record the feed. The guest sees the entire selected feed even when the local preview is cropped. Avoid credentials and sensitive apps.
+- Choose **Invite guest** and send one trusted guest the private link. They select **Request access**. Compare the six digits over a trusted channel before you personally approve viewing or control. Decline any mismatch. The host sends no screen track before approval.
+- In the local package use **Exchange codes manually**. The guest can open the link on the public site or use **Join with link** in a separate local copy. They return the response shown in their browser. Paste it into the host window. Manual pairing still needs peer connectivity.
+- An agent needs a live browser with WebRTC and visual interaction. Ask it to open Notes, type “Tandem test”, swipe up and stop. Practice supports direct taps. On a real phone, use **Move pointer in steps**, **Click**, swipe arrows and **Type**. Positive mouse units move right and down. Inspect the new frame after each step. Video coordinates are not absolute touch coordinates.
+- Keep both windows visible while sharing. **End session** revokes the grant. Escape also ends sharing outside dialogs and pointer capture. Hiding a tab, changing devices, losing the peer or reaching ten minutes ends access. A new invitation is required. There are no persistent agent accounts.
+
+### Privacy and network limits
+
+Local commands and video stay in the browser and on the connected devices. Guest sessions use WebRTC with Cloudflare STUN for network discovery. Direct peer connections can reveal network addresses. There is no TURN relay, so some corporate networks and cloud browsers cannot connect. The hosted function handles encrypted session descriptions. Its key stays in the invitation fragment. Descriptions become inaccessible after two minutes. The host asks to clear them on acceptance or cancellation. Unclaimed ciphertext may remain until a storage slot is reused. Hosting providers can see ordinary request metadata. Manual pairing skips the mailbox.
+
+## Development and validation
+
+From the website directory with the project dependencies installed, run `node --test tandem/tests/*.test.mjs`, `python3 -B tandem/tests/firmware_test.py` and `node tandem/tests/browser.mjs`. Set CHROMIUM_PATH to a Chromium binary if needed. Rebuild downloads with `python3 tandem/package.py path/to/adafruit_circuitpython_ble-10.1.5-py3-none-any.whl`. Obtain the wheel with `python3 -m pip download --only-binary=:all: --no-deps adafruit-circuitpython-ble==10.1.5`. The packager verifies the pinned digest and uses esbuild. See [the test plan](PLAN.md) for physical checks.
+
+[Apple pointer devices](https://support.apple.com/en-us/111775) · [Apple video output](https://support.apple.com/en-us/105099) · [Web Serial](https://developer.chrome.com/docs/capabilities/serial) · [WCH CH9329 protocol](https://www.wch.cn/uploads/file/20190508/1557278355473027.pdf) · [Feather](https://circuitpython.org/board/feather_nrf52840_express/)

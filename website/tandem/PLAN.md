@@ -1,0 +1,13 @@
+# Tandem v0.1
+
+The first task is typing on an unlocked iPhone with the keyboard already on a Windows desk. A single press of Escape gives the operator their pointer back.
+
+1. Keep local input independent of video. Send keyboard and relative pointer reports through Web Serial, either to a wired CH9329 or a Feather speaking BLE HID to the phone. Require an adapter status response. Preserve button transitions while combining consecutive moves.
+2. Keep input deliberate. Capture on request, release on blur, exit, disconnect or guest revocation. Practice against a simulated phone before attaching any devices.
+3. Offer optional USB video. Preview only an explicitly selected device. Never request microphone or desktop capture. Display preview frame rate and serial command round trip separately.
+4. Allow one temporary guest. Compare connection codes before attaching a screen track, then grant viewing or control. Restrict input to validated actions, terminate on peer loss and cap the session at ten minutes.
+5. Test simulated adapters, real WebRTC browser peers, the offline desk and the portfolio entry. With physical hardware, first verify USB enumeration, BLE consent, cursor visibility, device removal and reconnection. Measure actual input-to-display delay separately for local control, capture and guest control.
+
+## Next experiments
+
+Compare 30 samples per path at both serial speeds and over BLE using a high-speed camera. Check portrait and landscape output across capture cards. Test the intended cloud agent on a disposable practice session first.
