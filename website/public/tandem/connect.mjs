@@ -117,9 +117,20 @@ export class Connection {
   }
   sendDirect() {
     if (!this.direct || this.channel.bufferedAmount > 65536) return
-    const { text, position, video, reply, receipt } = this.state
+    const { text, position, video, reply, receipt, album, slide, image } = this.state
     try {
-      this.channel.send(JSON.stringify({ seq: this.seq, text, position, video, reply, receipt }))
+      const packet = { seq: this.seq, text, position, video, reply, receipt, album, slide }
+      // Keep an image out of later keystroke updates. Oversized frames still arrive via the relay.
+      if (video === 'photo' && image && image !== this.sentImage) {
+        const frame = JSON.stringify({ ...packet, image })
+        if (new TextEncoder().encode(frame).byteLength <= 62000) {
+          this.channel.send(frame)
+          this.sentImage = image
+          return
+        }
+      }
+      if (video !== 'photo') this.sentImage = null
+      this.channel.send(JSON.stringify(packet))
     } catch {
       this.channel.close()
     }
@@ -210,7 +221,11 @@ export class Connection {
     if (relay && seq >= (this.lastVideoChange || 0)) this.notify('image', state.image || '')
     if (seq <= (this.lastReceived ?? -1)) return
     this.lastReceived = seq
-    if (state.video !== this.lastVideo) {
+    if (!relay && state.video === 'photo' && typeof state.image === 'string')
+      this.notify('image', state.image)
+    const frame = state.video === 'photo' ? String(state.album?.id) + '/' + String(state.album?.index) : ''
+    if (state.video !== this.lastVideo || frame !== this.lastFrame) {
+      this.lastFrame = frame
       this.lastVideoChange = seq
       this.lastVideo = state.video
     }
@@ -221,7 +236,7 @@ export class Connection {
     dc.bufferedAmountLowThreshold = 8192
     dc.onbufferedamountlow = () => this.sendDirect()
     dc.onmessage = (e) => {
-      if (typeof e.data !== 'string' || e.data.length > 32000) return
+      if (typeof e.data !== 'string' || e.data.length > 62000) return
       try {
         const packet = JSON.parse(e.data)
         this.receive(packet.seq, packet, false)
@@ -284,6 +299,7 @@ export class Connection {
     this.pc?.close()
     if (close && this.open) this.request('close').catch(() => {})
     this.state = {}
+    this.sentImage = null
     this.key = null
     this.notify('end', reason)
   }

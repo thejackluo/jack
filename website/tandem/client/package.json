@@ -1,0 +1,9 @@
+{
+  "name": "tandem-inbox-client",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "matrix-js-sdk": "45.4.0",
+    "esbuild": "0.28.2"
+  }
+}

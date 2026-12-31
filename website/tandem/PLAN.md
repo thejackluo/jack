@@ -1,4 +1,19 @@
-# Tandem v0.4
+# Tandem v0.5
+
+## Priority for the next release
+
+Make as much of the iPhone usable from a Windows browser as the platforms allow. The target is no extra hardware, no Windows installation and no recurring fee. The phone owner starts a session, sees what is shared and can revoke it immediately. Keep local pairing available independently of Beeper.
+
+- Today the computer can type and scroll inside Tandem, browse photos selected on the phone and view a shared screen when the sender offers capture. A mouse drag moves the view. A swipe can ask the paired page for another selected image. Nothing injects events into iOS.
+- Test on a physical iPhone and Windows Edge. Record time to first image, input to visible update and 95th percentile delay for direct and relayed sessions separately. Check screen rotation, interrupted capture, locked phone, Safari backgrounding, expired pairing and termination from either device. Do not infer phone latency from loopback tests.
+- Check for a documented Apple mechanism that lets a consenting iPhone owner authorize system input from a Windows web client. [iPhone Mirroring](https://support.apple.com/120421) requires a compatible Mac. Web display capture alone carries no input permission. Keep cross-app taps, swipes, typing and app switching unavailable until there is a supported route meeting the constraints.
+- If a route becomes available, require explicit per-session permission and visible stop controls before exposing native input. Test revocation, orientation and keyboard focus first. Keep any browser agent inside the authorized session and require a person to approve sensitive actions.
+
+## Inbox acceptance on a real account
+
+On a permitted personal setup, verify that a cloud-linked Instagram conversation appears and unlocks in this Matrix client. Compare text in a known conversation, then check incoming sync, older history and a user-approved reply to a consenting test contact. Confirm receipt at the other end separately from the Beeper acknowledgement. Verify that sign-out removes the browser session. Until that passes, label the integration a beta.
+
+## Tandem v0.4 pairing checks
 
 The hosted app pairs two browsers without an adapter.
 

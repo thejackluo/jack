@@ -1,4 +1,5 @@
 import { Connection, fresh } from './connect.mjs'
+import { viewer } from './viewer.mjs'
 import { qrcode } from './qr.mjs'
 import { isInstagramLink } from './instagram.mjs'
 import { prepareReplies, setupReplies } from './instagram/inbox.mjs'
@@ -40,6 +41,10 @@ let session,
 let scrolling = false,
   invite = '',
   firstVideoAt = 0
+let pictures = []
+const updateView = viewer((slide) => {
+  if (!onPhone && session?.joined && !session.done && lastRemote?.video === 'photo') session.update({ slide })
+})
 const unsupported = 'Screen sharing isn’t available in this browser. Send a screenshot, text or a link.'
 const disclosure =
   'Your computer sees what you share, including visible notifications. If direct video fails, Tandem relays encrypted previews every few seconds. No audio.'
@@ -157,6 +162,7 @@ function notify(kind, value) {
     eraseTicket()
     generation++
     release()
+    updateView(null)
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
     view.srcObject = null
     remoteTrack = null
@@ -207,6 +213,21 @@ function notify(kind, value) {
     if (typeof value.text !== 'string' || value.text.length > 4000) return
     receiveText(value)
     transfer?.receive(value)
+    if (onPhone && value.slide && session.state.video === 'photo') {
+      const { id, index } = value.slide
+      const current = session.state.album
+      if (
+        current &&
+        current.id === id &&
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index < pictures.length &&
+        index !== current.index
+      ) {
+        session.update({ image: pictures[index], album: { ...current, index } })
+        sender()
+      }
+    }
     lastRemote = value
     if (!onPhone) renderScreen()
   } else if (kind === 'image' && !onPhone) {
@@ -228,6 +249,7 @@ function renderScreen() {
   visible('empty', !live && !still)
   visible('view', !!live)
   visible('photo', still)
+  updateView(live ? view : still ? $('photo') : null, status === 'photo' ? lastRemote?.album : null)
   visible('expand', (live || still) && !!document.fullscreenEnabled)
   if (!live) visible('play', false)
   else if (view.paused) view.play().catch(() => visible('play'))
@@ -256,7 +278,9 @@ function sender() {
       : share
         ? 'Sharing your screen'
         : photo
-          ? 'Screenshot shared'
+          ? pictures.length > 1
+            ? 'Sharing image ' + (session.state.album.index + 1) + ' of ' + pictures.length
+            : 'Screenshot shared'
           : 'Screen off'
   say('sending', status)
   say(
@@ -264,7 +288,9 @@ function sender() {
     share
       ? 'Stop sharing to remove your screen from the computer. iOS may pause the video when you switch apps.'
       : photo
-        ? 'The other browser can see this image.'
+        ? pictures.length > 1
+          ? 'Keep this tab open. The computer can switch between your selected images.'
+          : 'The other browser can see this image.'
         : canShow
           ? disclosure
           : replies
@@ -273,10 +299,12 @@ function sender() {
   )
   visible('show', canShow && !share && !photo)
   visible('stop', !!share || photo)
-  say('stop', photo ? 'Remove image' : 'Stop sharing')
+  say('stop', photo ? (pictures.length > 1 ? 'Remove all images' : 'Remove image') : 'Stop sharing')
+  visible('pickerNote', !share && !photo)
   visible('pick', !share && !photo)
 }
 function release() {
+  pictures = []
   if (share) {
     share.onended = share.onmute = share.onunmute = null
     share.stop()
@@ -288,7 +316,7 @@ function stop() {
   generation++
   release()
   session.setTrack(null)
-  session.update({ video: 'off', image: '' })
+  session.update({ video: 'off', image: '', album: null })
   say('mediaError', '')
   sender()
 }
@@ -367,28 +395,42 @@ function sendPreview() {
   }
 }
 async function pickPhoto() {
-  const file = $('file').files?.[0]
+  const files = Array.from($('file').files || [])
   $('file').value = ''
-  if (!file || share || session.done) return
-  say('mediaError', '')
-  const token = ++generation
+  if (!files.length || share || session.done || pictures.length) return
+  if (files.length > 12) return say('mediaError', 'Choose up to 12 images at once.')
+  const token = ++generation,
+    chosen = []
+  $('pick').disabled = true
+  $('show').disabled = true
   try {
-    if (!file.type.startsWith('image/') || file.size > 24000000) throw Error()
-    const img = new Image()
-    img.src = await new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result)
-      reader.onerror = reject
-      reader.readAsDataURL(file)
-    })
-    await img.decode()
-    const image = jpeg(img)
-    if (token !== generation || session.done) return
-    if (!image) throw Error()
-    session.update({ video: 'photo', image })
+    for (const file of files) {
+      say('mediaError', 'Preparing image ' + (chosen.length + 1) + ' of ' + files.length + '…')
+      if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size > 24000000)
+        throw Error()
+      const img = new Image()
+      img.src = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = reject
+        reader.readAsDataURL(file)
+      })
+      await img.decode()
+      if (token !== generation || session.done) return
+      const image = jpeg(img)
+      img.removeAttribute('src')
+      if (!image) throw Error()
+      chosen.push(image)
+    }
+    pictures = chosen
+    session.update({ video: 'photo', image: chosen[0], album: { id: token, index: 0, size: chosen.length } })
+    say('mediaError', '')
     sender()
   } catch {
-    say('mediaError', 'Couldn’t read that image. Choose a smaller screenshot or JPEG.')
+    say('mediaError', 'Couldn’t prepare all the images. Try smaller screenshots or JPEGs.')
+  } finally {
+    $('pick').disabled = false
+    $('show').disabled = false
   }
 }
 function receiveText(value) {

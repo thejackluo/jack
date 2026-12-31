@@ -719,3 +719,100 @@ body.phone .ig-shortcut {
     flex: 1;
   }
 }
+
+.inboxLink {
+  font-size: 0.9rem;
+  font-weight: 750;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 1.2rem;
+  color: var(--ink);
+  order: 3;
+}
+.inboxLink span {
+  font-size: 0.71rem;
+  color: #863315;
+  background: #ffe1ce;
+  border-radius: 30px;
+  padding: 3px 8px;
+}
+#pickerNote {
+  margin-top: 9px;
+}
+.viewer {
+  overflow: hidden;
+  isolation: isolate;
+}
+.viewer[tabindex] {
+  touch-action: none;
+  user-select: none;
+}
+.viewer[tabindex]:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -3px;
+}
+.viewer.zoomed {
+  cursor: grab;
+}
+.viewer.dragging {
+  cursor: grabbing;
+}
+#view,
+#photo {
+  pointer-events: none;
+}
+#viewTools,
+#pages {
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#viewTools {
+  position: absolute;
+  z-index: 2;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101a29ed;
+  border: 1px solid #ffffff32;
+  padding: 3px;
+  color: white;
+  gap: 2px;
+  border-radius: 25px;
+  cursor: auto;
+}
+#viewTools button {
+  color: inherit;
+  border-radius: 20px;
+  font-size: 1.2rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  min-width: 34px;
+}
+#viewTools button:enabled:hover {
+  background: #ffffff25;
+}
+#viewTools button:disabled {
+  opacity: 0.36;
+}
+#pages {
+  border-right: 1px solid #ffffff34;
+  padding-right: 3px;
+}
+#pageNumber,
+#viewTools #fit {
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-width: 50px;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .inboxLink {
+    margin-top: 8px;
+    align-self: center;
+  }
+}
