@@ -46,3 +46,11 @@
 
 /liminal/offline/index.json
   Cache-Control: no-cache
+
+/tandem/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), display-capture=(), geolocation=(), serial=(self)
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Cache-Control: no-cache

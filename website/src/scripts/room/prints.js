@@ -18,6 +18,27 @@ const skyline = (y, ink) =>
     return `<path d="M${i * 14} ${y}v-${h}h15v${h}Z"/>`
   })}</g>`
 const prints = {
+  tandem: () => `
+    <path d="M0 0h320v320H0z" fill="#243954"/>
+    ${sky()}
+    <circle cx="186" cy="135" r="95" fill="#e97852"/>
+    <circle cx="186" cy="135" r="71" fill="#ffb562"/>
+    <path d="M0 171l71-36 56 24 65-48 109 63 19-4v150H0Z" fill="#46536b"/>
+    <path d="M0 199l67-24 110 36 95-51 48 10v150H0Z" fill="#182739"/>
+    <g transform="rotate(-12 152 160)">
+      <rect x="89" y="46" width="123" height="222" rx="24" fill="#152436" stroke="${paper}" stroke-width="4"/>
+      <rect x="99" y="56" width="103" height="202" rx="15" fill="#ffd7a0"/>
+      <rect x="130" y="62" width="40" height="9" rx="5" fill="#152436"/>
+      <circle cx="133" cy="119" r="22" fill="#f17442"/>
+      <path d="M99 164l67-60 36 43v77H99Z" fill="#778ea1"/>
+      <path d="M137 130l29-26 21 25-16-9 5 11-12-13-7 11 2-9Z" fill="${paper}"/>
+      <path d="M99 153l47 29 56-23v64H99Z" fill="#294462"/>
+      <path d="M99 188h103v34H99z" fill="#f8ae68"/>
+      <path d="M99 191h73l-32 6h62v6h-47l-33 9h80v13H99z" fill="#294462"/>
+      ${repeat(3,i=>`<rect x="${111+30*i}" y="230" width="19" height="19" rx="5" fill="${['#e45a3c','#425e77','#bc7053'][i]}"/>`)}
+      <path class="penTrace" pathLength="1" d="M150 269v11q0 26-31 26H-30" stroke="${paper}" stroke-width="5" fill="none"/>
+    </g>
+    <path d="M179 155l25 92 14-27 30 33 16-15-30-31 31-10Z" fill="#f46638" stroke="${paper}" stroke-width="5" stroke-linejoin="round"/>`,
   'into-space-4': () => `
     <path fill="#142d50" d="M0 0h320v320H0z"/>
     ${sky()}

@@ -34,6 +34,17 @@ export function demo(el, id) {
     if (selected !== null) row.children[selected].click()
   }
   switch (id) {
+    case 'tandem': {
+      mount('Choose a setup', '<p>What would you like to do with your phone?</p>')
+      buttons(['Type at my desk', 'Use Bluetooth', 'Invite a guest'], i => {
+        result([
+          'Connect the serial side of a CH9329 to the PC and the keyboard side to the iPhone. Look at your phone while you type. Escape returns control to Windows.',
+          'A prepared Feather board plugs into the PC and pairs with the phone. Press the button on the board to enable input.',
+          'Add a capture card or use the practice phone. Compare the code with one guest, then choose viewing or control for up to ten minutes.',
+        ][i])
+      })
+      break
+    }
     case 'into-space-4': {
       // Cape Sol free-flight checkpoints, in km. Keep this preview independent of game saves.
       const gates = [5, 15, 32, 51, 72, 95, 121, 152, 192, 244, 312, 400]

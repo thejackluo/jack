@@ -35,6 +35,12 @@
     "hook": "What does an assistant keep when you swap out the model?",
     "body": "I worked on the boundary between memory, tools and the model in an open-source assistant. Keeping them separate makes it possible to change how an agent reasons without throwing away the context it needs to be useful."
   },
+  "tandem": {
+    "short": "Tandem",
+    "color": "#223b55",
+    "hook": "My phone sits six inches from my keyboard. Why am I typing with my thumbs?",
+    "body": "I built a browser desk that sends mouse and keyboard input to an iPhone through a small adapter. I split out the video so I can look at the phone on my desk or share a preview with a guest. The practice phone lets me test the handoff before I plug anything in."
+  },
   "asymmetry": {
     "short": "Asymmetry",
     "color": "#271c44",
