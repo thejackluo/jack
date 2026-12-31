@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f5f5f1" />
+    <title>Tandem · iPhone control desk</title>
+    <meta
+      name="description"
+      content="Use a Windows keyboard and mouse with an iPhone. Try a practice phone, connect an adapter or invite a guest."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./desk.css" />
+    <script type="module" src="./desk.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="" />Tandem</a>
+      <span class="byline">iPhone control desk</span>
+      <div class="top">
+        <button id="guideBtn" aria-label="Setup guide" data-host><i data-icon="book"></i>Setup guide</button>
+        <button id="invite" class="dark" data-host><i data-icon="guest"></i>Invite guest</button>
+        <button id="leave" class="dark" hidden>Leave session</button>
+      </div>
+    </header>
+    <main>
+      <section id="surface" aria-label="Phone workspace">
+        <div id="viewbar">
+          <span class="chip"><b></b><span id="viewBadge">Practice phone</span></span>
+          <button class="tool" id="expand" aria-label="Toggle focus view" title="Toggle focus view">
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+        <div
+          id="screenArea"
+          tabindex="0"
+          role="application"
+          aria-label="Practice phone. Select Notes to type."
+        >
+          <div id="mock">
+            <canvas id="canvas" width="780" height="1688" aria-label="Interactive practice phone"></canvas>
+          </div>
+          <img id="still" hidden alt="Latest guest snapshot" draggable="false" /><video
+            id="video"
+            hidden
+            playsinline
+            muted
+            autoplay
+          ></video>
+          <div id="pad" hidden>
+            <div><i data-icon="mouse"></i></div>
+            <h2>Eyes on the phone</h2>
+            <p id="padHelp">Your phone is the display. Start control to move its pointer with your mouse.</p>
+          </div>
+        </div>
+        <div id="practicebar">
+          <div class="dock">
+            <button id="home"><i data-icon="home"></i>Home</button>
+            <button id="reset" data-host><i data-icon="reset"></i>Reset</button>
+            <button id="openKeys"><i data-icon="keys"></i>Type</button>
+          </div>
+        </div>
+        <div id="realbar" hidden>
+          <button id="take" class="dark"><i data-icon="mouse"></i>Control iPhone</button>
+          <button id="padStart">Use trackpad</button>
+          <span id="caught" hidden><kbd>Esc</kbd> Return to Windows</span>
+        </div>
+        <output id="hint" aria-live="polite">Swipe the sky or open Notes to type.</output>
+      </section>
+      <aside>
+        <div id="live" hidden>
+          <div class="row"><strong id="sessionName">Guest connected</strong><span id="timeLeft"></span></div>
+          <p id="scope"></p>
+          <button id="end" class="danger wide">End session</button>
+        </div>
+        <section id="connectPanel" data-host>
+          <div class="row">
+            <h1>Connection</h1>
+            <span id="badge">Offline</span>
+          </div>
+          <div class="seg" role="group" aria-label="Phone connection">
+            <button id="usb" aria-pressed="true"><i data-icon="usb"></i>USB cable</button>
+            <button id="ble" aria-pressed="false"><i data-icon="bt"></i>Bluetooth</button>
+          </div>
+          <svg
+            class="diagram"
+            viewBox="0 0 332 104"
+            aria-hidden="true"
+            fill="none"
+            stroke="#252931"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <rect x="14" y="12" width="70" height="46" rx="4" fill="#f3f4f4" />
+            <rect x="18" y="16" width="62" height="38" rx="1" fill="#fff" />
+            <path d="M6 58h86l-4 5H10z" fill="#e1e3e3" />
+            <path d="M42 59h14" />
+            <path d="M40 27l5 17 3-5 5 5 2-2-5-5 6-2z" fill="#fa642d" />
+            <path d="M85 48h11v-9q0-6 7-6h36" />
+            <rect x="85" y="44" width="6" height="7" rx="1" fill="#fff" />
+            <rect x="144" y="23" width="44" height="27" rx="5" fill="#424750" />
+            <path d="M149 27h34" stroke="#82868b" />
+            <rect x="134" y="29" width="10" height="15" rx="1" fill="#d2d3d5" />
+            <path d="M137 33h2m-2 7h2" />
+            <circle class="led" cx="156" cy="37" r="2.4" stroke="none" fill="#ff8044" />
+            <path d="M169 34v6m4-6v6m4-6v6" stroke="#d3d5d6" />
+            <g id="cableArt">
+              <rect x="188" y="31" width="9" height="11" rx="1" fill="#fff" />
+              <path d="M198 37h30q7 0 7 8v17q0 11 11 11h34q10 0 10-7v-4" />
+              <rect x="286" y="60" width="8" height="8" rx="1" fill="#fff" />
+            </g>
+            <g id="radioArt" stroke="#e65220">
+              <path d="M203 30q6 7 0 14m6-20q12 13 0 26m6-31q18 18 0 36" />
+              <path d="M261 30q-6 7 0 14m-6-20q-12 13 0 26m-6-31q-18 18 0 36" />
+            </g>
+            <rect x="275" y="5" width="30" height="56" rx="6" fill="white" />
+            <rect x="286" y="9" width="8" height="2" rx="1" fill="#252931" stroke="none" />
+            <path d="M285 56h10" />
+            <circle cx="290" cy="33" r="6" stroke="#e75222" fill="#ff713b40" />
+            <g
+              fill="#4c5158"
+              stroke="none"
+              font-size="12"
+              font-weight="650"
+              font-family="Manrope,sans-serif"
+              text-anchor="middle"
+            >
+              <text x="49" y="94">Windows</text>
+              <text x="166" y="94" id="diagramName">CH9329</text>
+              <text x="290" y="94">iPhone</text>
+            </g>
+          </svg>
+          <p id="requirement">
+            Requires a two-port CH9329 keyboard and mouse adapter. A charging cable alone won’t work.
+          </p>
+          <div class="row compact" id="connectInfo">
+            <span id="portName">Serial speed</span>
+            <select id="speed" aria-label="Serial speed">
+              <option value="9600">9,600 baud</option>
+              <option value="115200">115,200 baud</option>
+            </select>
+            <a href="./Tandem-Feather.zip" id="firmware" download hidden>Get firmware ↓</a>
+          </div>
+          <button id="connect" class="primary wide">
+            <i data-icon="plug"></i><span>Connect adapter</span>
+          </button>
+          <p id="adapterError" role="status" hidden></p>
+        </section>
+        <section class="group" data-host>
+          <div class="row">
+            <h2><i data-icon="screen"></i>Screen</h2>
+            <div class="row">
+              <button id="checkBtn" class="small">Input check</button
+              ><button id="display" class="small">Add video</button>
+            </div>
+          </div>
+          <p id="videoDetail">Optional HDMI capture over USB. You can also look at your phone.</p>
+          <div class="row" id="videoTools" hidden>
+            <select id="crop" aria-label="Capture framing">
+              <option value="fit">Fit entire frame</option>
+              <option value="portrait">Crop to portrait</option></select
+            ><span id="frames"></span>
+          </div>
+        </section>
+        <section class="group" id="pointerPanel">
+          <div class="row">
+            <h2><i data-icon="mouse"></i>Pointer speed</h2>
+            <output id="gainLabel">1.0×</output>
+          </div>
+          <input id="gain" aria-label="Pointer speed" type="range" min="0.2" max="2.5" step="0.1" value="1" />
+          <div class="row compact"><span>Release control</span><kbd>Esc</kbd></div>
+          <div id="roundTrip" class="row compact" hidden>
+            <span>Adapter round trip</span><output id="latency">Measuring</output>
+          </div>
+        </section>
+        <section id="snapTools" class="group" hidden>
+          <h2>Snapshot mode</h2>
+          <p id="snapStatus" role="status"></p>
+          <button class="wide" id="refresh">Refresh snapshot</button>
+        </section>
+        <section id="actions" class="group" hidden>
+          <h2>Phone actions</h2>
+          <p id="actionHint"></p>
+          <div id="shortcuts">
+            <button data-dir="left" aria-label="Swipe left">←</button
+            ><button data-dir="up" aria-label="Swipe up">↑</button
+            ><button data-dir="down" aria-label="Swipe down">↓</button
+            ><button data-dir="right" aria-label="Swipe right">→</button> <button id="click">Click</button
+            ><button id="type">Type</button>
+          </div>
+          <details id="nudge">
+            <summary>Move pointer in steps</summary>
+            <div class="row" id="stepButtons">
+              <select id="stride" aria-label="Pointer step size">
+                <option value="4">Fine · 4</option>
+                <option value="24" selected>Mid · 24</option>
+                <option value="96">Far · 96</option>
+              </select>
+              <button data-step="left" class="small" aria-label="Move pointer left">←</button>
+              <button data-step="up" class="small" aria-label="Move pointer up">↑</button>
+              <button data-step="down" class="small" aria-label="Move pointer down">↓</button>
+              <button data-step="right" class="small" aria-label="Move pointer right">→</button>
+            </div>
+            <div class="row">
+              <input
+                aria-label="Horizontal movement"
+                type="number"
+                value="0"
+                min="-500"
+                max="500"
+                id="dx"
+              /><input
+                aria-label="Vertical movement"
+                type="number"
+                value="0"
+                min="-500"
+                max="500"
+                id="dy"
+              /><button id="move" class="small">Move</button>
+            </div>
+            <p>Positive values move right and down. Steps use relative mouse units.</p>
+          </details>
+        </section>
+        <footer data-host>
+          <button id="joinLocal" class="small">Join with link</button
+          ><a href="./Tandem-Local.zip" download><i data-icon="download"></i>Local copy</a
+          ><a href="/projects/tandem/" id="project">About Tandem ↗︎</a>
+        </footer>
+      </aside>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="guide">
+      <div class="row">
+        <h2>Setup guide</h2>
+        <button class="tool" data-close aria-label="Close guide">×</button>
+      </div>
+      <p>
+        Use Chrome or Edge with approved devices on Windows. Both hardware paths are experimental. Windows
+        must already recognize the devices.
+      </p>
+      <details open id="wireHelp">
+        <summary>USB cable</summary>
+        <ol>
+          <li>
+            Use a dual-port CH9329 bridge with an integrated USB serial port. Choose composite keyboard and
+            mouse, protocol mode and address 0.
+          </li>
+          <li>
+            Connect its <strong>HID</strong> end to the unlocked iPhone through a USB host adapter or powered
+            hub. Connect the <strong>serial</strong> end to Windows.
+          </li>
+          <li>
+            Choose the bridge’s configured speed, usually 9,600. Choose 115,200 only if already configured.
+            Click Connect adapter and select the bridge’s COM port.
+          </li>
+        </ol>
+      </details>
+      <details id="bleHelp">
+        <summary>Bluetooth</summary>
+        <ol>
+          <li>
+            On a personal machine, install
+            <a
+              href="https://circuitpython.org/board/feather_nrf52840_express/"
+              target="_blank"
+              rel="noreferrer"
+              >CircuitPython 10.x</a
+            >
+            on an Adafruit Feather nRF52840 Express. Follow the readme inside the
+            <a href="./Tandem-Feather.zip" download>firmware kit</a>.
+          </li>
+          <li>
+            Plug the prepared Feather into Windows over USB. Pair Tandem on the iPhone under Bluetooth. Press
+            the user button when the LED blinks. A steady light enables input.
+          </li>
+          <li>Choose Bluetooth and connect the board’s serial port. Press the button again to stop input.</li>
+        </ol>
+      </details>
+      <details open>
+        <summary>Mouse, typing and swipes</summary>
+        <p>
+          Enable Settings → Accessibility → Touch → AssistiveTouch on your iPhone. Adjust tracking sensitivity
+          there. You can assign Home to the secondary button under Devices.
+        </p>
+        <p>
+          Choose Control iPhone. Click to tap, hold and drag to swipe, scroll with the wheel and type in a
+          focused field. Escape or switching windows releases input. The Type panel uses US keyboard
+          characters. Use trackpad keeps your Windows mouse visible. Move within the phone workspace to steer
+          the iPhone cursor, then click or hold and drag. Press Escape to stop. The phone cursor moves
+          relatively, so always check its position before clicking.
+        </p>
+      </details>
+      <details>
+        <summary>Mirror the screen</summary>
+        <p>
+          For iPhones with wired display output, use a powered USB-C hub with HDMI out and a USB capture card
+          recognized by Windows as a camera. The wired HID end goes into the same hub. Select Add video and
+          preview the card. Audio stays off. Protected media can appear blank. Open Input check on your PC to
+          measure keyboard delay from the button press to the changed video frame.
+        </p>
+      </details>
+      <details>
+        <summary>Invite a browser or agent</summary>
+        <p>
+          Try Practice first. To share an iPhone, add video. For control, also connect the input adapter and
+          check that the pointer is visible. Fit shares the full frame. Crop to portrait shares its center
+          only. Confirm the framing, hide notifications and avoid credentials. Guests can record the feed and
+          a guest with control can operate accessible apps.
+        </p>
+        <p>
+          Compare the six digits with the guest and approve only the needed access. Keep both tabs visible.
+          Invitations expire after two minutes and sessions after ten. End session revokes access.
+        </p>
+      </details>
+      <details>
+        <summary>Local use and privacy</summary>
+        <p>
+          Local input and video stay on your desk. A live guest requires WebRTC. Direct peer connections can
+          reveal network addresses and may be blocked. Live invitations use Cloudflare STUN. Hosted pairing
+          exchanges encrypted connection descriptions with the key in the link fragment. Manual pairing skips
+          this exchange service.
+        </p>
+      </details>
+    </dialog>
+    <dialog id="testPanel" aria-labelledby="checkTitle">
+      <div class="row">
+        <h2 id="checkTitle">Input check</h2>
+        <button class="tool" data-close aria-label="Close input check">×</button>
+      </div>
+      <div class="checkIntro">
+        <img width="110" height="110" src="./check-qr.svg" alt="QR code to open the iPhone check" />
+        <div>
+          <strong>Open this on your iPhone</strong>
+          <p>
+            Scan the code or visit
+            <a href="https://jack-luo.com/tandem/check/" target="_blank" rel="noreferrer"
+              >jack-luo.com/tandem/check/</a
+            >.
+          </p>
+          <p>Close this panel to test the mouse and keyboard with Control iPhone.</p>
+        </div>
+      </div>
+      <h2>Keyboard to video delay</h2>
+      <p>
+        Leave the check page open on your phone. Each sample times a space key from this desk until the
+        changed stripes appear in your video. Keep the check page in front during the test.
+      </p>
+      <div id="testResults">
+        <div>Last<b id="testLast"></b></div>
+        <div>Median<b id="testMedian"></b></div>
+        <div>95th percentile<b id="testP95"></b></div>
+        <div>Samples<b id="testCount"></b></div>
+      </div>
+      <p id="testStatus" role="status"></p>
+      <div class="row">
+        <button id="testReset">Reset samples</button>
+        <button id="testSend" class="dark" disabled>Send one space</button>
+      </div>
+      <small
+        >Try 20 or more samples for the 95th percentile. Results stay here until you close the check.</small
+      >
+    </dialog>
+    <dialog id="camera">
+      <div class="row">
+        <h2>Choose video input</h2>
+        <button class="tool" data-close aria-label="Close video selection">×</button>
+      </div>
+      <p>
+        Select the USB capture card showing your phone. The default camera may briefly turn on to identify
+        devices. The desk never requests audio or desktop capture.
+      </p>
+      <button class="dark wide" id="listVideo">Allow camera access</button>
+      <select id="videoList" hidden aria-label="Capture device"></select>
+      <video id="preview" hidden playsinline muted autoplay></video>
+      <p id="videoError" role="alert"></p>
+      <button id="applyVideo" hidden class="primary wide">Use this input</button>
+    </dialog>
+    <dialog id="typing">
+      <div class="row">
+        <h2>Type on phone</h2>
+        <button class="tool" data-close aria-label="Close typing panel">×</button>
+      </div>
+      <p>
+        Focus the destination field first. Enter up to 160 US keyboard characters. Line breaks press Enter.
+        Avoid sensitive text.
+      </p>
+      <textarea
+        id="content"
+        rows="4"
+        aria-label="Text for phone"
+        maxlength="160"
+        spellcheck="false"
+        autocomplete="off"
+      ></textarea>
+      <p id="typeError" role="alert"></p>
+      <div class="row">
+        <button id="backspace" class="small">Backspace</button><button id="return" class="small">Enter</button
+        ><button class="dark" id="send">Send text</button>
+      </div>
+    </dialog>
+    <dialog id="pair">
+      <div class="row">
+        <h2 id="pairTitle">Invite a guest</h2>
+        <button class="tool" id="cancel" aria-label="Cancel session">×</button>
+      </div>
+      <p id="pairText"></p>
+      <div id="pairStart">
+        <p>
+          Anyone with the private link can request access for two minutes. Check the six digits with one
+          trusted guest before approval.
+        </p>
+        <p>
+          WebRTC may reveal your network address. Only share on an approved network. Use End session to stop
+          at any point.
+        </p>
+        <button id="create" class="primary wide">Create private link</button>
+        <button id="manual" class="wide">Exchange codes manually</button>
+        <section id="stepOption">
+          <h2>Cloud browser or agent</h2>
+          <p>
+            For guests without WebRTC, use a still image after each action. Your browser encrypts snapshots
+            and commands before sending them through Netlify. This is slower than live control.
+          </p>
+          <button id="steps" class="wide dark">Create snapshot link</button>
+        </section>
+      </div>
+      <div id="payload" hidden>
+        <textarea rows="3" aria-label="Private invitation or response" readonly id="ticket"></textarea
+        ><button id="copy" class="wide dark">Copy link</button>
+        <details id="agentHelp" hidden>
+          <summary>Invite a browser agent</summary>
+          <p>
+            Copy these instructions and the private link to one trusted agent. Keep this window visible.
+            Confirm the six digits yourself.
+          </p>
+          <textarea id="brief" aria-label="Agent instructions with private link" readonly rows="6"></textarea>
+          <button id="copyBrief" class="wide">Copy agent instructions</button>
+        </details>
+      </div>
+      <div id="paste" hidden>
+        <label for="response">Guest response</label
+        ><textarea rows="2" id="response" spellcheck="false"></textarea
+        ><button class="wide" id="accept">Verify connection</button>
+      </div>
+      <button id="request" class="wide primary" hidden>Request access</button>
+      <output id="code" hidden></output>
+      <div id="grant" hidden>
+        <label><input id="confirm" type="checkbox" /> I checked the code with my guest.</label>
+        <button id="view" disabled class="wide">Share view only</button>
+        <button id="control" disabled class="wide primary">Share view and control</button>
+      </div>
+      <p id="pairError" role="alert"></p>
+    </dialog>
+    <noscript>This desk uses JavaScript to communicate with your adapter.</noscript>
+  </body>
+</html>

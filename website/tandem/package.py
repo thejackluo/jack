@@ -62,7 +62,7 @@ def inline_html(html):
 
 
 def local():
-    html = (APP / "index.html").read_text().replace("<body>", "<body data-local>")
+    html = (APP / "desk.html").read_text().replace("<body>", "<body data-local>")
     assert "data-local" in html
     headers = (APP.parent / "_headers").read_text().split("/tandem/*")[1].split("\n\n")[0]
     files = {"README.md": HERE / "README.md", "PLAN.md": HERE / "PLAN.md",
