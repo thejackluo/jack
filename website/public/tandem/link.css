@@ -661,3 +661,78 @@ dialog p {
     padding: 18px 0;
   }
 }
+
+.ig-shortcut {
+  display: flex;
+  margin-left: auto;
+  align-items: center;
+  background: var(--ink);
+  border-radius: 13px;
+  font-size: 0.86rem;
+  color: white;
+}
+.ig-shortcut a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  gap: 7px;
+  border-radius: 13px 0 0 13px;
+  letter-spacing: -0.015em;
+}
+.ig-shortcut a + a {
+  min-width: 44px;
+  padding: 0 11px;
+  border-left: 1px solid #ffffff3b;
+  border-radius: 0 13px 13px 0;
+}
+.ig-shortcut a:hover {
+  color: white;
+  background: #354357;
+}
+.ig-shortcut a + a svg {
+  width: 18px;
+  height: 18px;
+}
+#help b {
+  font-weight: inherit;
+}
+body.phone .ig-shortcut {
+  display: none;
+}
+@media (max-width: 600px) {
+  header {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  #help {
+    min-width: 34px;
+  }
+  #help b {
+    display: none;
+  }
+  .ig-shortcut {
+    font-size: 0.79rem;
+  }
+  .ig-shortcut a {
+    padding: 0 10px;
+    gap: 4px;
+  }
+  body.paired .ig-shortcut {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  body.paired .ig-shortcut a:first-child {
+    flex: 1;
+  }
+}
+@media (max-width: 374px) {
+  .ig-shortcut {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .ig-shortcut a:first-child {
+    flex: 1;
+  }
+}

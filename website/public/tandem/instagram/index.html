@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f6f1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Instagram DMs · Tandem</title>
+    <meta
+      name="description"
+      content="Open the official Instagram inbox in your browser or beside your work in a narrow window. No phone pairing required."
+    />
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../link.css" />
+    <link rel="stylesheet" href="./inbox.css" />
+    <script type="module" src="./inbox.mjs"></script>
+  </head>
+  <body class="messages">
+    <header>
+      <a href="../" class="brand"><img src="../mark.svg" alt="" width="35" height="35" />Tandem</a>
+      <a class="back" href="../"
+        >Pair a phone
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5.5" y="1.5" width="13" height="21" rx="3" />
+          <path d="M10.5 4h3m-3 16h3" /></svg
+      ></a>
+    </header>
+    <main>
+      <section class="messenger" aria-labelledby="heading">
+        <div class="copy">
+          <svg class="bubbles" viewBox="0 0 76 48" aria-hidden="true">
+            <path
+              d="M38 31h-5l-8 7v-7H12a9 9 0 0 1-9-9V12a9 9 0 0 1 9-9h27a9 9 0 0 1 9 9v4"
+              stroke-width="2.7"
+            />
+            <path
+              d="M36 25a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v5a8 8 0 0 1-8 8h-4v7l-8-7h-8a8 8 0 0 1-8-8Z"
+              fill="currentColor"
+            />
+            <path d="M15 17h1m8 0h1m8 0h1" stroke-width="4" />
+            <path d="M46 27h16" stroke="white" stroke-width="3" />
+          </svg>
+          <h1 id="heading">Instagram DMs<span>.</span></h1>
+          <p>
+            Read and reply from your computer. Sign in on <strong>instagram.com</strong> with the account you
+            use on your iPhone.
+          </p>
+          <p class="note">No phone pairing or installation required.</p>
+        </div>
+        <div class="launch">
+          <div class="illustration" aria-hidden="true">
+            <svg viewBox="0 0 322 118" fill="none">
+              <rect x="10" y="5" width="301" height="107" rx="12" fill="#f3f2ed" stroke="#deded7" />
+              <g stroke="#c1c4c0" stroke-width="5.5"><path d="M24 17h.1m9 0h.1m9 0h.1" /></g>
+              <g stroke-linecap="round" stroke-width="5" stroke="#d3d5d0">
+                <path d="M30 43h70m-70 14h119M30 71h101m-101 14h57" />
+              </g>
+              <rect x="187" y="5" width="124" height="107" rx="12" fill="#1a2433" stroke="#1a2433" />
+              <path stroke="#647082" stroke-width="3" d="M202 17h16" />
+              <path
+                d="M201 37a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v1a7 7 0 0 1-7 7h-57z"
+                fill="#fffdf8"
+                stroke="none"
+              />
+              <path
+                d="M226 59a7 7 0 0 1 7-7h57a7 7 0 0 1 7 7v8h-64a7 7 0 0 1-7-7z"
+                fill="#f76536"
+                stroke="none"
+              />
+              <rect x="201" y="80" width="96" height="18" rx="9" stroke="#637081" />
+              <path d="M211 86v6" stroke="#fff" />
+              <path d="M280 89h8m-3-3 3 3-3 3" stroke="#ff784c" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="launch-actions">
+            <a
+              class="primary"
+              id="inbox"
+              href="https://www.instagram.com/direct/inbox/"
+              rel="noopener noreferrer"
+              >Open inbox <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" /></svg
+            ></a>
+            <button class="outline" id="side" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="M14 4v16" /></svg
+              >Side window
+            </button>
+          </div>
+          <p class="note" id="tip" role="status" hidden>
+            Choose Side window to keep your chats beside your work.
+          </p>
+          <details id="jump" hidden>
+            <summary>Open a specific chat or profile</summary>
+            <label for="destination">Instagram username or chat link</label>
+            <input
+              id="destination"
+              placeholder="@username or Instagram link"
+              maxlength="2048"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div id="target" hidden>
+              <a class="primary" id="go" rel="noopener noreferrer">Open chat</a>
+              <button class="outline" id="chatSide">Side window</button>
+            </div>
+            <p id="feedback" class="note" role="status"></p>
+          </details>
+          <noscript>Choose Open inbox to use Instagram Web.</noscript>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4.5" y="10" width="15" height="11" rx="3" />
+          <path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14.5v2" /></svg
+        >Sign in only on Instagram. Log out when you finish on a work PC.</span
+      >
+      <a href="/projects/tandem/">About Tandem ↗︎</a>
+    </footer>
+  </body>
+</html>

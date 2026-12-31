@@ -1,5 +1,6 @@
 import { Connection, fresh } from './connect.mjs'
 import { qrcode } from './qr.mjs'
+import { instagramDestination } from './instagram.mjs'
 const $ = (id) => document.getElementById(id)
 const visible = (id, yes = true) => {
   $(id).hidden = !yes
@@ -144,6 +145,7 @@ function notify(kind, value) {
     $('photo').removeAttribute('src')
     $('file').value = draft.value = received.textContent = ''
     $('open').removeAttribute('href')
+    say('open', 'Open link ↗')
     say('reason', value + (onPhone ? ' Scan a new code to reconnect.' : ''))
     if (!session?.joined) say('bye', onPhone ? 'Unable to pair' : 'Start again')
     visible('again', !onPhone)
@@ -370,6 +372,11 @@ function receiveText(value) {
       if (/^https:\/\/\S+$/i.test(text) && u.protocol === 'https:' && !u.username && !u.password) url = u.href
     } catch {}
     $('open').removeAttribute('href')
+    const instagram = instagramDestination(text)
+    if (instagram) url = instagram.url
+    $('open').textContent = instagram
+      ? 'Open Instagram ' + (instagram.type === 'thread' ? 'chat' : instagram.type) + ' ↗'
+      : 'Open link ↗'
     if (url) $('open').href = url
     visible('open', !!url)
     visible('shareText', !!navigator.share)

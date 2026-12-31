@@ -7,6 +7,16 @@
 - A browser agent can load the desktop page and present its QR code or private link. Share only with a trusted browser. The recipient can see what you share and type in Tandem. A webpage cannot forward mouse or keyboard events into native iPhone apps.
 - Disconnect on either side. Keep both tabs open. The QR is valid for three minutes and one phone. A session ends after 20 minutes or when connectivity is lost.
 
+## Instagram DMs on Windows
+
+Select **Instagram DMs** to open the official inbox in a new tab. [Open window options](https://jack-luo.com/tandem/instagram/) for a side window, or paste a direct chat URL to open an existing thread. An @username opens a profile where you can choose Message when available. If your browser blocks separate windows, use Open inbox. On a work PC, follow your employer's policies, decline saved sign-in and log out of Instagram when finished.
+
+No phone pairing is required. The dedicated page loads local assets only until you click through to Instagram. It has no login form, message access, analytics or persistent history of its own. Sign-in, any verification, reading, typing and sending happen on Instagram. Disconnecting Tandem does not log you out of Instagram.
+
+For an optional phone handoff, send an @username, profile link or chat URL through the paired draft. The receiving page offers a link that opens only on user action. Recognized Instagram destinations are rebuilt on www.instagram.com without query parameters and fragments. No drafts or pairing keys are attached. A profile link does not grant messaging permissions.
+
+Run `node tandem/tests/instagram-browser.mjs` to check navigation with an intercepted Instagram destination and no user credentials.
+
 ## Browser connection
 
 The site creates a fresh key and draws the QR locally with qrcode-generator 2.0.4 (MIT). The invitation carries the key in a URL fragment that the phone strips on load. No outside QR service gets the link. A same-origin Netlify function with conditional blob writes pairs the two tabs. It accepts one claim, validates separate browser tokens and keeps one encrypted snapshot from each side. Each update uses Web Crypto AES-GCM with a random IV and the sender role and revision as additional data. The service sees metadata such as times and revision numbers. A successful close request clears the slot. Expired entries are inaccessible and overwritten on reuse.

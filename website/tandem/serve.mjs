@@ -38,9 +38,13 @@ export async function serve(root, port = 8792, signaling) {
         return res.end()
       }
       const name =
-        req.url === '/tandem/check/'
-          ? 'check/index.html'
-          : /^\/tandem\/(check\/check\.(?:css|mjs)|[a-z0-9._-]*)$/i.exec(req.url)?.[1]
+        req.url === '/tandem/instagram/'
+          ? 'instagram/index.html'
+          : req.url === '/tandem/check/'
+            ? 'check/index.html'
+            : /^\/tandem\/(instagram\/inbox\.(?:css|mjs)|check\/check\.(?:css|mjs)|[a-z0-9._-]*)$/i.exec(
+                req.url,
+              )?.[1]
       if (name == null || !['GET', 'HEAD'].includes(req.method)) throw Error()
       const file = name || 'index.html',
         type = mime[file.split('.').at(-1)]
