@@ -21,7 +21,7 @@ export async function serve(root, port = 8792, signaling) {
   const server = createServer(async (req, res) => {
     try {
       if (req.headers.host !== '127.0.0.1:' + server.address().port) throw Error()
-      if (req.url === '/tandem-pair' && signaling) {
+      if (['/tandem-pair', '/tandem-steps'].includes(req.url) && signaling) {
         const result = await signaling(
           new Request('http://' + req.headers.host + req.url, {
             method: req.method,

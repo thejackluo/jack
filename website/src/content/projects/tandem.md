@@ -28,7 +28,7 @@ Speed matters most while dragging. The page combines nearby pointer movements wh
 
 ### One guest at a time
 
-A second browser can request a short session. We compare a six-digit code, then I choose whether the guest can watch or also type, scroll and swipe. A browser agent can try the same controls if its environment supports a live WebRTC connection. I can end the session from my desk.
+A second browser can request a short session. We compare a six-digit code, then I choose whether the guest can watch or also type, scroll and swipe. A browser agent can use a live WebRTC connection or request a fresh snapshot after each action. Snapshot mode is slower, but it also works in browsers without real-time video. I can end the session from my desk.
 
 ### Try it without hardware
 

@@ -1,13 +1,16 @@
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import { serve } from '../serve.mjs'
+import { steps } from '../../netlify/functions/tandem-steps.mjs'
 import { exchange } from '../../netlify/functions/tandem-pair.mjs'
 import { memory } from './memory.mjs'
 import { loopback } from './loopback.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const store = memory(),
   stun = await loopback()
-const server = await serve(new URL('../../public/', import.meta.url), 0, (r) => exchange(r, store))
+const server = await serve(new URL('../../public/', import.meta.url), 0, (r) =>
+  new URL(r.url).pathname === '/tandem-steps' ? steps(r, store) : exchange(r, store),
+)
 const url = 'http://127.0.0.1:' + server.address().port + '/tandem/'
 let browser
 const errors = []
@@ -140,6 +143,33 @@ try {
     assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   console.log('Practice typing, swipe, responsive layouts passed')
+  const snaps = await desk()
+  await h.click('#invite')
+  await h.click('#steps')
+  await h.waitForSelector('#ticket')
+  await snaps.goto(url + new URL(await h.inputValue('#ticket')).hash)
+  await snaps.click('#request')
+  await Promise.all([h.waitForSelector('#code'), snaps.waitForSelector('#code')])
+  assert.equal(await h.textContent('#code'), await snaps.textContent('#code'))
+  assert.ok(await snaps.isHidden('#still'))
+  await h.check('#confirm')
+  await h.click('#control')
+  await snaps.waitForFunction(() => document.querySelector('#still').naturalWidth > 0)
+  await snaps.mouse.click(...(await point(snaps, '#still', 0.16, 0.84)))
+  await notes(h)
+  await snaps.waitForFunction(() => document.querySelector('#snapStatus').textContent.includes('Image 2'))
+  await snaps.click('#type')
+  await snaps.fill('#content', 'Snapshots')
+  await snaps.click('#send')
+  await snaps.waitForFunction(() => document.querySelector('#snapStatus').textContent.includes('Image 3'))
+  assert.notEqual(await ink(h), blank)
+  await snaps.click('[data-dir="up"]')
+  await h.waitForFunction(() => document.querySelector('#canvas').ariaLabel.includes('home'))
+  await h.click('#end')
+  await snaps.waitForSelector('#still', { state: 'hidden' })
+  await snaps.close()
+  await h.click('#reset')
+  console.log('Snapshot approval, click, type, swipe and stop passed')
   const guest = await share(h, false, true)
   await guest.mouse.click(...(await point(guest, '#video', 0.16, 0.84)))
   await notes(h)

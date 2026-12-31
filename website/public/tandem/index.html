@@ -41,7 +41,13 @@
           <div id="mock">
             <canvas id="canvas" width="780" height="1688" aria-label="Interactive practice phone"></canvas>
           </div>
-          <video id="video" hidden playsinline muted autoplay></video>
+          <img id="still" hidden alt="Latest guest snapshot" draggable="false" /><video
+            id="video"
+            hidden
+            playsinline
+            muted
+            autoplay
+          ></video>
           <div id="pad" hidden>
             <div><i data-icon="mouse"></i></div>
             <h2>Eyes on the phone</h2>
@@ -164,6 +170,11 @@
           <div id="roundTrip" class="row compact" hidden>
             <span>Adapter round trip</span><output id="latency">Measuring</output>
           </div>
+        </section>
+        <section id="snapTools" class="group" hidden>
+          <h2>Snapshot mode</h2>
+          <p id="snapStatus" role="status"></p>
+          <button class="wide" id="refresh">Refresh snapshot</button>
         </section>
         <section id="actions" class="group" hidden>
           <h2>Phone actions</h2>
@@ -288,10 +299,10 @@
       <details>
         <summary>Local use and privacy</summary>
         <p>
-          Local input and video stay on your desk. A guest requires WebRTC. Direct peer connections can reveal
-          network addresses and may be blocked. Invitations use Cloudflare STUN. Hosted pairing exchanges
-          encrypted connection descriptions with the key in the link fragment. Manual pairing skips this
-          exchange service.
+          Local input and video stay on your desk. A live guest requires WebRTC. Direct peer connections can
+          reveal network addresses and may be blocked. Live invitations use Cloudflare STUN. Hosted pairing
+          exchanges encrypted connection descriptions with the key in the link fragment. Manual pairing skips
+          this exchange service.
         </p>
       </details>
     </dialog>
@@ -350,6 +361,14 @@
         </p>
         <button id="create" class="primary wide">Create private link</button>
         <button id="manual" class="wide">Exchange codes manually</button>
+        <section id="stepOption">
+          <h2>Cloud browser</h2>
+          <p>
+            For guests without WebRTC, use a still image after each action. Your browser encrypts snapshots
+            and commands before sending them through Netlify. This is slower than live control.
+          </p>
+          <button id="steps" class="wide dark">Create snapshot link</button>
+        </section>
       </div>
       <div id="payload" hidden>
         <textarea rows="3" aria-label="Private invitation or response" readonly id="ticket"></textarea

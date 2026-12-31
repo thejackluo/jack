@@ -89,7 +89,7 @@ export class Visit {
     for (let i = 0; i < 45 && pc.iceGatheringState !== 'complete' && !this.done; i++) await sleep(100)
     if (this.done) throw Error('Session closed.')
     if (!pc.localDescription.sdp.includes('a=candidate:'))
-      throw Error('No WebRTC connection available on this network.')
+      throw Error('WebRTC is unavailable. Try a snapshot link on the hosted site.')
     return pc.localDescription.sdp
   }
   async invite(manual) {

@@ -68,7 +68,7 @@ def local():
              "serve.mjs": HERE / "serve.mjs", "Tandem.html": inline_html(html),
              "public/_headers": "/tandem/*" + headers, "public/tandem/index.html": html}
     for name in ("desk.css", "mark.svg", "manrope.woff2", "manrope-LICENSE.txt", "Tandem-Feather.zip",
-                 "actions.mjs", "bridge.mjs", "peer.mjs", "practice.mjs", "icons.mjs", "desk.mjs"):
+                 "actions.mjs", "bridge.mjs", "peer.mjs", "steps.mjs", "practice.mjs", "icons.mjs", "desk.mjs"):
         files["public/tandem/" + name] = APP / name
     archive("Tandem-Local.zip", files)
 

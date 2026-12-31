@@ -1,3 +1,4 @@
+import { Steps } from './steps.mjs'
 import { paint } from './icons.mjs'
 import { Bridge, usage, textKey, clamp } from './bridge.mjs'
 import { Actions } from './actions.mjs'
@@ -38,6 +39,7 @@ const practice = makePractice($('canvas'), (name) => {
   help()
 })
 const inputs = new Actions(practice)
+const stillGuest = () => guest && visit?.steps && visit.live
 const connected = () => !!(guest ? visit?.live : adapter?.active)
 const locked = () => document.pointerLockElement === area
 const active = () => (guest ? !!visit?.control : !remoteOwns && (usingPractice || connected()))
@@ -67,15 +69,19 @@ function help() {
         ? 'Waiting for the host.'
         : guest && !visit?.control
           ? 'View only. The host controls this screen.'
-          : usingPractice
-            ? guest
-              ? 'Click the practice phone to interact.'
-              : hints[page]
-            : locked()
-              ? 'Click to tap. Hold and drag to swipe. Scroll with the wheel.'
-              : connected()
-                ? 'Control moves the iPhone pointer. Escape returns to Windows.'
-                : 'Video preview only. Connect an input adapter to control the phone.',
+          : stillGuest()
+            ? usingPractice
+              ? 'Tap an app, then choose Type to enter text.'
+              : 'Use Move, Click, swipe or Type. Wait for the updated snapshot.'
+            : usingPractice
+              ? guest
+                ? 'Click the practice phone to interact.'
+                : hints[page]
+              : locked()
+                ? 'Click to tap. Hold and drag to swipe. Scroll with the wheel.'
+                : connected()
+                  ? 'Control moves the iPhone pointer. Escape returns to Windows.'
+                  : 'Video preview only. Connect an input adapter to control the phone.',
   )
 }
 function render() {
@@ -85,16 +91,18 @@ function render() {
   for (const [k, v] of Object.entries({ attached: connected(), sharing: live, locked: locked(), radio: ble }))
     document.body.classList.toggle(k, v)
   show('mock', demo)
-  show('pad', !demo && !stream)
+  show('pad', !demo && !stream && !stillGuest())
+  show('still', !!stillGuest())
+  show('snapTools', !!stillGuest())
   show('video', !!stream)
   show('practicebar', usingPractice && active())
-  show('realbar', !usingPractice && active())
+  show('realbar', !usingPractice && active() && !stillGuest())
   show('take', !locked())
   show('caught', locked())
   show('leave', guest)
   show('live', live)
   show('actions', active() && !demo)
-  show('pointerPanel', active())
+  show('pointerPanel', active() && !stillGuest())
   show('nudge', !usingPractice)
   show('click', !usingPractice)
   show('roundTrip', !!adapter)
@@ -110,13 +118,15 @@ function render() {
   )
   say(
     'viewBadge',
-    guest && !live
-      ? 'Guest desk'
-      : usingPractice
-        ? 'Practice phone'
-        : stream
-          ? 'Capture card'
-          : 'Phone display',
+    stillGuest()
+      ? 'Snapshot'
+      : guest && !live
+        ? 'Guest desk'
+        : usingPractice
+          ? 'Practice phone'
+          : stream
+            ? 'Capture card'
+            : 'Phone display',
   )
   area.setAttribute(
     'aria-label',
@@ -167,7 +177,8 @@ function render() {
     say('end', guest ? 'Leave session' : 'End session')
     say(
       'scope',
-      (usingPractice ? 'Practice phone' : 'USB capture') +
+      (visit.steps ? 'Snapshots · ' : '') +
+        (usingPractice ? 'Practice phone' : 'USB capture') +
         ' · ' +
         (visit.control ? 'View and control' : 'View only') +
         ' · Esc to end',
@@ -437,7 +448,7 @@ window.addEventListener('blur', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     halt()
-    if (visit?.live || visit?.track) visit.stop('Session ended when the tab was hidden.')
+    if (visit?.live || visit?.track || visit?.source) visit.stop('Session ended when the tab was hidden.')
   }
 })
 window.addEventListener('pagehide', () => {
@@ -459,6 +470,7 @@ function key(e, down) {
   }
   if (
     !active() ||
+    stillGuest() ||
     !(locked() || ((usingPractice || guest) && document.activeElement === area)) ||
     !usage(e.code)
   )
@@ -491,7 +503,7 @@ function relative(e, dx, dy, wheel = 0) {
   act({ kind: 'pointer', dx: x, dy: y, buttons: e.buttons & 7, wheel })
 }
 function coords(e) {
-  const b = (guest ? video : $('canvas')).getBoundingClientRect()
+  const b = (stillGuest() ? $('still') : guest ? video : $('canvas')).getBoundingClientRect()
   const scale = Math.min(b.width / 390, b.height / 844)
   return {
     x: (e.clientX - b.left - b.width / 2) / (390 * scale) + 0.5,
@@ -499,7 +511,7 @@ function coords(e) {
   }
 }
 area.onpointerdown = (e) => {
-  if (!active() || locked() || (!usingPractice && !guest)) return
+  if (!active() || locked() || (!usingPractice && (!guest || stillGuest()))) return
   area.focus({ preventScroll: true })
   if (!usingPractice) {
     area.setPointerCapture(e.pointerId)
@@ -512,13 +524,13 @@ area.onpointerdown = (e) => {
   area.setPointerCapture(e.pointerId)
 }
 area.onpointermove = (e) => {
-  if (guest && active() && !usingPractice && !locked() && document.activeElement === area)
+  if (guest && !stillGuest() && active() && !usingPractice && !locked() && document.activeElement === area)
     relative(e, e.movementX, e.movementY)
 }
 area.onpointerup = (e) => {
   if (!active() || locked()) return
   if (!usingPractice) {
-    if (guest) relative(e, 0, 0)
+    if (guest && !stillGuest()) relative(e, 0, 0)
     return
   }
   if (!gesture) return
@@ -547,7 +559,7 @@ for (const type of ['mousedown', 'mousemove', 'mouseup'])
 window.addEventListener(
   'wheel',
   (e) => {
-    if (!active() || (!locked() && !area.contains(e.target))) return
+    if (!active() || stillGuest() || (!locked() && !area.contains(e.target))) return
     if (!usingPractice && (locked() || (guest && document.activeElement === area))) {
       e.preventDefault()
       relative(e, 0, 0, -Math.sign(e.deltaY) * clamp(Math.round(Math.abs(e.deltaY) / 100), 1, 5))
@@ -604,7 +616,28 @@ function phase(title, body, parts = []) {
 function targetName() {
   return usingPractice ? 'the practice phone' : 'the entire video feed from your iPhone'
 }
+wire('refresh', () => {
+  if (stillGuest()) visit.act({ kind: 'refresh' })
+})
 function sessionEvent(state, data) {
+  if (state === 'pending') {
+    $('refresh').disabled = true
+    say('snapStatus', 'Waiting for the next image…')
+    return
+  }
+  if (state === 'frame') {
+    $('still').src = data
+    $('refresh').disabled = false
+    say(
+      'snapStatus',
+      'Image ' +
+        visit.seq +
+        ' · ' +
+        new Date().toLocaleTimeString() +
+        '. Refresh after changes on the phone.',
+    )
+    return
+  }
   if (state === 'end') {
     visit = null
     remoteOwns = false
@@ -617,6 +650,8 @@ function sessionEvent(state, data) {
     $('response').value = ''
     practiceTrack?.stop()
     practiceTrack = null
+    $('still').removeAttribute('src')
+    say('snapStatus', '')
     if (guest) setVideo(null)
     halt()
     render()
@@ -647,7 +682,8 @@ function sessionEvent(state, data) {
         ? 'Read these six digits back to the host. Wait here for permission.'
         : 'Confirm the same digits with your guest before sharing ' +
             targetName() +
-            '. Keep both windows visible.',
+            (visit.steps ? '. Netlify will relay encrypted snapshots and actions.' : '.') +
+            ' Keep both windows visible.',
       guest ? ['code'] : ['code', 'grant'],
     )
     say('code', data)
@@ -666,7 +702,7 @@ function sessionEvent(state, data) {
     }
     if (guest) {
       usingPractice = data.practice
-      setVideo(data.stream)
+      if (!visit.steps) setVideo(data.stream)
     } else {
       remoteOwns = visit.control
       inputs.release()
@@ -675,9 +711,10 @@ function sessionEvent(state, data) {
     render()
   }
 }
-function begin() {
-  const p = new Visit(!guest, sessionEvent, (a) => {
-    if (p === visit && remoteOwns && !document.hidden) inputs.act(a)
+function begin(snapshot = false) {
+  const Mode = snapshot ? Steps : Visit
+  const p = new Mode(!guest, sessionEvent, (a) => {
+    if (p === visit && remoteOwns && !document.hidden) return inputs.act(a)
   })
   visit = p
   render()
@@ -705,11 +742,14 @@ wire('invite', () => {
     ['pairStart'],
   )
 })
-for (const id of ['create', 'manual'])
+for (const id of ['create', 'manual', 'steps'])
   wire(id, async () => {
     if (guest || visit) return
-    const p = begin()
-    phase('Preparing link', 'Gathering direct connection options…')
+    const p = begin(id === 'steps')
+    phase(
+      'Preparing link',
+      p.steps ? 'Preparing a private snapshot session…' : 'Gathering direct connection options…',
+    )
     try {
       await p.invite(id === 'manual')
     } catch (e) {
@@ -727,8 +767,8 @@ wire('accept', async () => {
 })
 wire('request', async () => {
   if (visit || !guest) return
-  const p = begin()
-  phase('Requesting access', 'Preparing a direct connection. Keep this tab visible.')
+  const p = begin(invitation.startsWith('steps.'))
+  phase('Requesting access', 'Preparing the connection. Keep this tab visible.')
   try {
     await p.join(invitation)
     invitation = ''
@@ -754,6 +794,10 @@ for (const id of ['view', 'control'])
     if (guest || !p || !$('confirm').checked || document.hidden) return
     $('view').disabled = $('control').disabled = true
     try {
+      if (p.steps) {
+        await p.approve(usingPractice ? $('canvas') : video, id === 'control', usingPractice)
+        return
+      }
       if (usingPractice) practiceTrack = $('canvas').captureStream(30).getVideoTracks()[0]
       const track = usingPractice ? practiceTrack : stream.getVideoTracks()[0]
       await p.approve(track, id === 'control', usingPractice)
@@ -787,7 +831,9 @@ wire('joinLocal', () => {
 if (guest)
   phase(
     'Join Tandem',
-    'This invite requests access to a shared phone. The host must approve. Your camera, microphone and serial ports stay private. The host may learn your network address through WebRTC.',
+    invitation.startsWith('steps.')
+      ? 'Request access to a snapshot session. After approval, Netlify relays encrypted still images and one action at a time. No access to this computer’s devices.'
+      : 'This invite requests access to a shared phone. The host must approve. Your camera, microphone and serial ports stay private. The host may learn your network address through WebRTC.',
     ['request'],
   )
 if (!guest && !navigator.serial)
