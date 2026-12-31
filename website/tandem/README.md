@@ -1,6 +1,23 @@
 # Tandem
 
-Use a Windows keyboard and mouse with a personal iPhone. [Open the desk](https://jack-luo.com/tandem/) or extract the local download and open **Tandem.html** in a desktop browser. Try the practice phone first. Click Notes, type a line and swipe up to return home. The notes stay in memory until you reset or reload.
+[Open Tandem on your computer](https://jack-luo.com/tandem/). Scan the QR code with your iPhone camera, open the link in Safari, check the six digits and tap Connect. No extra hardware, account or install is needed.
+
+- Type or paste into either tab to send a draft. Scroll a long draft to move the same text on the other screen. On the phone, copy text, open an HTTPS link or use Share.
+- Use **Connect & share screen** where Safari offers display capture. It is view only and iOS can pause or restrict what is visible. You can also send one screenshot. Stop sharing removes it from the session. A recipient can keep their own copy.
+- A browser agent can load the desktop page and present its QR code or private link. Share only with a trusted browser. The recipient can see what you share and type in Tandem. A webpage cannot forward mouse or keyboard events into native iPhone apps.
+- Disconnect on either side. Keep both tabs open. The QR is valid for three minutes and one phone. A session ends after 20 minutes or when connectivity is lost.
+
+## Browser connection
+
+The site creates a fresh key and draws the QR locally with qrcode-generator 2.0.4 (MIT). The invitation carries the key in a URL fragment that the phone strips on load. No outside QR service gets the link. A same-origin Netlify function with conditional blob writes pairs the two tabs. It accepts one claim, validates separate browser tokens and keeps one encrypted snapshot from each side. Each update uses Web Crypto AES-GCM with a random IV and the sender role and revision as additional data. The service sees metadata such as times and revision numbers. A successful close request clears the slot. Expired entries are inaccessible and overwritten on reuse.
+
+Video and edits use WebRTC when possible. Cloudflare STUN helps with network discovery. Peers can learn each other's network addresses. If a direct route fails, text, screenshots and periodic video previews while sharing can still pass through the encrypted relay. Expect a slower refresh on that path. Keep sensitive notifications hidden when sharing. The site has no microphone permission.
+
+Run `node tandem/tests/link-browser.mjs` from the website directory with Playwright available. It starts a local service with an in-memory store and a loopback STUN fixture. For real two-device use, open the hosted page over HTTPS. The following archive predates browser pairing.
+
+## Archived adapter experiment
+
+Use a Windows keyboard and mouse with a personal iPhone. [Open the old desk](https://jack-luo.com/tandem/desk.html) or extract the local download and open **Tandem.html** in a desktop browser. Try the practice phone first. Click Notes, type a line and swipe up to return home. The notes stay in memory until you reset or reload.
 
 **Experimental hardware support.** The test suite uses native WebRTC in local Chromium sessions, simulated serial replies and synthetic video. Physical iPhone compatibility, end-to-end latency, Bluetooth pairing, corporate networks and any particular cloud agent still need validation.
 
