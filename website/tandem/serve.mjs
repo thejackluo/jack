@@ -37,7 +37,10 @@ export async function serve(root, port = 8792, signaling) {
         res.writeHead(302, { Location: '/tandem/' })
         return res.end()
       }
-      const name = /^\/tandem\/([a-z0-9._-]*)$/i.exec(req.url)?.[1]
+      const name =
+        req.url === '/tandem/check/'
+          ? 'check/index.html'
+          : /^\/tandem\/(check\/check\.(?:css|mjs)|[a-z0-9._-]*)$/i.exec(req.url)?.[1]
       if (name == null || !['GET', 'HEAD'].includes(req.method)) throw Error()
       const file = name || 'index.html',
         type = mime[file.split('.').at(-1)]

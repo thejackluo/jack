@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <meta name="referrer" content="no-referrer" />
+    <title>iPhone input check · Tandem</title>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="check.css" />
+    <script src="check.mjs" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <header><img src="../mark.svg" width="27" height="27" alt="" />Tandem<span>Input check</span></header>
+      <section aria-label="Test your adapter">
+        <h1>Try the controls</h1>
+        <p>
+          Use your PC mouse to click and drag on the stripes. Type <strong>TEST</strong> on the connected
+          keyboard.
+        </p>
+      </section>
+      <div id="target">
+        <div id="pattern" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="scale"></div>
+        <div class="stats" aria-live="polite">
+          <div>Clicks<b id="clicks">0</b></div>
+          <div>Swipes<b id="swipes">0</b></div>
+          <div>Keyboard<b id="letters">0 / 4</b></div>
+        </div>
+      </div>
+      <section class="feedback">
+        <h2>Check video delay</h2>
+        <p>
+          Leave this page visible. In Tandem on your PC, open <strong>Input check</strong> and select
+          <strong>Send one space</strong> to flip the stripes.
+        </p>
+        <output id="last" role="status">Ready for input</output>
+      </section>
+      <footer>Only this page responds. No pairing, recording or uploads.</footer>
+    </main>
+  </body>
+</html>

@@ -46,6 +46,8 @@ def inline_html(html):
     css = (APP / "desk.css").read_text()
     font = base64.b64encode((APP / "manrope.woff2").read_bytes()).decode()
     css = css.replace("manrope.woff2", "data:font/woff2;base64," + font)
+    qr = base64.b64encode((APP / "check-qr.svg").read_bytes()).decode()
+    html = html.replace('./check-qr.svg', 'data:image/svg+xml;base64,' + qr)
     icon = base64.b64encode((APP / "mark.svg").read_bytes()).decode()
     icon = "data:image/svg+xml;base64," + icon
     html = html.replace('"./mark.svg"', '"' + icon + '"').replace('"mark.svg"', '"' + icon + '"')
@@ -67,7 +69,7 @@ def local():
              "feather/README.md": HERE / "feather" / "README.md",
              "serve.mjs": HERE / "serve.mjs", "Tandem.html": inline_html(html),
              "public/_headers": "/tandem/*" + headers, "public/tandem/index.html": html}
-    for name in ("desk.css", "mark.svg", "manrope.woff2", "manrope-LICENSE.txt", "Tandem-Feather.zip",
+    for name in ("check-qr.svg", "check/index.html", "check/check.css", "check/check.mjs", "meter.mjs", "motion.mjs", "frame.mjs", "desk.css", "mark.svg", "manrope.woff2", "manrope-LICENSE.txt", "Tandem-Feather.zip",
                  "actions.mjs", "bridge.mjs", "peer.mjs", "steps.mjs", "practice.mjs", "icons.mjs", "desk.mjs"):
         files["public/tandem/" + name] = APP / name
     archive("Tandem-Local.zip", files)

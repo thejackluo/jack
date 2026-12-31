@@ -144,7 +144,7 @@ export class Steps {
     if (this.done || document.hidden) return this.stop()
     const seq = this.seq + 1
     const payload = await this.wrap('frame', seq, {
-      picture: makeFrame(this.source),
+      picture: makeFrame(typeof this.source === 'function' ? this.source() : this.source),
       control: this.control,
       practice: this.practice,
       limit: this.limit,
@@ -156,7 +156,7 @@ export class Steps {
   async poll() {
     try {
       while (!this.done) {
-        await pause(this.host ? 1250 : 1650)
+        await pause(this.host ? 1050 : this.busy ? 770 : 1650)
         if (this.done) return
         const m = await this.post('poll')
         if (this.done) return

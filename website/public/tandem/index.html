@@ -62,8 +62,9 @@
           </div>
         </div>
         <div id="realbar" hidden>
-          <button id="take" class="dark"><i data-icon="mouse"></i>Control iPhone</button
-          ><span id="caught" hidden><kbd>Esc</kbd> Return to Windows</span>
+          <button id="take" class="dark"><i data-icon="mouse"></i>Control iPhone</button>
+          <button id="padStart">Use trackpad</button>
+          <span id="caught" hidden><kbd>Esc</kbd> Return to Windows</span>
         </div>
         <output id="hint" aria-live="polite">Swipe the sky or open Notes to type.</output>
       </section>
@@ -150,7 +151,10 @@
         <section class="group" data-host>
           <div class="row">
             <h2><i data-icon="screen"></i>Screen</h2>
-            <button id="display" class="small">Add video</button>
+            <div class="row">
+              <button id="checkBtn" class="small">Input check</button
+              ><button id="display" class="small">Add video</button>
+            </div>
           </div>
           <p id="videoDetail">Optional HDMI capture over USB. You can also look at your phone.</p>
           <div class="row" id="videoTools" hidden>
@@ -188,6 +192,17 @@
           </div>
           <details id="nudge">
             <summary>Move pointer in steps</summary>
+            <div class="row" id="stepButtons">
+              <select id="stride" aria-label="Pointer step size">
+                <option value="4">Fine · 4</option>
+                <option value="24" selected>Mid · 24</option>
+                <option value="96">Far · 96</option>
+              </select>
+              <button data-step="left" class="small" aria-label="Move pointer left">←</button>
+              <button data-step="up" class="small" aria-label="Move pointer up">↑</button>
+              <button data-step="down" class="small" aria-label="Move pointer down">↓</button>
+              <button data-step="right" class="small" aria-label="Move pointer right">→</button>
+            </div>
             <div class="row">
               <input
                 aria-label="Horizontal movement"
@@ -272,7 +287,9 @@
         <p>
           Choose Control iPhone. Click to tap, hold and drag to swipe, scroll with the wheel and type in a
           focused field. Escape or switching windows releases input. The Type panel uses US keyboard
-          characters.
+          characters. Use trackpad keeps your Windows mouse visible. Move within the phone workspace to steer
+          the iPhone cursor, then click or hold and drag. Press Escape to stop. The phone cursor moves
+          relatively, so always check its position before clicking.
         </p>
       </details>
       <details>
@@ -280,16 +297,17 @@
         <p>
           For iPhones with wired display output, use a powered USB-C hub with HDMI out and a USB capture card
           recognized by Windows as a camera. The wired HID end goes into the same hub. Select Add video and
-          preview the card. Audio stays off. Protected media can appear blank.
+          preview the card. Audio stays off. Protected media can appear blank. Open Input check on your PC to
+          measure keyboard delay from the button press to the changed video frame.
         </p>
       </details>
       <details>
         <summary>Invite a browser or agent</summary>
         <p>
-          Try Practice first. For a real iPhone, connect both an input adapter and video. Check that the
-          captured pointer is visible. Hide private notifications and never share passwords. The guest sees
-          the entire selected feed, including locally cropped areas, and can record it. A guest with control
-          can operate accessible apps.
+          Try Practice first. To share an iPhone, add video. For control, also connect the input adapter and
+          check that the pointer is visible. Fit shares the full frame. Crop to portrait shares its center
+          only. Confirm the framing, hide notifications and avoid credentials. Guests can record the feed and
+          a guest with control can operate accessible apps.
         </p>
         <p>
           Compare the six digits with the guest and approve only the needed access. Keep both tabs visible.
@@ -305,6 +323,44 @@
           this exchange service.
         </p>
       </details>
+    </dialog>
+    <dialog id="testPanel" aria-labelledby="checkTitle">
+      <div class="row">
+        <h2 id="checkTitle">Input check</h2>
+        <button class="tool" data-close aria-label="Close input check">×</button>
+      </div>
+      <div class="checkIntro">
+        <img width="110" height="110" src="./check-qr.svg" alt="QR code to open the iPhone check" />
+        <div>
+          <strong>Open this on your iPhone</strong>
+          <p>
+            Scan the code or visit
+            <a href="https://jack-luo.com/tandem/check/" target="_blank" rel="noreferrer"
+              >jack-luo.com/tandem/check/</a
+            >.
+          </p>
+          <p>Close this panel to test the mouse and keyboard with Control iPhone.</p>
+        </div>
+      </div>
+      <h2>Keyboard to video delay</h2>
+      <p>
+        Leave the check page open on your phone. Each sample times a space key from this desk until the
+        changed stripes appear in your video. Keep the check page in front during the test.
+      </p>
+      <div id="testResults">
+        <div>Last<b id="testLast"></b></div>
+        <div>Median<b id="testMedian"></b></div>
+        <div>95th percentile<b id="testP95"></b></div>
+        <div>Samples<b id="testCount"></b></div>
+      </div>
+      <p id="testStatus" role="status"></p>
+      <div class="row">
+        <button id="testReset">Reset samples</button>
+        <button id="testSend" class="dark" disabled>Send one space</button>
+      </div>
+      <small
+        >Try 20 or more samples for the 95th percentile. Results stay here until you close the check.</small
+      >
     </dialog>
     <dialog id="camera">
       <div class="row">
@@ -362,7 +418,7 @@
         <button id="create" class="primary wide">Create private link</button>
         <button id="manual" class="wide">Exchange codes manually</button>
         <section id="stepOption">
-          <h2>Cloud browser</h2>
+          <h2>Cloud browser or agent</h2>
           <p>
             For guests without WebRTC, use a still image after each action. Your browser encrypts snapshots
             and commands before sending them through Netlify. This is slower than live control.
@@ -373,6 +429,15 @@
       <div id="payload" hidden>
         <textarea rows="3" aria-label="Private invitation or response" readonly id="ticket"></textarea
         ><button id="copy" class="wide dark">Copy link</button>
+        <details id="agentHelp" hidden>
+          <summary>Invite a browser agent</summary>
+          <p>
+            Copy these instructions and the private link to one trusted agent. Keep this window visible.
+            Confirm the six digits yourself.
+          </p>
+          <textarea id="brief" aria-label="Agent instructions with private link" readonly rows="6"></textarea>
+          <button id="copyBrief" class="wide">Copy agent instructions</button>
+        </details>
       </div>
       <div id="paste" hidden>
         <label for="response">Guest response</label
