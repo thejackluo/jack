@@ -174,6 +174,23 @@ try {
     await phone.click('#stop')
     await desk.waitForSelector('#empty')
     assert.equal(await phone.evaluate(() => window.capture.getVideoTracks()[0].readyState), 'ended')
+    const first = await phone.screenshot()
+    const another = await phone.locator('#draft').screenshot()
+    await phone.setInputFiles('#file', [
+      { name: 'one.png', mimeType: 'image/png', buffer: first },
+      { name: 'two.png', mimeType: 'image/png', buffer: another },
+    ])
+    await desk.waitForSelector('#pages')
+    const box = await desk.locator('.viewer').boundingBox()
+    const cx = box.x + box.width / 2,
+      cy = box.y + box.height / 2
+    await desk.mouse.move(cx + 55, cy)
+    await desk.mouse.down()
+    await desk.mouse.move(cx - 55, cy, { steps: 4 })
+    await desk.mouse.up()
+    await desk.waitForFunction(() => document.querySelector('#pageNumber').textContent === '2 / 2')
+    await phone.click('#stop')
+    await desk.waitForSelector('#empty')
     await phone.click('#show')
     await desk.waitForSelector('#view')
     await close(desk, phone)
@@ -187,12 +204,33 @@ try {
     await desk.waitForSelector('#room')
     await notes(desk, phone)
     const png = await phone.screenshot()
-    await phone.setInputFiles('#file', { name: 'test.png', mimeType: 'image/png', buffer: png })
+    const second = await phone.locator('#draft').screenshot()
+    await phone.setInputFiles('#file', [
+      { name: 'test.png', mimeType: 'image/png', buffer: png },
+      { name: 'second.png', mimeType: 'image/png', buffer: second },
+    ])
     await desk.waitForFunction(
       () => !document.querySelector('#photo').hidden && document.querySelector('#photo').naturalWidth > 0,
     )
+    await desk.waitForFunction(() => document.querySelector('#pageNumber').textContent === '1 / 2')
+    const firstImage = await desk.getAttribute('#photo', 'src')
+    await desk.click('#larger')
+    assert.equal(await desk.textContent('#fit'), '150%')
+    await desk.locator('.viewer').press('ArrowDown')
+    assert.ok(!/translate\(0px, 0px\)/.test(await desk.locator('#photo').evaluate((e) => e.style.transform)))
+    await desk.locator('.viewer').press('0')
+    assert.equal(await desk.textContent('#fit'), '100%')
+    await desk.locator('.viewer').press('ArrowRight')
+    await desk.waitForFunction(() => document.querySelector('#pageNumber').textContent === '2 / 2')
+    assert.notEqual(await desk.getAttribute('#photo', 'src'), firstImage)
+    assert.match(await phone.textContent('#sending'), /2 of 2/)
+    await desk.click('#previous')
+    await desk.waitForFunction(() => document.querySelector('#pageNumber').textContent === '1 / 2')
+    assert.equal(await desk.getAttribute('#photo', 'src'), firstImage)
     await phone.click('#stop')
     await desk.waitForSelector('#empty')
+    assert.equal(await desk.getAttribute('#photo', 'src'), null)
+    assert.equal(await desk.isVisible('#viewTools'), false)
     await close(desk, phone)
     console.log('PASS fallback without WebRTC or display capture, encrypted notes, screenshots and removal')
   }

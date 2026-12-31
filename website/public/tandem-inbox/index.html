@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#f7f6f1" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <title>Tandem · Inbox</title>
+    <link rel="icon" href="../tandem/mark.svg" />
+    <link rel="stylesheet" href="./inbox.css" />
+    <script type="module" src="./inbox.mjs"></script>
+  </head>
+  <body>
+    <svg hidden aria-hidden="true">
+      <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></symbol>
+      <symbol id="loupe" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.8" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6" /></symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="4.5" y="10.5" width="15" height="11" rx="3" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
+      </symbol>
+    </svg>
+    <header class="top">
+      <a class="brand" href="../tandem/"
+        ><img src="../tandem/mark.svg" alt="" width="33" height="33" />Tandem</a
+      ><span class="crumb">Inbox</span>
+      <div class="push"></div>
+      <button id="help" class="quiet">Setup guide</button
+      ><button id="signout" class="quiet frame" hidden>Sign out</button>
+    </header>
+    <main>
+      <noscript>Enable JavaScript to use the inbox.</noscript>
+      <section class="landing" id="welcome">
+        <article>
+          <div class="label">
+            <span class="tiny"></span> Instagram via Beeper <span class="chip">Beta</span>
+          </div>
+          <h1>Messages at<br />your desk<span>.</span></h1>
+          <p class="lead">
+            Read conversations and reply with your keyboard. Connect Instagram to Beeper Cloud on your phone
+            first.
+          </p>
+          <div class="buttons">
+            <button id="connect" class="solid">
+              Connect Beeper <svg><use href="#go" /></svg></button
+            ><button id="demo" class="frame">Try sample inbox</button>
+          </div>
+          <p class="helper" id="result" role="status">
+            No Windows installation. Use only on an approved computer.
+          </p>
+        </article>
+        <section class="sample" aria-label="Example conversation">
+          <div class="example">
+            <div class="row">
+              <span class="avatar shade2">MI</span>
+              <div><b>Mira</b><span class="sub">Example conversation</span></div>
+              <div class="push"></div>
+              <span class="badge">Sample</span>
+            </div>
+            <div class="divider">Today</div>
+            <div class="bubble">Should we meet at the station?</div>
+            <div class="bubble mine">Yes, by the main entrance at 6.</div>
+            <div class="bubble">Perfect. See you then!</div>
+            <div class="sample-input">
+              Write a message… <svg><use href="#up" /></svg>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section id="credentials" class="compact" hidden>
+        <button id="back" class="quiet">← Back</button>
+        <h2>Connect your Beeper account</h2>
+        <p>
+          Use the Matrix sign-in you set up with Beeper for other clients. Never enter your Instagram
+          password, a login code or a recovery key here.
+        </p>
+        <p class="notice" id="check" role="status">Checking Beeper compatibility…</p>
+        <form id="login" autocomplete="off">
+          <label for="user">Beeper Matrix ID or username</label
+          ><input
+            id="user"
+            autocomplete="off"
+            placeholder="@username:beeper.com"
+            spellcheck="false"
+            autocapitalize="none"
+            maxlength="240"
+            required
+            disabled
+          />
+          <label for="pass">Beeper Matrix password</label
+          ><input id="pass" type="password" autocomplete="off" maxlength="1024" required disabled />
+          <p class="helper">
+            This independent Matrix client signs in directly with <b>matrix.beeper.com</b>. Beeper can sync
+            all your chats to this browser. Tandem displays only recognized Instagram conversations. Session
+            data stays in tab memory. Sign out before leaving.
+          </p>
+          <label class="consent"
+            ><input id="permit" type="checkbox" required />I trust this browser with my Beeper account and
+            have permission to use it here.</label
+          >
+          <button id="signin" class="solid" disabled>Sign in to Beeper</button>
+        </form>
+        <p class="helper">
+          Need a separate password? Follow
+          <a
+            href="https://help.beeper.com/quick-references/how-can-i-reset-or-set-a-password"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Beeper’s Matrix guide</a
+          >
+          on your personal device.
+        </p>
+      </section>
+      <section id="workspace" hidden>
+        <div id="banner">
+          <span id="signal"></span><span id="connection" role="status"></span>
+          <div class="push"></div>
+          <button id="verify" hidden>Verify device</button><button id="refresh" hidden>Reconnect</button>
+        </div>
+        <div class="grid">
+          <aside>
+            <h2>Inbox <span id="number"></span></h2>
+            <label class="filter"
+              ><svg><use href="#loupe" /></svg
+              ><input
+                type="search"
+                placeholder="Search chats"
+                aria-label="Search chats"
+                maxlength="140"
+                id="search"
+                autocomplete="off"
+              /><kbd>Ctrl K</kbd></label
+            >
+            <div id="threads" aria-label="Instagram chats"></div>
+            <p class="helper" id="emptyThreads" hidden></p>
+          </aside>
+          <article id="chat">
+            <div class="blank" id="intro">
+              <svg><use href="#lock" /></svg>
+              <h2 id="blankHeading">Choose a conversation</h2>
+              <p id="blankText">Open a chat from your inbox to read messages and reply.</p>
+            </div>
+            <div id="thread" hidden>
+              <div class="peer row">
+                <button id="list" aria-label="All chats">←</button><span id="avatar" class="avatar"></span>
+                <div class="who"><strong id="person"></strong><span class="sub" id="detail"></span></div>
+                <span class="push"></span><button class="quiet" id="latest">Latest ↓</button>
+              </div>
+              <div id="scroll" tabindex="0" aria-label="Messages">
+                <button id="earlier" class="quiet frame" hidden>Load earlier messages</button>
+                <div id="messages" role="log" aria-relevant="additions"></div>
+              </div>
+              <div id="bottom">
+                <div id="warning" role="status" hidden></div>
+                <div class="composer">
+                  <textarea
+                    aria-label="Message"
+                    id="compose"
+                    rows="1"
+                    maxlength="4000"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Write a message…"
+                  ></textarea
+                  ><button id="send" aria-label="Send message" disabled>
+                    <svg><use href="#up" /></svg>
+                  </button>
+                </div>
+                <div class="row hint">
+                  <span id="receipt" role="status"></span><span class="push"></span
+                  ><span>Enter to send · Shift + Enter for a new line</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer id="foot">
+      <a href="../tandem/">Pair an iPhone</a><span>·</span
+      ><a href="./vendor/licenses.txt" target="_blank" rel="noopener">Open source</a><span class="push"></span
+      ><a href="/projects/tandem/">About Tandem ↗</a>
+    </footer>
+    <dialog id="instructions">
+      <div class="row">
+        <h2>Set up your inbox</h2>
+        <div class="push"></div>
+        <button class="frame" id="done">Done</button>
+      </div>
+      <ol>
+        <li>
+          <b>On your iPhone</b>
+          <p>
+            Use the Beeper iOS app. In Settings, choose Accounts, then Add an Account and Instagram. Select
+            Beeper Cloud if offered. A cloud icon identifies a cloud connection. On-device chats cannot sync
+            here.
+          </p>
+          <a href="https://help.beeper.com/chat-networks/instagram" target="_blank" rel="noopener noreferrer"
+            >Beeper’s Instagram guide ↗</a
+          >
+        </li>
+        <li>
+          <b>Prepare your Matrix sign-in</b>
+          <p>
+            Use Beeper’s instructions to create a password for Matrix clients on your personal device. Keep
+            your recovery key private. Leave existing connections in place.
+          </p>
+          <a
+            href="https://help.beeper.com/quick-references/how-can-i-reset-or-set-a-password"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Beeper’s account guide ↗</a
+          >
+        </li>
+        <li>
+          <b>On your computer</b>
+          <p>
+            Choose Connect Beeper. If chats are locked, choose Verify device and compare the symbols on a
+            trusted client. Only approve a match you initiated.
+          </p>
+        </li>
+      </ol>
+      <p class="helper">
+        This beta handles text in existing Instagram chats. Some accounts cannot verify a third-party client
+        or unlock older history. Files, calls and new recipients are unavailable. “Accepted by Beeper” does
+        not confirm Instagram delivery.
+      </p>
+      <p class="helper">
+        Tandem has no subscription. Beeper sets its own free limits. Shared or managed computers may record
+        activity. Sessions close after 15 minutes of inactivity.
+      </p>
+    </dialog>
+    <dialog id="verifyDialog">
+      <h2>Verify this browser</h2>
+      <p id="verifyMessage" role="status"></p>
+      <div id="symbols"></div>
+      <div class="buttons">
+        <button id="confirm" class="solid" hidden>They match</button
+        ><button id="cancel" class="frame">Cancel</button>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -3,9 +3,23 @@
 [Open Tandem on your computer](https://jack-luo.com/tandem/). Scan the QR code with your iPhone camera, open the link in Safari, check the six digits and tap Connect. No extra hardware, account or install is needed.
 
 - Type or paste into either tab to send a draft. Scroll a long draft to move the same text on the other screen. On the phone, copy text, open an HTTPS link or use Share.
-- Use **Connect & share screen** where Safari offers display capture. It is view only and iOS can pause or restrict what is visible. You can also send one screenshot. Stop sharing removes it from the session. A recipient can keep their own copy.
+- Use **Connect & share screen** where Safari offers display capture. It is view only and iOS can pause or restrict what is visible. Or choose **Share images** and select up to 12 images. The phone prepares smaller JPEGs and sends the current one at a time. Swipe or use left and right on the computer to switch. Focus the view and use +, − or the mouse wheel to zoom, drag to pan and 0 to fit. Remove all images to end sharing. A recipient can keep a copy.
 - A browser agent can load the desktop page and present its QR code or private link. Share only with a trusted browser. The recipient can see what you share and type in Tandem. A webpage cannot forward mouse or keyboard events into native iPhone apps.
 - Disconnect on either side. Keep both tabs open. The QR is valid for three minutes and one phone. A session ends after 20 minutes or when connectivity is lost.
+
+## Tandem Inbox beta
+
+[Open the standalone inbox](https://jack-luo.com/tandem-inbox/) on a trusted, permitted computer. The sample runs locally with no account. Connecting uses the Matrix JavaScript SDK and WebAssembly crypto in memory. No hardware or Windows app is required.
+
+1. Follow [Beeper’s iPhone guide](https://help.beeper.com/chat-networks/instagram) on your own phone and check for the cloud icon in Accounts. An on-device Instagram connection cannot sync through this client. Beeper Cloud processes messages for linked accounts. Review [Beeper’s privacy explanation](https://help.beeper.com/en_US/troubleshooting/beeper-on-device-vs-beeper-cloud-what-goes-to-beeper-servers) before connecting.
+2. Follow [Beeper’s Matrix account guide](https://help.beeper.com/quick-references/how-can-i-reset-or-set-a-password) on your personal device. Use a dedicated Matrix password. Never put your Instagram password, a login code or recovery key in Tandem.
+3. Connect Beeper, check for an existing conversation and use **Verify device** if the trusted client supports it. Approve only a matching request you initiated. The inbox can show only the history available to this session. Device verification and historical key availability can vary. No recovery key import is offered.
+4. Search with Ctrl + K. Enter opens a result or sends a reply in the composer. Shift + Enter adds a new line. The app only sends text into recognized, joined, encrypted Instagram rooms. It does not start conversations, load remote media, send read receipts on opening chats or confirm delivery to Instagram.
+5. Sign out explicitly. The app asks Beeper to revoke the session and clears the tab. An idle timeout also attempts logout after 15 minutes. Closing a tab or losing the network may leave a device listed in Beeper. Review and remove stale sessions from your account.
+
+This is an independent Matrix client. Its session can access all networks on your Beeper account, though the UI filters by bridge metadata. The provider is fixed to matrix.beeper.com. The personal site serves code and fonts. It does not receive the login or chat data. Use the live beta only where permitted. Being able to reach a sign-in endpoint alone is insufficient evidence of chat compatibility.
+
+From the website directory, run `npm run tandem:build` to install the client dependencies from the isolated lockfile and bundle the SDK, licenses and WASM locally. This also runs before Astro builds. For local testing run `node tandem/serve.mjs` and visit `/tandem-inbox/`. Run `node --test tandem/tests/*.test.mjs` and `node tandem/tests/inbox-browser.mjs` with Playwright and Chromium available. The browser test replaces the network provider with a fixture and checks ciphertext, UI, room selection, persistence and sign-out. It never logs into a real account.
 
 ## Draft Instagram replies with a paired iPhone
 

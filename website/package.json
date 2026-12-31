@@ -9,8 +9,9 @@
   },
   "scripts": {
     "liminal:prepare": "node scripts/compile-liminal.mjs && node scripts/liminal-assets.mjs && node scripts/liminal-offline.mjs",
-    "prebuild": "npm run liminal:prepare",
-    "predev": "npm run liminal:prepare",
+    "tandem:build": "npm --prefix tandem/client ci --ignore-scripts --no-fund --no-audit && node tandem/client/build.mjs",
+    "prebuild": "npm run liminal:prepare && npm run tandem:build",
+    "predev": "npm run liminal:prepare && npm run tandem:build",
     "dev": "astro dev",
     "build": "astro build",
     "postbuild": "node scripts/cache-journal-photos.mjs",

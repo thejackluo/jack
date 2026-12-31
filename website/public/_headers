@@ -54,3 +54,13 @@
   Permissions-Policy: camera=(self), microphone=(), display-capture=(self), geolocation=(), serial=(self)
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   Cache-Control: no-cache
+
+/tandem-inbox/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  X-DNS-Prefetch-Control: off
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), display-capture=(), geolocation=(), serial=(), usb=()
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://matrix.beeper.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  Cache-Control: no-store

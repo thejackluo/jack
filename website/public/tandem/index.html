@@ -65,6 +65,7 @@
           <p class="note" id="introNote">
             Send text and links both ways. On supported iPhones you can also share your screen for viewing.
           </p>
+          <a class="inboxLink" href="/tandem-inbox/">Open the Beeper inbox <span>Beta</span> ↗</a>
         </div>
         <div class="ticket">
           <div class="qrbox">
@@ -123,7 +124,7 @@
             <div id="videoBar">
               <strong id="videoState">Screen off</strong><button id="expand" hidden>Full screen</button>
             </div>
-            <div class="viewer">
+            <div class="viewer" role="region" aria-label="Phone viewer" aria-describedby="viewHelp">
               <video id="view" playsinline muted autoplay hidden></video>
               <img id="photo" alt="Image shared by the phone" hidden />
               <div id="empty">
@@ -133,6 +134,21 @@
                 <p class="note">Screen sharing is view only. Type in Tandem to send text to your phone.</p>
               </div>
               <button id="play" hidden>Show video</button>
+              <div id="viewTools" hidden>
+                <div id="pages" hidden>
+                  <button id="previous" aria-label="Previous shared image">‹</button>
+                  <span id="pageNumber" aria-live="polite"></span
+                  ><button id="next" aria-label="Next shared image">›</button>
+                </div>
+                <button id="smaller" aria-label="Zoom out">−</button>
+                <button id="fit" title="Fit to screen" aria-label="Fit to screen">100%</button>
+                <button id="larger" aria-label="Zoom in">+</button>
+              </div>
+              <span id="viewHelp" hidden
+                >Use plus and minus to zoom, drag or use arrow keys to pan. Zero fits the image. At original
+                size, swipe or use left and right to change shared images. These gestures stay in
+                Tandem.</span
+              >
             </div>
           </div>
           <div id="sender" hidden class="panel">
@@ -141,9 +157,12 @@
             <div class="tools">
               <button id="show" class="primary" hidden>Share screen</button>
               <button id="stop" class="danger" hidden>Stop sharing</button>
-              <button id="pick" class="outline">Send screenshot</button>
-              <input id="file" type="file" accept="image/*" hidden />
+              <button id="pick" class="outline">Share images</button>
+              <input id="file" type="file" accept="image/*" multiple hidden />
             </div>
+            <p class="note" id="pickerNote">
+              Choose up to 12 screenshots or photos. The computer can browse all the images you select.
+            </p>
             <p class="note" id="mediaError" role="status"></p>
             <video id="source" muted playsinline autoplay aria-hidden="true"></video>
           </div>
@@ -239,7 +258,13 @@
         <h2 id="guideTitle">How it works</h2>
         <button class="outline" id="dismiss">Done</button>
       </div>
-      <h3>How do I reply on Instagram?</h3>
+      <h3>Can I use just the computer for messages?</h3>
+      <p>
+        Try the <a href="/tandem-inbox/">Beeper inbox beta</a> for existing Instagram text chats on a
+        permitted computer. It needs a compatible Beeper Cloud account. The QR option below keeps sending on
+        your phone.
+      </p>
+      <h3>How do I send a draft to my iPhone?</h3>
       <p>
         Choose <a href="./?mode=replies">Instagram replies</a> on your computer, scan the code, then pair in
         Safari. Type on the computer and press Ctrl + Enter. On the iPhone, copy the reply, check the chat,
@@ -259,7 +284,8 @@
       <h3>Can I see the screen?</h3>
       <p>
         If Safari offers screen sharing, approve what to show. iOS may pause video or hide some content. You
-        can always send a screenshot. Keep both pages open and use Disconnect to end early.
+        can also choose up to 12 screenshots. On your computer use the arrows or swipe between them. Use + and
+        − to zoom, drag to pan and 0 to fit. Keep both pages open and use Disconnect to end early.
       </p>
       <h3>Where does my data go?</h3>
       <p>
