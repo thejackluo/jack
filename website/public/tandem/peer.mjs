@@ -1,5 +1,6 @@
 // No media until the host compares codes and chooses a grant. Manual pairing
 // skips the hosted mailbox. Only descriptions, never input, use the mailbox.
+import { Motion } from './motion.mjs'
 const bytes = (s) => new TextEncoder().encode(s)
 const random = (n) => crypto.getRandomValues(new Uint8Array(n))
 const encode = (v) =>
@@ -37,6 +38,7 @@ export class Visit {
     this.host = host
     this.notify = notify
     this.input = input
+    this.motion = new Motion((action) => this.send({ t: 'input', action }))
     this.limit = Date.now() + 120000
     this.timer = setInterval(() => {
       if (Date.now() >= this.limit)
@@ -221,7 +223,7 @@ export class Visit {
     }
   }
   act(action) {
-    if (!this.host && this.live && this.control) this.send({ t: 'input', action })
+    if (!this.host && this.live && this.control) this.motion.push(action)
   }
   emit(state, payload) {
     if (!this.done) this.notify(state, payload)
@@ -235,6 +237,7 @@ export class Visit {
   stop(message = 'Session ended.') {
     if (this.done) return
     this.done = true
+    this.motion.reset()
     this.control = false
     this.live = false
     clearInterval(this.timer)

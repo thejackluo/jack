@@ -1,3 +1,5 @@
+import { croppedFeed } from './frame.mjs'
+import { setupCheck } from './meter.mjs'
 import { Steps } from './steps.mjs'
 import { paint } from './icons.mjs'
 import { Bridge, usage, textKey, clamp } from './bridge.mjs'
@@ -25,11 +27,16 @@ let mode = 'usb',
   stream,
   preview,
   visit,
-  practiceTrack
+  practiceTrack,
+  cropFeed
+let requestedAt = 0
 let page = 'home',
   usingPractice = !guest,
   connecting = false,
   remoteOwns = false,
+  trackpad = false,
+  padPress = null,
+  padPosition = null,
   noticeTimer,
   frCount = 0,
   frameId
@@ -39,6 +46,13 @@ const practice = makePractice($('canvas'), (name) => {
   help()
 })
 const inputs = new Actions(practice)
+const closeCheck = setupCheck({
+  video,
+  ready: () =>
+    !guest && !visit && !!adapter?.active && !!stream && !usingPractice && !inputs.busy && !connecting,
+  release: halt,
+  send: () => inputs.act({ kind: 'text', text: ' ' }),
+})
 const stillGuest = () => guest && visit?.steps && visit.live
 const connected = () => !!(guest ? visit?.live : adapter?.active)
 const locked = () => document.pointerLockElement === area
@@ -54,6 +68,10 @@ function warn(msg = '') {
   show('adapterError', !!msg)
 }
 function help() {
+  if (trackpad && active() && !usingPractice) {
+    say('hint', 'Move here to steer. Click or drag from the iPhone cursor. Esc to stop.')
+    return
+  }
   const hints = {
     home: 'Swipe the sky or open Notes to type.',
     Notes: 'Type here with your keyboard. Swipe up to go home.',
@@ -97,8 +115,19 @@ function render() {
   show('video', !!stream)
   show('practicebar', usingPractice && active())
   show('realbar', !usingPractice && active() && !stillGuest())
-  show('take', !locked())
-  show('caught', locked())
+  show('take', !locked() && !trackpad)
+  show('padStart', !locked() && !trackpad)
+  area.classList.toggle('steering', trackpad)
+  if (!guest) {
+    $('pad').querySelector('h2').textContent = trackpad ? 'Trackpad active' : 'Eyes on the phone'
+    say(
+      'padHelp',
+      trackpad
+        ? 'Watch your phone while you move the mouse inside this area.'
+        : 'Your phone is the display. Start control to move its pointer with your mouse.',
+    )
+  }
+  show('caught', locked() || trackpad)
   show('leave', guest)
   show('live', live)
   show('actions', active() && !demo)
@@ -161,13 +190,17 @@ function render() {
   $('connect').classList.toggle('dark', !!adapter)
   $('connect').classList.toggle('primary', !adapter)
   $('invite').disabled = !!visit || connecting
-  $('display').disabled = live || connecting
+  $('checkBtn').disabled = !!visit || connecting || guest
+  $('display').disabled = !!visit || connecting
+  $('crop').disabled = !!visit
   $('expand').disabled = live
   say('display', stream ? 'Remove video' : 'Add video')
   say(
     'videoDetail',
     stream
-      ? 'Only the selected video feed is active. Audio is off.'
+      ? isPortrait()
+        ? 'A guest will see the center crop only. Audio is off.'
+        : 'A guest will see the entire selected video. Audio is off.'
       : 'Optional HDMI capture over USB. You can also look at your phone.',
   )
   show('videoTools', !!stream)
@@ -178,7 +211,7 @@ function render() {
     say(
       'scope',
       (visit.steps ? 'Snapshots · ' : '') +
-        (usingPractice ? 'Practice phone' : 'USB capture') +
+        (usingPractice ? 'Practice phone' : isPortrait() ? 'Portrait crop' : 'Video') +
         ' · ' +
         (visit.control ? 'View and control' : 'View only') +
         ' · Esc to end',
@@ -210,6 +243,7 @@ for (const id of ['usb', 'ble'])
     render()
   })
 function disconnect(msg = '') {
+  closeCheck()
   halt()
   visit?.stop('Adapter changed. Session ended.')
   const old = adapter
@@ -291,6 +325,7 @@ function setVideo(s) {
   render()
 }
 function removeVideo() {
+  closeCheck()
   halt()
   visit?.stop('Screen disconnected.')
   stopVideo(stream)
@@ -392,6 +427,10 @@ wire('applyVideo', () => {
   setVideo(s)
 })
 $('crop').onchange = render
+video.addEventListener('resize', () => {
+  if (!guest && visit && !usingPractice && (visit.live || visit.source || visit.track))
+    visit.stop('Video size changed. Recheck your feed before sharing.')
+})
 setInterval(() => {
   if (stream && !guest) {
     say('frames', video.requestVideoFrameCallback ? frCount + ' fps' : '')
@@ -408,28 +447,43 @@ let gesture,
   ry = 0,
   lastWheel = 0
 function act(a) {
-  if (!active()) return
+  if (!active() || (stillGuest() && visit.busy)) return
   if (guest) visit.act(a)
   else inputs.act(a)
 }
 function release() {
+  if (padPress !== null && area.hasPointerCapture(padPress)) area.releasePointerCapture(padPress)
+  padPress = padPosition = null
   rx = ry = 0
   gesture = null
   if (guest) visit?.act({ kind: 'release' })
   else inputs.release()
 }
+function stopPad() {
+  if (!trackpad) return
+  trackpad = false
+  render()
+}
 function halt() {
+  stopPad()
   if (locked()) document.exitPointerLock()
   if (document.activeElement === area) area.blur()
   release()
 }
+wire('padStart', () => {
+  if (!active() || usingPractice || stillGuest() || locked()) return
+  trackpad = true
+  padPosition = null
+  area.focus({ preventScroll: true })
+  render()
+})
 wire('take', async () => {
   if (!active()) return
   area.focus({ preventScroll: true })
   try {
     await area.requestPointerLock()
   } catch {
-    alertUser('Pointer capture unavailable. Use the Phone actions panel.')
+    alertUser('Pointer capture unavailable. Choose Use trackpad.')
   }
 })
 document.addEventListener('pointerlockchange', () => {
@@ -439,19 +493,19 @@ document.addEventListener('pointerlockchange', () => {
   }
   render()
 })
-document.addEventListener('pointerlockerror', () =>
-  alertUser('Use the Phone actions panel to move the pointer.'),
-)
+document.addEventListener('pointerlockerror', () => alertUser('Try Use trackpad to move the pointer.'))
 window.addEventListener('blur', () => {
   if (!remoteOwns) halt()
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    closeCheck()
     halt()
     if (visit?.live || visit?.track || visit?.source) visit.stop('Session ended when the tab was hidden.')
   }
 })
 window.addEventListener('pagehide', () => {
+  closeCheck()
   halt()
   visit?.stop()
   adapter?.close()
@@ -459,9 +513,13 @@ window.addEventListener('pagehide', () => {
   stopVideo(preview)
 })
 function key(e, down) {
+  if ($('testPanel').open) {
+    if (e.repeat && (e.key === ' ' || e.key === 'Enter')) e.preventDefault()
+    return
+  }
   if (e.code === 'Escape') {
     if (down) {
-      if ($('typing').open || $('camera').open || $('guide').open) return
+      if ($('typing').open || $('camera').open || $('guide').open || $('testPanel').open) return
       halt()
       visit?.stop()
       focusView(false)
@@ -471,7 +529,7 @@ function key(e, down) {
   if (
     !active() ||
     stillGuest() ||
-    !(locked() || ((usingPractice || guest) && document.activeElement === area)) ||
+    !(locked() || ((usingPractice || trackpad || guest) && document.activeElement === area)) ||
     !usage(e.code)
   )
     return
@@ -490,6 +548,7 @@ function key(e, down) {
 window.addEventListener('keydown', (e) => key(e, true))
 window.addEventListener('keyup', (e) => key(e, false))
 area.onblur = () => {
+  stopPad()
   if (!remoteOwns) release()
 }
 function relative(e, dx, dy, wheel = 0) {
@@ -511,9 +570,12 @@ function coords(e) {
   }
 }
 area.onpointerdown = (e) => {
-  if (!active() || locked() || (!usingPractice && (!guest || stillGuest()))) return
+  if (!active() || locked() || (!usingPractice && ((!trackpad && !guest) || stillGuest()))) return
   area.focus({ preventScroll: true })
   if (!usingPractice) {
+    if (!e.isPrimary || (padPress !== null && padPress !== e.pointerId)) return
+    padPress = e.pointerId
+    padPosition = { x: e.clientX, y: e.clientY }
     area.setPointerCapture(e.pointerId)
     relative(e, 0, 0)
     return
@@ -523,14 +585,33 @@ area.onpointerdown = (e) => {
   gesture = p
   area.setPointerCapture(e.pointerId)
 }
+area.onpointerenter = area.onpointerleave = () => {
+  if (padPress === null) padPosition = null
+}
 area.onpointermove = (e) => {
-  if (guest && !stillGuest() && active() && !usingPractice && !locked() && document.activeElement === area)
-    relative(e, e.movementX, e.movementY)
+  if (
+    !(trackpad || guest) ||
+    stillGuest() ||
+    !active() ||
+    usingPractice ||
+    locked() ||
+    document.activeElement !== area ||
+    !e.isPrimary
+  )
+    return
+  if (e.buttons && padPress !== e.pointerId) return
+  const old = padPosition
+  padPosition = { x: e.clientX, y: e.clientY }
+  if (old) relative(e, e.clientX - old.x, e.clientY - old.y)
 }
 area.onpointerup = (e) => {
   if (!active() || locked()) return
   if (!usingPractice) {
-    if (guest && !stillGuest()) relative(e, 0, 0)
+    if ((trackpad || guest) && !stillGuest() && padPress === e.pointerId) {
+      padPress = null
+      padPosition = null
+      relative(e, 0, 0)
+    }
     return
   }
   if (!gesture) return
@@ -544,11 +625,14 @@ area.onpointerup = (e) => {
   )
   gesture = null
 }
+area.onlostpointercapture = (e) => {
+  if (padPress === e.pointerId && !remoteOwns) release()
+}
 area.onpointercancel = () => {
   if (!remoteOwns) release()
 }
 area.oncontextmenu = (e) => {
-  if (locked() || guest) e.preventDefault()
+  if (locked() || trackpad || guest) e.preventDefault()
 }
 for (const type of ['mousedown', 'mousemove', 'mouseup'])
   area.addEventListener(type, (e) => {
@@ -560,7 +644,7 @@ window.addEventListener(
   'wheel',
   (e) => {
     if (!active() || stillGuest() || (!locked() && !area.contains(e.target))) return
-    if (!usingPractice && (locked() || (guest && document.activeElement === area))) {
+    if (!usingPractice && (locked() || ((trackpad || guest) && document.activeElement === area))) {
       e.preventDefault()
       relative(e, 0, 0, -Math.sign(e.deltaY) * clamp(Math.round(Math.abs(e.deltaY) / 100), 1, 5))
     } else if (usingPractice && document.activeElement === area) {
@@ -579,13 +663,21 @@ wire('click', () => act({ kind: 'click' }))
 wire('move', () =>
   act({ kind: 'pointer', dx: Number($('dx').value), dy: Number($('dy').value), buttons: 0, wheel: 0 }),
 )
+for (const b of document.querySelectorAll('[data-step]'))
+  b.onclick = () => {
+    const stride = Number($('stride').value)
+    const [dx, dy] = { up: [0, -stride], down: [0, stride], left: [-stride, 0], right: [stride, 0] }[
+      b.dataset.step
+    ]
+    act({ kind: 'pointer', dx, dy, buttons: 0, wheel: 0 })
+  }
 for (const b of document.querySelectorAll('[data-dir]'))
   b.onclick = () => {
     const [dx, dy] = { up: [0, -170], down: [0, 170], left: [-130, 0], right: [130, 0] }[b.dataset.dir]
     act({ kind: 'swipe', dx, dy })
   }
 function promptText() {
-  if (!active()) return
+  if (!active() || (stillGuest() && visit.busy)) return
   say('typeError', '')
   $('typing').showModal()
   $('content').focus()
@@ -606,6 +698,9 @@ wire('send', () => {
   act({ kind: 'text', text })
 })
 function phase(title, body, parts = []) {
+  $('brief').value = ''
+  $('agentHelp').open = false
+  show('agentHelp', false)
   say('pairTitle', title)
   say('pairText', body)
   for (const name of ['pairStart', 'payload', 'paste', 'request', 'code', 'grant'])
@@ -613,33 +708,70 @@ function phase(title, body, parts = []) {
   say('pairError', '')
   if (!pair.open) pair.showModal()
 }
+function isPortrait() {
+  return !!stream && !guest && $('crop').value === 'portrait'
+}
 function targetName() {
-  return usingPractice ? 'the practice phone' : 'the entire video feed from your iPhone'
+  return usingPractice
+    ? 'the practice phone'
+    : isPortrait()
+      ? 'the center crop of the video'
+      : 'the entire selected video'
 }
 wire('refresh', () => {
   if (stillGuest()) visit.act({ kind: 'refresh' })
 })
+function agentBrief(url) {
+  const controls = usingPractice
+    ? 'If approved for practice control, tap Notes on the simulated phone, choose Type, enter “Tandem test”, select Send text and verify the result. Swipe up to return home. Stop there.'
+    : 'Wait for my specific task after approval. On a real phone, use Move pointer in steps to steer the visible cursor, then Click. Swipe from the current cursor position. Use Type only when the intended field is focused. Stop if the pointer is missing or the destination is uncertain.'
+  return [
+    'Open the private Tandem link below in your browser within two minutes. Select Request access, tell me the six digits privately and wait for my approval. Keep the tab visible.',
+    'If the host grants view only, do not try to control the device.',
+    controls,
+    visit.steps
+      ? 'Wait for the image number to advance after each action. Never repeat an uncertain action.'
+      : 'Check the screen after each action. If WebRTC cannot connect, ask me for a snapshot invitation.',
+    'Do not enter secrets or send, purchase or delete anything. Leave the session when done.',
+    url,
+  ].join('\n\n')
+}
 function sessionEvent(state, data) {
+  if (['pending', 'frame', 'end'].includes(state)) {
+    const waiting = state === 'pending'
+    for (const b of document.querySelectorAll(
+      '#actions button,#practicebar button,#typing button:not([data-close]),#refresh',
+    ))
+      b.disabled = waiting
+    area.setAttribute('aria-busy', String(waiting))
+  }
   if (state === 'pending') {
-    $('refresh').disabled = true
+    requestedAt = performance.now()
     say('snapStatus', 'Waiting for the next image…')
     return
   }
   if (state === 'frame') {
     $('still').src = data
     $('refresh').disabled = false
+    const elapsed = requestedAt
+      ? ' · ' + ((performance.now() - requestedAt) / 1000).toFixed(1) + ' s round trip'
+      : ''
+    requestedAt = 0
     say(
       'snapStatus',
       'Image ' +
         visit.seq +
         ' · ' +
         new Date().toLocaleTimeString() +
+        elapsed +
         '. Refresh after changes on the phone.',
     )
     return
   }
   if (state === 'end') {
     visit = null
+    requestedAt = 0
+    $('brief').value = ''
     remoteOwns = false
     invitation = ''
     if (pair.open) pair.close()
@@ -650,6 +782,8 @@ function sessionEvent(state, data) {
     $('response').value = ''
     practiceTrack?.stop()
     practiceTrack = null
+    cropFeed?.stop()
+    cropFeed = null
     $('still').removeAttribute('src')
     say('snapStatus', '')
     if (guest) setVideo(null)
@@ -668,6 +802,11 @@ function sessionEvent(state, data) {
     )
     $('ticket').value = data.url
     say('copy', 'Copy link')
+    if (!data.manual) {
+      $('brief').value = agentBrief(data.url)
+      say('copyBrief', 'Copy agent instructions')
+      show('agentHelp')
+    }
   }
   if (state === 'answer') {
     phase('Return this response', 'Give the response to the host. Return here for the code.', ['payload'])
@@ -689,6 +828,7 @@ function sessionEvent(state, data) {
     say('code', data)
     $('confirm').checked = false
     $('confirm').onchange()
+    show('control', usingPractice || connected())
     say('control', usingPractice ? 'Share practice controls' : 'Allow iPhone control')
   }
   if (state === 'live') {
@@ -731,14 +871,16 @@ function fail(p, e) {
 }
 wire('invite', () => {
   if (guest || visit) return
-  if (!usingPractice && (!stream || !connected()))
-    return alertUser('Connect both the phone adapter and a video input first.')
+  if (!usingPractice && !stream) return alertUser('Add a video input to show the phone to a guest.')
   halt()
   phase(
     'Invite a guest',
     usingPractice
       ? 'Sharing the practice phone exposes only its simulated screen.'
-      : 'Your guest will see the entire selected video input. Check your preview and hide private notifications.',
+      : 'Your guest will see ' +
+          targetName() +
+          '. Check the framing and hide private notifications.' +
+          (!connected() ? ' View only until you connect an adapter.' : ''),
     ['pairStart'],
   )
 })
@@ -776,6 +918,16 @@ wire('request', async () => {
     fail(p, e)
   }
 })
+wire('copyBrief', async () => {
+  if (guest || !visit || !$('brief').value || !pair.open) return
+  try {
+    await navigator.clipboard.writeText($('brief').value)
+    say('copyBrief', 'Instructions copied')
+  } catch {
+    $('brief').select()
+    say('copyBrief', 'Press Ctrl+C to copy')
+  }
+})
 wire('copy', async () => {
   try {
     await navigator.clipboard.writeText($('ticket').value)
@@ -791,15 +943,28 @@ $('confirm').onchange = () => {
 for (const id of ['view', 'control'])
   wire(id, async () => {
     const p = visit
-    if (guest || !p || !$('confirm').checked || document.hidden) return
+    if (
+      guest ||
+      !p ||
+      !$('confirm').checked ||
+      document.hidden ||
+      (id === 'control' && !usingPractice && !connected())
+    )
+      return
     $('view').disabled = $('control').disabled = true
     try {
+      if (isPortrait()) cropFeed = croppedFeed(video, !p.steps, (msg) => p.stop(msg))
       if (p.steps) {
-        await p.approve(usingPractice ? $('canvas') : video, id === 'control', usingPractice)
+        await p.approve(
+          usingPractice ? $('canvas') : cropFeed?.draw || video,
+          id === 'control',
+          usingPractice,
+        )
         return
       }
-      if (usingPractice) practiceTrack = $('canvas').captureStream(30).getVideoTracks()[0]
-      const track = usingPractice ? practiceTrack : stream.getVideoTracks()[0]
+      const surface = usingPractice ? $('canvas') : cropFeed?.canvas
+      if (surface) practiceTrack = surface.captureStream(30).getVideoTracks()[0]
+      const track = surface ? practiceTrack : stream.getVideoTracks()[0]
       await p.approve(track, id === 'control', usingPractice)
     } catch (e) {
       fail(p, e)
