@@ -11,9 +11,14 @@ gallery:
   - src: '/media/tandem.webp'
     alt: 'Tandem in a desktop browser with a QR code for opening the site on an iPhone'
     caption: 'Open Tandem on your computer to generate your own private code.'
+  - src: '/media/tandem-instagram.webp'
+    alt: 'Instagram inbox shortcut and side window on the Tandem website'
+    caption: 'Open Instagram Web beside your work. The phone can stay in your pocket.'
 links:
   - label: 'Open Tandem'
     url: 'https://jack-luo.com/tandem/'
+  - label: 'Instagram DMs'
+    url: 'https://jack-luo.com/tandem/instagram/'
   - label: 'Source code'
     url: 'https://github.com/thejackluo/jack/tree/main/website/tandem'
 ---
@@ -23,6 +28,10 @@ I wanted to use the keyboard on my desk to write something long on my phone. The
 ### One scan, two browsers
 
 Open the link in Safari and check that both screens show the same six digits. Pick what to share. Type on either device and the other follows along. Scroll through a long draft on the computer and the phone scrolls with it. A link stays put until you choose to open it.
+
+### Instagram at my desk
+
+For messages, I can go straight to [Instagram Web](https://jack-luo.com/tandem/instagram/) and open the inbox in a narrow window beside my work. I sign in on Instagram. The inbox works without scanning a code. If I already have my phone paired, I can paste a chat link or @username into Tandem on my phone and open the chat or profile on my computer.
 
 ### What the computer can see
 

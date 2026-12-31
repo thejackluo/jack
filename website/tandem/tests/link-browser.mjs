@@ -110,6 +110,20 @@ async function notes(desk, phone) {
   await desk.fill('#draft', 'https://example.org/read')
   await phone.waitForSelector('#open')
   assert.equal(await phone.getAttribute('#open', 'href'), 'https://example.org/read')
+  await phone.fill('#draft', '@example.person')
+  await textOn(desk, '@example.person')
+  assert.equal(await desk.getAttribute('#open', 'href'), 'https://www.instagram.com/example.person/')
+  assert.equal(await desk.innerText('#open'), 'Open Instagram profile ↗')
+  await phone.fill('#draft', 'https://www.instagram.com/direct/t/012345678901234567890/?utm_source=test')
+  await textOn(desk, 'https://www.instagram.com/direct/t/012345678901234567890/?utm_source=test')
+  assert.equal(
+    await desk.getAttribute('#open', 'href'),
+    'https://www.instagram.com/direct/t/012345678901234567890/',
+  )
+  assert.equal(await desk.innerText('#open'), 'Open Instagram chat ↗')
+  await phone.fill('#draft', 'hello')
+  await textOn(desk, 'hello')
+  assert.equal(await desk.getAttribute('#open', 'href'), null)
   await desk.fill('#draft', 'https://user:pass@example.org/')
   await textOn(phone, 'https://user:pass@example.org/')
   assert.equal(await phone.isVisible('#open'), false)
