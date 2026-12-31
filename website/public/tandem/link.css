@@ -678,22 +678,12 @@ dialog p {
   min-height: 44px;
   padding: 0 14px;
   gap: 7px;
-  border-radius: 13px 0 0 13px;
+  border-radius: 13px;
   letter-spacing: -0.015em;
-}
-.ig-shortcut a + a {
-  min-width: 44px;
-  padding: 0 11px;
-  border-left: 1px solid #ffffff3b;
-  border-radius: 0 13px 13px 0;
 }
 .ig-shortcut a:hover {
   color: white;
   background: #354357;
-}
-.ig-shortcut a + a svg {
-  width: 18px;
-  height: 18px;
 }
 #help b {
   font-weight: inherit;
@@ -718,13 +708,6 @@ body.phone .ig-shortcut {
   .ig-shortcut a {
     padding: 0 10px;
     gap: 4px;
-  }
-  body.paired .ig-shortcut {
-    order: 3;
-    flex: 1 0 100%;
-  }
-  body.paired .ig-shortcut a:first-child {
-    flex: 1;
   }
 }
 @media (max-width: 374px) {

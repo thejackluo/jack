@@ -7,15 +7,19 @@
 - A browser agent can load the desktop page and present its QR code or private link. Share only with a trusted browser. The recipient can see what you share and type in Tandem. A webpage cannot forward mouse or keyboard events into native iPhone apps.
 - Disconnect on either side. Keep both tabs open. The QR is valid for three minutes and one phone. A session ends after 20 minutes or when connectivity is lost.
 
-## Instagram DMs on Windows
+## Draft Instagram replies with a paired iPhone
 
-Select **Instagram DMs** to open the official inbox in a new tab. [Open window options](https://jack-luo.com/tandem/instagram/) for a side window, or paste a direct chat URL to open an existing thread. An @username opens a profile where you can choose Message when available. If your browser blocks separate windows, use Open inbox. On a work PC, follow your employer's policies, decline saved sign-in and log out of Instagram when finished.
+1. Open [Instagram replies](https://jack-luo.com/tandem/instagram/) in your computer browser. Scan the code with the iPhone camera, match the six digits and tap **Pair for replies** in Safari.
+2. Read the conversation on your phone. To share context with the computer, paste one message into Tandem on the phone and tap **Show on PC**, or send a screenshot. Only share content you are allowed to show on that computer.
+3. Write on the computer and press **Ctrl + Enter** or **Send to iPhone**. Your edits stay on the computer until you transfer them. You can leave the Instagram username blank. An optional username gives you a chat shortcut on the phone where Instagram supports it.
+4. Bring Safari to the foreground. Tap **Copy reply**, switch to Instagram, check the chat, paste and send. If the shortcut opens a web page or the wrong conversation, use the app directly. The computer shows **On iPhone** once the phone receives the draft and **Copied** once the clipboard write succeeds. Neither confirms delivery to the Instagram recipient.
+5. Clear the draft or disconnect on either device. Text already copied can remain on the device clipboard.
 
-No phone pairing is required. The dedicated page loads local assets only until you click through to Instagram. It has no login form, message access, analytics or persistent history of its own. Sign-in, any verification, reading, typing and sending happen on Instagram. Disconnecting Tandem does not log you out of Instagram.
+The computer only needs access to Tandem. Your Instagram account, inbox and final send stay on your iPhone. Use the site only on devices and networks where personal pairing is allowed. No Instagram sign-in, API, proxy or inbox access is involved in the transfer.
 
-For an optional phone handoff, send an @username, profile link or chat URL through the paired draft. The receiving page offers a link that opens only on user action. Recognized Instagram destinations are rebuilt on www.instagram.com without query parameters and fragments. No drafts or pairing keys are attached. A profile link does not grant messaging permissions.
+Keep the computer tab open and connected. The relay holds the latest encrypted draft even when WebRTC is connected so you can switch apps briefly. If Safari stops responding for five minutes, the connection expires. Closing a tab, losing the computer connection or reaching the 20-minute limit can end it earlier.
 
-Run `node tandem/tests/instagram-browser.mjs` to check navigation with an intercepted Instagram destination and no user credentials.
+Run `node tandem/tests/instagram-browser.mjs` to check two isolated Chromium browsers with external web requests blocked, using both the direct channel and relay. These tests use example text and never open Instagram. Physical iPhone behavior, including app shortcuts and Safari suspension, needs a device check.
 
 ## Browser connection
 

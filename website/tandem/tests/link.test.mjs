@@ -61,3 +61,25 @@ test('idle, unclaimed and paired sessions expire independently of the UI', async
     assert.equal((await send('sync', desk, {}, limit)).status, 410)
   }
 })
+test('reply mode holds the newest draft during an iPhone app switch, with bounded expiry', async () => {
+  for (const max of [120000, 300000, 1200000]) {
+    const send = fixture()
+    await send('create', desk, { proof, replies: true })
+    await send('join', phone, { claim })
+    for (let t = 30000; t < max; t += 30000) {
+      assert.ok((await send('sync', desk, { seq: t, data: claim }, t)).ok)
+      if (max === 1200000 && t % 240000 === 0) assert.ok((await send('sync', phone, {}, t)).ok)
+    }
+    const resume = await send('sync', phone, {}, max)
+    if (max === 120000) {
+      assert.ok(resume.ok)
+      const body = await resume.json()
+      assert.equal(body.seq, 90000)
+      assert.equal(body.data, claim)
+    } else assert.equal(resume.status, 410)
+  }
+  const send = fixture()
+  await send('create', desk, { proof, replies: true })
+  await send('join', phone, { claim })
+  assert.equal((await send('sync', phone, {}, 61000)).status, 410)
+})

@@ -1,4 +1,4 @@
-# Tandem v0.3
+# Tandem v0.4
 
 The hosted app pairs two browsers without an adapter.
 
@@ -6,6 +6,8 @@ The hosted app pairs two browsers without an adapter.
 2. Send a link and long draft in both directions. Check scroll following, Copy, Share and explicit link opening. No text or requests should reach other apps automatically.
 3. Test Safari with and without screen capture support. Confirm actual video content, rotation, switching apps, browser stop controls, mute, resume and end. Check the encrypted preview fallback when WebRTC is blocked and test sending one image without capture.
 4. Compare time from keystroke to visible text on a direct connection and on the relay. Check that leaving either page ends sharing and a second phone cannot join.
+5. On a PC with access to Tandem alone, open Instagram replies and scan with the iPhone. Check that the PC never contacts Instagram and never receives private chats automatically. Transfer a draft using Ctrl + Enter, confirm receipt on the PC, then use Copy reply on the phone. Check that the status advances only after each action.
+6. Switch to Instagram, return to Safari and check that a newer revision replaces the last one. Check clipboard denial, backgrounding, a failed chat shortcut and a phone absence longer than five minutes. Verify that only the user can send the message in Instagram.
 
 Browser tests use Chromium and synthetic video. They cannot establish actual iPhone screen availability or end-to-end latency.
 

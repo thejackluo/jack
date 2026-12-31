@@ -47,19 +47,22 @@ export async function link(request, store, now = Date.now()) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const row = await store.getWithMetadata(key, { type: 'json' }),
       r = row?.data
-    const alive = r && r.until > now && r.desk?.at > now - 60000 && (!r.phone || r.phone.at > now - 60000)
+    // While the desk remains active, give an iPhone time to leave Safari,
+    // paste in another app and return. The 20 minute absolute limit still applies.
+    const phoneIdle = r?.replies ? 300000 : 60000
+    const alive = r && r.until > now && r.desk?.at > now - 60000 && (!r.phone || r.phone.at > now - phoneIdle)
     let next,
       payload = {}
     if (op === 'create') {
       if (!token(proof)) return reply(400)
       if (alive) return reply(409)
-      next = { id, proof, desk: participant, until: now + 180000 }
+      next = { id, proof, desk: participant, replies: body.replies === true, until: now + 180000 }
     } else {
       if (!alive || r.id !== id) return reply(410)
       if (op === 'join') {
         if (r.phone) return reply(409)
         if (!token(claim) || hash(claim) !== r.proof || participant.token === r.desk.token) return reply(403)
-        next = { id, desk: r.desk, phone: participant, until: now + 1200000 }
+        next = { id, desk: r.desk, phone: participant, replies: r.replies === true, until: now + 1200000 }
       } else {
         const me =
           participant.token === r.desk.token ? 'desk' : participant.token === r.phone?.token ? 'phone' : null
