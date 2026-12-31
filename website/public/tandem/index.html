@@ -11,6 +11,7 @@
     />
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./link.css" />
+    <link rel="stylesheet" href="./instagram/inbox.css" />
     <script type="module" src="./link.mjs"></script>
   </head>
   <body>
@@ -38,27 +39,10 @@
     </svg>
     <header>
       <a href="./" class="brand"><img src="./mark.svg" alt="" width="35" height="35" />Tandem</a>
-      <nav class="ig-shortcut" aria-label="Instagram messaging">
-        <a
-          href="https://www.instagram.com/direct/inbox/"
-          rel="noopener noreferrer"
-          target="_blank"
-          title="Open the inbox on Instagram Web"
-        >
-          Instagram DMs<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>
-        </a>
-        <a
-          href="./instagram/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Instagram side window and chat options"
-          title="Instagram side window and chat options"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <rect x="2" y="4" width="20" height="16" rx="3" />
-            <path d="M14 4v16" />
-          </svg>
-        </a>
+      <nav class="ig-shortcut" aria-label="Connection mode">
+        <a id="mode" href="./?mode=replies"
+          >Instagram replies<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone" /></svg
+        ></a>
       </nav>
       <button id="help" class="subtle" aria-label="How it works">
         <b>How it works</b><span aria-hidden="true">?</span>
@@ -73,12 +57,12 @@
           <div class="motif" aria-hidden="true">
             <svg><use href="#computer" /></svg><i></i><i></i><i></i><svg><use href="#phone" /></svg>
           </div>
-          <h1>Connect your <br />iPhone<span>.</span></h1>
-          <p>
+          <h1 id="introTitle">Connect your <br />iPhone<span>.</span></h1>
+          <p id="introSteps">
             Open <b>Camera</b> on your iPhone and scan the code. Tap the link, check the numbers and connect
             in Safari.
           </p>
-          <p class="note">
+          <p class="note" id="introNote">
             Send text and links both ways. On supported iPhones you can also share your screen for viewing.
           </p>
         </div>
@@ -101,7 +85,9 @@
           <svg><use href="#computer" /></svg><i></i><i></i><i></i><svg><use href="#phone" /></svg>
         </div>
         <h1>Start on your computer<span>.</span></h1>
-        <p>Open this address on your computer, then scan the code with your iPhone camera.</p>
+        <p id="mobileSteps">
+          Open this address on your computer, then scan the code with your iPhone camera.
+        </p>
         <button id="address" class="outline">
           <span>jack-luo.com/tandem</span><svg><use href="#copyIcon" /></svg>
         </button>
@@ -112,7 +98,7 @@
           <svg><use href="#phone" /></svg><i></i><i></i><i></i><svg><use href="#computer" /></svg>
         </div>
         <h1>Ready to pair<span>?</span></h1>
-        <p>Only connect if you trust the computer and it shows this code.</p>
+        <p id="compare">Only connect if you trust the computer and it shows this code.</p>
         <div id="confirm" class="digits"></div>
         <div class="actions">
           <button id="joinLive" class="primary" hidden>
@@ -127,6 +113,10 @@
         <div class="bar">
           <div><b id="session">Connected</b><span id="route" role="status"></span></div>
           <span id="minutes"></span>
+        </div>
+        <div id="replyProgress" hidden class="reply-progress" aria-label="Draft progress">
+          <span id="written">On PC</span><i></i><span id="arrived">On iPhone</span><i></i
+          ><span id="copied">Copied</span>
         </div>
         <div class="workspace">
           <div id="screen" class="screen">
@@ -162,6 +152,19 @@
               <label for="draft" id="to">To iPhone</label
               ><button id="clear" class="subtle" disabled>Clear</button>
             </div>
+            <div id="destination" hidden>
+              <label for="username">Instagram username <span>Optional</span></label>
+              <input
+                id="username"
+                maxlength="31"
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+                placeholder="@username"
+                aria-describedby="recipientError"
+              />
+              <p id="recipientError" class="note" role="status"></p>
+            </div>
             <textarea
               rows="5"
               spellcheck="false"
@@ -170,7 +173,13 @@
               maxlength="4000"
               placeholder="Type a message or paste a link…"
             ></textarea>
-            <p class="note" id="draftHint">
+            <div class="transfer" id="transfer" hidden>
+              <button id="sendDraft" class="primary" disabled>
+                Send to iPhone <svg aria-hidden="true"><use href="#send" /></svg>
+              </button>
+              <kbd>Ctrl + Enter</kbd>
+            </div>
+            <p class="note" id="draftHint" role="status">
               Sent as you type. Scroll here to move the same text on your iPhone.
             </p>
           </div>
@@ -181,7 +190,30 @@
                 <svg><use href="#copyIcon" /></svg><span>Copy</span>
               </button>
             </div>
-            <div tabindex="0" id="received" aria-labelledby="from"></div>
+            <div tabindex="0" id="received" aria-labelledby="from" aria-live="polite"></div>
+            <div id="contextGuide" hidden>
+              <svg aria-hidden="true"><use href="#phone" /></svg>
+              <p>
+                On your iPhone, paste a message into Tandem and tap <b>Show on PC</b>. You can also send a
+                screenshot.
+              </p>
+            </div>
+            <div id="phoneActions" hidden>
+              <p class="note" id="copyStatus" role="status">
+                Keep this tab open. Your next reply will appear here.
+              </p>
+              <div class="tools">
+                <button id="copyReply" class="primary" disabled>Copy reply</button>
+                <a
+                  id="phoneApp"
+                  class="outline"
+                  aria-label="Open Instagram on this iPhone"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open Instagram ↗</a
+                >
+              </div>
+            </div>
             <div class="tools" id="useText" hidden>
               <a id="open" class="primary" rel="noopener noreferrer" target="_blank" hidden>Open link ↗</a>
               <button id="shareText" class="outline" hidden>Share…</button>
@@ -207,15 +239,12 @@
         <h2 id="guideTitle">How it works</h2>
         <button class="outline" id="dismiss">Done</button>
       </div>
-      <h3>Can I message on Instagram?</h3>
+      <h3>How do I reply on Instagram?</h3>
       <p>
-        Click
-        <a href="https://www.instagram.com/direct/inbox/" rel="noopener noreferrer" target="_blank"
-          >Instagram DMs</a
-        >
-        to read and reply on instagram.com, or
-        <a href="./instagram/" target="_blank" rel="noopener noreferrer">open a side window</a>. Sign in on
-        Instagram with the same account you use on your phone. The QR code is for pairing Tandem only.
+        Choose <a href="./?mode=replies">Instagram replies</a> on your computer, scan the code, then pair in
+        Safari. Type on the computer and press Ctrl + Enter. On the iPhone, copy the reply, check the chat,
+        paste and tap Send. Instagram stays on your phone. Only share personal content on a computer where
+        this is allowed.
       </p>
       <h3>One computer, one phone</h3>
       <p>

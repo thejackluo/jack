@@ -36,7 +36,8 @@ export function fresh() {
   return encode(random(32))
 }
 export class Connection {
-  constructor(phone, notify) {
+  constructor(phone, notify, replies = false) {
+    this.replies = replies
     this.phone = phone
     this.notify = notify
     this.role = phone ? 'phone' : 'desk'
@@ -48,7 +49,7 @@ export class Connection {
   async prepare(secret) {
     if (!/^[A-Za-z0-9_-]{43}$/.test(secret) || encode(decode(secret)) !== secret)
       throw Error('Invalid invitation')
-    this.id = await digest('tandem-id/' + secret)
+    this.id = await digest((this.replies ? 'tandem-replies/' : 'tandem-id/') + secret)
     this.claim = await digest('tandem-join/' + secret)
     this.key = await crypto.subtle.importKey('raw', decode(secret), 'AES-GCM', false, ['encrypt', 'decrypt'])
     const code = String(parseInt(this.id.slice(0, 10), 16) % 1000000).padStart(6, '0')
@@ -76,7 +77,7 @@ export class Connection {
   async start() {
     const r = this.phone
       ? await this.request('join', { claim: this.claim })
-      : await this.request('create', { proof: await digest(this.claim) })
+      : await this.request('create', { proof: await digest(this.claim), replies: this.replies })
     this.open = true
     if (this.done) {
       this.request('close').catch(() => {})
@@ -87,7 +88,20 @@ export class Connection {
     this.guard = setInterval(() => {
       if (Date.now() >= this.until)
         this.end(this.joined ? 'Your 20-minute session ended.' : 'This code expired. Create a new one.')
-      else if (Date.now() - this.ok > 30000) this.end('Connection lost. Open a new session.')
+      else if (Date.now() - this.ok > 30000) {
+        // Safari may freeze timers while Instagram is in front. Allow a short
+        // resume check without extending the server's hard expiry.
+        if (this.replies && this.phone && this.joined && Date.now() - this.ok < 300000) {
+          if (document.hidden) return
+          if (!this.resuming) {
+            this.resuming = Date.now()
+            this.schedule(0)
+            return
+          }
+          if (Date.now() - this.resuming < 10000) return
+        }
+        this.end('Connection lost. Open a new session.')
+      }
     }, 1000)
     if (this.phone) this.pair()
     this.schedule(this.phone ? 100 : 1100)
@@ -103,9 +117,9 @@ export class Connection {
   }
   sendDirect() {
     if (!this.direct || this.channel.bufferedAmount > 65536) return
-    const { text, position, video } = this.state
+    const { text, position, video, reply, receipt } = this.state
     try {
-      this.channel.send(JSON.stringify({ seq: this.seq, text, position, video }))
+      this.channel.send(JSON.stringify({ seq: this.seq, text, position, video, reply, receipt }))
     } catch {
       this.channel.close()
     }
@@ -115,7 +129,14 @@ export class Connection {
     Object.assign(this.state, patch)
     this.seq++
     if (this.direct) this.sendDirect()
-    if (!this.direct || 'image' in patch || 'sdp' in patch) {
+    // A data channel can look open while the phone app has put Safari to
+    // sleep. Keep the latest explicit transfer available for its return.
+    if (
+      !this.direct ||
+      'image' in patch ||
+      'sdp' in patch ||
+      (this.replies && ('text' in patch || 'receipt' in patch))
+    ) {
       this.publish = this.seq
       this.schedule(80)
     }
@@ -148,6 +169,7 @@ export class Connection {
       const r = await this.request('sync', body)
       if (this.done) return
       this.ok = Date.now()
+      this.resuming = 0
       this.until = this.ok + r.remaining
       if (r.joined) this.pair()
       if (body.seq) this.sent = body.seq

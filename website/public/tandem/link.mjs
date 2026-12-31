@@ -1,6 +1,7 @@
 import { Connection, fresh } from './connect.mjs'
 import { qrcode } from './qr.mjs'
-import { instagramDestination } from './instagram.mjs'
+import { isInstagramLink } from './instagram.mjs'
+import { prepareReplies, setupReplies } from './instagram/inbox.mjs'
 const $ = (id) => document.getElementById(id)
 const visible = (id, yes = true) => {
   $(id).hidden = !yes
@@ -15,10 +16,14 @@ function page(id) {
   for (const el of document.querySelectorAll('main>section')) el.hidden = el.id !== id
   document.body.classList.toggle('paired', id === 'room')
   visible('leave', id === 'room')
+  visible('mode', !onPhone && id !== 'room')
   visible('help', id !== 'room')
   window.scrollTo(0, 0)
 }
 const onPhone = location.hash.startsWith('#phone=')
+const replies = new URLSearchParams(location.search).get('mode') === 'replies'
+const entry = new URL(replies ? './?mode=replies' : './', location.href)
+let transfer
 const canShow = typeof navigator.mediaDevices?.getDisplayMedia === 'function'
 const source = $('source'),
   view = $('view'),
@@ -76,11 +81,11 @@ async function host() {
   for (let n = 0; n < 4; n++) {
     try {
       const secret = fresh()
-      session = new Connection(false, notify)
+      session = new Connection(false, notify, replies)
       say('match', await session.prepare(secret))
       await session.start()
       if (session.done) return
-      invite = new URL('./', location.href).href + '#phone=' + secret
+      invite = entry.href + '#phone=' + secret
       drawQR(invite)
       countdown()
       clock = setInterval(countdown, 1000)
@@ -94,7 +99,7 @@ async function host() {
   }
 }
 async function phone(secret) {
-  session = new Connection(true, notify)
+  session = new Connection(true, notify, replies)
   try {
     say('confirm', await session.prepare(secret))
   } catch {
@@ -106,7 +111,20 @@ async function phone(secret) {
     $('join').className = 'outline'
     say('join', 'Connect without sharing')
   }
-  say('consent', canShow ? disclosure : unsupported)
+  if (replies) {
+    $('join').className = 'primary'
+    $('joinLive').className = 'outline'
+    $('join').parentElement.prepend($('join'))
+    say('join', 'Pair for replies')
+  }
+  say(
+    'consent',
+    canShow
+      ? disclosure
+      : replies
+        ? 'Only text and pictures you choose to share will appear on the computer.'
+        : unsupported,
+  )
   page('accept')
 }
 async function join(withScreen) {
@@ -132,6 +150,8 @@ function route(direct) {
 }
 function notify(kind, value) {
   if (kind === 'end') {
+    transfer?.close()
+    transfer = null
     clearInterval(clock)
     clearInterval(preview)
     eraseTicket()
@@ -167,6 +187,7 @@ function notify(kind, value) {
       clock = setInterval(countdown, 1000)
       preview = setInterval(sendPreview, 2300)
     }
+    if (replies) transfer = setupReplies(session)
     countdown()
     page('room')
     route(false)
@@ -183,7 +204,9 @@ function notify(kind, value) {
     })
     renderScreen()
   } else if (kind === 'state') {
+    if (typeof value.text !== 'string' || value.text.length > 4000) return
     receiveText(value)
+    transfer?.receive(value)
     lastRemote = value
     if (!onPhone) renderScreen()
   } else if (kind === 'image' && !onPhone) {
@@ -216,6 +239,12 @@ function renderScreen() {
     live: live ? 'Live · View only' : 'Waiting for video…',
   }
   say('videoState', Object.hasOwn(labels, status) ? labels[status] : 'Screen off')
+  if (replies) {
+    const showing = Object.hasOwn(labels, status)
+    visible('screen', showing)
+    visible('contextGuide', !showing)
+    $('room').classList.toggle('viewing', showing)
+  }
   if (!live && !still && document.fullscreenElement) document.exitFullscreen().catch(() => {})
 }
 function sender() {
@@ -238,7 +267,9 @@ function sender() {
         ? 'The other browser can see this image.'
         : canShow
           ? disclosure
-          : unsupported,
+          : replies
+            ? 'Only share images you want visible on the computer.'
+            : unsupported,
   )
   visible('show', canShow && !share && !photo)
   visible('stop', !!share || photo)
@@ -366,21 +397,28 @@ function receiveText(value) {
   if (text !== received.textContent) {
     received.textContent = text
     $('copy').disabled = !text
+    // Drafts stay plain text in reply mode. General pairing never creates
+    // an Instagram navigation on the computer from a received message.
     let url
-    try {
-      const u = new URL(text)
-      if (/^https:\/\/\S+$/i.test(text) && u.protocol === 'https:' && !u.username && !u.password) url = u.href
-    } catch {}
+    if (!replies) {
+      try {
+        const u = new URL(text)
+        if (
+          /^https:\/\/\S+$/i.test(text) &&
+          u.protocol === 'https:' &&
+          !u.username &&
+          !u.password &&
+          (onPhone || !isInstagramLink(u))
+        )
+          url = u.href
+      } catch {}
+    }
+    say('open', 'Open link ↗')
     $('open').removeAttribute('href')
-    const instagram = instagramDestination(text)
-    if (instagram) url = instagram.url
-    $('open').textContent = instagram
-      ? 'Open Instagram ' + (instagram.type === 'thread' ? 'chat' : instagram.type) + ' ↗'
-      : 'Open link ↗'
     if (url) $('open').href = url
     visible('open', !!url)
-    visible('shareText', !!navigator.share)
-    visible('useText', !!(text && (url || navigator.share)))
+    visible('shareText', !replies && !!navigator.share)
+    visible('useText', !replies && !!(text && (url || navigator.share)))
   }
   if (Number.isFinite(value.position) && value.position !== lastRemote?.position)
     received.scrollTop =
@@ -390,25 +428,27 @@ function pushDraft() {
   const position = draft.scrollTop / Math.max(1, draft.scrollHeight - draft.clientHeight)
   session.update({ text: draft.value, position })
 }
-draft.oninput = pushDraft
-draft.onscroll = () => {
-  if (!scrolling) {
-    scrolling = true
-    requestAnimationFrame(() => {
-      scrolling = false
-      pushDraft()
-    })
+if (!replies) {
+  draft.oninput = pushDraft
+  draft.onscroll = () => {
+    if (!scrolling) {
+      scrolling = true
+      requestAnimationFrame(() => {
+        scrolling = false
+        pushDraft()
+      })
+    }
   }
+  draft.addEventListener('input', () => {
+    $('clear').disabled = !draft.value
+  })
+  click('clear', () => {
+    draft.value = ''
+    $('clear').disabled = true
+    pushDraft()
+    draft.focus()
+  })
 }
-draft.addEventListener('input', () => {
-  $('clear').disabled = !draft.value
-})
-click('clear', () => {
-  draft.value = ''
-  $('clear').disabled = true
-  pushDraft()
-  draft.focus()
-})
 click('shareText', () => navigator.share({ text: received.textContent }).catch(() => {}))
 async function copy(id, text) {
   const label = $(id).querySelector('span'),
@@ -436,7 +476,7 @@ click('help', () => $('guide').showModal())
 click('dismiss', () => $('guide').close())
 click('copy', () => copy('copy', received.textContent))
 click('invite', () => copy('invite', invite))
-click('address', () => copy('address', new URL('./', location.href).href))
+click('address', () => copy('address', replies ? new URL('./instagram/', location.href).href : entry.href))
 click('desktop', host)
 click('joinLive', () => join(true))
 click('join', () => join(false))
@@ -451,6 +491,11 @@ $('file').onchange = pickPhoto
 click('expand', () => view.parentElement.requestFullscreen().catch(() => {}))
 click('play', () => view.play().catch(() => {}))
 click('leave', () => session.end())
+// A new QR can reopen the old Safari tab, changing only the fragment.
+// Restart the invitation screen and require fresh pairing consent.
+window.addEventListener('hashchange', () => {
+  if (/^#phone=[A-Za-z0-9_-]{43}$/.test(location.hash)) location.reload()
+})
 window.addEventListener('pagehide', () => session?.end())
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && session?.open && !session.done) {
@@ -461,7 +506,8 @@ document.addEventListener('visibilitychange', () => {
 async function boot() {
   if (location.hash.startsWith('#guest=')) return location.replace('./desk.html' + location.hash)
   const fragment = location.hash
-  if (fragment) history.replaceState(null, '', location.pathname)
+  if (fragment) history.replaceState(null, '', entry.href)
+  if (replies) prepareReplies(onPhone)
   if (!window.crypto?.subtle) return notify('end', 'Use HTTPS in a current browser to open Tandem.')
   if (onPhone) return phone(fragment.slice(7))
   if (/iPhone|iPod|iPad|Android/i.test(navigator.userAgent)) return page('mobile')

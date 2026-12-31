@@ -12,12 +12,12 @@ gallery:
     alt: 'Tandem in a desktop browser with a QR code for opening the site on an iPhone'
     caption: 'Open Tandem on your computer to generate your own private code.'
   - src: '/media/tandem-instagram.webp'
-    alt: 'Instagram inbox shortcut and side window on the Tandem website'
-    caption: 'Open Instagram Web beside your work. The phone can stay in your pocket.'
+    alt: 'A message shared from an iPhone, a reply drafted on the computer and confirmation that the phone copied it'
+    caption: 'The computer shows when my iPhone receives a reply and when I copy it.'
 links:
   - label: 'Open Tandem'
     url: 'https://jack-luo.com/tandem/'
-  - label: 'Instagram DMs'
+  - label: 'Instagram replies'
     url: 'https://jack-luo.com/tandem/instagram/'
   - label: 'Source code'
     url: 'https://github.com/thejackluo/jack/tree/main/website/tandem'
@@ -31,7 +31,9 @@ Open the link in Safari and check that both screens show the same six digits. Pi
 
 ### Instagram at my desk
 
-For messages, I can go straight to [Instagram Web](https://jack-luo.com/tandem/instagram/) and open the inbox in a narrow window beside my work. I sign in on Instagram. The inbox works without scanning a code. If I already have my phone paired, I can paste a chat link or @username into Tandem on my phone and open the chat or profile on my computer.
+I keep Instagram on my iPhone. I open [Instagram replies](https://jack-luo.com/tandem/instagram/) on my computer and scan the code. If I want a message beside my draft, I paste it into Tandem on my phone and tap **Show on PC**.
+
+I write with my keyboard and press **Ctrl + Enter**. The first check tells me my iPhone has the draft. The next one lights up when I tap **Copy reply** in Safari. I switch to Instagram, check the chat and paste it in. I still tap Send myself.
 
 ### What the computer can see
 
@@ -39,6 +41,6 @@ Where Safari offers screen sharing, you decide when it starts and stops. iOS may
 
 ### Under the hood
 
-The QR code carries a one-time key in the link fragment. It expires for pairing after three minutes. WebRTC carries live video and text directly when possible. If the network blocks it, the browsers exchange encrypted text and, while sharing, periodic screen previews through a relay. Either device can disconnect. A session ends after 20 minutes.
+The QR code carries a one-time key in the link fragment. It expires for pairing after three minutes. WebRTC carries live video and text directly when possible. If the network blocks it, the browsers exchange encrypted text and, while sharing, periodic screen previews through a relay. For replies, the relay also keeps the latest encrypted draft while I briefly switch apps. Either device can disconnect. A session ends after 20 minutes.
 
 A browser agent can be the computer side of that same pair. Only connect to a browser you trust with everything visible while sharing.
