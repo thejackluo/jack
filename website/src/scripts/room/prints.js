@@ -18,6 +18,13 @@ const skyline = (y, ink) =>
     return `<path d="M${i * 14} ${y}v-${h}h15v${h}Z"/>`
   })}</g>`
 const prints = {
+  'senate-throne': () => `
+    <g transform="rotate(-9 160 160)">
+      <rect x="69" y="69" width="182" height="182" rx="8" fill="#102238" stroke="#eac37c" stroke-width="3"/>
+      <path d="M130 70v180m60 0V70M70 130h180m0 60H70" stroke="#eac37c" opacity=".65"/>
+      <path class="penTrace" pathLength="1" d="M138 148l13 9 9-17 9 17 13-9-7 28h-30z" stroke="#edc16f" fill="#edc16f"/>
+      ${repeat(8, i => `<circle cx="${100+60*([0,1,2,2,2,1,0,0][i])}" cy="${100+60*([0,0,0,1,2,2,2,1][i])}" r="16" stroke="#ffedcc" stroke-width="2" fill="${i%2?'#8cb9d7':'#ce5750'}"/>`)}
+    </g>`,
   tandem: () => `
     <path d="M0 0h320v320H0z" fill="#243954"/>
     ${sky()}

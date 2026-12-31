@@ -34,6 +34,13 @@ export function demo(el, id) {
     if (selected !== null) row.children[selected].click()
   }
   switch (id) {
+    case 'senate-throne': {
+      mount('Who can move?', '<p>A rival sits on the throne beside an empty square. Whose pawn can you slide into the gap?</p><p><a href="/senate-throne/">Play Senate Throne</a> · <a href="/senate-throne/Senate-Throne-Offline.html" download="Senate-Throne-Offline.html">Download offline</a></p>')
+      buttons(['Only mine', 'Any unprotected neighbor'], i => {
+        result(i ? 'Exactly. Slide the rival off the throne to deny their house two points at the vote.' : 'Look again. You can move a rival too. Choose an unprotected pawn directly beside the gap.')
+      }, null)
+      break
+    }
     case 'tandem': {
       mount('Pair your phone', '<p>Open Tandem on a computer and scan its QR code with your iPhone. What would you like to do?</p>')
       buttons(['Use my keyboard', 'See my screen', 'Share a link'], i => {

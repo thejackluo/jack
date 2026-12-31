@@ -35,6 +35,12 @@
     "hook": "What does an assistant keep when you swap out the model?",
     "body": "I worked on the boundary between memory, tools and the model in an open-source assistant. Keeping them separate makes it possible to change how an agent reasons without throwing away the context it needs to be useful."
   },
+  "senate-throne": {
+    "short": "Senate Throne",
+    "color": "#173451",
+    "hook": "You can move your rivals’ pawns. The trick is figuring out who your rivals are.",
+    "body": "The throne is worth two points at each vote. Slide a senator off it and watch who tries to put them back. Over five rounds, those little decisions give away which senators secretly serve the same house."
+  },
   "tandem": {
     "short": "Tandem",
     "color": "#223b55",
