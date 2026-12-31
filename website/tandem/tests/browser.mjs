@@ -12,7 +12,7 @@ const store = memory(),
 const server = await serve(new URL('../../public/', import.meta.url), 0, (r) =>
   new URL(r.url).pathname === '/tandem-steps' ? steps(r, store) : exchange(r, store),
 )
-const url = 'http://127.0.0.1:' + server.address().port + '/tandem/'
+const url = 'http://127.0.0.1:' + server.address().port + '/tandem/desk.html'
 let browser
 const errors = []
 async function desk() {

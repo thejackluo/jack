@@ -1,4 +1,15 @@
-# Tandem v0.2
+# Tandem v0.3
+
+The hosted app pairs two browsers without an adapter.
+
+1. Verify a fresh QR and a three-minute countdown. Scan on a physical iPhone, verify both codes and test consent and cancellation.
+2. Send a link and long draft in both directions. Check scroll following, Copy, Share and explicit link opening. No text or requests should reach other apps automatically.
+3. Test Safari with and without screen capture support. Confirm actual video content, rotation, switching apps, browser stop controls, mute, resume and end. Check the encrypted preview fallback when WebRTC is blocked and test sending one image without capture.
+4. Compare time from keystroke to visible text on a direct connection and on the relay. Check that leaving either page ends sharing and a second phone cannot join.
+
+Browser tests use Chromium and synthetic video. They cannot establish actual iPhone screen availability or end-to-end latency.
+
+## Archived plan for Tandem v0.2
 
 The first task is typing on an unlocked iPhone with the keyboard already on a Windows desk. Use pointer lock for the whole mouse or the windowed trackpad to work alongside Windows. A single press of Escape gives the operator their pointer back.
 

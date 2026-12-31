@@ -35,12 +35,12 @@ export function demo(el, id) {
   }
   switch (id) {
     case 'tandem': {
-      mount('Choose a setup', '<p>What would you like to do with your phone?</p>')
-      buttons(['Type at my desk', 'Use Bluetooth', 'Invite a guest'], i => {
+      mount('Pair your phone', '<p>Open Tandem on a computer and scan its QR code with your iPhone. What would you like to do?</p>')
+      buttons(['Use my keyboard', 'See my screen', 'Share a link'], i => {
         result([
-          'Connect the serial side of a CH9329 to the PC and the keyboard side to the iPhone. Look at your phone while you type. Escape returns control to Windows.',
-          'A prepared Feather board plugs into the PC and pairs with the phone. Press the button on the board to enable input.',
-          'Add a capture card or use the practice phone. Compare the code with one guest, then choose viewing or control for up to ten minutes.',
+          'Type in the computer tab. Your draft appears on your iPhone as you type. Tap Copy or Share to use it in another app.',
+          'In Safari, choose Connect & share screen if available. The computer can view the feed. You can also send a screenshot.',
+          'Paste an HTTPS address in either tab. The other device gets an Open link button. You choose when to open it.',
         ][i])
       })
       break

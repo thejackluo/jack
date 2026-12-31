@@ -43,7 +43,7 @@ export async function testVideo({ desk, url, share }) {
   const phone = await desk(),
     h = await desk()
   await phone.setViewportSize({ width: 390, height: 844 })
-  await phone.goto(url + 'check/')
+  await phone.goto(new URL('./check/', url).href)
   await phone.evaluate(() => document.fonts.ready)
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const rect = await phone.locator('#pattern').boundingBox()
