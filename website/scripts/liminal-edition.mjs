@@ -23,6 +23,14 @@ if (process.argv.includes('--private-site')) {
   await fs.writeFile(path.join(file, 'index.html'), html)
 } else {
   html = html.replace('<link rel="icon" type="image/webp" href="art/jacket.webp">', '')
+  // The self-contained file cannot import sibling modules over file://.
+  const { build } = await import('esbuild')
+  const bundle = await build({
+    entryPoints: [path.join(root, 'codex.mjs')],
+    bundle: true, write: false, format: 'iife', globalName: 'LimbinalTools',
+  })
+  html = html.replace('<script src="read.js">', () =>
+    '<script>' + bundle.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script><script src="read.js">')
   const files = {}
   for (const name of ['art', 'score', 'audio'])
     for (const f of await fs.readdir(path.join(root, name))) {

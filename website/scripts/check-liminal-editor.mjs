@@ -60,11 +60,28 @@ assert.equal((await send(login, '', 'https://foreign.example')).status, 403)
 assert.equal((await send({ action: 'login', secret: 'incorrect' })).status, 401)
 assert.equal((await send({ action: 'open' })).status, 401)
 assert.equal((await send({ action: 'publish', revision: 0, book })).status, 401)
+for (const action of ['codexOpen', 'codexSave', 'codexAsk'])
+  assert.equal((await send({ action })).status, 401)
 const first = await send(login)
 assert.equal(first.status, 200)
 const set = first.headers.get('set-cookie')
 assert.match(set, /Secure; HttpOnly; SameSite=Strict/)
 const cookie = set.split(';')[0]
+const { article } = await import('../public/liminal/codex-seed.mjs')
+const privateRows = [{ ...article(), id: 'secret', title: 'Private notes' }]
+const ai = handlerFor(store, secret, '', async prompt => 'Review ' + prompt)
+assert.equal((await send({ action: 'codexAsk', prompt: 'test' }, cookie)).status, 503)
+assert.equal(
+  (await (await send({ action: 'codexAsk', prompt: 'test' }, cookie, undefined, ai)).json()).answer,
+  'Review test'
+)
+assert.equal((await send({ action: 'codexSave', revision: 0, rows: [] }, cookie)).status, 400)
+const saveCodex = () => send({ action: 'codexSave', revision: 0, rows: privateRows }, cookie)
+assert.deepEqual(
+  (await Promise.all([saveCodex(), saveCodex()])).map(r => r.status).sort(),
+  [200, 409]
+)
+assert.deepEqual((await (await send({ action: 'codexOpen' }, cookie)).json()).rows, privateRows)
 const auth = (action, revision, b = book) => send({ action, revision, book: b }, cookie)
 assert.equal((await auth('save', 0, [{ ...book[0], image: 'out' }])).status, 400)
 const concurrent = await Promise.all([auth('save', 0), auth('save', 0)])
@@ -154,17 +171,20 @@ if (process.argv.includes('--browser')) {
         })
       }
       const filename = req.url().slice(base.length) || 'index.html'
-      if (req.url().startsWith(base) && /^(?:(?:art|score|audio|fonts)\/)?[a-zA-Z0-9_.-]+$/.test(filename))
+      if (
+        req.url().startsWith(base) &&
+        /^(?:(?:art|score|audio|fonts)\/)?[a-zA-Z0-9_.-]+$/.test(filename)
+      )
         return route.fulfill({
           path: new URL('../dist/liminal/' + filename, import.meta.url).pathname,
         })
       await route.abort()
     })
-  const newTab = async session => {
+  const newTab = async (session, hash = '') => {
     const p = await session.newPage()
     p.setDefaultTimeout(6000)
     p.on('pageerror', err => errors.push(err.message))
-    await p.goto(base)
+    await p.goto(base + hash)
     return p
   }
   const action = (p, a) => p.locator(`button[data-action="${a}"]:visible`).first().click()
@@ -182,16 +202,29 @@ if (process.argv.includes('--browser')) {
     await p.close()
   }
   try {
-    const p = await newTab(sessions[0])
-    await action(p, 'edit')
+    const p = await newTab(sessions[0], '#codex')
     await p.fill('#secret', secret)
     await p.click('#login button[type=submit]')
     await p.waitForSelector('#writer:visible')
+    await p.getByText('Ryohashi', { exact: true }).first().waitFor()
+    await p.click('[data-do="exit"]')
     assert.equal((await sessions[0].cookies())[0].httpOnly, true)
     const tab = await newTab(sessions[0])
     await action(tab, 'edit')
     await tab.waitForSelector('#writer:visible')
     await p.fill('#copy', 'Proof text')
+    await p.click('#openCodex')
+    await p.getByText('Ryohashi', { exact: true }).first().waitFor()
+    await p.click('[data-do="edit"]')
+    await p.fill('form [name="title"]', 'Author-only fixture')
+    await p.click('form button.primary')
+    await p.click('[data-do="save"]')
+    await p.getByText('Codex saved.', { exact: false }).waitFor()
+    await p.click('[data-do="exit"]')
+    assert.equal(await p.locator('#copy').inputValue(), 'Proof text')
+    await p.click('#openCodex')
+    await p.getByText('Author-only fixture', { exact: true }).first().waitFor()
+    await p.click('[data-do="exit"]')
     await action(p, 'save')
     await p.waitForFunction(() => document.querySelector('#saveState').textContent === 'Up to date')
     await checkReader(false)
