@@ -58,7 +58,7 @@ export async function serve(root, port = 8792, signaling) {
         route === 'tandem-media'
           ? 'redirect.mjs'
           : route === 'tandem-inbox'
-            ? /^\/tandem-inbox\/(index\.html|inbox\.(?:css|mjs)|(?:bridge|history|media|sample|device|offline|actions)\.mjs|sample\.webp|vendor\/(?:client\.mjs|licenses\.txt|pkg\/matrix_sdk_crypto_wasm_bg\.wasm)|)$/.exec(
+            ? /^\/tandem-inbox\/(index\.html|inbox\.(?:css|mjs)|(?:bridge|history|media|floe|sample|device|offline|actions)\.mjs|sample\.webp|vendor\/(?:client\.mjs|licenses\.txt|pkg\/matrix_sdk_crypto_wasm_bg\.wasm)|)$/.exec(
                 req.url,
               )?.[1]
             : req.url === '/tandem/?mode=replies'

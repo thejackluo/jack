@@ -10,6 +10,7 @@ const assets = [
   'bridge.mjs',
   'actions.mjs',
   'media.mjs',
+  'floe.mjs',
   'history.mjs',
   'sample.mjs',
   'sample.webp',

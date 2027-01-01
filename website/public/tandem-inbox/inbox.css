@@ -38,7 +38,7 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(48px, 5.7vw, 86px);
+  font-size: clamp(44px, 5.4vw, 78px);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.065em;
@@ -204,6 +204,30 @@ main {
   color: var(--dim);
   font-size: 0.83rem;
   line-height: 1.6;
+}
+.privacy {
+  margin-top: 16px;
+  max-width: 430px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.privacy summary {
+  font-weight: 750;
+  cursor: pointer;
+}
+.privacy p {
+  margin-top: 10px;
+  color: #424c56;
+}
+@media (max-width: 810px) {
+  h1 {
+    font-size: clamp(37px, 12vw, 60px);
+  }
+  .label {
+    font-size: 0.82rem;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
 }
 .sample {
   background: #1b2431;
@@ -664,15 +688,56 @@ textarea::placeholder {
   color: #989aa5;
 }
 #filters {
-  margin: 13px 15px 9px;
-  gap: 6px;
+  margin: 12px 10px 9px;
+  gap: 4px;
+  container-type: inline-size;
+}
+#filters button {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+#filters button:first-child {
+  flex-grow: 0;
+}
+#findChats {
+  font-size: 12px;
+  padding: 0 13px 6px;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#findChats button {
+  min-height: 28px;
+  padding: 3px 6px;
+  color: #b2bfff;
+  border-radius: 8px;
+}
+#findChats #syncRooms {
+  margin-left: auto;
+}
+#threads .summary .server {
+  display: inline;
+  font-size: 0.88em;
+  font-weight: 500;
+  color: #acafbd;
+}
+.member summary {
+  cursor: pointer;
+  color: #b2bfff;
+}
+.member .who details span {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #filters button,
 #recent,
 #earlier {
   border-radius: 20px;
   min-height: 31px;
-  padding: 5px 12px;
+  padding-block: 5px;
   font-size: 13px;
   gap: 5px;
   color: #c5c6cf;
@@ -681,6 +746,26 @@ textarea::placeholder {
 #filters svg {
   width: 16px;
   height: 16px;
+}
+#recent,
+#earlier {
+  padding-inline: 12px;
+}
+@container (max-width: 339px) {
+  #filters button {
+    font-size: 12px;
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  #filters button svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@container (max-width: 308px) {
+  #filters button svg {
+    display: none;
+  }
 }
 #filters [aria-pressed='true'],
 #onlyUnread[aria-pressed='true'],
@@ -772,6 +857,10 @@ textarea::placeholder {
 .network.ig {
   border-radius: 7px;
   background: radial-gradient(circle at 25% 105%, #ffd777 0%, #ff4e3a 33%, #ce2587 61%, #7235ef 90%);
+}
+.network.dc {
+  background: #5865f2;
+  border-radius: 7px;
 }
 .network.wa {
   background: #20bd69;
@@ -1370,9 +1459,6 @@ textarea::placeholder {
   }
   .view {
     width: min(340px, 61vw);
-  }
-  #filters button {
-    padding: 5px 10px;
   }
   #filters {
     margin: 12px;

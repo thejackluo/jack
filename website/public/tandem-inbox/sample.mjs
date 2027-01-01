@@ -77,6 +77,17 @@ export function testChats() {
     [names[5], [5], [[5, 'Did you get the scans back?']]],
     [names[3], [3], [[2, 'He fell asleep on the menu 😭']]],
     [names[7], [7], [[7, 'Saturday works for me!']]],
+    [
+      '#photo-walks',
+      [5, 0, 1],
+      [
+        [5, 'I uploaded the scans from Saturday.'],
+        [0, 'Love the one by the station.'],
+        [-1, 'Is everyone free for another walk on Sunday?', { delivery: 'Sent to Discord' }],
+        [1, 'Count me in 📷', { replyId: 's9-2' }],
+      ],
+    ],
+    [names[7], [7], [[7, 'Just added you to the server!']]],
   ]
   return conversations.map(([name, ids, entries], i) => {
     const rows = entries.map(([who, text, extra], j) => ({
@@ -86,17 +97,19 @@ export function testChats() {
       sender: people[who]?.name || 'You',
       senderId: people[who]?.id || 'self',
       photo: people[who]?.photo,
-      ts: now - ([1, 9, 24, 57, 79, 186, 1470, 1800, 3000][i] + (entries.length - 1 - j) * 2) * 60000,
+      ts:
+        now - ([1, 9, 24, 57, 79, 186, 1470, 1800, 3000, 36, 290][i] + (entries.length - 1 - j) * 2) * 60000,
       reactions: [],
       replies: [],
       ...extra,
     }))
     rows.forEach((row) => rows.find((other) => other.id === row.replyId)?.replies.push(row.id))
-    const count = [0, 2, 1, 0, 8, 0, 0, 3, 0][i]
+    const count = [0, 2, 1, 0, 8, 0, 0, 3, 0, 1, 0][i]
     return {
       name,
       id: 'sample' + i,
-      network: [1, 4, 5, 8].includes(i) ? 'WhatsApp' : 'Instagram',
+      server: i === 9 ? 'Film Club' : undefined,
+      network: i >= 9 ? 'Discord' : [1, 4, 5, 8].includes(i) ? 'WhatsApp' : 'Instagram',
       photo: ids.length === 1 ? ids[0] : undefined,
       members: ids.map((x) => people[x]),
       secure: true,

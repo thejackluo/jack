@@ -1,3 +1,4 @@
+import { openFloe, wireLimit } from './floe.mjs'
 // Fetch Matrix content through the fixed homeserver only. Never fetch embedded web URLs.
 export const maxBytes = 32 * 1024 * 1024
 export const imageType = /^image\/(?:png|jpeg|webp|gif|avif|bmp)$/i
@@ -119,20 +120,33 @@ export async function upload(file, sdk, request, current, signal, progress = () 
     file: { ...cryptoInfo, url },
   }
 }
-export async function download(media, sdk, request, signal, saved) {
+function isFloe(file) {
+  return file?.v === 'com.beeper.floe.v1' || file?.v === 'v3'
+}
+function metadataError(mediaReason) {
+  return Object.assign(Error('Invalid encrypted attachment'), { mediaReason, permanent: true })
+}
+export async function download(media, sdk, request, signal, saved, interactive = false) {
   const path = mediaPath(media.url)
   const max = media.avatar ? 5 * 1024 * 1024 : maxBytes
   if (media.size > max) throw Error('File too large')
+  const file = media.file
+  if (file) {
+    if (isFloe(file)) {
+      if (!file.floe_header || !file.floe_key) throw metadataError('Beeper omitted the FLOE header or key')
+    } else if (file.v !== 'v2') throw metadataError('Unsupported attachment format')
+    else if (!file.hashes?.sha256 || !file.iv || !file.key?.k)
+      throw metadataError('Incomplete Matrix file details')
+  }
   if (saved && media.file && saved.byteLength <= max) {
     // Recheck the Matrix file hash even for this browser's own uploads.
     try {
-      return await decode(new Response(saved), media, max, sdk)
+      return await decode(new Response(saved), media, max, sdk, signal)
     } catch {}
   }
-  const endpoints = [
-    '/client/v1/media/download/' + path,
-    '/media/v3/download/' + path + '?allow_redirect=false',
-  ]
+  const endpoints = interactive
+    ? ['/client/v1/media/download/' + path + '?com.beeper.interactive_download_request=true']
+    : ['/client/v1/media/download/' + path, '/media/v3/download/' + path + '?allow_redirect=false']
   if (media.avatar && !media.file) {
     const query = path + '?width=96&height=96&method=crop'
     endpoints.unshift('/client/v1/media/thumbnail/' + query)
@@ -149,9 +163,17 @@ export async function download(media, sdk, request, signal, saved) {
         signal: timeout ? AbortSignal.any([signal, timeout].filter(Boolean)) : signal,
       })
       if (response.status === 429) throw Object.assign(Error('Rate limited'), { limited: true })
+      if (response.status === 404 && !media.avatar && endpoint.startsWith('/client/v1/')) {
+        const error = await response.json().catch(() => null)
+        if (error?.errcode === 'COM.BEEPER.MEDIA_RELOAD_NEEDED')
+          throw Object.assign(Error('Reload required'), {
+            fromPhone: true,
+            mediaReason: 'File expired on WhatsApp',
+          })
+      }
       if (!response.ok || !response.body)
         throw Object.assign(Error('Media unavailable'), { code: response.status })
-      const blob = await decode(response, media, max, sdk)
+      const blob = await decode(response, media, max, sdk, signal)
       if (media.avatar && typeof Image !== 'undefined') {
         // Use the same decoder as the actual avatar. Some browsers reject valid
         // images in createImageBitmap even though they can display them.
@@ -171,6 +193,8 @@ export async function download(media, sdk, request, signal, saved) {
       if (
         signal?.aborted ||
         err.limited ||
+        err.fromPhone ||
+        err.permanent ||
         (!media.avatar && err.name === 'TimeoutError') ||
         err.message === 'File too large'
       )
@@ -182,8 +206,9 @@ export async function download(media, sdk, request, signal, saved) {
   if (failure instanceof TypeError && !failure.mediaReason) failure.mediaReason = 'Cannot reach Beeper media'
   throw failure
 }
-async function decode(response, media, max, sdk) {
-  if (Number(response.headers.get('Content-Length')) > max) {
+async function decode(response, media, max, sdk, signal) {
+  const limit = isFloe(media.file) ? wireLimit(max) : max
+  if (Number(response.headers.get('Content-Length')) > limit) {
     await response.body.cancel()
     throw Error('File too large')
   }
@@ -194,17 +219,22 @@ async function decode(response, media, max, sdk) {
     const { done, value } = await reader.read()
     if (done) break
     size += value.length
-    if (size > max) {
+    if (size > limit) {
       await reader.cancel()
       throw Error('File too large')
     }
     chunks.push(value)
   }
   let bytes = new Uint8Array(await new Blob(chunks).arrayBuffer())
-  if (media.file) {
+  if (isFloe(media.file)) {
+    try {
+      bytes = await openFloe(media.file, bytes, max, signal)
+    } catch {
+      signal?.throwIfAborted()
+      throw Object.assign(Error('Verification failed'), { mediaReason: 'Could not verify FLOE attachment' })
+    }
+  } else if (media.file) {
     const file = media.file
-    if (file.v !== 'v2' || !file.hashes?.sha256 || !file.iv || !file.key?.k)
-      throw Object.assign(Error('Invalid encrypted file'), { mediaReason: 'Missing media key or hash' })
     // Some bridges include padding or omit the optional JWK attributes.
     const unpad = (s) => String(s).replace(/=+$/, '')
     const base64 = (s) => unpad(s).replace(/-/g, '+').replace(/_/g, '/')

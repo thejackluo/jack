@@ -1,7 +1,7 @@
 import { palette, localReason } from './actions.mjs'
 import { testChats } from './sample.mjs'
 import { avatarUri, imageType, maxBytes, fileType, jpegCopy } from './media.mjs'
-import { webLink, linkPattern, preview } from './history.mjs'
+import { webLink, linkPattern, preview, matchesChat, searchKey } from './history.mjs'
 import { acquire, remembered, Device, forget } from './device.mjs'
 import { probe, prepare, signIn, resume } from './bridge.mjs'
 const $ = (id) => document.getElementById(id)
@@ -67,6 +67,8 @@ function status(next) {
   $('signal').classList.toggle('live', state === 'live')
   hide('refresh', !['offline', 'cached'].includes(state))
   if (state === 'live') {
+    if (filter === 'Discord' && live?.device && !live.device.hasCatalog && !live.discovery)
+      live.refreshChats()
     say('refresh', 'Reconnect')
     $('refresh').disabled = false
   }
@@ -135,7 +137,11 @@ $('panel').onclose = () => {
 function personRow(person) {
   const row = make('div', 'row member')
   const body = make('div', 'who', person.name)
-  if (!sample) body.append(make('span', 'sub', person.id))
+  if (!sample && person.id) {
+    const identity = make('details', 'sub')
+    identity.append(make('summary', '', 'Matrix ID'), make('span', '', person.id))
+    body.append(identity)
+  }
   row.append(face(make('span'), person), body)
   return row
 }
@@ -145,7 +151,7 @@ async function profile() {
   const header = make('div', 'profileCard')
   header.append(
     face(make('span'), r),
-    make('strong', '', r.name),
+    make('strong', '', r.name + (r.server ? ' · ' + r.server : '')),
     make('small', 'sub', r.network + ' · ' + (sample ? 'Sample' : r.secure ? 'Encrypted room' : 'Read only')),
   )
   const list = make('div', 'members', 'Loading participants…')
@@ -244,7 +250,7 @@ function prune() {
 function downloadKey(media) {
   return JSON.stringify([media.url, media.file, media.mime, media.avatar])
 }
-async function source(id, media) {
+async function source(id, media, interactive = false) {
   if (media.local) return media.local
   const key = downloadKey(media)
   const cached = downloads.get(key)
@@ -258,7 +264,7 @@ async function source(id, media) {
   record.avatar = media.avatar
   const version = photoVersion
   record.promise = live
-    .media(id, media)
+    .media(id, media, interactive)
     .then((blob) => {
       if (epoch !== generation) throw Error('Closed')
       if (media.avatar && version !== photoVersion) throw Error('Refresh')
@@ -520,20 +526,44 @@ function revalidatePhotos(manual = false) {
 setInterval(revalidatePhotos, 60000)
 document.addEventListener('visibilitychange', () => revalidatePhotos())
 function badge(network) {
-  const ig = network === 'Instagram'
-  const el = make('i', ig ? 'network ig' : 'network wa')
+  const glyph = network === 'Discord' ? 'dc' : network === 'Instagram' ? 'ig' : 'wa'
+  const el = make('i', 'network ' + glyph)
   el.title = network
-  el.append(icon(ig ? 'ig' : 'wa'))
+  el.append(icon(glyph))
   return el
 }
 function renderList() {
-  const q = $('search').value.toLocaleLowerCase().trim()
+  const q = $('search').value.toLowerCase().trim(),
+    compact = searchKey(q)
   const list = rooms.filter(
     (r) =>
-      (filter === 'All' || r.network === filter) &&
-      (!unreadOnly || r.unread) &&
-      (r.name.toLocaleLowerCase().includes(q) ||
-        r.members?.some((person) => person.name.toLocaleLowerCase().includes(q))),
+      (filter === 'All' || r.network === filter) && (!unreadOnly || r.unread) && matchesChat(r, q, compact),
+  )
+  const another =
+    q &&
+    (filter !== 'All' || unreadOnly) &&
+    rooms.some(
+      (r) =>
+        ((filter !== 'All' && r.network !== filter) || (unreadOnly && !r.unread)) &&
+        matchesChat(r, q, compact),
+    )
+  const pending = ['queued', 'active'].includes(live?.discovery)
+  const discover = live && (q || !list.length || filter === 'Discord' || pending)
+  hide('findChats', !another && !discover)
+  hide('findAll', !another)
+  hide('syncRooms', !discover || pending)
+  $('syncRooms').disabled = !live?.online
+  say(
+    'findStatus',
+    pending
+      ? 'Refreshing joined chats…'
+      : live?.discovery === 'failed'
+        ? 'Refresh interrupted'
+        : another
+          ? 'More matches'
+          : live?.discovery === 'done'
+            ? 'Chat list refreshed'
+            : 'Missing a chat?',
   )
   const first = list.find((r) => r.network === 'Instagram') || list[0]
   hide('recent', !first)
@@ -544,7 +574,16 @@ function renderList() {
   const visible = list.slice(0, limit)
   say('number', String(list.length))
   hide('emptyThreads', !!list.length)
-  say('emptyThreads', rooms.length ? 'No conversations match these filters.' : noChats())
+  say(
+    'emptyThreads',
+    pending
+      ? 'Checking Beeper for chats…'
+      : filter === 'Discord' && !q && !unreadOnly
+        ? 'Connect Discord in Beeper and choose which servers to sync in your Discord account settings.'
+        : rooms.length
+          ? 'No conversations match these filters.'
+          : noChats(),
+  )
   say(
     'blankHeading',
     rooms.length
@@ -568,6 +607,7 @@ function renderList() {
       r.id,
       r.name,
       r.network,
+      r.server,
       r.avatar,
       r.avatarFile,
       r.members,
@@ -604,7 +644,9 @@ function renderList() {
               ? r.last.sender.split(' ')[0] + ': '
               : '') + r.last.text
         : 'View conversation'
-    desc.append(make('b', '', r.name), make('small', draft ? 'draft' : '', preview.slice(0, 180)))
+    const title = make('b', '', r.name)
+    if (r.server) title.append(make('span', 'server', ' · ' + r.server))
+    desc.append(title, make('small', draft ? 'draft' : '', preview.slice(0, 180)))
     if (r.unread) {
       b.classList.add('unread')
       ts.append(make('i', r.count ? 'count' : 'dot', r.count > 99 ? '99+' : r.count || ''))
@@ -641,8 +683,18 @@ function filters() {
 for (const btn of $('filters').children)
   btn.onclick = () => {
     filter = btn.textContent.trim()
+    if (filter === 'Discord' && live?.device && !live.device.hasCatalog) live.refreshChats()
     filters()
   }
+on('findAll', () => {
+  filter = 'All'
+  unreadOnly = false
+  filters()
+})
+on('syncRooms', () => {
+  live?.refreshChats()
+  renderList()
+})
 on('onlyUnread', () => {
   unreadOnly = !unreadOnly
   filters()
@@ -713,10 +765,10 @@ function attachment(media, card = false) {
     epoch = generation
   const box = make('div', 'attachment')
   const visual = card || media.kind === 'Photo' || media.kind === 'Sticker'
-  async function load() {
+  async function load(interactive = false) {
     try {
-      box.textContent = 'Loading…'
-      const src = await source(id, media)
+      box.textContent = interactive === true ? 'Requesting from your phone…' : 'Loading…'
+      const src = await source(id, media, interactive === true)
       if (!box.isConnected || generation !== epoch || selected !== id) return
       if (visual) {
         const img = make('img', 'inlinePhoto')
@@ -758,7 +810,10 @@ function attachment(media, card = false) {
                     : error.message === 'File too large'
                       ? 'Over download limit'
                       : 'Download failed')
-        box.replaceChildren(action(reason + ' · Retry download', 'retry', load))
+        if (error.permanent) box.replaceChildren(make('span', 'helper', reason + ' · Open in Beeper'))
+        else if (error.fromPhone && room()?.network === 'WhatsApp')
+          box.replaceChildren(action('Request from your phone', 'retry', () => load(true)))
+        else box.replaceChildren(action(reason + ' · Retry download', 'retry', load))
         if (media.thumbnail) box.prepend(attachment(media.thumbnail, true))
       }
     }
@@ -990,7 +1045,7 @@ function startReply(row) {
   input.focus()
 }
 
-function renderEntry(row, index, grouped, end) {
+function renderEntry(row, index, grouped, end, showDelivery) {
   const line = make('div', 'line' + (row.mine ? ' own' : '') + (grouped ? ' grouped' : ''))
   line.dataset.event = row.id
   if (!row.mine) {
@@ -1111,7 +1166,7 @@ function renderEntry(row, index, grouped, end) {
         () => showPanel('Seen by', ...row.seenBy.map(personRow)),
       ),
     )
-  } else if (row.delivery)
+  } else if (showDelivery)
     stack.append(make('small', row.failed ? 'delivery failed' : 'delivery', row.delivery))
   line.append(stack)
   if (row.failed && !row.retried && !row.hidden && !row.locked) {
@@ -1162,7 +1217,12 @@ function renderThread(force = false) {
     $('avatar').headerKey = headerKey
   }
   say('person', r.name)
-  say('detail', r.network + (sample ? ' · Sample' : r.secure ? ' via Beeper' : ' · Read only'))
+  say(
+    'detail',
+    (r.server ? r.server + ' · ' : '') +
+      r.network +
+      (sample ? ' · Sample' : r.secure ? ' via Beeper' : ' · Read only'),
+  )
   input.placeholder = placeholder(r)
   const label = r.unread ? 'Mark as read' : 'Mark as unread'
   $('mark').lastElementChild.textContent = label
@@ -1209,7 +1269,13 @@ function renderThread(force = false) {
     !b.replyId &&
     b.ts - a.ts < 300000 &&
     day.format(a.ts) === day.format(b.ts)
+  const lastOutgoing = entries.findLast((row) => row.mine && !row.hidden && !row.locked)
   for (const [i, row] of entries.entries()) {
+    const showDelivery =
+      !!row.delivery &&
+      !row.hidden &&
+      !row.locked &&
+      (row === lastOutgoing || row.failed || row.delivery.startsWith('Sending to '))
     const prev = entries[i - 1]
     if (!prev || day.format(row.ts) !== day.format(prev.ts))
       nodes.push(make('div', 'divider', today(row.ts) ? 'Today' : day.format(row.ts)))
@@ -1223,12 +1289,13 @@ function renderThread(force = false) {
       row,
       grouped,
       end,
+      showDelivery,
       index.get(row.replyId)?.text,
       row.replies.map((id) => index.get(id)?.text),
     ])
     let line = existing.get(row.id)
     if (line?.snapshot !== key) {
-      line = renderEntry(row, index, grouped, end)
+      line = renderEntry(row, index, grouped, end, showDelivery)
       line.snapshot = key
     }
     nodes.push(line)
@@ -1287,6 +1354,7 @@ function openChat(id) {
   emojis(false)
   extras()
   renderThread(true)
+  if (!sample && !room()?.last && room()?.more && ready()) earlier()
   renderList()
   considerRead()
   if (!matchMedia('(max-width:810px)').matches) input.focus()
@@ -1602,10 +1670,15 @@ input.onkeydown = (e) => {
 }
 on('list', backList)
 on('latest', latest)
-$('search').oninput = renderList
+$('search').oninput = () => {
+  $('threads').scrollTop = 0
+  limit = 60
+  renderList()
+}
 $('search').onkeydown = (e) => {
   if (e.key === 'Enter') {
     e.preventDefault()
+    if (!$('threads').firstElementChild && !$('findAll').hidden) $('findAll').click()
     $('threads').firstElementChild?.click()
   }
 }
@@ -2018,7 +2091,7 @@ function exit(message = '', preserve = false) {
   screen('welcome')
   say(
     'result',
-    message || (old ? 'Signing out…' : 'No Windows installation. Use only on an approved computer.'),
+    message || (old ? 'Signing out…' : 'Try the sample without an account. No installation needed.'),
   )
   const epoch = generation
   if (old?.device && preserve) {
