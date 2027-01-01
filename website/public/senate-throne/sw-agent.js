@@ -1,4 +1,4 @@
-const cacheName = 'jack-senate-throne-9e59d935'
+const cacheName = 'jack-senate-throne-06b54d3c52'
 const base = new URL('./', self.location.href)
 const files = ['./', 'manifest.webmanifest', 'crown-192.png', 'crown-512.png', 'Senate-Throne-Offline.html']
 const urls = files.map(file => new URL(file, base).href)
