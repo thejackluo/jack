@@ -22,7 +22,7 @@ export const kinds = {
   Custom: ['Practice', 'Meaning'],
   Institution: ['Mandate', 'Leverage'],
   Motivation: ['Want', 'Cost'],
-  'Plot point': ['Scene', 'Consequence', 'Question', 'Thread'],
+  'Plot point': ['Scene', 'Consequence', 'Question', 'Thread', 'Story question'],
   Theme: ['Question', 'Counterpoint'],
   'Scene note': ['Objective', 'Obstacle', 'Choice', 'Outcome', 'Alternative', 'Scene number'],
   Article: ['Setting', 'Description', 'History', 'Notes'],

@@ -83,6 +83,7 @@ assert.deepEqual(
 )
 assert.deepEqual((await (await send({ action: 'codexOpen' }, cookie)).json()).rows, privateRows)
 const auth = (action, revision, b = book) => send({ action, revision, book: b }, cookie)
+assert.equal((await auth('publish', 0, [{ ...book[0], body: '' }])).status, 400)
 assert.equal((await auth('save', 0, [{ ...book[0], image: 'out' }])).status, 400)
 const concurrent = await Promise.all([auth('save', 0), auth('save', 0)])
 assert.deepEqual(concurrent.map(r => r.status).sort(), [200, 409])
@@ -113,6 +114,7 @@ const initial =
 const sent = []
 const controlled = handlerFor(store, undefined, initial, async prompt => {
   sent.push(prompt)
+  if (prompt.includes('BEGIN PASSAGE')) return 'At exactly eight'
   return prompt.includes('Suggest ONE possible plot')
     ? 'Title: A second visitor\nAction: The porter gets a second request.\nStakes: One lift.\nConsequence: A visitor misses the train.\nQuestion: Who waits?'
     : 'Check the queue [05.069]'
@@ -138,6 +140,12 @@ for (const direct of [true, false]) {
   assert.equal(answer, 'result')
 }
 assert.equal(editorProvider({}), null)
+assert.equal(editorProvider({ OPENAI_API_KEY: 'not-paired' }), null)
+assert.equal(
+  typeof editorProvider({ OPENAI_API_KEY: 'fixture', OPENAI_BASE_URL: 'https://mock.example/v1' }),
+  'function'
+)
+assert.equal((await auth('publish', 0, [{ ...book[0], body: '' }])).status, 401)
 const call = (payload, session = '') => send(payload, session, undefined, controlled)
 const credentials = res => res.headers.get('set-cookie')?.split(';')[0]
 assert.equal((await call({ action: 'password', secret, next: randomUUID() })).status, 401)
@@ -236,10 +244,18 @@ if (process.argv.includes('--browser')) {
     await p.getByText('Ryohashi', { exact: true }).first().waitFor()
     const press = (key, value) => p.click(`[data-do="${key}"][data-v="${value}"]`)
     assert.equal(await p.locator('.grid aside select, [name="tags"], [data-do="tag"]').count(), 0)
-    assert.equal(await p.locator('.group').count(), 6)
+    assert.equal(await p.locator('.group').count(), 7)
     await press('group', 'Characters')
     assert.equal(await p.locator('.item[data-v="r"]').isVisible(), false)
-    for (const name of ['Locations', 'Objects', 'Lore', 'Plot points', 'Others', 'Characters']) {
+    for (const name of [
+      'Locations',
+      'Objects',
+      'Rules',
+      'Lore',
+      'Plot points',
+      'Others',
+      'Characters',
+    ]) {
       await press('category', name)
       assert.equal(await p.locator('.group').count(), 1)
       assert.equal(await p.locator('.group').getAttribute('data-v'), name)
@@ -272,16 +288,34 @@ if (process.argv.includes('--browser')) {
     assert(await p.locator('dialog article').evaluate(el => el.scrollWidth <= el.clientWidth))
     await p.setViewportSize({ width: 1280, height: 800 })
     const nav = value => press('nav', value)
+    const saved = () => p.locator('#sync:text-is("Saved")').waitFor()
     await nav('Plan')
     await press('planChapter', '05')
     assert((await p.innerText('.planPage')).includes('The machine on the stairs'))
+    assert.equal(await p.locator('.proseEdit').count(), 5)
+    const scene = p.locator('#text-1'),
+      original = await scene.inputValue()
+    assert(original.includes('lilac bow'))
+    await press('toScene', '2')
+    const second = await p.inputValue('#text-2')
+    await p.fill('#text-2', second + ' More.')
+    await press('planChapter', '06')
+    await press('planChapter', '05')
+    assert.equal(await p.inputValue('#text-2'), second + ' More.')
+    await saved()
+    const savedChapter = () => cache.get('manuscript').data.draft.find(c => c.id === '05').body
+    const baseChapter = book.find(c => c.id === '05').body
+    assert.equal(savedChapter(), baseChapter.replace(second, second + ' More.'))
+    assert.equal((await published()).published, null)
+    await p.fill('#text-2', second)
     await press('note', '05:1')
     await p.fill('[name="Objective"]', 'Get the home help up the stairs')
     await p.click('form .primary')
     await p.getByText('Get the home help up the stairs', { exact: false }).first().waitFor()
     await nav('Threads')
     await press('storyline', 'consent')
-    assert((await p.innerText('.planPage')).includes('Can a person change an answer?'))
+    assert((await p.inputValue('.storyQuestion')).includes('Can a person change an answer?'))
+    await p.fill('.storyQuestion', 'Who can withdraw consent?')
     await nav('Insights')
     await press('scale', 'Scenes')
     assert.equal(await p.locator('.wordBars button').count(), 78)
@@ -290,6 +324,12 @@ if (process.argv.includes('--browser')) {
     await p.waitForSelector('#mentions .ref')
     await nav('Timeline')
     assert.equal(await p.locator('details.beat').count(), 36)
+    const headline = p.locator('details.beat').first().locator('[data-beat=title]')
+    await headline.fill('The queue changes')
+    await saved()
+    const articles = () => cache.get('author-codex-v1').data.rows
+    assert(articles().some(a => a.title === 'The queue changes'))
+    assert(articles().some(a => a.fields['Story question'] === 'Who can withdraw consent?'))
     await press('expand', '')
     assert.equal(await p.locator('.beat[open]').count(), 36)
     await press('sort', 'story')
@@ -311,25 +351,49 @@ if (process.argv.includes('--browser')) {
     assert.equal(await p.inputValue('form [name=status]'), 'Idea')
     await p.click('form .primary')
     assert.equal(await p.locator('details.beat').count(), 37)
-    await p.click('[data-do=save]')
-    await p.getByText('Codex saved.', { exact: false }).waitFor()
+    await saved()
     await nav('Articles')
     await press('category', 'Objects')
     await p.fill('#query', 'home help')
     await p.click('.item[data-v=homehelp]')
     assert((await p.innerText('dialog article')).includes('lilac bow'))
     await p.click('article [data-do="jump"][data-v="05.019"]')
-    await p.waitForSelector('#copy:visible')
-    assert(
-      (
-        await p.locator('#copy').evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))
-      ).includes('her husband') ||
-        (
-          await p
-            .locator('#copy')
-            .evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))
-        ).includes('Her husband')
-    )
+    const selected = await p
+      .locator('.proseEdit:focus')
+      .evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))
+    assert.match(selected, /her husband/i)
+    await scene.evaluate(el => {
+      el.focus()
+      const start = el.value.indexOf('At a quarter past eight')
+      el.setSelectionRange(start, start + 23)
+    })
+    await press('revise', '1')
+    await p.fill('#instructions', 'Change the hour')
+    assert.match(await p.textContent('#exactEdit'), /Hiroto/)
+    await p.click('#askEdit')
+    await p.waitForSelector('#diff ins')
+    assert(sent.at(-1).includes('BEGIN PASSAGE\nAt a quarter past eight\nEND PASSAGE'))
+    assert.equal(await scene.inputValue(), original)
+    await p.click('#replaceEdit')
+    await saved()
+    assert.equal(savedChapter(), baseChapter.replace('At a quarter past eight', 'At exactly eight'))
+    await press('undoEdit', '')
+    await saved()
+    assert.equal(savedChapter(), baseChapter)
+    await nav('Studio')
+    await p.fill('[name=question]', 'Keep this question')
+    await nav('Timeline')
+    await nav('Studio')
+    assert.equal(await p.inputValue('[name=question]'), 'Keep this question')
+    await nav('Plan')
+    await press('addChapter', '')
+    await p.fill('.chapterHeading', 'A new chapter')
+    await p.fill('#text-1', 'An opening')
+    await p.locator('.sceneJump [data-do=addScene]').click()
+    await p.fill('#text-2', 'An ending')
+    await saved()
+    assert.equal(cache.get('manuscript').data.draft.at(-1).body, 'An opening\n\n* * *\n\nAn ending')
+    await press('exit', '')
     await p.selectOption('#bookSelect', '0')
     await p.click('#openCodex')
     await p.waitForSelector('.grid')
@@ -338,14 +402,14 @@ if (process.argv.includes('--browser')) {
     const tab = await newTab(sessions[0])
     await action(tab, 'edit')
     await tab.waitForSelector('#writer:visible')
+    await tab.click('[data-do=exit]')
     await p.fill('#copy', 'Proof text')
     await p.click('#openCodex')
     await p.getByText('Ryohashi', { exact: true }).first().waitFor()
     await p.click('[data-do="edit"]')
     await p.fill('form [name="title"]', 'Author-only fixture')
     await p.click('form button.primary')
-    await p.click('[data-do="save"]')
-    await p.getByText('Codex saved.', { exact: false }).waitFor()
+    await saved()
     await p.click('[data-do="exit"]')
     assert.equal(await p.locator('#copy').inputValue(), 'Proof text')
     await p.click('#openCodex')
@@ -376,6 +440,7 @@ if (process.argv.includes('--browser')) {
     await p.fill('#secret', rotate.next)
     await p.click('#login button[type=submit]')
     await p.waitForSelector('#writer:visible')
+    await p.click('[data-do=exit]')
     await action(p, 'logout')
     await p.waitForSelector('#title:visible')
     assert.deepEqual(errors, [])

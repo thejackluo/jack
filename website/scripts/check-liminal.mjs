@@ -260,6 +260,7 @@ async function test(width, height) {
     await act('dismiss')
     await shot('night')
     await act('edit')
+    await click('[data-do=exit]')
     const previous = await at('#copy').inputValue(),
       changed = 'Private proof <b>text</b>\n\n' + previous
     await at('#copy').fill(changed)
@@ -270,6 +271,7 @@ async function test(width, height) {
     await act('closeEditor')
     assert.doesNotMatch(await at('#prose').textContent(), /Private proof/)
     await act('edit')
+    await click('[data-do=exit]')
     assert.equal(await at('#copy').inputValue(), changed)
     await shot('desk')
     if (height === 844) {
@@ -287,6 +289,7 @@ async function test(width, height) {
     await act('closeEditor')
     assert.match(await at('#prose').textContent(), /Private proof/)
     await act('edit')
+    await click('[data-do=exit]')
     await act('versions')
     await click('[data-rev="-1"]')
     assert.equal(await at('#copy').inputValue(), previous)
