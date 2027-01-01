@@ -28,6 +28,9 @@ const markers = [],
 let offline = false,
   denyDownload = true,
   syncFailure = false,
+  addRooms = false,
+  dropSync = false,
+  droppedIndex,
   sendFailures = 0,
   photoRevision = 1
 const annotations = [],
@@ -253,6 +256,10 @@ await context.route('**/*', async (route) => {
     return fulfill({})
   }
   if (path.includes('/receipt/m.read.private/') || path.includes('/receipt/m.read/')) return fulfill({})
+  if (path.endsWith('/account/whoami')) {
+    assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
+    return fulfill({ user_id: me })
+  }
   if (path.endsWith('/sync')) {
     syncTokens.push(address.searchParams.get('since'))
     if (!address.searchParams.get('since')) {
@@ -260,6 +267,11 @@ await context.route('**/*', async (route) => {
       initialFilter = JSON.parse(address.searchParams.get('filter'))
     }
     if (sync++) await new Promise((r) => setTimeout(r, 700))
+    if (dropSync) {
+      dropSync = false
+      droppedIndex = syncTokens.length - 1
+      return route.abort('connectionreset')
+    }
     if (syncFailure) return fulfill({ errcode: 'M_UNKNOWN' }, 503)
     const delta = statusUpdate
       ? {
@@ -277,6 +289,16 @@ await context.route('**/*', async (route) => {
         }
       : {}
     statusUpdate = null
+    if (addRooms) {
+      addRooms = false
+      for (let index = 0; index < 1646; index++) {
+        const data = chat('Example ' + index, 'instagram', false)
+        data.state.events.push(event('m.room.avatar', { url: 'mxc://beeper.com/person' }, ''))
+        for (let i = 1; i < 5; i++)
+          data.timeline.events.push(event('m.room.message', { body: 'Test message ' + i, msgtype: 'm.text' }))
+        delta['!example' + index + ':beeper.com'] = data
+      }
+    }
     return fulfill({
       next_batch: 'n' + sync,
       device_one_time_keys_count: { signed_curve25519: 50 },
@@ -714,13 +736,66 @@ try {
   await p.bringToFront()
   await p.waitForTimeout(1300)
   assert.ok(calls.some((path) => path.includes('/receipt/m.read/')))
+  const previousSends = sends.length
+  const loginChecks = calls.filter((path) => path.endsWith('/login')).length
+  if (process.env.TANDEM_SCALE) {
+    p.setDefaultTimeout(75000)
+    await p.evaluate(async () => {
+      const { Device } = await import('./device.mjs')
+      const save = Device.prototype.save
+      Device.prototype.save = async function (id, data) {
+        await save.call(this, id, data)
+        if (id === 'sync' && Object.keys(data.roomsData.join).length === 1649) window.largeCheckpoint = true
+      }
+    })
+    addRooms = true
+    await p.waitForFunction(
+      () => window.largeCheckpoint && document.querySelector('#number').textContent === '1649',
+    )
+    assert.ok((await p.locator('.contact').count()) <= 60)
+    const start = Date.now()
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    await p.waitForFunction(
+      () =>
+        document.querySelector('#number').textContent === '1649' &&
+        document.querySelector('#connection').textContent === 'Beeper',
+    )
+    assert.equal(tries, logins)
+    console.log('PASS saved 1649-room inbox restored with incremental sync in ' + (Date.now() - start) + 'ms')
+  }
+  await p.fill('#compose', 'keep this draft on reconnect')
+  await p.setInputFiles('#image', { name: 'waiting.gif', mimeType: 'image/gif', buffer: pixel })
+  dropSync = true
+  await p.waitForFunction(() => document.querySelector('#connection').textContent.includes('Reconnecting'))
+  await p.waitForFunction(() => document.querySelector('#connection').textContent === 'Beeper')
+  // Earlier fixture logins start numbering cursors from n1 again. Compare
+  // only this failed request, its retry and the next committed position.
+  assert.ok(syncTokens[droppedIndex])
+  assert.equal(syncTokens[droppedIndex + 1], syncTokens[droppedIndex])
+  assert.notEqual(syncTokens[droppedIndex + 2], syncTokens[droppedIndex])
+  assert.equal(await p.inputValue('#compose'), 'keep this draft on reconnect')
+  assert.match(await p.textContent('#extras'), /waiting.gif/)
+  assert.equal(sends.length, previousSends)
+  assert.equal(tries, logins)
+  console.log('PASS automatic reconnect on reset, same cursor and intact attachment without sending')
   syncFailure = true
   await p.waitForFunction(() => document.querySelector('#connection').textContent.includes('Reconnecting'))
   assert.equal(await p.isEnabled('#send'), false)
   await p.fill('#compose', 'draft through outage')
+  await p.click('#refresh')
+  await p.waitForFunction(() =>
+    document.querySelector('#syncNotice').textContent.includes('Session verified'),
+  )
+  assert.equal(await p.isEnabled('#send'), false)
+  assert.ok(calls.some((path) => path.endsWith('/account/whoami')))
+  assert.equal(calls.filter((path) => path.endsWith('/login')).length, loginChecks)
+  await p.waitForTimeout(4700)
+  assert.equal(await p.textContent('#refresh'), 'Reconnect')
   syncFailure = false
   await p.click('#refresh')
   await p.waitForFunction(() => document.querySelector('#connection').textContent === 'Beeper')
+  assert.equal(sends.length, previousSends)
+  assert.match(await p.textContent('#extras'), /waiting.gif/)
   assert.equal(await p.inputValue('#compose'), 'draft through outage')
   assert.equal(await p.isEnabled('#send'), true)
   console.log('PASS reconnect after failed sync and draft recovery')

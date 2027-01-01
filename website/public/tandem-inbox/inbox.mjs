@@ -66,12 +66,15 @@ function status(next) {
   say('connection', labels[state])
   $('signal').classList.toggle('live', state === 'live')
   hide('refresh', !['offline', 'cached'].includes(state))
-  if (state === 'live') say('refresh', 'Reconnect')
+  if (state === 'live') {
+    say('refresh', 'Reconnect')
+    $('refresh').disabled = false
+  }
   hide('verify', state !== 'live')
   if (was !== 'live' && state === 'live') {
     lastList = lastRender = ''
     delete $('avatar').headerKey
-    live.restartOffered = false
+    live.sessionCheck = ''
     live.avatarQueries.clear()
 
     for (const [key, item] of downloads) if (item.failed) downloads.delete(key)
@@ -575,6 +578,11 @@ function renderList() {
   ])
   if (signature === lastList) return
   lastList = signature
+  // Keep the same photo elements while typing, sorting or changing unread
+  // counts. A list redraw must not restart every visible profile download.
+  const tiles = new Map(
+    Array.from($('threads').querySelectorAll('.contact'), (el) => [el.dataset.id, el.querySelector('.tile')]),
+  )
   const nodes = visible.map((r) => {
     const b = make('button', 'contact'),
       desc = make('span', 'summary'),
@@ -597,8 +605,13 @@ function renderList() {
       b.classList.add('unread')
       ts.append(make('i', r.count ? 'count' : 'dot', r.count > 99 ? '99+' : r.count || ''))
     }
-    const tile = make('span', 'tile')
-    tile.append(face(make('span'), r, r.id), badge(r.network))
+    const key = JSON.stringify([r.network, r.name, r.avatar, r.avatarFile, r.members, refreshVersion])
+    let tile = tiles.get(r.id)
+    if (!tile || tile.snapshot !== key) {
+      tile = make('span', 'tile')
+      tile.snapshot = key
+      tile.append(face(make('span'), r, r.id), badge(r.network))
+    }
     b.append(tile, desc, ts)
     return b
   })
@@ -1636,14 +1649,27 @@ function savedState() {
   const warning = d?.failed
     ? 'Local storage unavailable. Recent changes may be lost.'
     : state === 'cached' || state === 'offline'
-      ? (navigator.onLine === false ? 'You’re offline' : live.connectionIssue || 'Waiting for Beeper') +
-        ' · ' +
-        (d?.savedAt ? 'Saved chats available' : 'Sending paused')
+      ? navigator.onLine === false
+        ? 'You’re offline · Your draft stays here'
+        : [
+            live.sessionCheck,
+            live.connectionIssue || 'Waiting for Beeper sync',
+            d?.savedAt ? 'Saved chats available' : 'Sending paused',
+          ]
+            .filter(Boolean)
+            .join(' · ')
       : ''
   hide('syncNotice', !warning)
   say('syncNotice', warning)
-  if (['offline', 'cached'].includes(state))
-    $('syncNotice').append(action($('refresh').textContent, 'syncNow', () => reconnect(true)))
+  if (['offline', 'cached'].includes(state)) {
+    const retry = action($('refresh').textContent, 'syncNow', () => reconnect(true))
+    retry.disabled = $('refresh').disabled
+    $('syncNotice').append(retry)
+  }
+  if ($('lastSync'))
+    $('lastSync').textContent = live.lastSync
+      ? 'Last successful Beeper sync · ' + new Date(live.lastSync).toLocaleTimeString()
+      : 'Waiting for the first live sync in this tab'
 }
 function options() {
   if (!live) return
@@ -1669,6 +1695,9 @@ function options() {
       make('p', 'helper', shellReady ? 'Offline reader ready' : 'Offline reader not ready'),
     )
   }
+  const syncTime = make('p', 'helper')
+  syncTime.id = 'lastSync'
+  box.append(syncTime)
   const label = make('label', 'row option')
   const check = make('input')
   check.type = 'checkbox'
@@ -1704,6 +1733,7 @@ function options() {
   )
   box.append(buttons)
   showPanel('Inbox settings', box)
+  savedState()
   updatePhotoSummary()
 }
 on('deviceSettings', options)
@@ -1828,6 +1858,8 @@ on('forgetSaved', async () => {
 })
 async function runAccount(account, epoch) {
   live = account
+  $('refresh').disabled = false
+  say('refresh', 'Reconnect')
   $('login').reset()
   if (account.device) {
     const settings = account.device.settings
@@ -2041,50 +2073,36 @@ window.addEventListener('pageshow', (e) => {
 on('back', () => exit())
 on('help', () => $('instructions').showModal())
 on('done', () => $('instructions').close())
-function reconnect(manual = false) {
+async function reconnect(manual = false) {
   const account = live
-  if (!account || account.online) return
-  if (
-    manual &&
-    account.restartOffered &&
-    account.device &&
-    !account.device.failed &&
-    !files.size &&
-    !sending.size
-  ) {
-    location.reload()
-    return
-  }
-  account.client.retryImmediately()
-  account.client.wakeSync?.()
-  if (!manual) return
+  if (!account || account.stopped) return
+  // A tab can resume with an apparently healthy but stale long poll.
+  // Wake it in place. Never reload the page or silently retry a failed send.
+  account.reconnect(manual)
+  if (!manual || account.online || account.checkingSession) return
+  account.checkingSession = true
+  const checkpoint = account.lastSync
+  $('refresh').disabled = true
   say('refresh', 'Checking…')
   savedState()
-  probe()
-    .then((ok) => {
-      if (live !== account || account.online) return
-      account.connectionIssue = ok ? 'Beeper reachable, restarting sync' : 'Beeper sign-in unavailable'
-      account.client.retryImmediately()
-      savedState()
-    })
-    .catch(() => {
-      if (live === account && !account.online) {
-        account.connectionIssue = 'Cannot reach Beeper'
-        savedState()
-      }
-    })
-  setTimeout(() => {
-    if (live !== account || account.online) return
-    account.restartOffered = !!account.device && !account.device.failed && !files.size && !sending.size
-    say('refresh', account.restartOffered ? 'Reopen inbox' : 'Reconnect')
-    savedState()
-  }, 4500)
+  const check = await account.checkSession()
+  account.checkingSession = false
+  if (live !== account) return
+  $('refresh').disabled = false
+  say('refresh', 'Reconnect')
+  if (!account.online && checkpoint === account.lastSync) {
+    account.sessionCheck = check
+    account.reconnect()
+  }
+  savedState()
 }
 on('refresh', () => reconnect(true))
-window.addEventListener('online', () => reconnect())
+window.addEventListener('online', () => reconnect(true))
 window.addEventListener('offline', () => {
   if (live) {
     live.online = false
+    live.connectionIssue = ''
+    live.sessionCheck = ''
     status('offline')
   }
 })
