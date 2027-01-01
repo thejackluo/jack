@@ -137,3 +137,6 @@ dist
 /public/liminal/Limbinal.epub
 /public/liminal/Limbinal-Sound.epub
 /public/liminal/offline/
+
+# Compiled from scripts/visual-editor.mjs during liminal:prepare
+/public/liminal/visual-engine.mjs

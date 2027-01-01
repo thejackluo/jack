@@ -2,6 +2,13 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Visual editing and Studio context
+
+- Edit Codex articles and scene notes on the page with formatting, internal links, undo and section shortcuts. Backups retain plain text and optional structured formatting.
+- Read and edit each timeline or storyline event as a single narrative. Older notes appear as paragraphs. New Studio proposals use the same structure.
+- Studio matches questions against the current draft and Codex. Inspect matched articles and chapters before sending. Later chapters require an explicit change to the reading limit.
+- Added optional 30-day sign-in for the private desk and ChatGPT on a trusted browser. Studio restores recent chats and the last used model when available.
+
 ## 2027-01-01 · Author workspace redesign
 
 - Combined the desktop toolbars. On phones, added a chapter index, numbered scene shortcuts and a More menu. Chapter titles wrap as you type. Scene notes can collapse independently.

@@ -1,3 +1,4 @@
+import './liminal-visual.mjs'
 // Assemble a portable, self-contained personal copy without any hosted credentials.
 import fs from 'node:fs/promises'
 import path from 'node:path'

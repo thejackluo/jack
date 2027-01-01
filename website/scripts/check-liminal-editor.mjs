@@ -139,7 +139,7 @@ const controlled = handlerFor(store, undefined, initial, async prompt => {
   sent.push(prompt)
   if (prompt.includes('BEGIN PASSAGE')) return 'At exactly eight'
   return prompt.includes('Suggest ONE possible plot')
-    ? 'Title: A second visitor\nAction: The porter gets a second request.\nStakes: One lift.\nConsequence: A visitor misses the train.\nQuestion: Who waits?'
+    ? 'Title: A second visitor\n\nThe porter gets a second request.\n\nThere is one lift. A visitor misses the train.'
     : 'Check the queue [05.069]'
 })
 for (const direct of [true, false]) {
@@ -316,6 +316,29 @@ if (process.argv.includes('--browser')) {
     await p.setViewportSize({ width: 1280, height: 800 })
     const nav = value => press('nav', value)
     const saved = () => p.locator('#sync:text-is("Saved")').waitFor()
+    await p.click('[data-do=editSection][data-v=History]')
+    assert(await p.locator('[data-document=History] .ProseMirror:focus').count())
+    await p.setViewportSize({ width: 375, height: 812 })
+    assert(await p.locator('dialog main').evaluate(el => el.scrollWidth <= el.clientWidth))
+    await p.setViewportSize({ width: 1280, height: 800 })
+    const doc = p.locator('[data-document=body] .ProseMirror')
+    await doc.fill('An author remembers Hiroto.')
+    await doc.press('Control+a')
+    await p.click('[data-format=bold]')
+    await p.click('[data-format=undo]')
+    assert.equal(await doc.locator('strong').count(), 0)
+    await p.click('[data-format=redo]')
+    await p.click('[data-format=link]')
+    await p.fill('.linkChooser input', 'Hiroto')
+    await p.locator('.linkOptions button').first().click()
+    await p.click('form .primary')
+    await saved()
+    assert.equal(
+      await p.innerText('article .richText strong a[data-entry]'),
+      'An author remembers Hiroto.'
+    )
+    await p.click('article .richText strong a[data-entry]')
+    assert.equal(await p.innerText('article h1'), 'Hiroto')
     await nav('Plan')
     await p.setViewportSize({ width: 375, height: 812 })
     await p.click('.sceneJump [data-do=index]')
@@ -344,7 +367,7 @@ if (process.argv.includes('--browser')) {
     assert.equal((await published()).published, null)
     await p.fill('#text-2', second)
     await press('note', '05:1')
-    await p.fill('[name="Objective"]', 'Get the home help up the stairs')
+    await p.fill('[data-document=Objective] .ProseMirror', 'Get the home help up the stairs')
     await p.click('form .primary')
     await p.getByText('Get the home help up the stairs', { exact: false }).first().waitFor()
     await nav('Threads')
@@ -362,10 +385,23 @@ if (process.argv.includes('--browser')) {
     assert.equal(await p.locator('.beat[open]').count(), 0)
     await p.locator('details.beat > summary').first().click()
     const headline = p.locator('details.beat').first().locator('[data-beat=title]')
+    const story = p.locator('.beat[open] [data-document=body] .ProseMirror')
+    await story.waitFor()
+    assert((await story.locator('p').count()) > 1)
+    await story.fill('The door opens.')
+    await story.press('Enter')
+    await story.pressSequentially('Someone waits outside.')
     await headline.fill('The queue changes')
     await saved()
     const articles = () => cache.get('author-codex-v1').data.rows
-    assert(articles().some(a => a.title === 'The queue changes'))
+    assert(
+      articles().some(
+        a =>
+          a.title === 'The queue changes' &&
+          a.body === 'The door opens.\n\nSomeone waits outside.' &&
+          !a.fields.Consequence
+      )
+    )
     assert(articles().some(a => a.fields['Story question'] === 'Who can withdraw consent?'))
     await press('expand', '')
     assert.equal(await p.locator('.beat[open]').count(), 36)
@@ -384,6 +420,7 @@ if (process.argv.includes('--browser')) {
     assert(sent[1].includes('Check the queue'))
     await press('eventTurn', '1')
     assert.equal(await p.inputValue('form [name=title]'), 'A second visitor')
+    assert.equal(await p.locator('[data-document=body] .ProseMirror p').count(), 2)
     assert.equal(await p.inputValue('form [name=from]'), '05')
     assert.equal(await p.inputValue('form [name=status]'), 'Idea')
     await p.click('form .primary')

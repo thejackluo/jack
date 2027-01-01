@@ -453,15 +453,6 @@ details.beat{background:none;border-radius:0;padding:0;border:0;border-top:1px s
 .focused .margin,.focused .chapters{display:none}
 .focused,.focused .leaf{grid-template-columns:minmax(0,1fr)}
 .focused .planPage>*{max-width:735px}
-.eventEdits{display:grid;gap:15px;padding:0 0 12px}
-.eventEdits label{margin:0;gap:4px;font-size:14px;font-weight:500;color:var(--sub)}
-.eventEdits :is(input,textarea,select){background:var(--rail);border-color:var(--line);line-height:1.55}
-.eventEdits label :is(input,textarea,select){color:var(--ink)}
-.eventEdits [data-beat=title]{font:24px/1.4 var(--serif);padding:4px 0}
-.eventEdits :is(textarea,[data-beat=title]){background:none;border-color:transparent;padding-inline:0;border-radius:0}
-.eventEdits :is(textarea,[data-beat=title]):hover{border-bottom-color:var(--sub)}
-.eventEdits :is(textarea,[data-beat=title]):focus{outline-offset:3px}
-.eventEdits textarea{min-height:0;resize:none;overflow:hidden;padding-block:4px}
 .threadName{margin-right:8px}
 .threadName:first-letter{text-transform:uppercase}
 .providers{margin:6px 0}
@@ -613,5 +604,72 @@ dialog.deviceLogin[open]{margin:auto;padding:26px 28px;width:min(440px,calc(100v
 .deviceLogin #deviceHelp{padding-top:12px;border-top:1px solid #3b3b40}
 .deviceLogin #cancelDevice{padding:5px;color:#dadbe1}
 @media(max-width:425px){dialog.deviceLogin[open]{padding:20px}.deviceLogin #copyCode{padding:7px;font-size:13px}}
+
+/* A continuous article, with metadata out of the reading column. */
+.visualSheet{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,23vw,300px);column-gap:clamp(30px,5vw,80px);align-items:start;max-width:1180px;padding-top:0}
+.editorTop{grid-column:1/-1;position:sticky;top:0;background:var(--paper);z-index:3;padding:10px 0 6px;border-bottom:1px solid var(--line)}
+.editorTop select{font-size:14px;padding:7px;background:var(--rail)}
+.editorTop .between{margin-bottom:6px}
+.formatBar{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.formatBar button{background:transparent;border:0;border-radius:4px;padding:7px 10px;min-width:36px;height:36px;color:var(--sub)}
+.formatBar button:is(:hover,:focus-visible):enabled,.formatBar [aria-pressed=true]{color:var(--jade);background:var(--selected)}
+.formatBar [data-format=bold]{font-weight:750;font-size:17px}
+.formatBar [data-format=italic]{font:italic 600 18px var(--serif)}
+.formatBar :is([data-format=undo],[data-format=redo]){font:22px/1 system-ui;padding-block:4px}
+.wiki h2 .sectionEdit{font:500 14px/1.35 var(--ui);color:var(--jade);vertical-align:middle;margin-left:8px;padding:6px 9px}
+.folio .docSlot{scroll-margin-top:170px}
+.folio,.articleTools{min-width:0;padding-top:27px}
+.articleTitle,.eventTitle{display:block;width:100%;font:400 clamp(30px,3vw,40px)/1.28 var(--serif);padding:0;resize:none;overflow:hidden;border:none;background:transparent;min-height:0;caret-color:var(--jade);margin:0 0 14px;scroll-margin-top:114px}
+.eventTitle{font-size:26px;margin:4px 0 9px}
+.eventBody .formatBar{border-block:1px solid var(--line);margin:0 0 12px;padding:3px 0}
+.eventMeta{margin:14px 0}
+.eventMeta summary,.articleTools summary{cursor:pointer;color:var(--sub);padding:10px 0;font-weight:550;font-size:15px}
+.folio h2{margin:32px 0 8px;padding-bottom:8px;font-size:24px;border-bottom:1px solid var(--line)}
+.docSlot .ProseMirror{position:relative;white-space:break-spaces;overflow-wrap:anywhere;word-wrap:break-word;min-height:2.4em;font:400 clamp(17px,1.3vw,19px)/1.72 var(--serif);color:var(--ink);padding:5px 0;caret-color:var(--jade);scroll-margin-top:122px}
+.docSlot .ProseMirror:focus{outline:1px solid var(--line);outline-offset:6px}
+.docSlot .ProseMirror p{font:inherit;color:inherit;white-space:inherit}
+.ProseMirror-hideselection *::selection{background:transparent}
+.richText{overflow-wrap:anywhere}
+:is(.richText,.ProseMirror) p+p{margin-top:1em}
+:is(.richText,.ProseMirror) li p{margin:0}
+:is(.richText,.ProseMirror) li{margin-block:5px}
+:is(.richText,.docSlot) a{color:var(--jade);text-underline-offset:3px}
+:is(.richText,.docSlot) blockquote{margin:1em 1.4em;font-style:italic;color:var(--sub)}
+.richText h3,.docSlot .ProseMirror h3{margin:18px 0 7px;font:600 19px/1.5 var(--ui)}
+.ProseMirror p:only-child:has(>br.ProseMirror-trailingBreak:only-child)::before{content:'Start writing…';color:var(--sub);float:left;height:0;pointer-events:none}
+.articleTools{height:auto;overflow:visible;gap:0;border:0;scroll-margin-top:110px}
+.articleTools .editorPicture{width:100%;max-height:230px;object-fit:cover;object-position:center 25%;border-radius:6px;margin-bottom:12px}
+.articleTools details{border-bottom:1px solid var(--line);padding-bottom:6px}
+.articleTools details[open] summary{color:var(--ink)}
+.articleTools :is(label,input,select,textarea):not(.check,[type=checkbox]){width:100%;font-size:14px}
+.articleTools label:not(.check){margin:6px 0 13px;color:var(--sub)}
+.articleTools :is(input,textarea,select){color:var(--ink);background:var(--rail);border-color:var(--line)}
+.articleTools .bad{margin-top:10px;align-self:start}
+dialog.linkChooser[open]{margin:auto;padding:20px;width:min(440px,92vw);height:min(530px,75dvh);gap:12px;border:1px solid var(--line);border-radius:10px}
+.linkChooser::backdrop{background:#08090bc9}
+.linkOptions{display:grid;align-content:start;overflow:auto;gap:2px;padding:3px}
+.linkOptions button{text-align:left;overflow-wrap:anywhere}
+#autoContext{max-height:12vh;overflow:auto;margin:0 0 4px}
+#autoContext button{color:var(--jade);padding:4px 7px;text-align:left;overflow-wrap:anywhere}
+.deviceLogin .check input{flex:0 0 16px}
+.deviceLogin .check{align-items:flex-start;color:var(--ink);font:14px/1.5 var(--ui)}
+@media(max-width:760px){
+ .visualSheet{grid-template-columns:minmax(0,1fr)}
+ .editorTop :is(.between,.bar){gap:4px}
+ .editorTop :is(button,select){padding-inline:5px}
+ .editorTop select{max-width:34vw}
+ .formatBar{gap:0}
+ .formatBar button{min-width:30px;padding-inline:5px;font-size:14px}
+ .folio{padding-top:20px}
+ .articleTools .editorPicture{display:none}
+ .articleTools :is(input,textarea,select):not([type=checkbox]){font-size:16px}
+ .eventBody{padding-right:0}
+}
+@media(max-width:385px){
+ .formatBar button{min-width:27px;padding-inline:4px}
+ .formatBar [data-format=heading]{font-size:0}
+ .formatBar [data-format=heading]:after{content:'H';font:600 16px var(--ui)}
+}
+@media(max-height:500px){.editorTop{position:static}}
 
 `
