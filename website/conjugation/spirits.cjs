@@ -49,6 +49,15 @@ const server=http.createServer((req,res)=>{
   console.log('Offline launch, all study answers and 327 recordings checked')
   const failures=await ev('('+function(){
    const fail=[],patterns=new Set()
+   // A previously learned form can already supply 来る in a lesson
+   // where it cannot take the focus ending. Do not lose it to a scene.
+   const oldDeck=battleDeck
+   try{
+    battleDeck=(id,due)=>[{v:verbs.find(v=>v.jp==='来る'),f:'pol'},...oldDeck(id,due).filter(c=>c.v.jp!=='来る')]
+    for(let i=0;i<60;i++)for(const id of [8,19]){
+     if(!campaignCards(id,10,true).some(c=>c.v.jp==='来る'))fail.push(['lost review irregular',id])
+    }
+   }finally{battleDeck=oldDeck}
    const first=balanced(verbs.slice(0,10),allForms,15)
    if(new Set(first.map(c=>c.v.id+'/'+c.f)).size!==15)fail.push(['early refill'])
    const test=(cards,n,id)=>{

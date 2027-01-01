@@ -103,7 +103,8 @@ function campaignCards(id,size,mixed){
  if(id>0){
   // If the focus verb cannot take an ending, use a previously learned form.
   for(const name of ['来る','する']){
-   if(cards.some(c=>c.v.jp===name))continue
+   const existing=cards.find(c=>c.v.jp===name)
+   if(existing){existing.ensure=true;continue}
    const i=cards.findIndex(c=>!c.ensure)
    if(i>=0)cards[i]={v:verbs.find(v=>v.jp===name),f:pick(lessons.slice(0,id).flatMap(l=>l.forms).filter(f=>valid(verbs.find(v=>v.jp===name),f))),ensure:true}
   }
