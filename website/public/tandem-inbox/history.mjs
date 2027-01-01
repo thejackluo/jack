@@ -15,13 +15,56 @@ export function avatarInfo(data) {
   const avatar = string(avatarFile?.url) || string(data?.avatar_url) || string(data?.url)
   return { avatar, avatarFile }
 }
+// The SDK appends an MXID when names collide. Keep the stable ID for
+// routing, and make it available in profile details instead of the timeline.
+export function displayName(value, fallback = '') {
+  const name = string(value)
+    .trim()
+    .replace(
+      /\s+\(@(?:whatsapp|discord|instagram)(?:go)?[_-][^():\s]+:(?:[\w-]+\.)*beeper\.(?:local|com|net|im)\)$/i,
+      '',
+    )
+  if (
+    /^@?(?:whatsapp|discord|instagram)(?:go)?[_-][^():\s]+:(?:[\w-]+\.)*beeper\.(?:local|com|net|im)$/i.test(
+      name,
+    ) ||
+    /^@?whatsapp(?:go)?_lid[-_]\d+$/i.test(name)
+  )
+    return fallback
+  return name || fallback
+}
+// Match punctuation variants without making symbol-only names unsearchable.
+export function searchKey(value) {
+  return string(value)
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[\p{M}\p{P}\s]/gu, '')
+}
+export function matchesChat(room, query, compact = searchKey(query)) {
+  if (!query) return true
+  return [room.name, room.channel, room.server, ...(room.members || []).map((p) => p.name)].some(
+    (name) => name && (name.toLowerCase().includes(query) || (compact && searchKey(name).includes(compact))),
+  )
+}
 export function contact(room, id) {
   const member = room.getMember(id)
   const data = member?.events?.member?.getContent?.()
   const { avatar, avatarFile } = avatarInfo(data)
+  const fallback = /^@whatsapp/i.test(id)
+    ? 'WhatsApp contact'
+    : /^@discord/i.test(id)
+      ? 'Discord member'
+      : 'Contact'
+  const name =
+    displayName(member?.name) ||
+    displayName(data?.displayname) ||
+    displayName(member?.rawDisplayName) ||
+    displayName(member?.user?.displayName) ||
+    displayName(id)?.split(':')[0]?.replace(/^@/, '') ||
+    fallback
   return {
     id,
-    name: member?.name || id?.split(':')[0]?.replace(/^@/, '') || 'Contact',
+    name,
     avatar: avatar || member?.getMxcAvatarUrl?.() || member?.user?.avatarUrl || '',
     avatarFile,
   }
@@ -127,7 +170,7 @@ export function message(ev, room, me) {
   const person = contact(room, ev.getSender())
   const profile = !hidden && !locked && c['com.beeper.per_message_profile']
   if (profile) {
-    person.name = string(profile.displayname) || person.name
+    person.name = displayName(profile.displayname, person.name)
     const override = avatarInfo(profile)
     if (override.avatar) Object.assign(person, override)
   }
@@ -146,7 +189,10 @@ export function message(ev, room, me) {
   if (gallery.length) text = body || 'Gallery'
   return {
     id: ev.getId(),
-    canCopy: readable && !gallery.length && (c.msgtype === 'm.text' || !!media?.file?.url),
+    canCopy:
+      readable &&
+      !gallery.length &&
+      (c.msgtype === 'm.text' || (media?.file?.v === 'v2' && !!media.file.url)),
     retryOf: readable ? string(c['com.beeper.message_send_retry']?.original_event_id) : '',
     senderId: person.id,
     sender: person.name,

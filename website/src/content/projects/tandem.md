@@ -2,43 +2,55 @@
 title: 'Tandem'
 role: 'Designer and developer'
 tech: ['WebRTC', 'Web Crypto', 'Matrix', 'JavaScript', 'Netlify Functions']
-summary: 'Use a desktop keyboard for messages and browse screenshots shared from an iPhone.'
-description: 'Pair two browsers with a QR code or try a desktop text inbox for Instagram conversations synced through Beeper Cloud.'
+summary: 'A free web inbox for Instagram, WhatsApp and Discord, without the feed.'
+description: 'Reply to messages without opening Reels or Explore. Tandem connects directly to Beeper Cloud over Matrix, with temporary sessions and optional encrypted storage in your browser.'
 startDate: 2026-12-31
 status: 'Ongoing'
 category: 'Productivity'
 gallery:
-  - src: '/media/tandem.webp'
-    alt: 'Tandem in a desktop browser with a QR code for opening the site on an iPhone'
-    caption: 'Open Tandem on your computer to generate your own private code.'
   - src: '/media/tandem-desk-inbox.webp'
     alt: 'Tandem Inbox with a chat list, sample conversation and keyboard composer'
     caption: 'The sample inbox runs in this tab. The live beta requires a compatible Beeper account.'
+  - src: '/media/tandem.webp'
+    alt: 'Tandem in a desktop browser with a QR code for opening the site on an iPhone'
+    caption: 'Open Tandem on your computer to generate your own private code.'
   - src: '/media/tandem-instagram.webp'
     alt: 'A message shared from an iPhone, a reply drafted on the computer and confirmation that the phone copied it'
     caption: 'The computer shows when my iPhone receives a reply and when I copy it.'
 links:
-  - label: 'Open Tandem'
-    url: 'https://jack-luo.com/tandem/'
-  - label: 'Inbox beta'
+  - label: 'Open the inbox'
     url: 'https://jack-luo.com/tandem-inbox/'
+  - label: 'Pair an iPhone'
+    url: 'https://jack-luo.com/tandem/'
   - label: 'Send drafts to iPhone'
     url: 'https://jack-luo.com/tandem/instagram/'
-  - label: 'Source code'
-    url: 'https://github.com/thejackluo/jack/tree/main/website/tandem'
+  - label: 'Inbox source'
+    url: 'https://github.com/thejackluo/jack/tree/main/website/public/tandem-inbox'
 ---
 
-I wanted to use the keyboard on my desk to write something long on my phone. The first version took an entire diagram to explain. Now I open [Tandem](https://jack-luo.com/tandem/) on my computer and scan one code with my iPhone.
+I’d open Instagram to answer one DM and catch myself watching Reels with the message still unanswered. I built [Tandem](https://jack-luo.com/tandem-inbox/) so I could get straight to the conversation and close the tab when I was done.
 
-### One scan, two browsers
+### A shortcut to the people you came for
 
-Open the link in Safari and check that both screens show the same six digits. Pick what to share. Type on either device and the other follows along. Scroll through a long draft on the computer and the phone scrolls with it. A link stays put until you choose to open it.
+Press **Ctrl + K**, type a friend’s name, and hit **Enter**. You can reply, react, or paste a photo from your clipboard. Instagram, WhatsApp and Discord share one inbox. There’s no feed, Explore page or autoplay queue. If someone sends a Reel, you decide whether to open it.
 
-### A separate inbox for the computer
+Tandem asks for just five recent events per chat to start. Scroll up for older messages. The first sync can still take a while on a large account. On my own computer I can save recent chats and drafts locally, so the next time I open the tab I can start reading while Beeper reconnects.
 
-[Tandem Inbox](https://jack-luo.com/tandem-inbox/) is a browser client for existing Instagram text chats on Beeper Cloud. Start with the sample inbox to try keyboard search, drafts and replies without an account. The connected beta needs a separate Beeper Matrix sign-in and may require verification on another device. Available chats and history depend on what Beeper can sync and decrypt.
+### Try it for free
 
-The browser connects directly to Beeper. Its Matrix session can receive conversations from all connected networks, even though the interface filters the list to Instagram. Use it only on a trusted computer where this is allowed. Sign out when you leave.
+[Open Tandem Inbox](https://jack-luo.com/tandem-inbox/) and choose **Try sample inbox**. It runs in your browser with fictional chats. There’s nothing to install and you don’t need an account to try it.
+
+For your own chats, link a supported account in Beeper Cloud, then follow **Setup guide** in Tandem to create a separate Matrix password. Choose **Connect Beeper** and sign in with your Beeper username. Tandem is free. Beeper has its own [free plan and account limits](https://help.beeper.com/en_US/beeper-plus/account-limits-everything-you-need-to-know). You can use existing conversations that Beeper makes available to this device.
+
+### Where your messages go
+
+I built Tandem on [Matrix](https://matrix.org/about/), an open protocol for decentralized messaging. This version uses Beeper as its server. Your browser connects directly to Beeper, so my website serves the app without collecting your password or messages. [Beeper Cloud](https://help.beeper.com/en_US/troubleshooting/beeper-on-device-vs-beeper-cloud-what-goes-to-beeper-servers) processes messages as it connects to each network. It can sync chats from across your account to the browser, including chats Tandem filters out of view.
+
+Sessions are temporary by default. **Keep me signed in** encrypts saved chats and drafts in this browser, and anyone using the same browser profile can reopen them. Use it only on a trusted device. **Sign out** clears the local copy. Sharing read receipts is opt-in.
+
+### Pair an iPhone without Beeper
+
+Tandem started as a way to type on my phone with a desktop keyboard. That tool still works on its own. [Pair your iPhone](https://jack-luo.com/tandem/), scan the QR code in Safari, and check that both screens show the same six digits. You can share drafts, links and screenshots between the two browsers.
 
 ### Send a draft to my phone
 
@@ -50,7 +62,7 @@ I write with my keyboard and press **Ctrl + Enter**. The first check tells me my
 
 Where Safari offers screen sharing, you decide when it starts and stops. iOS may pause the feed or hide content. I can also choose up to twelve screenshots at once, then use my mouse or arrow keys on the computer to flip through them, zoom in and pan. The phone shares only those images. A Windows webpage can show the stream, but iOS keeps taps, swipes and typing inside other apps under your control. Copy a draft on the phone or send it through the iOS share sheet.
 
-### Under the hood
+### How pairing works
 
 The QR code carries a one-time key in the link fragment. It expires for pairing after three minutes. WebRTC carries live video and text directly when possible. If the network blocks it, the browsers exchange encrypted text and, while sharing, periodic screen previews through a relay. For replies, the relay also keeps the latest encrypted draft while I briefly switch apps. Either device can disconnect. A session ends after 20 minutes.
 

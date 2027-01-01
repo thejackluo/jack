@@ -7,7 +7,11 @@
     <meta name="robots" content="noindex,nofollow" />
     <meta name="theme-color" content="#111215" />
     <meta http-equiv="x-dns-prefetch-control" content="off" />
-    <title>Tandem · Inbox</title>
+    <title>Tandem Inbox · Messages without the feed</title>
+    <meta
+      name="description"
+      content="A free web inbox for Instagram, WhatsApp and Discord. Connect through Beeper Cloud or try the sample inbox without an account."
+    />
     <link rel="icon" href="../tandem/mark.svg" />
     <link rel="stylesheet" href="./inbox.css" />
     <script type="module" src="./inbox.mjs"></script>
@@ -61,6 +65,12 @@
         <path d="m3 21 1.4-5A9.3 9.3 0 1 1 8 19.8Z" />
         <path d="M8 7q-2 2 2 6t6 2l-2-2-1 1q-2-1-4-4l1-1z" />
       </symbol>
+      <symbol id="dc" viewBox="0 0 24 24">
+        <path
+          d="M8 5a14 14 0 0 0-3.5 1.4A22 22 0 0 0 2 17l4.8 2.2 1.6-2a14 14 0 0 0 7.2 0l1.6 2L22 17a22 22 0 0 0-2.5-10.6A14 14 0 0 0 16 5l-.8 1.6a16 16 0 0 0-6.4 0Z"
+        />
+        <path d="M8.5 11.6v1.1m7-1.1v1.1M6.6 16.4l1.8.8m7.2 0 1.8-.8" />
+      </symbol>
       <symbol id="lines" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12m-9 6h6" /></symbol>
       <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7" /></symbol>
       <symbol id="chatIcon" viewBox="0 0 24 24">
@@ -80,12 +90,12 @@
       <section class="landing" id="welcome">
         <article>
           <div class="label">
-            <span class="tiny"></span> Instagram &amp; WhatsApp <span class="chip">Beta</span>
+            <span class="tiny"></span> Instagram · WhatsApp · Discord <span class="chip">Beta</span>
           </div>
-          <h1>Messages at<br />your desk<span>.</span></h1>
+          <h1>Open a chat.<br />Skip the feed<span>.</span></h1>
           <p class="lead">
-            Your Instagram and WhatsApp conversations in one inbox. Connect through Beeper Cloud to get
-            started.
+            Reply to DMs and share photos in your browser without opening Reels or Explore. Tandem is free and
+            connects directly to Beeper Cloud.
           </p>
           <div class="buttons">
             <button id="retrySaved" class="solid" hidden>Reopen saved inbox</button
@@ -95,8 +105,21 @@
             ><button id="demo" class="frame">Try sample inbox</button>
           </div>
           <p class="helper" id="result" role="status">
-            No Windows installation. Use only on an approved computer.
+            Try the sample without an account. No installation needed.
           </p>
+          <details class="privacy">
+            <summary>How Tandem protects your privacy</summary>
+            <p>
+              Tandem uses Matrix, an open protocol for decentralized messaging. This version connects to
+              Beeper Cloud, which processes messages from your linked accounts. Your sign-in and chats go
+              directly to Beeper without passing through this site’s server.
+            </p>
+            <p>
+              Sessions are temporary by default. On a private computer you can save an encrypted copy of
+              recent chats in your browser. Anyone using that browser profile can reopen it. Sign out to erase
+              the saved copy.
+            </p>
+          </details>
         </article>
         <section class="sample" aria-label="Example conversation">
           <div class="example">
@@ -123,8 +146,8 @@
         <button id="back" class="quiet">← Back</button>
         <h2>Connect your Beeper account</h2>
         <p>
-          Use the Matrix sign-in you set up with Beeper for other clients. Never enter your Instagram or
-          WhatsApp credentials, a login code or a recovery key here.
+          Use the Matrix sign-in you set up with Beeper for other clients. Never enter your Instagram,
+          WhatsApp or Discord credentials, a login code or a recovery key here.
         </p>
         <p class="notice" id="check" role="status">Checking Beeper compatibility…</p>
         <form id="login" autocomplete="off">
@@ -143,7 +166,7 @@
           ><input id="pass" type="password" autocomplete="off" maxlength="1024" required disabled />
           <p class="helper">
             This independent Matrix client signs in directly with <b>matrix.beeper.com</b>. Beeper can sync
-            all your chats to this browser. Tandem displays only recognized Instagram and WhatsApp
+            all your chats to this browser. Tandem displays only recognized Instagram, WhatsApp and Discord
             conversations. Choose a temporary session on shared computers.
           </p>
           <label class="consent"
@@ -207,8 +230,15 @@
               ><button aria-pressed="false">
                 <svg><use href="#ig" /></svg>Instagram</button
               ><button aria-pressed="false">
-                <svg><use href="#wa" /></svg>WhatsApp
+                <svg><use href="#wa" /></svg>WhatsApp</button
+              ><button aria-pressed="false">
+                <svg><use href="#dc" /></svg>Discord
               </button>
+            </div>
+            <div id="findChats" hidden>
+              <span id="findStatus" role="status"></span>
+              <button id="findAll" hidden>Search all chats</button>
+              <button id="syncRooms" hidden>Refresh chats</button>
             </div>
             <div id="threads" aria-label="Conversations"></div>
             <p class="helper" id="emptyThreads" hidden></p>
@@ -326,11 +356,11 @@
       </div>
       <ol>
         <li>
-          <b>On your iPhone</b>
+          <b>Link your chats in Beeper</b>
           <p>
-            Use the Beeper iOS app. In Settings, choose Accounts, then Add an Account and Instagram or
-            WhatsApp. Select Beeper Cloud if offered. A cloud icon identifies a cloud connection. On-device
-            chats cannot sync here.
+            In Beeper settings, add Instagram, WhatsApp or Discord. Choose Beeper Cloud when offered. For
+            Discord, open the account’s Servers list and enable the servers you want to sync. On-device chats
+            cannot sync here.
           </p>
           <a href="https://help.beeper.com/chat-networks/instagram" target="_blank" rel="noopener noreferrer"
             >Beeper’s Instagram guide ↗</a
@@ -338,6 +368,13 @@
           ·
           <a href="https://help.beeper.com/whatsapp" target="_blank" rel="noopener noreferrer"
             >WhatsApp guide ↗</a
+          >
+          ·
+          <a
+            href="https://help.beeper.com/en_US/chat-networks/discord"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Discord guide ↗</a
           >
         </li>
         <li>
@@ -362,9 +399,10 @@
         </li>
       </ol>
       <p class="helper">
-        Use existing Instagram and WhatsApp chats shared through Beeper Cloud. Some accounts cannot verify a
-        third-party client or unlock older history. Attach one file up to 32 MB. Calls, view-once content and
-        new recipients are unavailable. “Accepted by Beeper” does not confirm delivery on either network.
+        Use existing Instagram, WhatsApp and Discord chats shared through Beeper Cloud. Some accounts cannot
+        verify a third-party client or unlock older history. Attach one file up to 32 MB. Calls, view-once
+        content and new recipients are unavailable. “Accepted by Beeper” does not confirm delivery on the
+        original network.
       </p>
       <p class="helper">
         Tandem has no subscription. Beeper sets its own free limits. Shared or managed computers may record

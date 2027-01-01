@@ -47,9 +47,20 @@ function transaction(db, mode, run) {
 function removeDB(id) {
   return new Promise((resolve, reject) => {
     const req = indexedDB.deleteDatabase(id)
-    req.onsuccess = () => resolve()
-    req.onerror = () => reject(req.error)
-    req.onblocked = () => reject(Error('Database busy'))
+    // A closing SDK database can briefly block deletion. The request stays
+    // pending and may still succeed once its final transaction completes.
+    let blocked
+    req.onsuccess = () => {
+      clearTimeout(blocked)
+      resolve()
+    }
+    req.onerror = () => {
+      clearTimeout(blocked)
+      reject(req.error)
+    }
+    req.onblocked = () => {
+      blocked ??= setTimeout(() => reject(Error('Database busy')), 5000)
+    }
   })
 }
 export async function forget() {
@@ -223,6 +234,8 @@ export class Device {
     const store = new sdk.MemoryStore()
     const accumulator = new sdk.SyncAccumulator({ maxTimelineEntries: 100 })
     const start = this.sync
+    // Older checkpoints deliberately omitted Discord and some group rooms.
+    this.hasCatalog = !start || start.catalog === 1
     const pages = new Map(start?.pages || [])
     const applyPages = (snapshot) => {
       for (const [id, page] of pages) {
@@ -243,6 +256,7 @@ export class Device {
         if (!events || events[0]?.event_id !== page.before || events.length + page.events.length > 100)
           pages.delete(id)
       }
+      snapshot.catalog = this.hasCatalog ? 1 : 0
       snapshot.pages = [...pages]
       snapshot.savedAt = Date.now()
       await this.save('sync', snapshot)

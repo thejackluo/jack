@@ -260,3 +260,23 @@ test('A slow encrypted device write cannot hold up the next sync or produce mixe
   ])
   device.close()
 })
+
+test('Room discovery uses the next sync once, with the current cursor and filter', async () => {
+  const calls = []
+  const transport = new SyncConnection(async (url) => {
+    calls.push(new URL(url).searchParams)
+    return Response.json({ next_batch: 'saved_2' })
+  }, new AbortController().signal)
+  const inbox = new Inbox({ syncConnection: transport })
+  inbox.online = true
+  inbox.refreshChats()
+  inbox.refreshChats()
+  await (await transport.poll(syncUrl, { method: 'GET' })).json()
+  await (await transport.poll(syncUrl, { method: 'GET' })).json()
+  assert.equal(calls[0].get('full_state'), 'true')
+  assert.equal(calls[0].get('since'), 'saved_1')
+  assert.equal(calls[0].get('filter'), '2')
+  assert.equal(calls[0].get('timeout'), '0')
+  assert.equal(calls[1].has('full_state'), false)
+  assert.equal(calls[1].get('timeout'), '10000')
+})

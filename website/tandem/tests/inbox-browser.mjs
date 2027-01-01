@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { floePhoto, encryptedPhoto } from './inbox-floe-fixture.mjs'
 import { createRequire } from 'node:module'
 const { Attachment } = createRequire(new URL('../client/package.json', import.meta.url))(
   '@matrix-org/matrix-sdk-crypto-wasm',
@@ -35,7 +37,8 @@ let offline = false,
   photoRevision = 1
 const annotations = [],
   redactions = []
-let redirected = false,
+let phoneRequests = 0,
+  redirected = false,
   blockSend = false
 const friend = '@ig_123:beeper.local'
 const pixel = Buffer.from('R0lGODlhAQABAPAAAAAA/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64')
@@ -53,11 +56,23 @@ const event = (type, content, key, sender = bot) => ({
   origin_server_ts: Date.now() - 10000 + seq,
 })
 function chat(name, network, encrypted) {
+  const bridge = network.startsWith('discord') ? '@discordbot:beeper.local' : bot
+  const channel =
+    network === 'discordgo'
+      ? { network: { id: '4242', displayname: 'Film Club' }, channel: { displayname: 'lounge' } }
+      : {}
+  const waId = '@whatsapp_lid-123:beeper.local'
+  const title = network === 'whatsapp' ? name + ' (' + waId + ')' : name
   const state = [
     event('m.room.create', { creator: me }, '', me),
     event('m.room.member', { membership: 'join', displayname: 'You' }, me, me),
-    event('m.room.name', { name }, '', me),
-    event('m.bridge', { protocol: { id: network }, bridgebot: bot }, 'fi.mau.' + network),
+    event('m.room.name', { name: title }, '', me),
+    event(
+      'm.bridge',
+      { protocol: { id: network }, bridgebot: bridge, ...channel },
+      'fi.mau.' + network,
+      bridge,
+    ),
   ]
   if (encrypted) state.push(event('m.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' }, '', me))
   if (name === 'Elm')
@@ -80,7 +95,33 @@ function chat(name, network, encrypted) {
   ]
   if (encrypted)
     timeline.push(event('m.room.encrypted', { algorithm: 'm.megolm.v1.aes-sha2', ciphertext: 'fixture' }))
+  if (name === '(s)park') {
+    for (const body of ['First line', 'Second line']) {
+      const line = event('m.room.message', { body, msgtype: 'm.text' }, undefined, me)
+      timeline.push(
+        line,
+        event('com.beeper.message_send_status', {
+          status: 'SUCCESS',
+          'm.relates_to': { event_id: line.event_id },
+        }),
+      )
+    }
+  }
   if (network === 'whatsapp') {
+    state.push(event('m.room.member', { displayname: title, membership: 'join' }, waId, waId))
+    timeline.push(
+      event(
+        'm.room.message',
+        {
+          msgtype: 'm.image',
+          body: 'sample.gif',
+          file: floePhoto,
+          info: { mimetype: 'image/gif', size: pixel.length },
+        },
+        undefined,
+        waId,
+      ),
+    )
     state.push(event('m.room.avatar', { url: 'mxc://beeper.com/person' }, ''))
     const photo = event('m.room.message', {
       msgtype: 'm.image',
@@ -206,6 +247,13 @@ await context.route('**/*', async (route) => {
   if (path.endsWith('/members'))
     return fulfill({ chunk: [event('m.room.member', { membership: 'join' }, me, me)] })
   if (path.endsWith('/capabilities')) return fulfill({ capabilities: {} })
+  if (path.includes('!channel') && path.endsWith('/messages')) {
+    assert.match(address.searchParams.get('from'), /^n[0-9]+$/)
+    return fulfill({
+      start: address.searchParams.get('from'),
+      chunk: [event('m.room.message', { body: 'Older channel note', msgtype: 'm.text' })],
+    })
+  }
   if (path.includes('!first') && path.endsWith('/messages'))
     return fulfill({
       start: 'p0',
@@ -222,6 +270,11 @@ await context.route('**/*', async (route) => {
   if (path.endsWith('/messages')) return fulfill({ start: 'p0', end: 'p0', chunk: [] })
   if (path.includes('/media/download/')) {
     assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
+    if (path.endsWith('/floePhoto') && !phoneRequests) {
+      if (address.searchParams.get('com.beeper.interactive_download_request') !== 'true')
+        return fulfill({ errcode: 'COM.BEEPER.MEDIA_RELOAD_NEEDED' }, 404)
+      phoneRequests++
+    }
     if (denyDownload && path.endsWith('/newfile')) return fulfill({ errcode: 'M_NOT_FOUND' }, 404)
     if (path.endsWith('/holiday') && !redirected) {
       redirected = true
@@ -236,7 +289,13 @@ await context.route('**/*', async (route) => {
     const avatar = path.endsWith('/person')
     return route
       .fulfill({
-        body: avatar ? pixel : path.endsWith('/newfile') ? uploaded : encrypted,
+        body: path.endsWith('/floePhoto')
+          ? encryptedPhoto
+          : avatar
+            ? pixel
+            : path.endsWith('/newfile')
+              ? uploaded
+              : encrypted,
         headers: {
           'access-control-allow-origin': '*',
           'content-type': avatar ? 'image/gif' : 'application/octet-stream',
@@ -289,10 +348,17 @@ await context.route('**/*', async (route) => {
         }
       : {}
     statusUpdate = null
+    if (address.searchParams.get('full_state') === 'true') {
+      assert.ok(address.searchParams.get('since'))
+      delta['!channel:beeper.com'] = chat('Lounge', 'discordgo', true)
+      delta['!channel:beeper.com'].timeline = { events: [] }
+      delta['!dm:beeper.com'] = chat('Juniper', 'discord', true)
+      delta['!quiet:beeper.com'] = chat('(s)park', 'instagram', true)
+    }
     if (addRooms) {
       addRooms = false
       for (let index = 0; index < 1646; index++) {
-        const data = chat('Example ' + index, 'instagram', false)
+        const data = chat(index ? 'Example ' + index : '(s)prout', 'instagram', false)
         data.state.events.push(event('m.room.avatar', { url: 'mxc://beeper.com/person' }, ''))
         for (let i = 1; i < 5; i++)
           data.timeline.events.push(event('m.room.message', { body: 'Test message ' + i, msgtype: 'm.text' }))
@@ -355,6 +421,9 @@ try {
   await p.evaluate(() => document.fonts.ready)
   await fits()
   await shot('welcome')
+  await p.click('.privacy summary')
+  assert.match(await p.textContent('.privacy'), /Beeper Cloud/)
+  await p.click('.privacy summary')
   await p.click('#demo')
   await p.waitForSelector('#compose')
   await shot('chat')
@@ -405,6 +474,10 @@ try {
     await p.waitForSelector('.mineReaction', { state: 'detached' })
     await p.click('#list')
     await p.waitForSelector('#threads')
+    assert.ok(await p.locator('#filters').evaluate((el) => el.scrollWidth <= el.clientWidth))
+    await p.getByRole('button', { name: 'Discord', exact: true }).click()
+    assert.equal(await p.locator('.contact').count(), 2)
+    await shot('discord' + width)
     await p.click('#signout')
   }
   assert.deepEqual(calls, [])
@@ -465,6 +538,19 @@ try {
   )
   assert.ok(!calls.some((path) => path.includes('/media/v3/download/') && path.endsWith('/holiday')))
   console.log('PASS redirected authenticated photo recovery')
+  assert.doesNotMatch(await p.textContent('#profile'), /whatsapp_lid/)
+  assert.match(await p.textContent('#profile'), /Willow/)
+  await p.getByRole('button', { name: 'Request from your phone', exact: true }).waitFor()
+  assert.equal(phoneRequests, 0)
+  await p.getByRole('button', { name: 'Request from your phone', exact: true }).click()
+  await p.locator('#messages img[alt="sample.gif"]').click()
+  assert.equal(phoneRequests, 1)
+  assert.equal(await p.getAttribute('#panel a.save', 'download'), 'sample.gif')
+  const [downloaded] = await Promise.all([p.waitForEvent('download'), p.click('#panel a.save')])
+  assert.equal(downloaded.suggestedFilename(), 'sample.gif')
+  assert.deepEqual(await readFile(await downloaded.path()), pixel)
+  await p.click('#dismiss')
+  console.log('PASS clean WhatsApp title and byte-for-byte authenticated FLOE image download')
   assert.match(await p.locator('.quote').textContent(), /Photo/)
   assert.match(await p.locator('.reaction').textContent(), /🔥/)
   await p.click('#mark')
@@ -591,6 +677,25 @@ try {
   await p.waitForFunction(() => document.querySelector('#messages').textContent.includes('Message removed'))
   assert.ok(redactions.at(-1).includes('/$sent9/'))
   console.log('PASS deliberate resend and own-message redaction')
+  await p.getByRole('button', { name: 'Discord', exact: true }).click()
+  await p.click('#syncRooms')
+  await p.waitForFunction(() => document.querySelectorAll('.contact').length === 2)
+  await p.locator('.contact').filter({ hasText: '#lounge' }).click()
+  assert.match(await p.textContent('#profile'), /Film Club/)
+  await p.locator('#messages').getByText('Older channel note', { exact: false }).first().waitFor()
+  await p.locator('.contact').filter({ hasText: 'Juniper' }).click()
+  await p.fill('#compose', 'Synthetic Discord test')
+  await p.press('#compose', 'Enter')
+  await p.waitForFunction(() => document.querySelector('#receipt').textContent.includes('Accepted'))
+  assert.match(sends.at(-1).path, /!dm.*send\/m.room.encrypted/)
+  assert.ok(sends.at(-1).body.ciphertext)
+  await p.fill('#search', 'spark')
+  await p.click('#findAll')
+  await p.click('.contact')
+  await p.waitForSelector('.delivery')
+  assert.deepEqual(await p.locator('.delivery').allTextContents(), ['Sent to Instagram'])
+  assert.match(await p.locator('.line.own').last().textContent(), /Second line.*Sent to Instagram/)
+  console.log('PASS quiet group discovery, Discord DM, guild channel, cross-filter search and latest receipt')
   await p.click('#signout')
   await p.waitForFunction(() => document.querySelector('#result').textContent.startsWith('Signed out.'))
   assert.ok(calls.some((c) => c.endsWith('/logout')))
@@ -753,6 +858,11 @@ try {
       () => window.largeCheckpoint && document.querySelector('#number').textContent === '1649',
     )
     assert.ok((await p.locator('.contact').count()) <= 60)
+    assert.doesNotMatch(await p.textContent('#threads'), /sprout|\(s\)prout/)
+    await p.fill('#search', 'sprout')
+    await p.locator('.contact').filter({ hasText: '(s)prout' }).waitFor()
+    await p.fill('#search', '')
+    console.log('PASS punctuation search beyond the visible 60 conversations')
     const start = Date.now()
     await p.reload({ waitUntil: 'domcontentloaded' })
     await p.waitForFunction(
@@ -799,8 +909,22 @@ try {
   assert.equal(await p.inputValue('#compose'), 'draft through outage')
   assert.equal(await p.isEnabled('#send'), true)
   console.log('PASS reconnect after failed sync and draft recovery')
+  // Hold a second connection briefly so deleteDatabase really does fire blocked.
+  await p.evaluate(async () => {
+    await new Promise((resolve, reject) => {
+      const req = indexedDB.open('tandem-inbox-v1')
+      req.onerror = () => reject(req.error)
+      req.onsuccess = () => {
+        req.result.onversionchange = () => setTimeout(() => req.result.close(), 300)
+        resolve()
+      }
+    })
+  })
   await p.click('#signout')
-  await p.waitForFunction(() => document.querySelector('#result').textContent.startsWith('Signed out.'))
+  await p.waitForFunction(
+    () => !document.querySelector('#connect').disabled || !document.querySelector('#retrySaved').hidden,
+  )
+  assert.match(await p.textContent('#result'), /^Signed out\./)
   assert.deepEqual(
     await p.evaluate(async () => [localStorage.length, (await indexedDB.databases()).length]),
     [0, 0],

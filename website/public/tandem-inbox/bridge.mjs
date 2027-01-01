@@ -1,5 +1,5 @@
 import { annotation, palette, localReason, bridgeReason, retryDelay, copyPayload } from './actions.mjs'
-import { avatarInfo, contact, message, timeline } from './history.mjs'
+import { avatarInfo, contact, displayName, message, timeline } from './history.mjs'
 import { Device } from './device.mjs'
 import { avatarUri, upload, download } from './media.mjs'
 // This client has one provider, no Tandem message server, and no user-supplied endpoints.
@@ -20,15 +20,24 @@ const isInstagram = (id) =>
   typeof id === 'string' && /^(?:fi\.mau\.|mautrix[-.])?instagram(?:[-_]?go)?$/i.test(id)
 const isWhatsApp = (id) =>
   typeof id === 'string' && /^(?:fi\.mau\.|mautrix[-.])?whatsapp(?:[-_]?go)?$/i.test(id)
+function protocol(id) {
+  if (isInstagram(id)) return 'Instagram'
+  if (isWhatsApp(id)) return 'WhatsApp'
+  if (typeof id === 'string' && /^(?:fi\.mau\.|mautrix[-.])?discord(?:[-_]?go)?$/i.test(id)) return 'Discord'
+}
 function bridgeInfo(room) {
   if (!room || room.getMyMembership() !== 'join') return false
+  if (room.currentState.getStateEvents('m.room.create', '')?.getContent?.()?.type === 'm.space') return false
   for (const key of ['m.bridge', 'uk.half-shot.bridge', 'com.beeper.bridge']) {
     for (const event of room.currentState.getStateEvents(key) || []) {
       const data = event.getContent()
       if (event.isRedacted() || !data) continue
       // Only bridge metadata can select a network. Chat names and messages are untrusted.
-      const id = data.network?.id || data.protocol?.id || data.protocol?.displayname
-      const network = isInstagram(id) ? 'Instagram' : isWhatsApp(id) ? 'WhatsApp' : null
+      // A server channel's network.id can be the guild snowflake, not the protocol.
+      const network =
+        protocol(data.protocol?.id) ||
+        protocol(data.network?.id) ||
+        (!data.protocol?.id && !data.network?.id && protocol(data.protocol?.displayname))
       if (!network) continue
       const sender = event.getSender()
       if (!/^@[^:]+:(?:[a-z0-9-]+\.)*beeper\.(?:local|com|net|im)$/i.test(sender)) continue
@@ -37,6 +46,8 @@ function bridgeInfo(room) {
         network,
         sender,
         channel: data.channel,
+        server:
+          network === 'Discord' && !protocol(data.network?.id) ? displayName(data.network?.displayname) : '',
         kind: data['com.beeper.room_type.v2'] || data['com.beeper.room_type'],
       }
     }
@@ -113,7 +124,15 @@ export class SyncConnection {
   }
   async poll(input, init) {
     const url = new URL(input)
-    const current = { cold: !url.searchParams.has('since'), progress: Date.now() }
+    // Discover quiet rooms in the existing SDK loop. Keep since, crypto,
+    // pending sends and the live timeline. Do not start a parallel /sync.
+    const discovery = this.refresh === 'queued'
+    if (discovery) {
+      this.refresh = 'active'
+      url.searchParams.set('full_state', 'true')
+      url.searchParams.set('timeout', '0')
+    }
+    const current = { cold: discovery || !url.searchParams.has('since'), progress: Date.now() }
     const parent = AbortSignal.any([this.lifetime, init.signal].filter(Boolean))
     this.current = current
     const finish = () => {
@@ -316,11 +335,17 @@ export class Inbox {
     c.on('sync', (state, data, extra) => {
       if (this.stopped) return
       const wasOnline = this.online
+      const discovery = c.syncConnection?.refresh === 'active'
       this.online = !extra?.fromCache && ['PREPARED', 'SYNCING'].includes(state)
       if (extra?.fromCache) {
         status('cached')
         change()
         return
+      }
+      if (discovery && (this.online || ['ERROR', 'RECONNECTING', 'STOPPED'].includes(state))) {
+        c.syncConnection.refresh = this.online ? 'done' : 'failed'
+        if (this.online && this.device) this.device.hasCatalog = true
+        change()
       }
       if (this.online) {
         this.lastSync = Date.now()
@@ -379,6 +404,13 @@ export class Inbox {
       pollTimeout: 10000,
     })
   }
+  get discovery() {
+    return this.client.syncConnection?.refresh
+  }
+  refreshChats() {
+    if (!this.online || this.stopped || ['queued', 'active'].includes(this.discovery)) return
+    this.client.syncConnection.refresh = 'queued'
+  }
   reconnect(manual = false) {
     if (this.stopped) return
     if (this.client.syncConnection?.wake(manual)) return
@@ -434,7 +466,8 @@ export class Inbox {
         const avatarState = room.currentState.getStateEvents('m.room.avatar', '')?.getContent()
         const statePicture = avatarInfo(avatarState),
           channelPicture = avatarInfo(info.channel)
-        const isGroup = members.length > 1 || info.kind === 'group_dm' || room.getJoinedMemberCount() > 3
+        const isGroup =
+          !!info.server || members.length > 1 || info.kind === 'group_dm' || room.getJoinedMemberCount() > 3
         const peer = members[0]?.id || this.directPeers.get(id)
         const person = members[0]?.avatar
           ? members[0]
@@ -456,11 +489,19 @@ export class Inbox {
         ) {
           this.directPictures.set(peer, { avatar, avatarFile: picture.avatarFile, network })
         }
-        const cursor = room.getLiveTimeline().getPaginationToken('b')
+        const cursor = this.historyCursor(room)
+        const channel = displayName(info.channel?.displayname)
+        const label = displayName(room.name)
+        const name =
+          info.server && channel
+            ? '#' + channel.replace(/^#/, '')
+            : label || channel || (!isGroup && members[0]?.name) || network + ' conversation'
         return {
           id,
           network,
-          name: room.name || network + ' conversation',
+          name,
+          channel,
+          server: info.server,
           avatar,
           members,
           avatarFile: picture.avatarFile,
@@ -632,7 +673,8 @@ export class Inbox {
       me = this.client.getUserId()
     const human = (user) => user && user !== me && user !== info.sender && !/bot:beeper\./.test(user)
     const members = room.getJoinedMembers().filter((m) => human(m.userId))
-    const group = members.length > 1 || info.kind === 'group_dm' || room.getJoinedMemberCount() > 3
+    const group =
+      !!info.server || members.length > 1 || info.kind === 'group_dm' || room.getJoinedMemberCount() > 3
     const peer = group ? null : members[0]?.userId || this.directPeers.get(id)
     const user = record.isRoom ? (human(peer) ? peer : null) : record.senderId || record.id
     return { room, info, human, members, group, user, direct: user && user === peer && human(peer) }
@@ -699,7 +741,7 @@ export class Inbox {
             .slice(0, 3)
             .map(([uid, data]) => ({
               id: uid,
-              name: data.display_name || data.displayname || uid,
+              name: displayName(data.display_name || data.displayname) || displayName(uid, 'Contact'),
               ...avatarInfo(data),
             }))
           if (!group && people.length === 1) user = people[0].id
@@ -762,12 +804,24 @@ export class Inbox {
     await this.client.decryptEventIfNeeded(ev)
     return message(ev, room, this.client.getUserId())
   }
+  historyCursor(room) {
+    const log = room.getLiveTimeline()
+    // A state-only incremental sync can reveal an old room without a
+    // prev_batch. /messages accepts a sync token as its starting position.
+    return (
+      log.getPaginationToken('b') ||
+      (!log.getEvents().length && !this.exhausted.has(room.roomId) && this.client.store?.getSyncToken())
+    )
+  }
   async earlier(id) {
     const room = this.joined(id)
-    const cursor = room.getLiveTimeline().getPaginationToken('b')
+    const cursor = this.historyCursor(room)
     if (!this.online || !cursor) throw Error('Unavailable')
+    const log = room.getLiveTimeline()
+    if (!log.getPaginationToken('b')) log.setPaginationToken(cursor, 'b')
     await this.client.scrollback(room, 30)
-    if (room.getLiveTimeline().getPaginationToken('b') === cursor) this.exhausted.set(id, cursor)
+    const next = room.getLiveTimeline().getPaginationToken('b')
+    if (!next || next === cursor) this.exhausted.set(id, cursor)
   }
   async mark(id, unread, share = false) {
     const room = this.joined(id)
@@ -839,13 +893,14 @@ export class Inbox {
     }
     this.device?.keepUpload(hash, bytes).catch(noop)
   }
-  async media(id, media) {
-    this.joined(id)
+  async media(id, media, interactive = false) {
+    const room = this.joined(id)
+    if (interactive && (media.avatar || networkOf(room) !== 'WhatsApp')) throw Error('Unavailable')
     const hash = media.file?.hashes?.sha256
     const saved =
       hash && (this.uploads.get(hash) || (await this.device?.cachedUpload(hash).catch(() => null)))
     this.joined(id)
-    return download(media, this.sdk, this.request, this.stopMedia.signal, saved)
+    return download(media, this.sdk, this.request, this.stopMedia.signal, saved, interactive)
   }
   saveFailures() {
     this.device?.save('failedSends', [...this.failedSends].slice(-60))

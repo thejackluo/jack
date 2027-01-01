@@ -1,9 +1,18 @@
+import { floePhoto, encryptedPhoto, digest } from './inbox-floe-fixture.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { networkOf, secureRoom, Inbox } from '../../public/tandem-inbox/bridge.mjs'
 import { upload, download, maxBytes, mediaPath, avatarUri } from '../../public/tandem-inbox/media.mjs'
-import { preview, timeline, webLink, contact, avatarInfo } from '../../public/tandem-inbox/history.mjs'
+import {
+  preview,
+  timeline,
+  webLink,
+  contact,
+  avatarInfo,
+  displayName,
+  matchesChat,
+} from '../../public/tandem-inbox/history.mjs'
 const sdk = createRequire(new URL('../client/package.json', import.meta.url))(
   '@matrix-org/matrix-sdk-crypto-wasm',
 )
@@ -500,4 +509,75 @@ test('A direct chat defers its missing room avatar until the member photo fails'
   assert.equal(fallback.avatar, 'mxc://beeper.com/backup')
   await inbox.fallbackRoomPhotos(room.roomId)
   assert.equal(calls.filter((path) => path.endsWith('/m.room.avatar')).length, 1)
+})
+
+test('Beeper ghost suffixes are hidden on names and read receipts without changing identities', () => {
+  const uid = '@whatsapp_lid-123:beeper.local'
+  const name = 'Willow (studio) (' + uid + ')'
+  const room = { getMember: () => ({ name }) }
+  assert.equal(displayName(name), 'Willow (studio)')
+  assert.equal(contact(room, uid).id, uid)
+  assert.equal(contact(room, uid).name, 'Willow (studio)')
+  assert.equal(contact({ getMember: () => null }, uid).name, 'WhatsApp contact')
+  assert.equal(displayName('Willow (@photography)'), 'Willow (@photography)')
+  assert.equal(displayName('Willow (@discord_42:beeper.com)'), 'Willow')
+})
+test('Search normalizes punctuation and accents across conversation, member and server names', () => {
+  const group = { name: '(s)park', members: [{ name: 'Renée' }] }
+  for (const name of ['spark', '(s)park', 'renee', '(']) assert.ok(matchesChat(group, name))
+  assert.ok(!matchesChat(group, '#'))
+  assert.ok(matchesChat({ name: '#photo-walks', server: 'Film Club' }, 'filmclub'))
+})
+test('Only joined Discord conversations with supported bridge metadata are included', () => {
+  for (const id of ['discord', 'discordgo', 'fi.mau.discord', 'mautrix-discord']) {
+    assert.equal(networkOf(fixture([], id)), 'Discord')
+    assert.equal(secureRoom(fixture([], id, false)), false)
+  }
+  assert.equal(networkOf(fixture([], 'other-discord')), false)
+  const space = fixture([], 'discordgo')
+  const state = space.currentState.getStateEvents
+  space.currentState.getStateEvents = (k) =>
+    k === 'm.room.create' ? event('create', k, { type: 'm.space' }) : state(k)
+  assert.equal(networkOf(space), false)
+  const spoof = fixture([], 'discord')
+  spoof.currentState.getStateEvents = (k) =>
+    k === 'm.bridge' ? [event('meta', k, { protocol: { id: 'discord' } }, '@bot:example.org')] : []
+  assert.equal(networkOf(spoof), false)
+})
+const openPhoto = (file, bytes = encryptedPhoto) =>
+  download({ url: floePhoto.url, file, mime: 'image/gif' }, sdk, async () => new Response(bytes))
+test('Beeper FLOE v1 and MSC4571 attachments authenticate a known mautrix-go ciphertext before use', async () => {
+  for (const file of [floePhoto, { ...floePhoto, v: 'v3', hashes: { sha256: digest } }]) {
+    const photo = await openPhoto(file)
+    assert.equal(photo.type, 'image/gif')
+    assert.equal(
+      Buffer.from(await photo.arrayBuffer()).toString('base64'),
+      'R0lGODlhAQABAPAAAAAA/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==',
+    )
+  }
+})
+test('Malformed header, missing fields, truncation, corrupt data and mismatched digest expose no file', async () => {
+  const broken = Buffer.from(encryptedPhoto)
+  broken[33] ^= 1
+  await assert.rejects(openPhoto(floePhoto, broken), /Verification failed/)
+  await assert.rejects(openPhoto(floePhoto, encryptedPhoto.subarray(0, -1)), /Verification failed/)
+  await assert.rejects(openPhoto({ ...floePhoto, floe_header: 'invalid' }), /Verification failed/)
+  await assert.rejects(openPhoto({ ...floePhoto, floe_key: 'A'.repeat(43) }), /Verification failed/)
+  await assert.rejects(openPhoto({ ...floePhoto, hashes: { sha256: 'A'.repeat(43) } }), /Verification failed/)
+  await assert.rejects(openPhoto({ ...floePhoto, floe_header: '' }), { permanent: true })
+})
+test('WhatsApp reload requests require explicit interaction after an expired file response', async () => {
+  const paths = []
+  const request = async (path) => {
+    paths.push(path)
+    if (paths.length === 1)
+      return Response.json({ errcode: 'COM.BEEPER.MEDIA_RELOAD_NEEDED' }, { status: 404 })
+    return new Response(encryptedPhoto)
+  }
+  const media = { url: floePhoto.url, file: floePhoto }
+  await assert.rejects(download(media, sdk, request), { fromPhone: true })
+  assert.deepEqual(paths, ['/client/v1/media/download/beeper.com/floePhoto'])
+  const photo = await download(media, sdk, request, null, null, true)
+  assert.equal(photo.size, 43)
+  assert.equal(paths[1], paths[0] + '?com.beeper.interactive_download_request=true')
 })

@@ -42,12 +42,12 @@ export function demo(el, id) {
       break
     }
     case 'tandem': {
-      mount('Pair your phone', '<p>Open Tandem on a computer and scan its QR code with your iPhone. What would you like to do?</p>')
-      buttons(['Use my keyboard', 'See my screen', 'Share a link'], i => {
+      mount('A quieter inbox', '<p>Open your Instagram, WhatsApp and Discord chats in a browser without a feed or Reels.</p>')
+      buttons(['Try it free', 'Privacy', 'Quick replies'], i => {
         result([
-          'Type in the computer tab. Your draft appears on your iPhone as you type. Tap Copy or Share to use it in another app.',
-          'In Safari, choose Connect & share screen if available. The computer can view the feed. You can also send a screenshot.',
-          'Paste an HTTPS address in either tab. The other device gets an Open link button. You choose when to open it.',
+          'Choose Try sample inbox to explore without an account. For your own messages, connect Beeper Cloud from a trusted browser.',
+          'Your browser talks directly to Beeper over Matrix. Sessions are temporary by default. Saving an encrypted copy on your device is optional.',
+          'Press Ctrl + K to find a chat, paste a photo or type a reply, then press Enter to send.',
         ][i])
       })
       break
