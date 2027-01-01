@@ -87,9 +87,127 @@ export function providerFetch(input, init = {}) {
     keepalive: path.endsWith('/logout'),
   })
 }
+// The SDK owns the sync cursor and its long-running retry loop. Give a dropped
+// incremental GET one short retry on the same cursor before that loop falls
+// back to polling /versions. Never replay a send, a login or a file upload here.
+export class SyncConnection {
+  constructor(request, lifetime) {
+    this.request = request
+    this.lifetime = lifetime
+    this.interrupted = noop
+  }
+  wake(manual = false) {
+    const current = this.current
+    if (!current) return false
+    if (current.resume) {
+      current.resume()
+      return true
+    }
+    // A cold start can legitimately take a long time. Don't keep restarting
+    // it on every focus event, or while the body is still making progress.
+    if (!current.cold && Date.now() - current.progress >= (manual ? 5000 : 15000)) {
+      current.cancel?.()
+      return true
+    }
+    return false
+  }
+  async poll(input, init) {
+    const url = new URL(input)
+    const current = { cold: !url.searchParams.has('since'), progress: Date.now() }
+    const parent = AbortSignal.any([this.lifetime, init.signal].filter(Boolean))
+    this.current = current
+    const finish = () => {
+      if (this.current === current) this.current = null
+    }
+    for (let attempt = 0; ; attempt++) {
+      const controller = new AbortController()
+      const signal = AbortSignal.any([parent, controller.signal])
+      // Let the SDK keep its longer deadline for cold starts and large
+      // catch-up responses. Only shorten a stalled steady-state long poll.
+      const timer = current.cold ? null : setTimeout(() => controller.abort(), attempt ? 45000 : 25000)
+      current.cancel = () => controller.abort()
+      current.progress = Date.now()
+      let response
+      try {
+        response = await this.request(url.href, { ...init, signal, priority: 'high' })
+      } catch (error) {
+        if (parent.aborted || current.cold || attempt || globalThis.navigator?.onLine === false) {
+          finish()
+          throw error
+        }
+      } finally {
+        clearTimeout(timer)
+      }
+      const retryable =
+        !response || ([502, 503, 504].includes(response.status) && !response.headers.has('Retry-After'))
+      if (!current.cold && !attempt && retryable && !parent.aborted) {
+        response?.body?.cancel().catch(noop)
+        this.interrupted(
+          response
+            ? 'Sync returned HTTP ' + response.status
+            : controller.signal.aborted
+              ? 'Sync request stalled'
+              : 'Sync connection dropped',
+        )
+        await new Promise((resolve) => {
+          const resume = () => {
+            clearTimeout(wait)
+            parent.removeEventListener('abort', resume)
+            current.resume = null
+            resolve()
+          }
+          const wait = setTimeout(resume, 800)
+          current.resume = resume
+          if (parent.aborted) resume()
+          else parent.addEventListener('abort', resume, { once: true })
+        })
+        if (parent.aborted) {
+          finish()
+          throw parent.reason
+        }
+        url.searchParams.set('timeout', '0')
+        continue
+      }
+      if (!response?.ok || !response.body) {
+        finish()
+        if (!response) throw parent.reason || Error('Sync interrupted')
+        return response
+      }
+      // fetch resolves as soon as the headers arrive. Keep tracking the
+      // request through the final byte, including a stalled response body.
+      const reader = response.body.getReader()
+      const body = new ReadableStream({
+        async pull(stream) {
+          const idle = setTimeout(() => controller.abort(), 20000)
+          try {
+            const chunk = await reader.read()
+            if (chunk.done) {
+              finish()
+              stream.close()
+            } else {
+              current.progress = Date.now()
+              stream.enqueue(chunk.value)
+            }
+          } catch (error) {
+            finish()
+            stream.error(error)
+          } finally {
+            clearTimeout(idle)
+          }
+        },
+        cancel(reason) {
+          finish()
+          return reader.cancel(reason)
+        },
+      })
+      return new Response(body, { status: response.status, headers: response.headers })
+    }
+  }
+}
+
 function makeClient(sdk, account = {}) {
   const lifetime = new AbortController()
-  let pendingSync
+  const sync = new SyncConnection(providerFetch, lifetime.signal)
   const client = sdk.createClient({
     baseUrl,
     fetchFn: (url, init = {}) => {
@@ -97,17 +215,18 @@ function makeClient(sdk, account = {}) {
       if (/\/(send|redact)\//.test(String(url)))
         init = {
           ...init,
-          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(20000), init.signal].filter(Boolean)),
+          priority: 'high',
+          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(25000), init.signal].filter(Boolean)),
         }
-      if (new URL(url).pathname.endsWith('/sync')) {
-        const request = { controller: new AbortController(), at: Date.now() }
-        pendingSync = request
-        return providerFetch(url, {
+      const path = new URL(url).pathname
+      if (path.endsWith('/sync') && init.method === 'GET') return sync.poll(url, init)
+      // Don't let a hung startup request block the first authenticated sync.
+      if (/\/(versions|pushrules|filter)\/?$/.test(path)) {
+        init = {
           ...init,
-          signal: AbortSignal.any([request.controller.signal, init.signal].filter(Boolean)),
-        }).finally(() => {
-          if (pendingSync === request) pendingSync = null
-        })
+          priority: 'high',
+          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(15000), init.signal].filter(Boolean)),
+        }
       }
       return providerFetch(url, init)
     },
@@ -122,9 +241,7 @@ function makeClient(sdk, account = {}) {
     ...account,
   })
   client.cancelSends = () => lifetime.abort()
-  client.wakeSync = () => {
-    if (pendingSync && Date.now() - pendingSync.at > 15000) pendingSync.controller.abort()
-  }
+  client.syncConnection = sync
   return client
 }
 export async function prepare() {
@@ -179,6 +296,7 @@ export class Inbox {
     this.client = client
     this.phase = phase
     this.online = false
+    this.lastSync = 0
     this.stopped = false
   }
   async start(status, change) {
@@ -188,8 +306,16 @@ export class Inbox {
       c.stopClient()
       return
     }
+    if (c.syncConnection)
+      c.syncConnection.interrupted = (problem) => {
+        if (this.stopped) return
+        this.online = false
+        this.connectionIssue = problem + ' · Retrying'
+        status('offline')
+      }
     c.on('sync', (state, data, extra) => {
       if (this.stopped) return
+      const wasOnline = this.online
       this.online = !extra?.fromCache && ['PREPARED', 'SYNCING'].includes(state)
       if (extra?.fromCache) {
         status('cached')
@@ -197,17 +323,27 @@ export class Inbox {
         return
       }
       if (this.online) {
+        this.lastSync = Date.now()
         this.connectionIssue = ''
+        this.sessionCheck = ''
       } else if (extra?.error)
         this.connectionIssue =
           extra.error.httpStatus === 429
             ? 'Beeper is rate limiting sync'
             : extra.error.httpStatus
               ? 'Beeper sync returned HTTP ' + extra.error.httpStatus
-              : 'Connection to Beeper interrupted'
+              : extra.error.name === 'SyntaxError'
+                ? 'Incomplete sync response'
+                : extra.error.name === 'AbortError' || extra.error.name === 'TimeoutError'
+                  ? 'Sync timed out · Retrying'
+                  : 'Sync connection interrupted · Retrying'
       if (extra?.error?.errcode === 'M_UNKNOWN_TOKEN') return status('expired')
-      status(this.online ? 'live' : state === 'ERROR' || state === 'RECONNECTING' ? 'offline' : 'loading')
-      change()
+      // A keep-alive or a reachable login service alone is not a successful sync.
+      const reconnecting = ['ERROR', 'RECONNECTING', 'CATCHUP'].includes(state)
+      status(this.online ? 'live' : reconnecting ? 'offline' : 'loading')
+      // Room events below already schedule redraws for changed data. An idle
+      // poll should not reparse and sort an entire large inbox.
+      if (!wasOnline || !this.online) change()
     })
     c.on('Session.logged_out', () => {
       if (!this.stopped) status('expired')
@@ -227,6 +363,8 @@ export class Inbox {
       'Room.redaction',
       'Room.name',
       'Room.accountData',
+      'Room.UnreadNotifications',
+      'accountData',
       'Room.receipt',
       'Room.localEchoUpdated',
       'Room.myMembership',
@@ -241,6 +379,29 @@ export class Inbox {
       pollTimeout: 10000,
     })
   }
+  reconnect(manual = false) {
+    if (this.stopped) return
+    if (this.client.syncConnection?.wake(manual)) return
+    if (!this.online && (!this.lastWake || Date.now() - this.lastWake > 1500)) {
+      this.lastWake = Date.now()
+      this.client.retryImmediately()
+    }
+  }
+  async checkSession() {
+    try {
+      const response = await this.request('/client/v3/account/whoami', {
+        priority: 'high',
+        signal: AbortSignal.any([this.stopMedia.signal, AbortSignal.timeout(9000)]),
+      })
+      if (response.status === 401) return 'Session not accepted'
+      if (response.status === 429) return 'Session check rate limited'
+      if (!response.ok) return 'Session check returned HTTP ' + response.status
+      const info = await response.json()
+      return info.user_id === this.client.getUserId() ? 'Session verified' : 'Session could not be verified'
+    } catch {
+      return 'Session check interrupted'
+    }
+  }
   rooms() {
     const me = this.client.getUserId()
     this.directPeers.clear()
@@ -251,20 +412,20 @@ export class Inbox {
     }
     return this.client
       .getRooms()
-      .filter(networkOf)
       .map((room) => {
+        const info = bridgeInfo(room)
+        if (!info) return null
         const events = room.getLiveTimeline().getEvents()
         let last = null
         for (let i = events.length - 1; i >= 0 && !last; i--) last = message(events[i], room, me)
         if (last && this.removed.has(last.id))
           last = { ...last, text: 'Message removed', hidden: true, media: null, card: null }
         const id = room.roomId,
-          network = networkOf(room),
+          network = info.network,
           count = room.getUnreadNotificationCount()
         const marked =
           room.getAccountData('m.marked_unread')?.getContent()?.unread ??
           room.getAccountData('com.famedly.marked_unread')?.getContent()?.unread
-        const info = bridgeInfo(room)
         const members = room
           .getJoinedMembers()
           .filter((m) => m.userId !== me && m.userId !== info.sender && !/bot:beeper\./.test(m.userId))
@@ -312,6 +473,7 @@ export class Inbox {
           marked,
         }
       })
+      .filter(Boolean)
   }
   joined(id) {
     const room = this.client.getRoom(id)
@@ -447,6 +609,7 @@ export class Inbox {
     entry.promise = (async () => {
       try {
         const res = await this.request(path, {
+          priority: 'low',
           signal: AbortSignal.any([this.stopMedia.signal, AbortSignal.timeout(5500)]),
         })
         if (res.ok) return { data: await res.json() }
@@ -630,6 +793,7 @@ export class Inbox {
       AbortSignal.timeout(init.method === 'POST' ? 120000 : 60000),
     ])
     return providerFetch(baseUrl + '/_matrix' + path, {
+      priority: path.includes('/thumbnail/') ? 'low' : 'auto',
       ...init,
       signal,
       headers: { ...init.headers, Authorization: 'Bearer ' + token },

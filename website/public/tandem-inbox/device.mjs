@@ -247,6 +247,39 @@ export class Device {
       snapshot.savedAt = Date.now()
       await this.save('sync', snapshot)
     }
+    // Don't block the next authenticated poll on encrypting and writing the
+    // whole saved inbox. Keep one writer, coalesce bursts and snapshot the
+    // cursor and its room data together. On restart the last completed
+    // checkpoint naturally replays any deltas still waiting to be written.
+    let dirty = false,
+      writing = false,
+      lastWrite = 0
+    const schedule = () => {
+      if (this.closed) return
+      dirty = true
+      if (writing || this.checkpointTimer) return
+      this.checkpointTimer = setTimeout(
+        async () => {
+          this.checkpointTimer = null
+          if (this.closed) return
+          dirty = false
+          writing = true
+          lastWrite = Date.now()
+          try {
+            await checkpoint()
+          } catch {
+            if (!this.closed) {
+              this.failed = true
+              this.update?.()
+            }
+          } finally {
+            writing = false
+            if (dirty) schedule()
+          }
+        },
+        Math.max(0, lastWrite + 1500 - Date.now()),
+      )
+    }
     // Keep a contiguous backfill with its own cursor. Discard it when a limited sync
     // introduces a gap or the accumulated window outgrows the local history limit.
     store.storeEvents = (room, events, cursor, backward) => {
@@ -262,10 +295,7 @@ export class Device {
         .filter((e) => e.getId()?.startsWith('$') && !e.status)
         .map((e) => e.event)
       pages.set(room.roomId, { before, cursor, events: older })
-      checkpoint().catch(() => {
-        this.failed = true
-        this.update?.()
-      })
+      schedule()
     }
 
     this.sync = null
@@ -295,7 +325,7 @@ export class Device {
           Object.keys(leave).length ||
           Date.now() - this.savedAt > 300000
         ) {
-          await checkpoint()
+          schedule()
         }
       } catch {
         this.failed = true
@@ -306,6 +336,7 @@ export class Device {
   }
   close() {
     this.closed = true
+    clearTimeout(this.checkpointTimer)
     this.db?.close()
     this.versions.clear()
     this.cryptoOptions?.storageKey.fill(0)
