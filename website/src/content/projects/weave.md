@@ -23,7 +23,7 @@ gallery:
     alt: 'Weave prototype (full) showing three mobile screens: dashboard, needles list, and a bind start screen'
     caption: 'Prototype — full screenshot set'
 links:
-  - label: 'GitHub'
+  - label: 'View on GitHub'
     url: 'https://github.com/thejackluo/weaive'
 ---
 

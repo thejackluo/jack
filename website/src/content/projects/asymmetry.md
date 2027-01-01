@@ -21,7 +21,7 @@ gallery:
     alt: 'Asymmetry demo: a glowing network graph where Jack’s agent finds an apartment via Carol and a car via Akash'
     caption: 'Demo — agents routing an apartment and a used car through the network'
 links:
-  - label: 'GitHub'
+  - label: 'View on GitHub'
     url: 'https://github.com/thejackluo/asymmetry'
 ---
 

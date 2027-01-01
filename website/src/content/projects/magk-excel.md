@@ -24,7 +24,7 @@ gallery:
   - src: '/assets/projects/magk-excel.png'
     alt: 'MAGK Excel workflow builder interface'
 links:
-  - label: 'GitHub'
+  - label: 'View on GitHub'
     url: 'https://github.com/magk-app/magk-excel'
 ---
 

@@ -17,8 +17,8 @@ gallery:
   - src: '/assets/projects/calendai.png'
     alt: 'Calend.ai extension auto-filling a calendar event'
 links:
-  - label: 'Product Page'
-    url: 'https://bit.ly/calendai'
+  - label: 'Chrome Web Store'
+    url: 'https://chromewebstore.google.com/detail/calendai/dflklcckhgajembmembpldpmnkmahcmj'
 ---
 
 Calend.ai began as a lightweight experiment to eliminate the friction of context switching into calendar UI. The extension listens for quick prompts ("hold office hours next Friday"), expands them with learned preferences, and syncs directly into Google Calendar.

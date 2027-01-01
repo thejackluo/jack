@@ -19,9 +19,9 @@ gallery:
   - src: '/assets/projects/arkos.png'
     alt: 'ARKOS architecture diagram'
 links:
-  - label: 'GitHub'
+  - label: 'View on GitHub'
     url: 'https://github.com/SGIARK/arkos'
-  - label: 'MIT SIPB Project'
+  - label: 'MIT SIPB'
     url: 'https://sipb.mit.edu'
 ---
 

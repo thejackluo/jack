@@ -22,12 +22,12 @@ gallery:
     alt: 'Rolo contact profile with relationship metrics and chronological timeline with auto-captured touchpoints'
     caption: 'Contact view — rich context and relationship record'
 links:
-  - label: 'Demo video'
-    url: 'https://www.youtube.com/watch?v=3Z0M8cLz4ac'
-  - label: 'Open app'
+  - label: 'Open Rolo'
     url: 'https://rolo.agentschool.io'
   - label: 'Features'
     url: 'https://rolo.agentschool.io/features'
+  - label: 'Demo video'
+    url: 'https://www.youtube.com/watch?v=3Z0M8cLz4ac'
 ---
 
 Rolo is built for people whose work compounds through **trust, timing, and recall**—not pipeline stages. It is an **AI relationship intelligence** layer: one place to see who needs attention, what is coming up on the calendar, and which threads still have open loops.

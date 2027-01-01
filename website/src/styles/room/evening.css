@@ -783,9 +783,6 @@ header #searchRoom {
 .caseStudy figure img {
   background: #fffefb;
 }
-.caseStudy #demo h3 {
-  font-weight: 620;
-}
 .caseStudy .links a {
   min-height: 42px;
   display: flex;

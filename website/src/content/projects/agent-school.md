@@ -19,11 +19,11 @@ gallery:
     alt: 'Agent School website screenshot: navigation, hero headline, and feature tiles'
     caption: 'Site — homepage'
 links:
-  - label: 'Website'
+  - label: 'Open Agent School'
     url: 'https://agentschool.io'
-  - label: 'GitHub org'
+  - label: 'GitHub organization'
     url: 'https://github.com/agent-school'
-  - label: 'Agent Slack (repo)'
+  - label: 'Agent Slack source'
     url: 'https://github.com/agent-school/agentslack'
 ---
 

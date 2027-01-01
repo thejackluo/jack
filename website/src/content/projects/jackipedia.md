@@ -21,7 +21,7 @@ gallery:
     alt: 'Jackipedia article about Jackipedia itself, with an infobox showing project overview, content stats and technical details'
     caption: 'Article view — Wikipedia-style infobox, history, and cross-links'
 links:
-  - label: 'Live site'
+  - label: 'Open Jackipedia'
     url: 'https://jackipedia.agentschool.io'
   - label: 'GitHub'
     url: 'https://github.com/thejackluo/jackipedia'
