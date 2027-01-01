@@ -7,12 +7,14 @@ const allForms=Object.keys(labels), lessonOf=f=>lessons.find(l=>l.forms.includes
 const rows=['うくぐすつぬぶむる','わかがさたなばまら','いきぎしちにびみり','えけげせてねべめれ','おこごそとのぼもろ']
 const plainForms=['pol','pn','neg','past','np','pp','ppn','te','tara','ba','oops']
 function valid(v,f){
+ if(v.adj)return adjForms.includes(f)&&!(f==='aLooks'&&['きれい','大切'].includes(v.jp))
  if(f==='ing'||f==='was'||f==='oops')return !!v.ing || f==='oops' && !['いる','ある','要る','くれる','分かる'].includes(v.jp)
  if(f==='pass')return !!v.pp
  if(v.limited)return plainForms.includes(f)
  return true
 }
 function forms(v,reading=false){
+ if(v.adj)return adjectiveForms(v,reading)
  const w=reading?v.kana:v.jp, g=v.type==='g', s=v.type==='s', k=v.type==='k', r=v.type==='i'
  const base=w.slice(0,s?-2: -1), last=w.at(-1), col=rows[0].indexOf(last)
  const row=n=>base+rows[n][col], kuru=y=>reading?y:'来'
@@ -27,6 +29,7 @@ function forms(v,reading=false){
  return {pol:stem+'ます',pn:stem+'ません',neg,past,np:na+'かった',pp:stem+'ました',ppn:stem+'ませんでした',te,req:te+'ください',dont:neg+'でください',ing:te+'いる',was:te+'いた',want:stem+'たい',noWant:stem+'たくない',vol:g?row(4)+'う':k?kuru('こ')+'よう':stem+'よう',lets:stem+'ましょう',can,tara:past+'ら',ba:g?row(3)+'ば':s?base+'すれば':k?kuru('く')+'れば':base+'れば',may:te+'もいい',forbid:te+'はいけない',must:na+'ければならない',free:na+'くてもいい',cmd:g?row(3):s?base+'しろ':k?kuru('こ')+'い':base+'ろ',stop:w+'な',try:te+'みる',prep:te+'おく',oops:te+'しまった',pass:g?a+'れる':s?base+'される':a+'られる',cause,forced:forced+'る',couldnt:ability+'なかった',couldntP:ability+'ませんでした',wanted:stem+'たかった',didntWant:stem+'たくなかった',made:forced+'た',notMade:forced+'なかった'}
 }
 function gloss(v,f){
+ if(v.adj)return adjGloss(v,f)
  const {en:e,past:p,ing:i,pp}=v,be=e.startsWith('be '), t=be?e.slice(3):e
  const negative=be?'am not '+t:'don’t '+e, pastNo=be?'wasn’t '+t:'didn’t '+e
  const map={pol:(be?'am '+t:e)+' (polite)',pn:negative+' (polite)',neg:negative,past:p,np:pastNo,pp:p+' (polite)',ppn:pastNo+' (polite)',te:e+' and…',req:'please '+e,dont:'please don’t '+e,ing:'am '+i,was:'was '+i,want:'want to '+e,noWant:'don’t want to '+e,vol:'let’s '+e,lets:'let’s '+e+' (polite)',can:'can '+e,tara:'if / when I '+(be?'am '+t:e),ba:'if I '+(be?'am '+t:e),may:'may '+e,forbid:'must not '+e,must:'must '+e,free:'don’t have to '+e,cmd:e+'!',stop:'don’t '+e+'!',try:'try to '+e+' and see',prep:e+' ahead of time',oops:i?'ended up '+i:p+' (unfortunately)',pass:'be '+pp,cause:'make or let someone '+e,forced:'be made to '+e,couldnt:'couldn’t '+e,couldntP:'couldn’t '+e+' (polite)',wanted:'wanted to '+e,didntWant:'didn’t want to '+e,made:'was made to '+e,notMade:'wasn’t made to '+e}
@@ -42,7 +45,8 @@ const kanaMap={}
 Object.assign(kanaMap,{'し':'shi','じ':'ji','ち':'chi','ぢ':'ji','づ':'zu','ふ':'fu','つ':'tsu','ん':'n'})
 function romaji(str){
  let out='',double=false
- for(let c of str){
+ for(const [i,c] of Array.from(str).entries()){
+  if(c==='ん'&&/[あいうえおやゆよ]/.test(str[i+1])){out+="n'";continue}
   if(c==='っ'){double=true;continue}
   if(c==='ー'){out+=out.at(-1);continue}
   if('ゃゅょ'.includes(c)){out=out.slice(0,-1)+(/[hj]i$/.test(out)?'':'y')+'auo'['ゃゅょ'.indexOf(c)];continue}
@@ -51,16 +55,21 @@ function romaji(str){
  }
  return out
 }
-function clean(s){return s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s.,、。！!?？'’·]/g,'').replace(/出来/g,'でき').replace(/下さい/g,'ください').replace(/仕舞/g,'しま').replace(/居る/g,'いる')}
+function clean(s){return s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s.,、。！!?？'’·]/g,'').replace(/出来/g,'でき').replace(/下さい/g,'ください').replace(/仕舞/g,'しま').replace(/居る/g,'いる').replace(/綺麗/g,'きれい').replace(/美味し/g,'おいし').replace(/嬉し/g,'うれし').replace(/賑やか/g,'にぎやか').replace(/良/g,'よ').replace(/過ぎる$/,'すぎる').replace(/(て|で)置く$/,'$1おく')}
 function matches(str,v,f,listen=false){
  const input=clean(str), kana=forms(v,true)[f], jp=forms(v)[f]
  if(!input)return false
+ if(clean(kana).replaceAll('づ','ず').replaceAll('ぴー','ぴい')===input)return true
  const latin=romaji(kana), alt=latin.replace(/ou/g,'ō').replace(/uu/g,'ū')
  if([jp,kana,latin,alt,latin.replace('tehaikenai','tewaikenai').replace('dehaikenai','dewaikenai')].map(clean).includes(input))return true
- if(listen)return verbs.some(b=>forms(b,true)[f]===kana && clean(forms(b)[f])===input)
+ if(v.jp==='いい'&&clean(jp).replace(/^いい/,'よい')===input)return true
+ if(v.adj&&[jp,kana].some(w=>clean(w).replace('じゃな','ではな')===input))return true
+ if(f==='forbid'&&[jp,kana].some(w=>clean(w).replace('はいけない','わいけない')===input))return true
+ if(listen)return (v.adj?adjectives:verbs).some(b=>forms(b,true)[f]===kana && clean(forms(b)[f])===input)
  return false
 }
 function derive(v,f){
+ if(v.adj)return v.jp+(v.type==='an'?'（な）':'')+' → '+forms(v)[f]
  const chain={np:['neg'],dont:['neg'],must:['neg'],free:['neg'],req:['te'],ing:['te'],was:['te'],prep:['te'],try:['te'],oops:['te'],may:['te'],forbid:['te'],tara:['past'],couldnt:['can'],couldntP:['can'],forced:['cause'],made:['cause','forced'],notMade:['cause','forced'],wanted:['want'],didntWant:['want','noWant'],noWant:['want'],ppn:['pn'],pn:['pol'],pp:['pol'],lets:['pol']}[f]||[]
  const x=forms(v)
  return [v.jp,...chain.map(t=>x[t]),x[f]].join(' → ')
