@@ -2,6 +2,12 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Browser-only Studio
+
+- Replaced the local launcher and loopback connection with the Codex App Server device-code flow in the private author workspace. Copy a one-time code, approve it at OpenAI, then return to Studio on the same phone or computer. Removed the desktop downloads.
+- Bound encrypted credentials and background work to a single author session. Added automatic model loading, reconnect on refresh, incremental replies, stop and sign-out. No shell, tools, connected environments or fallback to site credits for Codex turns.
+- Checked the actual signed-out Linux runtime in a temporary profile. Tested simulated authorization, cancellation, separate author sessions, saving, streaming, scene comparisons, mobile layout and sign-out. No live ChatGPT authorization or author account was used. Manuscript and guest content unchanged.
+
 ## 2027-01-01 · Studio conversations and ChatGPT plan access
 
 - Replaced terminal pairing with Continue with ChatGPT and an optional packaged Windows client. Added local authorization, an account model picker and a usage link. Sign-in requires the desktop client on the same computer.

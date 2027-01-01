@@ -58,61 +58,81 @@ export async function visibleStream(response, onText, onEvent, signal) {
     await reader.cancel().catch(() => {})
   }
 }
-const address = 'http://127.0.0.1:49174'
-export async function localClient(key, action, fields = {}, signal) {
-  const res = await fetch(address + '/' + action, {
+// Author-only calls. Only a short-lived display code ever reaches this page.
+export async function planRequest(action, fields = {}, signal) {
+  const background = action === 'planRun'
+  const r = await fetch('/.netlify/functions/' + (background ? 'studio-background' : 'liminal'), {
     method: 'POST',
-    credentials: 'omit',
+    credentials: 'same-origin',
+    cache: 'no-store',
     redirect: 'error',
-    referrerPolicy: 'no-referrer',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify(fields),
-    signal: AbortSignal.any([
-      AbortSignal.timeout(action === 'ask' ? 245000 : 6000),
-      ...(signal ? [signal] : []),
-    ]),
-  }).catch(() => {
-    signal?.throwIfAborted()
-    throw Error(
-      'Open Limbinal Studio on this computer and allow local network access in the browser.'
-    )
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...fields }),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(20000)])
+      : AbortSignal.timeout(20000),
   })
-  if (!res.ok) {
-    const detail = await res.json().catch(() => ({}))
-    throw Error(detail.error || 'Start Studio and sign in again.')
-  }
-  return action === 'ask' ? res : res.json()
+  if (background && r.status === 202) return
+  const body = await r.json().catch(() => ({}))
+  if (!r.ok || !body.ok)
+    throw Error(body.error || 'Studio could not reach the Codex service. Please retry.')
+  return body
 }
-export async function signIn(other, signal, onWait) {
-  const popup = window.open('about:blank', '_blank', 'popup,width=560,height=760')
-  if (!popup) throw Error('Allow pop-ups to sign in with ChatGPT.')
-  popup.opener = null
-  popup.document.title = 'Limbinal Studio'
-  popup.document.body.textContent = 'Opening ChatGPT…'
-  const key = crypto.randomUUID()
+export async function planJob(fields, signal, progress) {
+  let id = crypto.randomUUID()
+  let done = false,
+    previous = '',
+    summary = '',
+    lastStage = '',
+    errors = 0
   try {
-    const { ticket } = await localClient(key, 'start', { other }, signal)
-    signal.throwIfAborted()
-    if (!/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error('Check the local Studio version.')
-    popup.location.replace(address + '/continue?ticket=' + encodeURIComponent(ticket))
-    onWait()
-    const until = Date.now() + 240000
-    while (Date.now() < until) {
-      await new Promise(resolve => setTimeout(resolve, 900))
+    const queued = await planRequest('planStart', { id, ...fields }, signal)
+    id = queued.id
+    if (!queued.resume) await planRequest('planRun', { id }, signal)
+    const start = Date.now()
+    for (;;) {
       signal.throwIfAborted()
-      const state = await localClient(key, 'status', {}, signal)
-      if (state.pending) continue
-      if (!Array.isArray(state.models) || !state.models.length)
-        throw Error('No eligible models found.')
-      return { key, models: state.models, model: state.models[0][0] }
+      let p
+      try {
+        p = await planRequest('planPoll', { id }, signal)
+        errors = 0
+      } catch (e) {
+        if (signal.aborted || ++errors >= 3) throw e
+        await new Promise(resolve => setTimeout(resolve, 900))
+        continue
+      }
+      if (p.stage === 'queued' && Date.now() - start > 45000)
+        throw Error('The Codex worker did not start. Please try again.')
+      if (p.stage !== lastStage) {
+        progress(p.stage, p.code)
+        lastStage = p.stage
+      }
+      if (p.summary?.length > summary.length) {
+        progress('Summary', p.summary.slice(summary.length))
+        summary = p.summary
+      }
+      if (p.text?.length > previous.length) {
+        progress('text', p.text.slice(previous.length))
+        previous = p.text
+      }
+      if (p.stage === 'error') {
+        done = true
+        throw Error(p.message)
+      }
+      if (p.stage === 'done') {
+        done = true
+        if (p.tokens) progress(p.tokens.toLocaleString('en-US') + ' tokens')
+        return p.profile
+      }
+      await new Promise(resolve =>
+        setTimeout(resolve, p.stage === 'approve' ? 1300 : p.stage === 'starting' ? 1000 : 480)
+      )
     }
-    throw Error('Sign-in timed out. Please try again.')
-  } catch (err) {
-    if (!popup.closed) popup.close()
-    localClient(key, 'disconnect').catch(() => {})
-    throw err
+  } finally {
+    if (!done) await planRequest('planStop', { id }).catch(() => {})
   }
 }
+
 export function archive(initial, remote, notify) {
   const storage = 'limbinal.studio.v1'
   const entries = remote ? initial || [] : JSON.parse(localStorage.getItem(storage) || '[]')

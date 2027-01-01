@@ -1,3 +1,4 @@
+import { planAction, planProfile } from '../studio-session.mjs'
 import { validate as validCodex } from '../../public/liminal/codex-model.mjs'
 import { getStore } from '@netlify/blobs'
 import { createHash, randomBytes, timingSafeEqual, scrypt } from 'node:crypto'
@@ -75,7 +76,7 @@ const view = b => ({
   versions: b.versions || [],
 })
 
-export function handlerFor(store, secret, initial = '', assistant = null) {
+export function handlerFor(store, secret, initial = '', assistant = null, run = null) {
   return async (req, context = {}) => {
     if (req.method === 'GET') {
       const data = await store.get('manuscript', { type: 'json' })
@@ -100,6 +101,7 @@ export function handlerFor(store, secret, initial = '', assistant = null) {
     const input = await req.json().catch(() => null)
     if (!input || typeof input.action !== 'string') return json({ error: 'Invalid request.' }, 400)
     const { action } = input
+    if (Boolean(run) !== (action === 'planRun')) return json({ error: 'Unsupported action.' }, 400)
     const now = Date.now()
     const token = (req.headers.get('cookie') || '')
       .split(/;\s*/)
@@ -171,6 +173,8 @@ export function handlerFor(store, secret, initial = '', assistant = null) {
       const data = (await store.get('manuscript', { type: 'json' })) || {}
       return json({ ...view(data), changeable: !secret }, 200, cookieHeader(ticket, ttl))
     }
+    if (action.startsWith('plan'))
+      return planAction({ store, sessionKey, session, token, input, json, run })
     // Independent revision stream. Never include these records in the reading copy.
     if (action === 'chatSave') {
       const chat = input.chat
@@ -241,6 +245,7 @@ export function handlerFor(store, secret, initial = '', assistant = null) {
           revision,
           rows: current?.data.rows || null,
           ai: Boolean(assistant),
+          plan: await planProfile(session, token),
           chats: (await store.get('studio-chats-v1', { type: 'json' }))?.items || [],
         })
       const stale = () =>
@@ -386,6 +391,9 @@ export function editorProvider(env, request = fetch) {
   }
 }
 export default async function handle(request, context) {
+  return handleAuthor(request, context)
+}
+export async function handleAuthor(request, context, run = null) {
   try {
     const { origin } = new URL(request.url)
     const live = ['https://jack-luo.com', 'https://www.jack-luo.com'].includes(origin)
@@ -400,7 +408,8 @@ export default async function handle(request, context) {
       store,
       process.env.LIMINAL_EDITOR_PASSWORD,
       bootstrap,
-      editorProvider(process.env)
+      editorProvider(process.env),
+      run
     )(request, context)
   } catch {
     return json(
