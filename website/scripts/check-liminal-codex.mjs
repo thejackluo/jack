@@ -1,3 +1,4 @@
+import { portraits, withProfiles } from '../public/liminal/codex-profiles.mjs'
 import { readFileSync as read, existsSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
@@ -29,6 +30,32 @@ console.log(
   rows.filter(a => a.art && !existsSync(file('art/' + a.art + '.webp'))).map(a => a.art)
 )
 assert(validate(rows))
+const cast = rows.filter(a => a.type === 'Character')
+assert.equal(cast.filter(a => a.fields.Profile).length, 21)
+assert.equal(cast.filter(a => a.fields.History).length, 10)
+assert(rows.every(a => a.tags.length === 0))
+assert(idx.beats.every(b => b.fields.Thread))
+for (const a of cast) {
+  assert(a.sources.length && a.sources.every(key => idx.passages.has(key)))
+  const key = a.fields['Quotation ID']
+  if (key) assert(a.sources.includes(key) && idx.passages.get(key).text.includes('“'))
+}
+for (const name of Object.values(portraits).flat())
+  assert(existsSync(file('art/' + name + '.webp')))
+const old = {
+  ...idx.byId.get('r'),
+  fields: { Role: 'Updated role' },
+  body: 'Author text',
+  sources: ['01.001'],
+  tags: ['old'],
+}
+const [restored] = withProfiles([old])
+assert.equal(restored.fields.Role, old.fields.Role)
+assert.equal(restored.body, old.body)
+assert(restored.fields.Personality && restored.sources.includes('01.001'))
+assert.deepEqual(withProfiles([restored]), [restored])
+const cleared = { ...restored, fields: { ...restored.fields, Profile: '' } }
+assert.deepEqual(withProfiles([cleared]), [cleared])
 assert(!validate([...rows, rows[0]]))
 assert(!validate([{ ...rows[0], fields: { bad: 'field' } }]))
 assert.equal(idx.issues.length, 0)
