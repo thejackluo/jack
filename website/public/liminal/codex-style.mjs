@@ -383,4 +383,63 @@ details.beat{background:none;border-radius:0;padding:0;border:0;border-top:1px s
  .heat th:first-child{font-size:12px}
 }
 
+
+.writing{grid-template-columns:clamp(225px,21vw,305px) minmax(0,1fr)}
+.paperColumn{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1}
+.sceneJump,.sceneJump>div{display:flex;align-items:center;gap:6px;min-width:0}
+.sceneJump{justify-content:space-between;padding:8px 3%;border-bottom:1px solid var(--line);background:#1b1c20}
+.sceneJump>div{position:relative;overflow:auto;scrollbar-width:thin}
+.sceneJump button{flex:none;background:none;border:none;white-space:nowrap;color:var(--sub);padding:8px 10px;font-size:13px}
+.sceneJump button[aria-pressed=true]{color:var(--jade);background:#332e29}
+.writing .planPage{flex:1;overflow-anchor:none;padding:38px 5% 110px}
+.writing .planPage>*{max-width:1090px}
+.writing .chapterHeading,.proseEdit,.storyQuestion{display:block;border:0;background:transparent;resize:none;padding:0;min-height:0;border-radius:0;overflow:hidden;color:var(--ink);font-weight:400}
+.writing .chapterHeading,.storyQuestion{width:100%;font:bold clamp(28px,3vw,42px)/1.2 system-ui;letter-spacing:-.035em;margin-top:8px}
+.writing .chapterHeading{margin-bottom:34px}
+.writing .chapterHeading:focus,.proseEdit:focus,.storyQuestion:focus{outline:none;box-shadow:-2px 0 var(--jade);padding-left:9px}
+.proseEdit:focus{padding-left:0;box-shadow:none}
+.leaf{display:grid;grid-template-columns:minmax(0,1fr) clamp(186px,21%,255px);gap:5%;padding-bottom:34px;scroll-margin-top:12px}
+.leaf+.leaf{border-top:1px solid var(--line);padding-top:18px}
+.leaf .between{margin-bottom:12px}
+.leaf .between .bare,.margin .bare{font-size:13px;padding-block:6px}
+.leaf :is(.proseEdit,.measureText){font:400 clamp(18px,1.52vw,22px)/1.79 Georgia,'Times New Roman',serif;color:#e3e1dd;caret-color:#ffd79c;letter-spacing:.002em}
+.margin{padding-top:44px;font-size:14px;line-height:1.55;color:var(--sub);overflow-wrap:anywhere}
+.margin p{margin:0 0 10px;white-space:pre-line}
+.margin>div .bare{font-weight:bold;font-size:14px;color:#d9d7d4}
+.margin>.names .bare{font-weight:400;font-size:13px;color:var(--sub)}
+.focused .margin,.focused .chapters{display:none}
+.focused,.focused .leaf{grid-template-columns:minmax(0,1fr)}
+.focused .planPage>*{max-width:735px}
+.eventEdits{display:grid;gap:14px;padding-block:16px}
+.eventEdits label{margin:0;gap:4px}
+.eventEdits input,.eventEdits textarea,.eventEdits select{background:#1d1e23;border-color:var(--line);line-height:1.55}
+.eventEdits textarea{min-height:58px;resize:none}
+.providers{margin:6px 0}
+.pair{padding:10px 14px;background:#28292f;font-size:14px;max-height:30vh;overflow:auto}
+.pair a{color:var(--jade)}
+.revision{background:#222329;padding:18px;border:1px solid #47454a;border-radius:8px;margin-bottom:16px;scroll-margin-top:12px}
+.revision small,.revision label{display:block;margin:10px 0}
+.revision textarea{font-size:16px;line-height:1.55}
+#diff{white-space:pre-wrap;overflow:auto;max-height:35vh;overflow-wrap:anywhere;font:18px/1.7 Georgia,serif}
+#diff ins{background:#24483c;color:#b5edc7;text-decoration:none}
+#diff del{background:#582f36;color:#ffbbbb}
+#exactEdit{white-space:pre-wrap;overflow:auto;max-height:30vh;overflow-wrap:anywhere}
+@media(max-width:980px){
+ .leaf{grid-template-columns:minmax(0,1fr);gap:6px}
+ .margin{padding:0 0 0 12px;border-left:2px solid var(--line)}
+ .margin .names{display:none}
+}
+@media(max-width:760px){
+ .writing .planPage{padding:24px 18px 90px}
+ .writing .chapterHeading{margin-bottom:18px}
+ .focused .chapters{display:none}
+ .sceneJump{padding:5px 8px}
+ .sceneJump button{font-size:12px}
+ .leaf :is(.proseEdit,.measureText){font-size:18px;line-height:1.68}
+ .leaf .between{gap:4px}
+ .revision{padding:10px}
+ .providers{margin:0}
+ .providers select{max-width:55%}
+}
+
 `

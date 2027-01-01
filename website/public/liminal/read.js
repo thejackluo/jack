@@ -722,7 +722,7 @@ function editor(data) {
   if (openCodexOnEntry) {
     openCodexOnEntry = false
     $('#openCodex').click()
-  } else loadMargin(draft)
+  } else loadDesk('Plan')
 }
 actions.password = () => {
   if (busy || personal) return
@@ -856,26 +856,26 @@ actions.export = () => {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 4000)
 }
-function valid() {
+function valid(quiet = false) {
   const issue = draft.find(
     ch =>
       !chapterArt.includes(ch.image) ||
-      !ch.title.trim() ||
-      !ch.body.trim() ||
+      (!quiet && (!ch.title.trim() || !ch.body.trim())) ||
       ch.title.includes('|') ||
       /^# /m.test(ch.body) ||
       ch.body.length > 75000
   )
   if (issue) {
-    toast(
-      'Section ' +
-        issue.id +
-        ' needs text and a title. Avoid vertical bars in titles and # headings in the body. Limit each chapter to 75,000 characters.'
-    )
+    if (!quiet)
+      toast(
+        'Section ' +
+          issue.id +
+          ' needs text and a title. Avoid vertical bars in titles and # headings in the body. Limit each chapter to 75,000 characters.'
+      )
     return false
   }
   if (toText(draft).length > 350000) {
-    toast('This edition has a 350,000 character limit. Export to keep the full text.')
+    if (!quiet) toast('This edition has a 350,000 character limit. Export to keep the full text.')
     return false
   }
   return true
@@ -887,8 +887,11 @@ actions.proof = () => {
   renderChapter(editIdx)
   toast('Draft preview · Back returns to editing')
 }
-async function storeDraft(publish) {
-  if (busy || !valid()) return
+async function storeDraft(publish, quiet = false) {
+  if (busy || !valid(quiet)) {
+    if (quiet) throw Error('Check chapter length and remove # headings or title bars.')
+    return
+  }
   const snapshot = cloneBook(draft)
   busy = true
   draftStats()
@@ -919,14 +922,16 @@ async function storeDraft(publish) {
     }
     if (publish) book = snapshot
     edits = JSON.stringify(snapshot) !== JSON.stringify(draft)
-    toast(
-      publish
-        ? personal
-          ? 'Your reader now uses this edition.'
-          : 'Published to the website.'
-        : 'Draft saved.'
-    )
+    if (!quiet)
+      toast(
+        publish
+          ? personal
+            ? 'Your reader now uses this edition.'
+            : 'Published to the website.'
+          : 'Draft saved.'
+      )
   } catch (err) {
+    if (quiet) throw err
     if (err.message === 'Sign in again.') login(true)
     else
       panel(
@@ -1124,6 +1129,11 @@ async function loadDesk(initialTab) {
       sceneNumber,
       conversations: deskChats,
       book: draft,
+      markDraft: () => {
+        edits = true
+      },
+      saveBook: () => storeDraft(false, true),
+      exportBook: actions.export,
       guide: lexicon,
       lines: volumeLines,
       cards,
@@ -1171,5 +1181,5 @@ async function loadDesk(initialTab) {
 
 // A direct author link still goes through the normal server session and login.
 let openCodexOnEntry = !personal && location.hash === '#codex'
-if (openCodexOnEntry)
+if (openCodexOnEntry || (!personal && location.hash === '#plan'))
   actions.edit().catch(() => toast('Could not load the manuscript. Reopen the author desk.'))

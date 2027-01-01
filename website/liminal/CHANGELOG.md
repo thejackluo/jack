@@ -2,6 +2,13 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Inline manuscript editing
+
+- Made Plan the default author view. Edit continuous chapters, jump to scenes and source paragraphs, add chapters and scenes, and autosave the private manuscript. Book settings retains publication and backups.
+- Added an editable storyline question, inline timeline editing and Codex autosave. Moved rules into their own Codex category. Removed the recurring details list and Discuss actions.
+- Added selection and scene revisions with context inspection, editable differences, explicit application and undo. Added an optional paired local Codex CLI connector. Browser AI now requires a ready model.
+- Checked the manuscript index, build, and private editing, save conflicts, publication isolation and revision flow with test data. Tested the connector with a simulated CLI. No production login or model request.
+
 ## 2027-01-01 · Author desk, scene planning and Studio
 
 - Added chapter and scene planning, a writing margin with a focus mode, editable scene notes and alternate outcomes, a pacing chart, a mention heatmap and source labels that open the corresponding paragraph.
