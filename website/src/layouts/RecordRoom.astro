@@ -1,7 +1,9 @@
 ---
+import SiteHeader from '../components/room/SiteHeader.astro'
 import SiteIcons from '../components/SiteIcons.astro'
 import CommandPalette from '../components/CommandPalette.astro'
 import { getRoomProjects, recordings } from '../utils/room'
+import { works } from '../data/gallery.json'
 import data from '../data/room.json'
 import '../styles/room/collection.css'
 import '../styles/room/evening.css'
@@ -11,6 +13,7 @@ import '../styles/room/encore.css'
 import Home from '../components/room/Home.astro'
 import Timeline from '../components/room/Timeline.astro'
 import Projects from '../components/room/Projects.astro'
+import PhotoWall from '../components/room/PhotoWall.astro'
 import Archive from '../components/room/Archive.astro'
 import Music from '../components/room/Music.astro'
 import Letters from '../components/room/Letters.astro'
@@ -26,7 +29,8 @@ const title =
     : (initial === 'archive' ? 'Explore' : initial[0].toUpperCase() + initial.slice(1)) +
       ' | Jack Luo'
 const projects = await getRoomProjects()
-const collection = JSON.stringify({ ...data, tracks: recordings, projects }).replace(/</g, '\\u003c')
+const photos = Object.fromEntries(works.map(w => [w.id.toLowerCase(), [w.title, w.date, w.location]]))
+const collection = JSON.stringify({ ...data, photos, tracks: recordings, projects }).replace(/</g, '\\u003c')
 ---
 
 <!doctype html>
@@ -74,37 +78,11 @@ const collection = JSON.stringify({ ...data, tracks: recordings, projects }).rep
     <a class="skip" href="#main">
       Skip to content
     </a>
-    <header>
-      <div class="idcard">
-        <a href="/" class="brand" aria-label="Jack Luo, home">
-          <span class="monogram" aria-hidden="true">
-            <b>J</b>L
-          </span>
-        </a>
-        <a class="handle" href="/resume.html" aria-label="Jack Luo’s résumé">
-          @thejackluo
-        </a>
-      </div>
-      <nav id="mainnav" aria-label="Main">
-        <a href="/journey/">Journey</a>
-        <a href="/projects/">Projects</a>
-        <a href="#archive">Explore</a>
-        <a href="#experiments">Experiments</a>
-        <a href="/writing/">Writing</a>
-        <button id="searchRoom">Search</button>
-      </nav>
-      <div class="utility">
-        <button id="sound" hidden aria-label="Pause Flow">
-          <span></span><b>013</b><i>Flow</i>
+    <SiteHeader>
+        <button id="sound" hidden aria-label="Pause Kokoro Nanode">
+          <span></span><b>♫</b><i>Kokoro Nanode</i>
         </button>
-        <a href="#quick" class="fast">
-          Quick read
-        </a>
-        <button id="menu" aria-expanded="false" aria-controls="mainnav">
-          Menu
-        </button>
-      </div>
-    </header>
+    </SiteHeader>
     <main id="main" tabindex="-1">
       <button id="backStory" hidden>
         Back to Journey
@@ -113,6 +91,7 @@ const collection = JSON.stringify({ ...data, tracks: recordings, projects }).rep
       <Timeline initial={initial} />
       <Projects total={projects.length} initial={initial} />
       <Archive initial={initial} />
+      <PhotoWall />
       <Music initial={initial} />
       <Letters />
       <Experiments initial={initial} />
@@ -222,23 +201,7 @@ const collection = JSON.stringify({ ...data, tracks: recordings, projects }).rep
       </form>
       <div></div>
     </dialog>
-    <dialog id="encoreGift" aria-labelledby="encoreTitle" aria-describedby="encoreMessage">
-      <div class="encoreCard">
-        <img id="encoreArt" width="160" height="160" alt="" />
-        <p id="encoreMessage">Oh, you’ve played a lot of music. Here’s a special song for you.</p>
-        <h2 id="encoreTitle"></h2>
-        <div class="encoreActions">
-          <button type="button" id="encorePlay">
-            <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
-              <path d="M3 1 15 8 3 15Z" />
-            </svg>
-            Play now
-          </button>
-          <form method="dialog"><button>Maybe later</button></form>
-        </div>
-      </div>
-    </dialog>
-    <audio id="flow" preload="none" src="/assets/audio/013-flow.mp3"></audio>
+    <audio id="flow" preload="none" src={`/assets/audio/${recordings[0].id}.mp3?v=${recordings[0].version}`}></audio>
     <script is:inline type="application/json" id="collection" set:html={collection}></script>
     <CommandPalette />
   </body>

@@ -14,6 +14,10 @@ const tag = $('#tag'),
   year = $('#year'),
   sort = $('#sort'),
   query = $('#search')
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', String(open))
+  menu.textContent = open ? 'Close' : 'Menu'
+}
 const menu = $('#menu'),
   theme = $('#theme'),
   photos = $('#images'),
@@ -254,7 +258,7 @@ function model(next) {
   if (viewer.open) viewer.close()
   view = next
   app.dataset.view = next
-  menu.setAttribute('aria-expanded', 'false')
+  setMenu(false)
   document.title = next === 'essay' ? active.label + ' - Jack Luo' : baseTitle
   $('meta[name=description]').content = next === 'essay' ? active.summary : initialDescription
   if (next !== 'index') paper.classList.remove('compact', 'overflowing')
@@ -457,7 +461,7 @@ function restore() {
 app.addEventListener('click', (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return
   const el = event.target.closest('a,button')
-  if (el !== menu) menu.setAttribute('aria-expanded', 'false')
+  if (el !== menu) setMenu(false)
   if (!el && view === 'cover' && paper.contains(event.target) && getSelection().isCollapsed) {
     turn(1)
     return
@@ -510,8 +514,11 @@ app.addEventListener('click', (event) => {
     case 'theme':
       prefer('theme', root.dataset.theme === 'dark' ? 'light' : 'dark')
       break
+    case 'searchRoom':
+      $('#command-palette-fab').click()
+      break
     case 'menu':
-      menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'))
+      setMenu(menu.getAttribute('aria-expanded') !== 'true')
       break
     case 'find':
       find($('#query').hidden)
@@ -596,7 +603,7 @@ document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || overlayOpen()) return
   if (e.key === 'Escape') {
     if (menu.getAttribute('aria-expanded') === 'true') {
-      menu.setAttribute('aria-expanded', 'false')
+      setMenu(false)
       menu.focus()
     } else if (view === 'index' && !$('#query').hidden) find(false)
     else if (view === 'essay') contents(active)

@@ -1,0 +1,79 @@
+---
+const { journal = false } = Astro.props
+---
+<header class="siteHeader">
+  <div class="idcard">
+    <a href="/" class="brand" aria-label="Jack Luo, home">
+      <span class="monogram" aria-hidden="true"><b>J</b>L</span>
+    </a>
+    <a class="handle" href="/resume.html" aria-label="Jack Luo’s résumé">@thejackluo</a>
+  </div>
+  <nav id="mainnav" aria-label="Main">
+    <a href="/journey/">Journey</a>
+    <a href="/projects/">Projects</a>
+    <a href="/explore/">Explore</a>
+    <a href="/experiments/">Experiments</a>
+    <a href="/writing/" data-cover={journal ? '' : undefined} aria-current={journal ? 'page' : undefined}>Writing</a>
+    <button id="searchRoom">Search</button>
+  </nav>
+  <div class="utility">
+    <slot />
+    <a href="/#quick" class="fast">Quick read</a>
+    <button id="menu" aria-expanded="false" aria-controls="mainnav">Menu</button>
+  </div>
+</header>
+
+<style>
+  .siteHeader, .idcard, .utility, #mainnav, .siteHeader a, .siteHeader button {
+    display: flex;
+    align-items: center;
+  }
+  .siteHeader {
+    position: relative;
+    z-index: 8;
+    justify-content: space-between;
+    padding: 0 clamp(1.25rem, 5vw, 5.75rem);
+    min-height: var(--bar);
+    font: 530 1rem/1.2 Figtree, Arial, sans-serif;
+    gap: 1rem;
+    view-transition-name: nav-bar;
+  }
+  .siteHeader a, .siteHeader button {
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .idcard { gap: .72rem }
+  .utility { gap: 1.25rem; white-space: nowrap }
+  .handle { font-weight: 450; letter-spacing: .01em }
+  .monogram, .monogram b { font: 400 1.95rem/1 Elianto, sans-serif; letter-spacing: -.06em }
+  .monogram, .fast, a[aria-current], a:hover, button:hover { color: var(--blue, var(--accent)) }
+  #mainnav { gap: clamp(1.1rem, 3vw, 3.8rem) }
+  #mainnav a[aria-current], #mainnav a:hover { text-decoration: underline; text-underline-offset: .32em }
+  #menu, #searchRoom { display: none }
+  @media (max-width: 1050px) {
+    .siteHeader .handle { display: none }
+    #mainnav { gap: 1.1rem }
+    .utility { gap: .9rem }
+  }
+  @media (max-width: 790px) {
+    #menu, #searchRoom { display: flex }
+    .siteHeader { padding: 0 5vw }
+    #mainnav { display: none }
+    .siteHeader:has(#menu[aria-expanded=true]) #mainnav {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      inset: 100% 0 auto;
+      padding: 1rem 5vw 2rem;
+      align-items: flex-start;
+      gap: .36rem;
+      background: var(--paper, white);
+      box-shadow: 0 16px 28px -13px #24163833;
+    }
+    #mainnav a, #mainnav button { width: 100%; justify-content: flex-start; font-size: 1.25rem }
+    #mainnav a:hover { text-decoration: none }
+  }
+  @media (min-width: 601px) and (max-width: 790px) {
+    .siteHeader .handle { display: flex }
+  }
+</style>

@@ -1,102 +1,36 @@
 {
-  "photos": {
-    "a12": [
-      "The Bund at Night",
-      "Aug 3, 2026",
-      "The Bund (Waitan), Shanghai"
-    ],
-    "a16": [
-      "No. 5, Blue Door",
-      "Oct 7, 2026",
-      "West Village / Washington Square, New York"
-    ],
-    "a19": [
-      "Gold Pyramid, Atlanta Night",
-      "Oct 12, 2026",
-      "Georgia Institute of Technology, Atlanta"
-    ],
-    "b01": [
-      "Raffles, in White",
-      "Aug 8, 2023",
-      "Raffles Hotel, Singapore"
-    ],
-    "b02": [
-      "Departure, Changi",
-      "Aug 11, 2023",
-      "Singapore / Changi"
-    ],
-    "b03": [
-      "The Wavy Tower",
-      "Nov 24, 2023",
-      "High Line, New York (520 West 28th Street)"
-    ],
-    "b04": [
-      "Totality, Vermont",
-      "Apr 8, 2024",
-      "Wheelock, Vermont"
-    ],
-    "b05": [
-      "Chicago, from the Air at Night",
-      "Nov 20, 2024",
-      "Chicago, from an airplane window"
-    ],
-    "b06": [
-      "LaSalle Street Bridge",
-      "Nov 21, 2024",
-      "Chicago Riverwalk, Chicago"
-    ],
-    "b07": [
-      "The Seagull at the Dylan",
-      "Apr 13, 2025",
-      "The Dylan, Midtown Manhattan, New York"
-    ],
-    "b08": [
-      "Northwestern, from Above",
-      "Jun 5, 2025",
-      "Northwestern University, Evanston, Illinois"
-    ],
-    "b09": [
-      "Reeds and Rust, Hudson River",
-      "Jul 4, 2025",
-      "Hudson River Park / Little Island, New York"
-    ],
-    "b10": [
-      "Oculus, Golden Hour",
-      "Jul 27, 2025",
-      "World Trade Center, New York"
-    ],
-    "b11": [
-      "The Walkway to Manhattan",
-      "Aug 8, 2025",
-      "Queensboro Bridge, Hunters Point, New York"
-    ],
-    "b13": [
-      "One World Trade, from Jersey City",
-      "Dec 19, 2025",
-      "Jersey City, New Jersey"
-    ],
-    "b14": [
-      "Ohio Street Beach",
-      "Jun 14, 2026",
-      "Lakefront Trail, Chicago"
-    ],
-    "b16": [
-      "West Bund Canopy",
-      "Aug 6, 2026",
-      "West Bund / Longhua, Shanghai"
-    ],
-    "b17": [
-      "Sri Mariamman Temple",
-      "Aug 8, 2026",
-      "Chinatown, Singapore"
-    ],
-    "b18": [
-      "Riverfront, Singapore",
-      "Aug 9, 2026",
-      "Asian Civilisations Museum, Singapore"
-    ]
-  },
   "tracks": [
+    {
+      "id": "kokoro-nanode",
+      "title": "Kokoro Nanode",
+      "duration": 145.504,
+      "art": "kokoro-nanode",
+      "transcription": true,
+      "originalAudio": true,
+      "featured": true
+    },
+    {
+      "id": "embellishment-of-life",
+      "title": "Embellishment of Life",
+      "duration": 148.698,
+      "art": "embellishment-of-life",
+      "transcription": true,
+      "originalAudio": true
+    },
+    {
+      "id": "etude-op-8-no-4",
+      "title": "Étude, Op. 8 No. 4",
+      "duration": 144,
+      "art": "etude-op-8-no-4",
+      "transcription": true
+    },
+    {
+      "id": "chaos-and-abyss-movement-4",
+      "title": "Chaos and Abyss, Movement 4",
+      "duration": 106,
+      "art": "chaos-and-abyss-movement-4",
+      "transcription": true
+    },
     {
       "id": "001",
       "title": "Title",
@@ -165,14 +99,6 @@
       "piano": false
     },
     {
-      "id": "etude-op-8-no-4",
-      "title": "Étude, Op. 8 No. 4",
-      "duration": 144,
-      "art": "etude-op-8-no-4",
-      "transcription": true,
-      "featured": true
-    },
-    {
       "id": "015",
       "title": "Memory V3 Part 1",
       "duration": 48.895,
@@ -180,22 +106,6 @@
       "source": "015-memory-v3-part-1",
       "art": "015-memory-v3-part-1",
       "midi": true
-    },
-    {
-      "id": "kokoro-nanode",
-      "title": "Kokoro Nanode",
-      "duration": 145.504,
-      "art": "kokoro-nanode",
-      "transcription": true,
-      "originalAudio": true
-    },
-    {
-      "id": "embellishment-of-life",
-      "title": "Embellishment of Life",
-      "duration": 148.698,
-      "art": "embellishment-of-life",
-      "transcription": true,
-      "originalAudio": true
     },
     {
       "id": "solace",
@@ -225,6 +135,24 @@
       "cloud": 701393638,
       "source": "intersection",
       "estimate": true
+    },
+    {
+      "id": "take-004",
+      "title": "Dread and Ghost · Original",
+      "duration": 81.864,
+      "take": "004"
+    },
+    {
+      "id": "take-008",
+      "title": "TBC · Original",
+      "duration": 8.96,
+      "take": "008"
+    },
+    {
+      "id": "take-010",
+      "title": "Imperfect · Original",
+      "duration": 16.901,
+      "take": "010"
     }
   ],
   "notes": [

@@ -2,7 +2,7 @@
 import { tracks } from '../../data/room.json'
 const { initial } = Astro.props
 const featured = tracks.find(track => track.featured)
-const label = featured?.title ?? '013 · Flow'
+const label = featured?.title ?? tracks[0].title
 const seconds = Math.round(featured?.duration ?? 132.864)
 ---
 
@@ -131,7 +131,7 @@ const seconds = Math.round(featured?.duration ?? 132.864)
   <div class="trackbook">
     <div class="heading">
       <h2>Recordings</h2>
-      <button id="playAll">Play from 001</button>
+      <button id="playAll">Play all</button>
     </div>
     <div id="tracks"></div>
     <p class="muted">

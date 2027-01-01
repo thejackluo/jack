@@ -1,4 +1,5 @@
 ---
+import SiteHeader from '../components/room/SiteHeader.astro'
 import SiteIcons from '../components/SiteIcons.astro'
 import photos from '../data/journal-photos.json'
 import SEO from '../components/SEO.astro'
@@ -52,8 +53,8 @@ const prose = active ? (await Astro.slots.render('default'))
       if (localStorage.getItem('jl.journal.theme') === 'dark') journalRoot.dataset.theme = 'dark'
     } catch {}
   </script>
-  <link rel="stylesheet" href="/journal/journal.css?v=2" />
-  <script type="module" is:inline src="/journal/reader.js?v=2"></script>
+  <link rel="stylesheet" href="/journal/journal.css?v=3" />
+  <script type="module" is:inline src="/journal/reader.js?v=3"></script>
   <script defer is:inline data-domain="jack-luo.com" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
@@ -72,13 +73,7 @@ const prose = active ? (await Astro.slots.render('default'))
 </svg>
 <div id="journal" data-view={active ? 'essay' : 'cover'}>
   <div class="track" aria-hidden="true"><span id="progress"></span></div>
-  <header class="site">
-    <a class="logo" href="/" aria-label="Jack Luo, home">JL</a>
-    <button id="menu" class="icon" aria-controls="navigation" aria-expanded="false" aria-label="Site navigation"><svg><use href="#bars" /></svg></button>
-    <nav id="navigation" aria-label="Website">
-      <a href="/projects/">Projects</a><a href="/journey/">Journey</a>
-      <a href="/writing/" data-cover aria-current="page">Writing</a><a href="/gallery/">Gallery</a>
-    </nav>
+  <SiteHeader journal>
     <button type="button" id="images" class="js" aria-label="Article images" aria-pressed="true">
       <svg aria-hidden="true"><use href="#pictures"/></svg>
       <span>Images <span id="image-state">on</span></span>
@@ -86,7 +81,7 @@ const prose = active ? (await Astro.slots.render('default'))
     <button id="theme" class="icon js" aria-label="Dark mode" aria-pressed="false">
       <svg class="on-light"><use href="#moon"/></svg><svg class="on-dark"><use href="#sun"/></svg>
     </button>
-  </header>
+  </SiteHeader>
 
   <main id="paper">
     <section id="cover" aria-labelledby="journal-title">

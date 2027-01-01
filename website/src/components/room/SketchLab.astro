@@ -1,0 +1,47 @@
+---
+const toys = [
+  { id: 'double_pendulum', title: 'Double pendulum', prompt: 'Change the release angle and watch the tip trace a new path.', control: 'Angle', min: 30, max: 175, value: 126, unit: '°' },
+  { id: 'polyrhythm', title: 'PolyRhythm', prompt: 'The outer ring marks four beats. How often do the two rings meet?', control: 'Inner beats', min: 2, max: 9, value: 3, unit: '' },
+  { id: 'dual_lens_mixer', title: 'Dual lens mixer', prompt: 'Slide the two lenses together to see where their colors overlap.', control: 'Overlap', min: 0, max: 100, value: 53, unit: '%' }
+]
+---
+<div class="labs">
+  {toys.map(t => (
+    <article data-toy={t.id}>
+      <canvas width="840" height="528" role="img" aria-label={t.title + ' simulation'}></canvas>
+      <h2>{t.title}</h2>
+      <p>{t.prompt}</p>
+      <label>{t.control}
+        <input type="range" min={t.min} max={t.max} value={t.value} />
+        <output data-unit={t.unit}>{t.value}{t.unit}</output>
+      </label>
+      <div>
+        {t.id !== 'dual_lens_mixer' && <button class="run">Start</button>}
+        <button class="reset">Reset</button>
+        <a href={'#notes/' + t.id}>View sketch</a>
+      </div>
+    </article>
+  ))}
+</div>
+<script src="../../scripts/room/toys.js"></script>
+<style>
+  .labs {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1.25rem,3vw,3rem);
+    max-width: 82rem; margin: 0 auto clamp(2.5rem,5vw,5rem);
+  }
+  canvas { width: 100%; aspect-ratio: 35/22; height: auto; border-radius: .4rem }
+  article { display: flex; flex-direction: column }
+  h2 { font: 520 clamp(1.6rem,2.4vw,2.4rem)/1.12 var(--book); margin: 1.15rem 0 .45rem }
+  p { font-size: 1.05rem; margin-bottom: 1.2rem }
+  label, article div { display: flex; align-items: center; gap: .9rem; font-weight: 550 }
+  label { margin-top: auto; min-height: 44px }
+  input { flex: 1; width: 30%; height: 24px }
+  output { width: 3rem; text-align: right; font-variant-numeric: tabular-nums }
+  button, a { color: var(--wine); min-height: 44px; display: flex; align-items: center }
+  .run { font-weight: 720; min-width: 3.2rem }
+  a { margin-left: auto }
+  @media(max-width:850px) {
+    .labs { grid-template-columns: 1fr; max-width: 32rem; gap: 2.4rem }
+    p { margin-bottom: .5rem }
+  }
+</style>
