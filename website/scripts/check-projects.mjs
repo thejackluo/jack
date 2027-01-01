@@ -54,7 +54,6 @@ try {
   const work = page.locator('#work')
   const shot = work.locator('.projectShot img')
   assert.equal(await shot.getAttribute('src'), '/media/tandem-web-inbox.jpg')
-  await shot.evaluate((img) => img.decode())
   assert.deepEqual(
     await work
       .locator('.workActions a')
@@ -67,6 +66,8 @@ try {
       const id = new URL(page.url()).hash.split('/')[1]
       const project = projects.find((p) => p.id === id)
       assert.ok(project)
+      await shot.evaluate((img) => img.decode())
+      assert.ok(await shot.isVisible(), 'Missing image for ' + id)
       assert.equal(await work.locator('.projectMethod p').textContent(), covers[id].how)
       assert.ok(covers[id].how?.length > 80)
       assert.equal(await work.locator('#demo,[data-try]').count(), 0)
