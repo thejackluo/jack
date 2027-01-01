@@ -18,6 +18,13 @@ const skyline = (y, ink) =>
     return `<path d="M${i * 14} ${y}v-${h}h15v${h}Z"/>`
   })}</g>`
 const prints = {
+  conjugation: () => `
+    ${sky()}
+    <circle cx="160" cy="158" r="104" fill="#ffa474" />
+    <path d="M0 224h55v-17h39v-25h122v15h51v15h53v108H0Z" fill="#854d73"/>
+    <path d="M0 259h72v-14h44v8h92v-10h68v-14h44v91H0Z" fill="#41294e"/>
+    <image href="/conjugation/fox.png" x="79" y="83" width="162" height="153" style="image-rendering:pixelated"/>
+    `,
   'senate-throne': () => `
     <g transform="rotate(-9 160 160)">
       <rect x="69" y="69" width="182" height="182" rx="8" fill="#102238" stroke="#eac37c" stroke-width="3"/>
