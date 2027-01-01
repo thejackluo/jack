@@ -21,10 +21,19 @@ async function seal(value, token) {
     .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
     .encrypt(derive(token))
 }
-const profile = s => (s.auth ? { models: s.models, plan: s.plan } : null)
+const profile = (s, session) =>
+  s.auth
+    ? {
+        models: s.models,
+        plan: s.plan,
+        model: s.model,
+        remembered: !!session.remembered,
+        until: session.until,
+      }
+    : null
 export async function planProfile(session, token) {
   try {
-    return profile(await read(session, token))
+    return profile(await read(session, token), session)
   } catch {
     return null
   }
@@ -38,7 +47,17 @@ const failures = {
   timeout: 'The request expired. Please try again.',
   runtime: 'The Codex server could not start. Please retry.',
 }
-export async function planAction({ store, token, sessionKey, session, input, json, run }) {
+export async function planAction({
+  store,
+  token,
+  sessionKey,
+  session,
+  input,
+  json,
+  run,
+  cookieHeader,
+  ttl,
+}) {
   const { id, action } = input
   const get = async () => {
     const latest = await store.getWithMetadata(sessionKey, { type: 'json' })
@@ -55,7 +74,31 @@ export async function planAction({ store, token, sessionKey, session, input, jso
   const conflict = () =>
     json({ error: 'This operation changed in another tab. Please retry.' }, 409)
   const rec = await get()
-  if (action === 'planDisconnect') return (await write(rec, null)) ? json({}) : conflict()
+  if (action === 'planRemember' || action === 'planDisconnect') {
+    const disconnect = action === 'planDisconnect'
+    if (
+      !disconnect &&
+      (typeof input.remember !== 'boolean' || !(await planProfile(rec.data, token)))
+    )
+      return json({ error: 'Connect a ChatGPT account first.' }, 409)
+    const remembered = !disconnect && input.remember
+    const age = remembered ? 30 * 24 * 3600 : ttl
+    // A fixed expiry, never renewed by polling or reading chat history.
+    const until = remembered
+      ? rec.data.remembered
+        ? rec.data.until
+        : Date.now() + age * 1000
+      : Math.min(rec.data.until, Date.now() + age * 1000)
+    const data = { ...rec.data, remembered, until }
+    if (disconnect) delete data.studio
+    if (!(await store.setJSON(sessionKey, data, { onlyIfMatch: rec.etag })).modified)
+      return conflict()
+    return json(
+      { remembered, until },
+      200,
+      cookieHeader(token, Math.max(0, Math.floor((until - Date.now()) / 1000)))
+    )
+  }
   if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id))
     return json({ error: 'Invalid operation.' }, 400)
   const state = await read(rec.data, token)
@@ -70,6 +113,7 @@ export async function planAction({ store, token, sessionKey, session, input, jso
         409
       )
     const { kind, prompt, model } = input
+    if (kind === 'login' && state.auth) return conflict()
     if (kind === 'ask') {
       if (!state.auth || !state.models?.some(m => m[0] === model))
         return json({ error: 'Reconnect ChatGPT and select a Codex model.' }, 409)
@@ -102,7 +146,12 @@ export async function planAction({ store, token, sessionKey, session, input, jso
     if (!state.active) return json({})
     return (await write(rec, {
       quota: state.quota,
-      ...(state.kind === 'ask' && { auth: state.auth, models: state.models, plan: state.plan }),
+      ...(state.kind === 'ask' && {
+        auth: state.auth,
+        models: state.models,
+        plan: state.plan,
+        model: state.model,
+      }),
     }))
       ? json({})
       : conflict()
@@ -110,7 +159,7 @@ export async function planAction({ store, token, sessionKey, session, input, jso
   if (action === 'planPoll') {
     if (state.active && !busy) return json({ error: failures.timeout }, 408)
     const { stage, code, text, summary, tokens, message } = state
-    return json({ stage, code, text, summary, tokens, message, profile: profile(state) })
+    return json({ stage, code, text, summary, tokens, message, profile: profile(state, rec.data) })
   }
   if (!run || action !== 'planRun' || state.stage !== 'queued' || !busy) return conflict()
   state.stage = 'starting'

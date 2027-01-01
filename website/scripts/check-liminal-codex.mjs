@@ -13,7 +13,12 @@ import { readFileSync as read, existsSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 import { seed, article } from '../public/liminal/codex-seed.mjs'
-import { validate, indexStory, contextFor } from '../public/liminal/codex-model.mjs'
+import {
+  validate,
+  indexStory,
+  contextFor,
+  questionContext,
+} from '../public/liminal/codex-model.mjs'
 const file = f => new URL('../public/liminal/' + f, import.meta.url)
 const contents = f => read(file(f), 'utf8')
 const book = contents('last-orders.md')
@@ -93,6 +98,23 @@ assert.equal(idx.beats.length, 36)
 assert.equal(new Set(idx.beats.map(b => b.from)).size, 15)
 assert.equal([...idx.passages.values()].filter(p => !p.stable).length, 0)
 const scoped = { subject: 'y', through: '02', task: 'Analyze', question: '' }
+const question = 'What does Hiro do with the lilac bow in Tokyo in chapters 5 and 6?'
+const found = questionContext(idx, question, '14')
+assert.deepEqual(found.articles.map(a => a.id).sort(), ['h', 'homehelp', 'tokyo'])
+assert.deepEqual(
+  found.chapters.map(c => c.id),
+  ['05', '06']
+)
+const included = []
+const direct = contextFor(idx, { ...scoped, question, through: '14', full: true, included })
+assert(included.includes('Hiroto') && included.includes('Home help') && included.includes('Tokyo'))
+assert(direct.includes('[05.') && direct.includes('[06.'))
+assert.deepEqual(
+  questionContext(idx, 'Ch. 1-3 and Chapter 14', '02').blocked.map(c => c.id),
+  ['03', '14']
+)
+assert(!contextFor(idx, { ...scoped, question }).includes('[05.'))
+assert(!validate([{ ...rows[0], rich: { body: { html: '<mark>' } } }]))
 const packet = contextFor(idx, scoped)
 assert(!packet.includes('Yumi') && !packet.includes('Six years') && !packet.includes('[03.'))
 const fake = {
@@ -109,6 +131,7 @@ const changed = indexStory(
 )
 assert(changed.issues.some(f => f.text.includes('09.096')))
 assert(changed.issues.some(f => f.text.includes('Ambiguous')))
+assert(questionContext(changed, 'Who is Yumi?', '14', true).ambiguous.includes('yumi'))
 assert(
   !contextFor(changed, { ...scoped, through: '14', full: true, pins: ['new'] }).includes(
     'Private idea'

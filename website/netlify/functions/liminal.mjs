@@ -174,7 +174,7 @@ export function handlerFor(store, secret, initial = '', assistant = null, run = 
       return json({ ...view(data), changeable: !secret }, 200, cookieHeader(ticket, ttl))
     }
     if (action.startsWith('plan'))
-      return planAction({ store, sessionKey, session, token, input, json, run })
+      return planAction({ store, sessionKey, session, token, input, json, run, cookieHeader, ttl })
     // Independent revision stream. Never include these records in the reading copy.
     if (action === 'chatSave') {
       const chat = input.chat

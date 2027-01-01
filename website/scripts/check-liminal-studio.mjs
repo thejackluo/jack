@@ -134,6 +134,12 @@ try {
         return r.fulfill({ status: 202, body: '' })
       }
       const response = await send(body, cookie)
+      if (body.action === 'planRemember') {
+        const cookieSet = response.headers.get('set-cookie')
+        assert.match(cookieSet, /Secure; HttpOnly; SameSite=Strict/)
+        const seconds = Number(cookieSet.split('Max-Age=')[1])
+        assert(body.remember ? seconds > 29 * 86400 && seconds <= 30 * 86400 : seconds <= 10800)
+      }
       const result = await response.text()
       assert(!result.includes('test-secret') && !result.includes('private-fixture'))
       return r.fulfill({ status: response.status, body: result, contentType: 'application/json' })
@@ -186,10 +192,18 @@ try {
   await act('connect')
   await p.waitForSelector('#approval:visible')
   await snap('login6')
+  await p.check('#rememberPlan')
   approve = true
   await p.waitForSelector('[name=model]')
   assert.equal(await p.locator('[name=model] option').count(), 1)
 
+  const plan = (await (await send({ action: 'codexOpen' }, cookie)).json()).plan
+  assert(plan.remembered && plan.until > Date.now() + 29 * 86400000)
+  assert.equal((await (await send({ action: 'codexOpen' }, other)).json()).plan, null)
+  await p.fill('[name=question]', 'Why did Hiroto help in Chapter 5?')
+  await p.waitForSelector('#autoContext:visible')
+  assert.match(await p.innerText('#autoContext'), /Hiroto/)
+  assert.match(await p.textContent('.brief'), /\[05\./)
   await ask('Why does the porter wait?')
   await p
     .locator('.live .replyText')
@@ -217,6 +231,13 @@ try {
   assert.equal(chats[0].turns[0].state, 'Stopped')
   await p.reload()
   await p.waitForSelector('.chatList button')
+  assert.equal(await p.inputValue('[name=engine]'), 'codex')
+  await act('manage')
+  await act('rememberPlan')
+  await p.waitForSelector('.pair:has-text("Current session")')
+  await act('rememberPlan')
+  await p.waitForSelector('.pair:has-text("Trusted browser")')
+  await act('manage')
   assert.equal(await p.locator('.chatList button').count(), 2)
   await p.fill('#chatSearch', 'porter')
   assert.equal(await p.locator('.chatList button:visible').count(), 1)

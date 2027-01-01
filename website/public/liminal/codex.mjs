@@ -1,3 +1,4 @@
+import { visualEditor, formattedHTML } from './visual-engine.mjs'
 import { archive, planJob, planRequest, visibleStream } from './studio.mjs'
 import { expandStory } from './codex-story.mjs'
 import {
@@ -14,7 +15,7 @@ import {
 } from './codex-desk.mjs'
 import { withProfiles, portraits } from './codex-profiles.mjs'
 import { kinds, statuses, article, seed } from './codex-seed.mjs'
-import { validate, indexStory, unique, tasks, contextFor } from './codex-model.mjs'
+import { validate, indexStory, unique, tasks, contextFor, questionContext } from './codex-model.mjs'
 import { styles } from './codex-style.mjs'
 const esc = x =>
   String(x ?? '')
@@ -249,7 +250,14 @@ export function openCodex({
       }).join('') || hint('No articles here. Try another section or reset the library.')
     $('.list').scrollTop = 0
   }
-  function wiki(a, linked, beats, intro, rest, selected) {
+  function wikiHeading(a, key, i) {
+    const target = key === 'Motivation & change' ? 'Motive' : key
+    const edit = proseKeys(a).includes(target)
+      ? `<button type="button" class="bare sectionEdit" aria-label="Edit ${esc(key)}" data-do="editSection" data-v="${esc(target)}">Edit</button>`
+      : ''
+    return `<h2 tabindex="-1" id="wiki-${i}">${esc(key)}${edit}</h2>`
+  }
+  function wiki(a, linked, beats, selected) {
     const f = a.fields
     const pictures = unique([
       ...(a.art && guide.some(g => g[3] === a.art) ? [a.art] : []),
@@ -267,20 +275,23 @@ export function openCodex({
     const profile = `<div class="profile">${pictures.length ? `<img id="portrait" src="${esc(art(pictures[0]))}" alt="${esc(a.title)}">${pictures.length > 1 ? `<div class="gallery">${pictures.map((key, i) => `<button data-do="portrait" data-v="${i}" aria-label="Portrait ${i + 1}" aria-pressed="${!i}"><img src="${esc(art(key))}" alt=""></button>`).join('')}</div>` : ''}` : ''}
       <dl>${facts
         .filter(([, v]) => v)
-        .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
+        .map(
+          ([k, v]) =>
+            `<div><dt>${k}</dt><dd>${k === 'Role' && a.rich?.Role ? written(a, 'Role', '') : esc(v)}</dd></div>`
+        )
         .join('')}</dl></div>`
-    const prose = t => (t ? `<p class="prose">${esc(t)}</p>` : '')
+    const prose = key => written(a, key)
     const connections = linked.filter(x => x.type !== 'Plot point')
     const notes = ['Motive', 'Blind spot', 'Change']
       .filter(k => f[k])
-      .map(k => `<div><b>${k}</b>${prose(f[k])}</div>`)
+      .map(k => `<div><b>${k}</b>${prose(k)}</div>`)
       .join('')
     const parts = [
-      ['Appearance', prose(f.Appearance)],
-      ['Personality', prose(f.Personality)],
+      ['Appearance', prose('Appearance')],
+      ['Personality', prose('Personality')],
       [
         'Relationships',
-        prose(f.Relationships) +
+        prose('Relationships') +
           (connections.some(x => x.type === 'Character')
             ? `<div class="chips">${connections
                 .filter(x => x.type === 'Character')
@@ -290,13 +301,13 @@ export function openCodex({
       ],
       [
         'History',
-        prose(f.History) +
+        prose('History') +
           (beats.length
             ? `<div class="events">${beats.map(b => `<div><small>${esc(chapterName(b.from))}</small>${button('open', b.title, b.id, 'bare')}</div>`).join('')}</div>${button('arc', 'View timeline')}`
             : ''),
       ],
       ['Motivation & change', notes ? `<div class="notes">${notes}</div>` : ''],
-      ['Trivia', prose(f.Trivia) + prose(rest.join('\n\n'))],
+      ['Trivia', prose('Trivia')],
       [
         'Connections',
         connections.some(x => x.type !== 'Character')
@@ -315,17 +326,16 @@ export function openCodex({
     ].filter(([, html]) => html)
     return `<div class="wiki">
     <div class="bio"><div class="intro">${quote ? `<blockquote>${esc(quote.text.match(/“[^”]+”/)?.[0] || quote.text)} ${button('jump', lineName(quote.key), quote.key, 'bare')}</blockquote>` : ''}
-    <p class="lead">${esc(f.Profile || intro)}</p>${f.Profile && intro !== f.Profile ? prose(intro) : ''}</div>
+    ${f.Profile ? written(a, 'Profile', 'lead') : ''}${a.body !== f.Profile ? written(a, 'body', f.Profile ? 'prose' : 'lead') : ''}</div>
     ${profile}
     <div class="contents"><b>Contents</b>${parts.map(([k], i) => button('anchor', k, i, 'bare')).join('')}</div></div>
-    ${parts.map(([k, html], i) => `<section><h2 tabindex="-1" id="wiki-${i}">${k}</h2>${html}</section>`).join('')}
+    ${parts.map(([k, html], i) => `<section>${wikiHeading(a, k, i)}${html}</section>`).join('')}
     ${button('anchor', '↑ Back to top', 'top', 'bare')}</div>`
   }
   function detail(a) {
     const linked = index.linked(a),
       hits = index.hits.get(a.id)
     const beats = index.beats.filter(x => linked.includes(x))
-    const [intro, ...rest] = a.body.split('\n\n')
     const selected = lookAt
       ? unique([
           ...a.sources.filter(k => k.split('.')[0] === lookAt),
@@ -340,64 +350,8 @@ export function openCodex({
     <p class="muted">${esc([a.type, a.status, a.fields.Setting, a.when, a.from && 'Reveal in ' + chapterName(a.from)].filter(Boolean).join(' · '))}</p></div>
  <div class="bar">${button('edit', 'Edit')}${button('studio', 'Brainstorm', '', 'primary')}</div></div>
 `
-    if (a.type === 'Character')
-      return toolbar + wiki(a, linked, beats, intro, rest, selected) + '</div>'
-    if (
-      [
-        'Location',
-        'Object',
-        'Lore',
-        'Institution',
-        'Rule',
-        'Custom',
-        'Article',
-        'Plot point',
-        'Scene note',
-      ].includes(a.type)
-    )
-      return toolbar + worldPage(a, linked, beats, selected) + '</div>'
-    return (
-      toolbar +
-      `<div class="hero">${image(a, 'portrait ' + (a.type === 'Character' ? '' : 'landscape'))}<div><p class="lead">${esc(intro)}</p></div></div>
- ${rest.length ? '<p class="prose">' + esc(rest.join('\n\n')) + '</p>' : ''}
- ${a.aliases.length ? hint('Also indexed as ' + a.aliases.join(' · ')) : ''}
- ${
-   Object.values(a.fields).some(Boolean)
-     ? '<h2>Author notes</h2>' +
-       hint('Interpretations and continuity notes. Check them against the passages below.') +
-       '<div class="fields">' +
-       Object.entries(a.fields)
-         .filter(([, v]) => v)
-         .map(
-           ([k, v]) =>
-             '<div class="card"><div class="caps">' +
-             esc(k) +
-             '</div><p class="prose">' +
-             esc(v) +
-             '</p></div>'
-         )
-         .join('') +
-       '</div>'
-     : ''
- }
- <div class="between"><h2>Across the manuscript</h2>${beats.length ? button('arc', 'View arc · ' + beats.length) : ''}</div>
- ${hint('Choose a section for linked evidence and literal mentions. A mention need not mean a character is present.')}
- <div class="chips">${sectionButtons(a) || hint('No sections linked yet.')}</div>
- ${lookAt ? '<div class="card"><div class="between"><b>' + esc(chapterName(lookAt) + ' · ' + book.find(c => c.id === lookAt)?.title) + '</b>' + button('look', 'Clear') + '</div>' + selected.map(passage).join('') + (selected.length ? '' : hint('Reveal marker only.')) + '</div>' : ''}
- ${
-   linked.length
-     ? '<h2>Connections</h2><div class="chips">' +
-       linked
-         .filter(x => x.type !== 'Plot point')
-         .map(link)
-         .join('') +
-       '</div>'
-     : ''
- }
- ${beats.length ? '<details><summary>Linked events · ' + beats.length + '</summary>' + beats.map(x => '<div class="chips">' + esc(chapterName(x.from)) + ' ' + link(x) + '</div>').join('') + '</details>' : ''}
- ${a.sources.length ? '<h2>Source passages</h2>' + a.sources.map(passage).join('') : ''}
- </div>`
-    )
+    if (a.type === 'Character') return toolbar + wiki(a, linked, beats, selected) + '</div>'
+    return toolbar + worldPage(a, linked, beats, selected) + '</div>'
   }
   let planId = chapter,
     focusScene = initialTab === 'Plan' ? sceneNumber : 1,
@@ -533,7 +487,9 @@ export function openCodex({
     el.scrollTop = 0
   }
   function fit() {
-    for (const el of all('.chapterHeading,.proseEdit,.storyQuestion,.beat[open] .eventText'))
+    for (const el of all(
+      '.articleTitle,.chapterHeading,.proseEdit,.storyQuestion,.beat[open] .eventText'
+    ))
       if (el.offsetWidth) resize(el)
   }
   const observer = new ResizeObserver(fit)
@@ -671,7 +627,14 @@ export function openCodex({
     }
   }
 
-  let account = data.plan ? { ...data.plan, model: data.plan.models[0][0] } : null,
+  let account = data.plan
+      ? {
+          ...data.plan,
+          model: data.plan.models.some(([key]) => key === data.plan.model)
+            ? data.plan.model
+            : data.plan.models[0][0],
+        }
+      : null,
     connecting = null,
     undo,
     proposal,
@@ -696,7 +659,13 @@ export function openCodex({
  </div>
  <div class="pair" ${connectOpen ? '' : 'hidden'}>
  ${loginNote ? `<p role="status">${esc(loginNote)}</p>` : ''}
- ${account ? `<p>ChatGPT ${esc(account.plan)} · Codex usage applies. ${usageLink}</p><div class="bar">${button('manage', 'Done')}${button('unpair', 'Sign out')}</div>` : button('manage', 'Close', '', 'bare')}
+ ${
+   account
+     ? `<p>ChatGPT ${esc(account.plan)} · Codex usage applies. ${usageLink}</p>
+ <p>${account.remembered ? 'Trusted browser' : 'Current session'} · Signed in until ${esc(new Date(account.until).toLocaleString())}.</p>
+ <div class="bar">${button('rememberPlan', account.remembered ? 'Stop remembering this browser' : 'Keep author desk and ChatGPT signed in for 30 days')}${button('manage', 'Done')}${button('unpair', 'Sign out')}</div>`
+     : button('manage', 'Close', '', 'bare')
+ }
  </div>`
   }
   async function accountAction(key) {
@@ -704,6 +673,15 @@ export function openCodex({
       connectOpen = !connectOpen
       loginNote = ''
       render()
+      return
+    }
+    if (key === 'rememberPlan') {
+      const current = account
+      const result = await planRequest('planRemember', { remember: !current.remembered })
+      if (account === current) {
+        Object.assign(account, result)
+        render()
+      }
       return
     }
     if (key === 'unpair') {
@@ -727,7 +705,8 @@ export function openCodex({
       <small>Only enter this code at auth.openai.com. Never share it in chat.</small>
       </div>
       <small id="deviceHelp">On your first visit, you may need to enable device code login in ChatGPT settings under Security.</small>
-      <small>Approving signs Codex in on Jack’s server for this author session, up to three hours. Requests use your ChatGPT plan.</small>`
+      <label class="check"><input type="checkbox" id="rememberPlan">Keep the author desk and ChatGPT signed in for 30 days on this browser</label>
+      <small>Only choose this on a private device. Otherwise the connection ends with your three-hour author session. Codex runs on Jack’s server using your ChatGPT plan.</small>`
     root.append(dialog)
     const label = dialog.querySelector('[role=status]'),
       approval = $('#approval')
@@ -770,6 +749,15 @@ export function openCodex({
       engine = 'codex'
       loginNote = ''
       connectOpen = false
+      if ($('#rememberPlan').checked && !signal.aborted) {
+        try {
+          Object.assign(account, await planRequest('planRemember', { remember: true }, signal))
+        } catch {
+          loginNote =
+            'Connected for this session. Open Account to try remembering this browser again.'
+          connectOpen = true
+        }
+      }
     } catch (e) {
       loginNote = signal.aborted ? '' : e.message
       connectOpen = !!loginNote
@@ -1007,25 +995,16 @@ export function openCodex({
   }
 
   function beatView(b) {
-    const f = b.fields
     const connected = index.linked(b)
     const src = b.sources.find(k => index.passages.has(k))
-    return `<details class="beat" data-event="${esc(b.id)}" ${expanded ? 'open' : ''}><summary><small>${esc(chapterName(b.from))}${b.when ? ' · ' + esc(b.when) : ''}${b.status === 'Idea' ? ' · Idea' : ''}</small><strong>${esc(b.title)}</strong><span>${esc(b.body)}</span></summary>
-   <div class="eventBody"><div class="eventEdits">
- <textarea class="eventText" rows="1" aria-label="Event title" data-beat="title" maxlength="140">${esc(b.title)}</textarea>
- <div class="cols"><label>Chapter<select data-beat="from">${options(sections, b.from)}</select></label><label>Story time<input data-beat="when" maxlength="140" value="${esc(b.when)}"></label></div>
- ${[
-   ['body', 'What happens'],
-   ['Scene', 'Details and stakes'],
-   ['Consequence', 'What changes'],
-   ['Question', 'Open question'],
- ]
-   .map(
-     ([k, label]) =>
-       `<label>${label}<textarea class="eventText" rows="2" data-beat="${k}" maxlength="12000">${esc(k === 'body' ? b.body : f[k])}</textarea></label>`
-   )
-   .join('')}</div>
-   <div class="chips">${connected.map(link).join('')}</div>
+    return `<details class="beat" data-event="${esc(b.id)}" ${expanded ? 'open' : ''}><summary><small>${esc(chapterName(b.from))}${b.when ? ' · ' + esc(b.when) : ''}${b.status === 'Idea' ? ' · Idea' : ''}</small><strong>${esc(b.title)}</strong><span>${esc(b.body.split('\n\n')[0])}</span></summary>
+    <div class="eventBody">
+    <textarea class="eventText eventTitle" rows="1" aria-label="Event title" data-beat="title" maxlength="140">${esc(b.title)}</textarea>
+    ${formatBar}${docSlot('body', 'Event narrative')}
+    <details class="eventMeta"><summary>Chapter and story time</summary>
+      <div class="cols"><label>Chapter<select data-beat="from">${options(sections, b.from)}</select></label><label>Story time<input data-beat="when" maxlength="140" value="${esc(b.when)}"></label></div>
+    </details>
+    <div class="chips eventLinks">${connected.map(link).join('')}</div>
    ${b.sources.length ? `<details class="evidence"><summary>Read ${b.sources.length} source passages</summary>${b.sources.map(passage).join('')}</details>` : ''}
    <div class="bar">${button('editAny', 'Links, sources & order', b.id)}${button('open', 'Open article', b.id, 'bare')}${src ? button('jump', lineName(src), src, 'bare') : ''}</div></div></details>`
   }
@@ -1094,10 +1073,10 @@ export function openCodex({
     const section = (name, content) => (content ? [name, content] : null)
     const people = linked.filter(x => x.type === 'Character')
     const related = linked.filter(x => !['Character', 'Plot point'].includes(x.type))
-    const prose = t => (t ? `<p class="prose">${esc(t)}</p>` : '')
+    const prose = key => written(a, key)
     const parts = [
-      section('Description', prose(f.Description)),
-      section('History', prose(f.History)),
+      section('Description', prose('Description')),
+      section('History', prose('History')),
       section('People & machines', people.map(link).join(' ')),
       section(
         'Events',
@@ -1109,8 +1088,12 @@ export function openCodex({
           .join('')
       ),
       ...Object.entries(f)
-        .filter(([k]) => !['Description', 'Setting', 'History'].includes(k))
-        .map(([k, v]) => section(k, prose(v))),
+        .filter(
+          ([k]) =>
+            !['Description', 'Setting', 'History'].includes(k) &&
+            !(a.type === 'Plot point' && ['Scene', 'Consequence', 'Question'].includes(k))
+        )
+        .map(([k, v]) => section(k, prose(k))),
       section('Related entries', related.map(link).join(' ')),
       section(
         'Manuscript',
@@ -1119,9 +1102,9 @@ export function openCodex({
       section('References', a.sources.map(passage).join('')),
     ].filter(Boolean)
     return `<div class="wiki world">
-   <div class="placeHead">${portrait}<div><p class="lead">${esc(a.body)}</p>${a.aliases.length ? hint('Also called ' + a.aliases.join(', ')) : ''}
+   <div class="placeHead">${portrait}<div>${written(a, 'body', 'lead')}${a.aliases.length ? hint('Also called ' + a.aliases.join(', ')) : ''}
    <div class="contents"><b>Contents</b>${parts.map(([k], i) => button('anchor', k, i, 'bare')).join('')}</div></div></div>
-   ${parts.map(([k, html], i) => `<section><h2 tabindex="-1" id="wiki-${i}">${esc(k)}</h2>${html}</section>`).join('')}
+   ${parts.map(([k, html], i) => `<section>${wikiHeading(a, k, i)}${html}</section>`).join('')}
    ${button('anchor', '↑ Back to top', 'top', 'bare')}</div>`
   }
 
@@ -1154,40 +1137,137 @@ export function openCodex({
       )
       .join('')}</div>`
   }
+  // Article text is always available to the evidence index without parsing HTML.
+  // Legacy plot fields remain separate until the author changes the narrative.
+  const narrative = a =>
+    a.type === 'Plot point'
+      ? [a.body, a.fields.Scene, a.fields.Consequence, a.fields.Question]
+          .filter(Boolean)
+          .join('\n\n')
+      : a.body
+  const getText = (a, key) => (key === 'body' ? narrative(a) : a.fields[key] || '')
+  const written = (a, key, cls = 'prose') => {
+    const value = getText(a, key)
+    if (!value) return ''
+    const html = formattedHTML(value, a.rich?.[key])
+    return `<div class="${cls} richText">${
+      html ??
+      value
+        .split('\n\n')
+        .map(p => '<p>' + esc(p) + '</p>')
+        .join('')
+    }</div>`
+  }
+  function putText(a, key, value, rich) {
+    if (key === 'body') {
+      a.body = value
+      if (a.type === 'Plot point') {
+        // Keep the migration marker so old seed notes never reappear.
+        a.fields.Scene = ''
+        delete a.fields.Consequence
+        delete a.fields.Question
+      }
+    } else a.fields[key] = value
+    if (rich) (a.rich ??= {})[key] = rich
+    else if (a.rich) delete a.rich[key]
+  }
+  const metadata = ['Setting', 'Thread', 'Story question', 'Quotation ID', 'Scene number']
+  const proseKeys = a =>
+    kinds[a.type].filter(
+      k =>
+        !metadata.includes(k) &&
+        !(a.type === 'Plot point' && ['Scene', 'Consequence', 'Question'].includes(k))
+    )
+  const formatBar = '<div class="formatBar" role="group" aria-label="Text formatting"></div>'
+  const docSlot = (k, label = k) =>
+    `<div class="docSlot" data-document="${esc(k)}" data-label="${esc(label)}"></div>`
   function fields(a) {
-    return kinds[a.type]
-      .filter(k => k !== 'Story question')
+    return proseKeys(a)
+      .map(k => `<section><h2>${esc(k)}</h2>${docSlot(k)}</section>`)
+      .join('')
+  }
+  const properties = a =>
+    kinds[a.type]
+      .filter(k => metadata.includes(k) && k !== 'Story question')
       .map(k =>
-        area(
+        input(
           k,
-          k === 'Quotation ID'
-            ? 'Quotation (e.g. Chapter 12, line 150)'
-            : k === 'Thread'
-              ? 'Storyline'
-              : k === 'Scene'
-                ? 'Details and stakes'
-                : k,
+          k === 'Thread' ? 'Storyline' : k === 'Quotation ID' ? 'Quotation · chapter and line' : k,
           k === 'Quotation ID'
             ? lineName(a.fields[k] || '')
             : (a.fields[k] ?? (k === 'Thread' ? a.tags[0] : '') ?? ''),
-          ['Profile', 'Personality', 'Relationships', 'History'].includes(k) ? 6 : 2
+          12000
         )
       )
       .join('')
-  }
   function form(a) {
-    return `<form class="sheet"><div class="between"><h2>${a.id ? 'Edit article' : 'New article'}</h2>${button('cancel', a.id ? 'Done' : 'Cancel')}</div>
- <div class="cols"><label>Type${select('type', 'Type', types, a.type)}</label><label>Status${select('status', 'Standing', statuses, a.status)}</label></div>
- ${input('title', 'Title', a.title)}${area('body', a.type === 'Plot point' ? 'What happens' : a.type === 'Scene note' ? 'Synopsis' : 'Article', a.body, 5)}
- ${input('aliases', 'Aliases · comma separated', a.aliases.join(', '), 2000)}
- <div class="cols"><label>Reveal in section${select('from', 'First reveal', [['', 'Unspecified'], ...sections], a.from)}</label>${input('when', 'Story time or date', a.when)}</div>
- <label>Story time rank · equal values can overlap<input type="number" step="any" name="order" value="${a.order}"></label>
- <div class="cols" id="fields">${fields(a)}</div>
- ${area('sources', 'Sources · one per line (e.g. Chapter 5, line 69)', a.sources.map(lineName).join('\n'), 4)}
- <details><summary>Find a source in the draft</summary>${select('findSection', 'Source chapter', sections, a.from || chapter)}<input type="search" placeholder="Find text" id="findText" aria-label="Find text"><div class="picker" id="findList"></div></details>
- <details open><summary>Connections · linked both ways</summary>${picker(a.links, a.id)}</details>
- <div class="between">${a.id ? button('remove', 'Delete article', '', 'bad') : ''}<div class="bar">${button('cancel', a.id ? 'Done' : 'Cancel')}<button class="primary" type="submit">${a.id ? 'Done' : 'Add article'}</button></div></div>${hint('Existing articles autosave. New entries are added when you confirm.')}</form>`
+    return `<form class="sheet visualSheet">
+    <div class="editorTop"><div class="between"><div class="bar">
+    ${button('cancel', a.id ? '‹ Back' : 'Cancel', '', 'bare')}
+    ${select('type', 'Type', types, a.type)}${button('properties', 'Details', '', 'bare mobile')}
+    </div><button class="primary" type="submit">${a.id ? 'Done' : 'Add article'}</button></div>
+    ${formatBar}</div>
+    <div class="folio">
+    <textarea rows="1" class="articleTitle" name="title" placeholder="Untitled" aria-label="Title" maxlength="140">${esc(a.title)}</textarea>
+    ${docSlot('body', a.type === 'Plot point' ? 'Event narrative' : 'Article')}
+    <div id="fields">${fields(a)}</div>
+    </div>
+    <aside class="articleTools">
+    ${image(a, 'editorPicture')}
+    <details open><summary>Article details</summary>
+    <label>Status${select('status', 'Standing', statuses, a.status)}</label>
+    <label>First appearance${select('from', 'First reveal', [['', 'Unspecified'], ...sections], a.from)}</label>
+    ${input('when', 'Story time', a.when, 24000)}
+    <div id="properties">${properties(a)}</div>
+    ${input('aliases', 'Aliases, separated by commas', a.aliases.join(', '), 10000)}
+    <label>Timeline order<input type="number" step="any" name="order" value="${a.order}"></label>
+    </details>
+    <details><summary>Sources</summary>
+    ${area('sources', 'One reference per line', a.sources.map(lineName).join('\n'), 4)}
+    ${select('findSection', 'Source chapter', sections, a.from || chapter)}
+    <input type="search" placeholder="Find text" id="findText" aria-label="Find text"><div class="picker" id="findList"></div>
+    </details>
+    <details><summary>Connections</summary>${picker(a.links, a.id)}</details>
+    ${a.id ? button('remove', 'Delete article', '', 'bare bad') : ''}</aside></form>`
   }
+  const editors = new Map()
+  function releaseEditors() {
+    for (const release of editors.values()) release()
+    editors.clear()
+  }
+  function mountVisual(container, a, event = false) {
+    if (!container || editors.has(container)) return
+    const release = visualEditor(container, {
+      values: key => ({ text: getText(a, key), rich: a.rich?.[key] }),
+      articles: sorted().filter(b => b.id !== a.id),
+      warn: tell,
+      change(key, value, rich, links) {
+        if (event) {
+          const next = structuredClone(a)
+          putText(next, key, value, rich)
+          next.links = unique([...a.links, ...links])
+          if (!validate(rows.map(row => (row === a ? next : row)))) {
+            tell('This change exceeds the Codex limit. Shorten the passage or export a backup.')
+            return false
+          }
+          tell('')
+          Object.assign(a, next)
+          container.querySelector('summary span').textContent = value.split('\n\n')[0]
+          if (links.size)
+            container.querySelector('.eventLinks').innerHTML = index.linked(a).map(link).join('')
+          changed()
+        } else {
+          putText(a, key, value, rich)
+          for (const input of all('[name=links]')) if (links.has(input.value)) input.checked = true
+          formDirty = true
+          if (a.id) apply(true)
+          else status()
+        }
+      },
+    })
+    editors.set(container, release)
+  }
+
   function findSources() {
     const q = $('#findText').value.toLowerCase(),
       ps = index.sections.get($('[name=findSection]').value) || []
@@ -1203,7 +1283,7 @@ export function openCodex({
       ...editing,
       id: editing.id || 'n' + crypto.randomUUID(),
       title: f.get('title').trim(),
-      body: f.get('body'),
+      body: editing.body,
       type,
       status: f.get('status'),
       order: Number(f.get('order')),
@@ -1219,10 +1299,11 @@ export function openCodex({
       ),
       fields: Object.fromEntries(
         kinds[type]
-          .map(k => [k, f.get(k)])
+          .map(k => [k, f.get(k) ?? editing.fields[k] ?? ''])
           .filter(([k, v]) => v || ['Profile', 'Thread', 'Scene', 'Description'].includes(k))
       ),
     }
+    if (a.rich) a.rich = { ...a.rich }
     if (type === 'Plot point') {
       const peer = rows.find(
         b =>
@@ -1264,6 +1345,7 @@ export function openCodex({
       return false
     }
     if (auto) {
+      if (formDirty) tell('')
       rows = next
       formDirty = false
       changed()
@@ -1293,12 +1375,15 @@ export function openCodex({
     }
     return true
   }
-  function brief() {
+  function brief(matches, included, limit) {
     return contextFor(index, {
       subject: id,
       through,
       task,
       question,
+      matches,
+      included,
+      limit,
       idea: ideas,
       full,
       pins: unique([
@@ -1384,7 +1469,9 @@ export function openCodex({
       through = chapter
       id = index.beats.find(x => x.from === chapter)?.id || id
     }
-    if (!selection && sortChats().length) restoreChat(sortChats()[0])
+    const recent =
+      libraryChats.entries.find(c => c.id === conversations.get('last')) ?? sortChats()[0]
+    if (!selection && location.hash === '#studio' && recent) restoreChat(recent)
   }
   function shelf() {
     return `<aside class="chatShelf"><div class="between"><b>Conversations</b>${button('sidebar', 'Close', '', 'bare smallScreen')}</div>
@@ -1495,7 +1582,8 @@ export function openCodex({
     'Find a contradiction and show me both passages.',
     'Where does power change hands in this chapter?',
   ]
-  function chatPrompt() {
+  const detect = () => questionContext(index, question, through, ideas)
+  function chatPrompt(matches = detect(), included = []) {
     const history = turns()
       .filter(
         t =>
@@ -1508,26 +1596,20 @@ export function openCodex({
       .join('\n')
     const intent = eventMode
       ? 'Suggest ONE possible plot event for ' +
-        chapterTitle(chatChapter) +
-        '. This is a proposal, never canon. Write exactly five plain lines with these prefixes: Title:, Action:, Stakes:, Consequence:, Question:. Make the decision and the cost specific.'
+        chapterTitle(matches.chapters.length === 1 ? matches.chapters[0].id : chatChapter) +
+        '. This is a proposal, never canon. Start with Title: and a short title on its own line. Then write two or three connected narrative paragraphs with no headings or labels. Show who decides, what they risk and what happens as a result.'
       : 'Answer the latest question directly. Distinguish manuscript evidence from ideas. Cite only the bracketed paragraph IDs supplied with evidence.'
     const opening = (index.sections.get(through) || [])
       .filter(p => p.text !== '* * *')
       .slice(0, 4)
       .map(p => '[' + p.key + '] ' + p.text.slice(0, 260))
       .join('\n')
-    if (engine === 'device')
-      return [
-        history.slice(-800),
-        brief().slice(0, 3000),
-        opening,
-        'Latest request: ' + question,
-        intent,
-      ].join('\n\n')
+    const previous = history.slice(engine === 'device' ? -800 : -9200)
+    const limit = engine === 'device' ? 3500 : 23500 - previous.length
     return [
-      history.slice(-9200),
-      brief().slice(0, 23500 - Math.min(9200, history.length)),
-      opening,
+      previous,
+      brief(matches, included, limit),
+      matches.chapters.length ? '' : opening,
       'Latest request: ' + question,
       intent,
     ]
@@ -1595,12 +1677,32 @@ export function openCodex({
         : `
     <div class="bar intents">${mode('chatType', 'Chat', 'chat', !eventMode)}${mode('chatType', 'Propose event', 'event', eventMode)}
     ${eventMode ? select('eventChapter', 'Event chapter', sections, chatChapter) : button('studioEdit', 'Edit scene ' + (through === planId ? focusScene : 1) + ' · ' + chapterName(through), '', 'bare')}</div>
-    <div class="composeBox"><textarea aria-label="Message" name="question" maxlength="4000" rows="2" placeholder="${engine === 'local' ? 'Search names or phrases…' : 'Message Studio…'}">${esc(question)}</textarea>${engine === 'login' ? '' : button('send', sendLabel(), '', 'primary')}</div>
+    <div id="autoContext" aria-live="polite" hidden></div><div class="composeBox"><textarea aria-label="Message" name="question" maxlength="4000" rows="2" placeholder="${engine === 'local' ? 'Search names or phrases…' : 'Message Studio…'}">${esc(question)}</textarea>${engine === 'login' ? '' : button('send', sendLabel(), '', 'primary')}</div>
     <div class="between footerRow">${provider()}<small>${label}</small></div>`
     }</div></div></div>`
   }
   function refreshBrief() {
-    const prompt = chatPrompt()
+    const matches = detect(),
+      included = []
+    const prompt = chatPrompt(matches, included)
+    const el = $('#autoContext')
+    if (el) {
+      const notes = []
+      if (included.length && engine !== 'local')
+        notes.push(button('showContext', 'Using ' + included.join(' · '), '', 'bare'))
+      if (matches.blocked.length) {
+        const last = matches.blocked.at(-1)
+        notes.push(
+          button('includeThrough', 'Include through ' + chapterName(last.id), last.id, 'bare')
+        )
+      }
+      if (matches.ambiguous.length && engine !== 'local')
+        notes.push(
+          button('showContext', 'Choose an article for “' + matches.ambiguous[0] + '”', '', 'bare')
+        )
+      el.innerHTML = notes.join('')
+      el.hidden = !notes.length
+    }
     $('.brief').textContent = prompt
     $('#size').textContent = count(prompt.length)
   }
@@ -1650,7 +1752,9 @@ export function openCodex({
   async function sendChat() {
     if (engine === 'login') return accountAction('connect')
     if (!question.trim()) return $('[name=question]').focus()
-    const prompt = chatPrompt(),
+    const included = []
+    const matched = detect(),
+      prompt = chatPrompt(matched, included),
       chat = record()
     if (!chat.turns.length && chat.title === 'New conversation')
       chat.title = question.trim().replace(/\s+/g, ' ').slice(0, 66)
@@ -1673,7 +1777,7 @@ export function openCodex({
       q: question,
       text: '',
       engine,
-      chapter: chatChapter,
+      chapter: matched.chapters.length === 1 ? matched.chapters[0].id : chatChapter,
       time: start,
       state: 'running',
       sources: engine === 'local' ? [] : sources,
@@ -1688,6 +1792,7 @@ export function openCodex({
             (full ? ' with Codex articles' : ' using passages only'),
       ],
     })
+    if (included.length && engine !== 'local') t.activity.push('Matched ' + included.join(' · '))
     chat.turns.push(t)
     chat.draft = ''
     libraryChats.stage(chat, 0)
@@ -1776,11 +1881,13 @@ export function openCodex({
     const action = extract('Action')
     a.title = (extract('Title') || t.q || current().title).slice(0, 140)
     a.from = t.chapter
-    a.links = [id]
+    const detected = questionContext(index, t.q, t.chapter, ideas)
+    a.links = unique([id, ...detected.articles.map(a => a.id)]).slice(0, 50)
     a.sources = unique(t.text.match(/\b\d{2,3}\.\d{3,5}[a-z]*\b/g) || [])
       .filter(k => index.passages.has(k))
       .slice(0, 50)
-    a.body = (asBeat && action ? action : [t.q, t.text].join('\n\n')).slice(0, 24000)
+    const proposalText = t.text.replace(/^\s*(?:\*\*)?Title:[^\n]*\n+/i, '').trim()
+    a.body = (asBeat ? action || proposalText : [t.q, t.text].join('\n\n')).slice(0, 24000)
     if (asBeat) {
       a.fields = {
         Scene: extract('Stakes') || '',
@@ -1805,6 +1912,7 @@ export function openCodex({
  <div class="tools">${button('reset', 'Restore reference articles')}</div></div>`
   }
   function render() {
+    releaseEditors()
     observer.disconnect()
     reindex()
     tell('')
@@ -1813,6 +1921,9 @@ export function openCodex({
     if ($('.list')?.clientHeight) listTop = $('.list').scrollTop
     if (editing) {
       main.innerHTML = form(editing)
+      mountVisual($('form'), editing)
+      resize($('.articleTitle'))
+      observer.observe(main)
       findSources()
     } else if (tab === 'Articles') {
       main.innerHTML =
@@ -1944,6 +2055,7 @@ export function openCodex({
     document.fonts.removeEventListener('loadingdone', fit)
     document.removeEventListener('visibilitychange', flushOnHide)
     window.removeEventListener('beforeunload', before)
+    releaseEditors()
     dlg.close()
     host.remove()
     jump(planId, '')
@@ -1954,7 +2066,8 @@ export function openCodex({
     editing = structuredClone(a)
     formDirty = false
     render()
-    $('[name=title]').focus()
+    main.scrollTop = 0
+    if (!a.id) $('[name=title]').focus()
   }
   function discardEditor() {
     if (editing?.id && formDirty && !apply(true)) return false
@@ -1981,7 +2094,7 @@ export function openCodex({
       return
     }
     if (working || connecting) return
-    if (['connect', 'manage', 'unpair'].includes(key)) return accountAction(key)
+    if (['connect', 'manage', 'unpair', 'rememberPlan'].includes(key)) return accountAction(key)
     if (
       [
         'sidebar',
@@ -2148,6 +2261,21 @@ export function openCodex({
       render()
       return
     }
+    if (key === 'properties') return $('.articleTools').scrollIntoView({ block: 'start' })
+    if (key === 'includeThrough') {
+      through = v
+      if (currentChat()) record()
+      render()
+      return
+    }
+    if (key === 'showContext') {
+      chatOpen = true
+      $('.context').hidden = false
+      $('[data-do=toggleContext]').textContent = 'Hide context'
+      $('#packet').open = true
+      $('#packet').scrollIntoView({ block: 'nearest' })
+      return
+    }
     if (key === 'toggleContext') {
       chatOpen = !chatOpen
       $('.context').hidden = !chatOpen
@@ -2275,6 +2403,13 @@ export function openCodex({
       start(a)
       return
     }
+    if (key === 'editSection') {
+      start(current())
+      const section = all('.docSlot').find(d => d.dataset.document === v)
+      section?.querySelector('.ProseMirror').focus({ preventScroll: true })
+      section?.scrollIntoView({ block: 'start' })
+      return
+    }
     if (key === 'edit') return start(current())
     if (key === 'open' || key === 'back' || key === 'cell') {
       const [next, section] = key === 'back' ? [history.at(-1)] : v.split(':')
@@ -2363,6 +2498,16 @@ export function openCodex({
       replace(initialRows ?? seed(guide, cards))
   }
   root.addEventListener('click', e => {
+    const ref = e.target.closest('a[data-entry]')
+    if (ref) {
+      e.preventDefault()
+      if (!ref.closest('.ProseMirror')) {
+        if (index.byId.has(ref.dataset.entry))
+          act('open', ref.dataset.entry).catch(e => tell(e.message))
+        else tell('The linked article is no longer available.')
+      }
+      return
+    }
     const b = e.target.closest('button[data-do]')
     if (b) act(b.dataset.do, b.dataset.v || '').catch(err => tell(err.message))
   })
@@ -2370,7 +2515,7 @@ export function openCodex({
     if (
       e.key === 'Enter' &&
       !e.isComposing &&
-      e.target.matches('.chapterHeading,[data-beat=title]')
+      e.target.matches('.articleTitle,.chapterHeading,[data-beat=title]')
     ) {
       e.preventDefault()
       e.target.blur()
@@ -2393,6 +2538,11 @@ export function openCodex({
   })
   root.addEventListener('input', e => {
     const el = e.target
+    if (el.closest('.ProseMirror,.linkChooser')) return
+    if (el.classList.contains('articleTitle')) {
+      el.value = el.value.replace(/[\r\n]+/g, ' ')
+      resize(el)
+    }
     if (el.classList.contains('proseEdit')) return writeScene(el)
     if (el.classList.contains('chapterHeading')) {
       el.value = el.value.replace(/[\r\n]+/g, ' ')
@@ -2416,7 +2566,7 @@ export function openCodex({
       if (['body', 'title', 'when', 'from'].includes(k)) b[k] = el.value
       else b.fields[k] = el.value
       detail.querySelector('summary strong').textContent = b.title
-      detail.querySelector('summary span').textContent = b.body
+      detail.querySelector('summary span').textContent = b.body.split('\n\n')[0]
       detail.querySelector('summary small').textContent = [
         chapterName(b.from),
         b.when,
@@ -2454,7 +2604,7 @@ export function openCodex({
       return
     }
     if (editing) {
-      if (el.name === 'findSection') return
+      if (['findSection', 'type'].includes(el.name)) return
       if (editing.id && el.name !== 'type' && el.name !== 'findSection') {
         formDirty = true
         apply(true)
@@ -2507,16 +2657,23 @@ export function openCodex({
       if (el.name === 'findSection') findSources()
       if (el.name === 'type') {
         if (
-          all('#fields textarea').some(t => t.value) &&
+          (Object.values(editing.fields).some(Boolean) ||
+            all('#properties input').some(t => t.value)) &&
           !confirm('Changing type will clear the type-specific notes. Continue?')
         ) {
           el.value = editing.type
           return
         }
         if (v === 'Plot point' && !$('[name=from]').value) $('[name=from]').value = chapter
+        releaseEditors()
+        editing.body = narrative(editing)
         editing.type = v
         editing.fields = {}
+        if (editing.rich) editing.rich = editing.rich.body ? { body: editing.rich.body } : {}
         $('#fields').innerHTML = fields(editing)
+        $('#properties').innerHTML = properties(editing)
+        mountVisual($('form'), editing)
+        formDirty = true
         if (editing.id) apply(true)
       }
       return
@@ -2570,8 +2727,10 @@ export function openCodex({
   root.addEventListener(
     'toggle',
     e => {
-      if (e.target.matches('details.beat[open]'))
+      if (e.target.matches('details.beat[open]') && e.target.isConnected) {
+        mountVisual(e.target, index.byId.get(e.target.dataset.event), true)
         for (const t of e.target.querySelectorAll('.eventText')) resize(t)
+      }
     },
     true
   )

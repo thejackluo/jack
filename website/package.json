@@ -8,7 +8,7 @@
     "lib": "public/lib"
   },
   "scripts": {
-    "liminal:prepare": "node scripts/compile-liminal.mjs && node scripts/liminal-assets.mjs && node scripts/liminal-offline.mjs",
+    "liminal:prepare": "node scripts/liminal-visual.mjs && node scripts/compile-liminal.mjs && node scripts/liminal-assets.mjs && node scripts/liminal-offline.mjs",
     "tandem:build": "npm --prefix tandem/client ci --ignore-scripts --no-fund --no-audit && node tandem/client/build.mjs",
     "prebuild": "npm run liminal:prepare && npm run tandem:build",
     "predev": "npm run liminal:prepare && npm run tandem:build",
@@ -40,9 +40,17 @@
     "astro": "^5.13.9",
     "fflate": "0.8.2",
     "jose": "6.2.12",
+    "modern-tar": "0.8.7",
     "node-ical": "^0.27.6",
-    "sharp": "0.34.4",
-    "modern-tar": "0.8.7"
+    "prosemirror-commands": "1.7.3",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.26.0",
+    "prosemirror-schema-basic": "1.2.5",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.46.0",
+    "sharp": "0.34.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.8.2",
