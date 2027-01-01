@@ -676,8 +676,17 @@ export class Inbox {
     let people = members.slice(0, 3).map((m) => contact(room, m.userId))
     let user = context.user
     const result = []
+    let roomFallback = false
     if (this.online) {
-      const freshRoom = record.isRoom || direct ? lookup('room:' + id, state + 'm.room.avatar') : null
+      // DMs commonly have a member photo but no room avatar event. Ask for
+      // room state only as a fallback in that case, avoiding a 404 per DM.
+      const checkRoom = record.isRoom || direct
+      const deferRoom =
+        checkRoom &&
+        !group &&
+        (direct || info.kind === 'dm') &&
+        !room.currentState.getStateEvents('m.room.avatar', '')
+      const freshRoom = checkRoom && !deferRoom ? lookup('room:' + id, state + 'm.room.avatar') : null
       // Only fetch a roster for small conversations. This call is bounded
       // and shared, unlike loading all historical membership events.
       const roster = () => lookup('joined:' + id, root + '/joined_members')
@@ -707,8 +716,8 @@ export class Inbox {
           ? lookup(JSON.stringify([id, user]), state + 'm.room.member/' + who)
           : null,
       ])
-      const roomPhoto = avatarInfo(fresh),
-        memberPhoto = avatarInfo(member)
+      const memberPhoto = avatarInfo(member)
+      const roomPhoto = avatarInfo(fresh)
       if (record.isRoom && (!direct || roomPhoto.avatar !== record.avatar)) result.push(roomPhoto)
       if (memberPhoto.avatar && memberPhoto.avatar !== record.avatar) result.push(memberPhoto)
       result.push(avatarInfo(profile), memberPhoto, roomPhoto, thumbnail(fresh))
@@ -722,8 +731,21 @@ export class Inbox {
           result.push(avatarInfo((await roster())?.joined?.[user]))
         }
       }
+      roomFallback = deferRoom && !issues.includes('Profile HTTP 429')
     }
-    return { result, group: record.isRoom && people.length > 1 ? people : null, issue: issues[0] }
+    return {
+      result,
+      roomFallback,
+      group: record.isRoom && people.length > 1 ? people : null,
+      issue: issues[0],
+    }
+  }
+  async fallbackRoomPhotos(id) {
+    this.joined(id)
+    if (!this.online) return []
+    const path = '/client/v3/rooms/' + encodeURIComponent(id) + '/state/m.room.avatar'
+    const { data } = await this.avatarLookup('room:' + id, path)
+    return [avatarInfo(data), thumbnail(data)]
   }
   async members(id) {
     const room = this.joined(id)
@@ -1110,16 +1132,28 @@ function redirectedMedia(path, token, signal) {
       worker.terminate()
       signal.removeEventListener('abort', fail)
     }
-    const fail = () => {
+    const fail = (data) => {
       stop()
-      reject(Object.assign(Error('Redirect failed'), { mediaReason: 'Beeper’s media host is unreachable' }))
+      if (signal.aborted) return reject(signal.reason)
+      if (data?.status === 429) return reject(Object.assign(Error('Rate limited'), { limited: true }))
+      const reasons = {
+        policy: 'Tandem blocked the media host',
+        address: 'Unsupported media address',
+        network: 'Media download interrupted',
+        timeout: 'Media download timed out',
+      }
+      const mediaReason =
+        data?.reason === 'http'
+          ? 'Media download HTTP ' + data.status
+          : reasons[data?.reason] || 'Media downloader failed to start'
+      reject(Object.assign(Error('Redirect failed'), { mediaReason }))
     }
     if (signal.aborted) return fail()
     signal.addEventListener('abort', fail, { once: true })
     worker.onerror = fail
     worker.onmessageerror = fail
     worker.onmessage = ({ data }) => {
-      if (data.failed) return fail()
+      if (data.failed) return fail(data)
       const reader = data.body.getReader()
       const headers = new Headers()
       if (data.type) headers.set('Content-Type', data.type)

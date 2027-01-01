@@ -437,7 +437,7 @@ function face(el, r, id = selected, keep = false) {
           profiles.push(el, async () => {
             if (!valid()) return
             try {
-              const { result, group, issue } = await account.photoCandidates(id, r)
+              const { result, roomFallback, group, issue } = await account.photoCandidates(id, r)
               if (!valid()) return
               // Once an already displayed candidate is confirmed, do not
               // replace it with a lower-priority image on refresh.
@@ -453,6 +453,10 @@ function face(el, r, id = selected, keep = false) {
                 if (synced) break
               }
               if (!valid() || synced) return
+              if (roomFallback) {
+                await attempt(await account.fallbackRoomPhotos(id))
+                if (!valid() || synced) return
+              }
               if (group && !shown) {
                 binding.status = ''
                 stack(group)

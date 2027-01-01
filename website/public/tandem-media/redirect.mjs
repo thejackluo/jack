@@ -1,6 +1,11 @@
 // One authenticated GET to Beeper. The browser handles the redirect and strips
 // Authorization on cross-origin hops. The worker never accepts a destination URL.
 // Its separate CSP keeps storage hosts out of the inbox page's connect-src.
+// One worker per download. Never forward a signed URL, even on failure.
+let blocked = false
+self.addEventListener('securitypolicyviolation', (event) => {
+  if (event.effectiveDirective === 'connect-src' && event.disposition === 'enforce') blocked = true
+})
 self.onmessage = async ({ data: { path, token } }) => {
   try {
     if (
@@ -9,7 +14,7 @@ self.onmessage = async ({ data: { path, token } }) => {
       ) ||
       /\/\.{1,2}(?:$|\?)/.test(path)
     )
-      throw Error()
+      return self.postMessage({ failed: true, reason: 'address' })
     const res = await fetch('https://matrix.beeper.com/_matrix' + path, {
       headers: { Authorization: 'Bearer ' + token },
       credentials: 'omit',
@@ -18,13 +23,18 @@ self.onmessage = async ({ data: { path, token } }) => {
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(25000),
     })
-    if (!res.ok || !res.body || new URL(res.url).protocol !== 'https:') throw Error()
+    if (!res.ok) return self.postMessage({ failed: true, reason: 'http', status: res.status })
+    if (!res.body || new URL(res.url).protocol !== 'https:') throw Error()
     // Stream the bytes back to the existing size limits and Matrix integrity check.
     self.postMessage(
       { body: res.body, type: res.headers.get('Content-Type'), length: res.headers.get('Content-Length') },
       [res.body],
     )
-  } catch {
-    self.postMessage({ failed: true })
+  } catch (error) {
+    // A policy violation is dispatched as a task after fetch rejects.
+    setTimeout(() => {
+      const reason = blocked ? 'policy' : error.name === 'TimeoutError' ? 'timeout' : 'network'
+      self.postMessage({ failed: true, reason })
+    }, 0)
   }
 }

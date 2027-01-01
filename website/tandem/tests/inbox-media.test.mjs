@@ -479,3 +479,25 @@ test('A throwing profile endpoint does not discard independent membership photos
   const photos = await inbox.photoCandidates(room.roomId, record)
   assert.ok(photos.result.some((p) => p.avatar === 'mxc://beeper.com/fromMember'))
 })
+
+test('A direct chat defers its missing room avatar until the member photo fails', async () => {
+  const peer = '@other:beeper.local'
+  const room = lazyRoom({ peer, loaded: true })
+  const inbox = lazySession([room], { [peer]: [room.roomId] })
+  const calls = []
+  inbox.request = async (path) => {
+    calls.push(path)
+    if (path.endsWith('/m.room.avatar')) return Response.json({ url: 'mxc://beeper.com/backup' })
+    if (path.endsWith('/avatar_url')) return Response.json({ avatar_url: 'mxc://beeper.com/profile' })
+    return Response.json({}, { status: 404 })
+  }
+  const [record] = inbox.rooms()
+  const photos = await inbox.photoCandidates(room.roomId, record)
+  assert.ok(photos.result.some((p) => p.avatar === 'mxc://beeper.com/profile'))
+  assert.ok(photos.roomFallback)
+  assert.ok(!calls.some((path) => path.endsWith('/m.room.avatar')))
+  const [fallback] = await inbox.fallbackRoomPhotos(room.roomId)
+  assert.equal(fallback.avatar, 'mxc://beeper.com/backup')
+  await inbox.fallbackRoomPhotos(room.roomId)
+  assert.equal(calls.filter((path) => path.endsWith('/m.room.avatar')).length, 1)
+})
