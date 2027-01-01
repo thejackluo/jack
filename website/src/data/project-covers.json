@@ -44,8 +44,8 @@
   "tandem": {
     "short": "Tandem",
     "color": "#223b55",
-    "hook": "My phone sits six inches from my keyboard. Why am I typing with my thumbs?",
-    "body": "I built a browser desk that sends mouse and keyboard input to an iPhone through a small adapter. I split out the video so I can look at the phone on my desk or share a preview with a guest. The practice phone lets me test the handoff before I plug anything in."
+    "hook": "Can I answer an Instagram DM without getting pulled into Reels?",
+    "body": "I built a free web inbox for Instagram, WhatsApp and Discord. I can find a chat, paste a photo and reply from my keyboard. Tandem connects directly to Beeper Cloud over Matrix. Sessions are temporary unless I choose to save an encrypted copy in my browser."
   },
   "asymmetry": {
     "short": "Asymmetry",
