@@ -25,7 +25,15 @@ let initialFilter,
   statusUpdate
 const markers = [],
   syncTokens = []
-let offline = false
+let offline = false,
+  denyDownload = true,
+  syncFailure = false,
+  sendFailures = 0,
+  photoRevision = 1
+const annotations = [],
+  redactions = []
+let redirected = false,
+  blockSend = false
 const friend = '@ig_123:beeper.local'
 const pixel = Buffer.from('R0lGODlhAQABAPAAAAAA/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64')
 const packet = Attachment.encrypt(pixel)
@@ -146,11 +154,19 @@ await context.route('**/*', async (route) => {
     return fulfill({ access_token: 'dummy_local_session', user_id: me, device_id: 'SAMPLEDEVICE' })
   }
   if (path.includes('/profile/') && path.endsWith('/avatar_url'))
-    return fulfill({ avatar_url: 'mxc://beeper.com/profile' })
-  if (path.includes('/media/thumbnail/') && path.endsWith('/profile'))
+    return fulfill({ avatar_url: 'mxc://beeper.com/profile' + photoRevision })
+  if (path.includes('/media/thumbnail/') && path.includes('/profile'))
     return route.fulfill({
-      body: pixel,
-      headers: { 'access-control-allow-origin': '*', 'content-type': 'image/gif' },
+      body: path.endsWith('profile2')
+        ? Buffer.from(
+            'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4AWJiYGD4D8IAAAAA//9QayJMAAAABklEQVQDAAYVAgHM1Qc9AAAAAElFTkSuQmCC',
+            'base64',
+          )
+        : pixel,
+      headers: {
+        'access-control-allow-origin': '*',
+        'content-type': path.endsWith('profile2') ? 'image/png' : 'image/gif',
+      },
     })
   if (path.endsWith('/versions'))
     return fulfill({ versions: ['r0.6.1', 'v1.1', 'v1.3', 'v1.6', 'v1.8', 'v1.11'], unstable_features: {} })
@@ -180,6 +196,17 @@ await context.route('**/*', async (route) => {
   if (path.endsWith('/messages')) return fulfill({ start: 'p0', end: 'p0', chunk: [] })
   if (path.includes('/media/download/')) {
     assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
+    if (denyDownload && path.endsWith('/newfile')) return fulfill({ errcode: 'M_NOT_FOUND' }, 404)
+    if (path.endsWith('/holiday') && !redirected) {
+      redirected = true
+      return route.fulfill({
+        status: 307,
+        headers: {
+          'access-control-allow-origin': '*',
+          location: 'https://matrix.beeper.com/_matrix/client/v1/media/download/beeper.com/holiday-copy',
+        },
+      })
+    }
     const avatar = path.endsWith('/person')
     return route
       .fulfill({
@@ -210,6 +237,7 @@ await context.route('**/*', async (route) => {
       initialFilter = JSON.parse(address.searchParams.get('filter'))
     }
     if (sync++) await new Promise((r) => setTimeout(r, 700))
+    if (syncFailure) return fulfill({ errcode: 'M_UNKNOWN' }, 503)
     const delta = statusUpdate
       ? {
           '!wa:beeper.com': {
@@ -245,9 +273,22 @@ await context.route('**/*', async (route) => {
       account_data: { events: [] },
     })
   }
+  if (path.includes('/send/m.reaction/')) {
+    annotations.push(req.postDataJSON())
+    return fulfill({ event_id: '$reaction' + annotations.length })
+  }
+  if (path.includes('/redact/')) {
+    redactions.push(decodeURIComponent(path))
+    return fulfill({ event_id: '$redaction' + redactions.length })
+  }
   if (path.includes('/send/')) {
     sends.push({ path, body: req.postDataJSON() })
-    return fulfill({ event_id: '$sent' })
+    if (blockSend) return fulfill({ errcode: 'M_FORBIDDEN' }, 403)
+    if (sendFailures > 0) {
+      sendFailures--
+      return fulfill({ errcode: 'M_UNKNOWN' }, 503)
+    }
+    return fulfill({ event_id: sends.length === 1 ? '$sent' : '$sent' + sends.length })
   }
   if (path.endsWith('/logout')) return fulfill({})
   return fulfill({ errcode: 'M_NOT_FOUND', error: 'not available in fixture' }, 404)
@@ -310,6 +351,13 @@ try {
     await p.locator('.contact').first().click()
     await fits()
     await shot('chat' + width)
+    await p.locator('.moreActions').last().click()
+    await p.getByRole('button', { name: 'React with 😂', exact: true }).click()
+    await p.waitForSelector('.mineReaction')
+    await fits()
+    await p.click('.mineReaction')
+    await p.getByRole('button', { name: 'Remove my reaction' }).click()
+    await p.waitForSelector('.mineReaction', { state: 'detached' })
     await p.click('#list')
     await p.waitForSelector('#threads')
     await p.click('#signout')
@@ -347,6 +395,12 @@ try {
     ),
   )
   assert.equal(await p.locator('.card strong').textContent(), 'Our trip')
+  assert.ok(
+    calls.filter((path) => path.includes('/client/v1/media/download/') && path.endsWith('/holiday')).length >
+      1,
+  )
+  assert.ok(!calls.some((path) => path.includes('/media/v3/download/') && path.endsWith('/holiday')))
+  console.log('PASS redirected authenticated photo recovery')
   assert.match(await p.locator('.quote').textContent(), /Photo/)
   assert.match(await p.locator('.reaction').textContent(), /🔥/)
   await p.click('#mark')
@@ -383,6 +437,8 @@ try {
   assert.ok(uploaded && uploaded.length === pixel.length)
   assert.notDeepEqual(uploaded, pixel)
   await p.waitForSelector('.own .view img')
+  assert.ok(!calls.some((path) => path.endsWith('/newfile')))
+  console.log('PASS sent photo loads from verified local ciphertext while server download is unavailable')
   assert.match(sends[0].path, /wa.*send\/m.room.encrypted/)
   assert.ok(sends[0].body.ciphertext)
   assert.doesNotMatch(JSON.stringify(sends), /secret caption|private-name|newfile/)
@@ -421,6 +477,56 @@ try {
   assert.match(sends[1].path, /\/send\/m.room.encrypted\//)
   assert.ok(sends[0].body.ciphertext)
   assert.ok(!JSON.stringify(sends).includes('fixture outbound'))
+  // Exercise SDK annotations, remote redaction and a retryable outage in a joined encrypted room.
+  const inbound = p.locator('.line:not(.own)').filter({ hasText: 'Hi <img' }).first()
+  await inbound.hover()
+  await inbound.locator('.moreActions').first().click()
+  await shot('reactions')
+  await p.getByRole('button', { name: 'React with ❤️', exact: true }).click()
+  await p.waitForSelector('.mineReaction')
+  await p.waitForTimeout(300)
+  assert.equal(annotations[0]?.['m.relates_to']?.key, '❤️')
+  assert.equal(annotations[0]['m.relates_to'].rel_type, 'm.annotation')
+  await p.click('.mineReaction')
+  await p.getByRole('button', { name: 'Remove my reaction' }).click()
+  await p.waitForSelector('.mineReaction', { state: 'detached' })
+  assert.ok(redactions[0]?.includes('/$reaction1/'))
+  console.log('PASS Matrix reaction and removal')
+  sendFailures = 1
+  await p.fill('#compose', 'transient test')
+  await p.press('#compose', 'Enter')
+  await p.waitForFunction(() => document.querySelector('#receipt').textContent.includes('Accepted'))
+  assert.equal(sends.length, 4)
+  assert.deepEqual(sends[2], sends[3])
+  sendFailures = 3
+  await p.fill('#compose', 'persistent test')
+  await p.press('#compose', 'Enter')
+  await p.waitForSelector('.retrySend')
+  await shot('failed')
+  assert.equal(sends.length, 7)
+  assert.equal(await p.inputValue('#compose'), '')
+  assert.equal(await p.locator('.retrySend').count(), 1)
+  await p.click('.retrySend')
+  await p.waitForSelector('.retrySend', { state: 'detached' })
+  assert.equal(sends.length, 8)
+  assert.deepEqual(sends[4], sends[7])
+  assert.equal(await p.locator('#messages').getByText('persistent test', { exact: false }).count(), 1)
+  console.log('PASS temporary and persistent 503, manual retry with original encrypted request')
+  p.on('dialog', (dialog) => dialog.accept())
+  const recent = p.locator('.line.own').last()
+  await recent.hover()
+  await recent.locator('.moreActions').first().click()
+  await p.getByRole('button', { name: 'Send again', exact: true }).click()
+  await p.waitForFunction(() => document.querySelectorAll('.line.own').length === 5)
+  await p.waitForFunction(() => document.querySelector('#receipt').textContent.includes('Accepted'))
+  assert.equal(sends.length, 9)
+  assert.notEqual(sends[7].path, sends[8].path)
+  await recent.hover()
+  await recent.locator('.moreActions').first().click()
+  await p.getByRole('button', { name: 'Delete message', exact: true }).click()
+  await p.waitForFunction(() => document.querySelector('#messages').textContent.includes('Message removed'))
+  assert.ok(redactions.at(-1).includes('/$sent9/'))
+  console.log('PASS deliberate resend and own-message redaction')
   await p.click('#signout')
   await p.waitForFunction(() => document.querySelector('#result').textContent.startsWith('Signed out.'))
   assert.ok(calls.some((c) => c.endsWith('/logout')))
@@ -452,21 +558,31 @@ try {
   const lookups = () =>
     calls.filter((path) => path.includes('/profile/') && path.endsWith('/avatar_url')).length
   const profiles = lookups()
+  photoRevision = 2
   const previous = await p.locator('.sender img').first().getAttribute('src')
   await p.click('#deviceSettings')
   await p.getByRole('button', { name: 'Refresh profile pictures' }).click()
   await p.waitForSelector('#panel', { state: 'hidden' })
   await p.waitForFunction((old) => {
     const next = document.querySelector('.sender img')
-    return next && next.naturalWidth && next.src !== old
+    return next && next.naturalWidth === 2 && next.src !== old
   }, previous)
   assert.ok(lookups() > profiles)
+  await p.waitForFunction(() => document.querySelector('#avatar img')?.naturalWidth === 2)
+  console.log('PASS loading new pixels from changed profile URL')
   await p.waitForSelector('.seen')
   assert.match(await p.textContent('.seen'), /Seen by Oak/)
   await p.locator('#earlier').evaluate((btn) => btn.click())
   await p.waitForFunction(() =>
     document.querySelector('#messages').textContent.includes('Older locally saved message'),
   )
+  blockSend = true
+  await p.setInputFiles('#image', { name: 'recover.gif', mimeType: 'image/gif', buffer: pixel })
+  await p.fill('#compose', 'persist this failure')
+  await p.click('#send')
+  await p.waitForSelector('.retrySend')
+  await p.waitForFunction(() => document.querySelector('.delivery.failed')?.textContent.includes('denied'))
+  blockSend = false
   await p.fill('#compose', 'Draft from a trusted device')
   await p.waitForFunction(() => navigator.serviceWorker.controller !== null)
   await p.waitForTimeout(300)
@@ -510,6 +626,17 @@ try {
   await p.reload({ waitUntil: 'domcontentloaded' })
   await p.waitForSelector('#compose')
   assert.match(await p.textContent('#messages'), /Older locally saved message/)
+  await p.waitForSelector('.retrySend')
+  await p.waitForFunction(() =>
+    [...document.querySelectorAll('.own img')].some(
+      (im) => im.alt === 'recover.gif' && im.naturalWidth === 1,
+    ),
+  )
+  assert.equal(await p.locator('.retrySend').count(), 1)
+  await p.getByRole('button', { name: 'Delete failed message', exact: true }).click()
+  await p.waitForSelector('.retrySend', { state: 'detached' })
+  assert.equal(await p.inputValue('#compose'), 'Draft from a trusted device')
+  console.log('PASS failed media restored offline and discarded without changing a different draft')
   assert.equal(await p.inputValue('#compose'), 'Draft from a trusted device')
   assert.equal(await p.isEnabled('#send'), false)
   await p.waitForSelector('#avatar img')
@@ -526,6 +653,16 @@ try {
   await p.bringToFront()
   await p.waitForTimeout(1300)
   assert.ok(calls.some((path) => path.includes('/receipt/m.read/')))
+  syncFailure = true
+  await p.waitForFunction(() => document.querySelector('#connection').textContent.includes('Reconnecting'))
+  assert.equal(await p.isEnabled('#send'), false)
+  await p.fill('#compose', 'draft through outage')
+  syncFailure = false
+  await p.click('#refresh')
+  await p.waitForFunction(() => document.querySelector('#connection').textContent === 'Beeper')
+  assert.equal(await p.inputValue('#compose'), 'draft through outage')
+  assert.equal(await p.isEnabled('#send'), true)
+  console.log('PASS reconnect after failed sync and draft recovery')
   await p.click('#signout')
   await p.waitForFunction(() => document.querySelector('#result').textContent.startsWith('Signed out.'))
   assert.deepEqual(

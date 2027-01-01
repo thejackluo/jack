@@ -46,7 +46,7 @@ export async function jpegCopy(file) {
     image.close()
   }
 }
-export async function upload(file, sdk, request, current, signal, progress = () => {}) {
+export async function upload(file, sdk, request, current, signal, progress = () => {}, remember = () => {}) {
   if (!file.size || file.size > maxBytes) throw Error('Choose a nonempty file up to 32 MB.')
   const mime = fileType(file)
   const info = { mimetype: mime, size: file.size }
@@ -85,6 +85,7 @@ export async function upload(file, sdk, request, current, signal, progress = () 
     })
   const url = (await response.json()).content_uri
   mediaPath(url)
+  remember({ ...cryptoInfo, url }, body)
 
   const msgtype = imageType.test(mime)
     ? 'm.image'
@@ -101,16 +102,22 @@ export async function upload(file, sdk, request, current, signal, progress = () 
     file: { ...cryptoInfo, url },
   }
 }
-export async function download(media, sdk, request, signal) {
+export async function download(media, sdk, request, signal, saved) {
   const path = mediaPath(media.url)
   const max = media.avatar ? 5 * 1024 * 1024 : maxBytes
   if (media.size > max) throw Error('File too large')
+  if (saved && media.file && saved.byteLength <= max) {
+    // Recheck the Matrix file hash even for this browser's own uploads.
+    try {
+      return await decode(new Response(saved), media, max, sdk)
+    } catch {}
+  }
   const endpoints = [
     '/client/v1/media/download/' + path,
     '/media/v3/download/' + path + '?allow_redirect=false',
   ]
   if (media.avatar && !media.file) {
-    const query = path + '?width=128&height=128&method=crop'
+    const query = path + '?width=96&height=96&method=crop'
     endpoints.unshift('/client/v1/media/thumbnail/' + query)
     endpoints.push('/media/v3/thumbnail/' + query + '&allow_redirect=false')
   }
@@ -130,9 +137,11 @@ export async function download(media, sdk, request, signal) {
     } catch (err) {
       if (signal?.aborted || err.limited || err.name === 'TimeoutError' || err.message === 'File too large')
         throw err
-      failure = err
+      // A failure of the older endpoint must not hide a useful error from the authenticated endpoint.
+      if (!failure || err.mediaReason || (!failure.mediaReason && !failure.code)) failure = err
     }
   }
+  if (failure instanceof TypeError && !failure.mediaReason) failure.mediaReason = 'Cannot reach Beeper media'
   throw failure
 }
 async function decode(response, media, max, sdk) {
@@ -155,15 +164,41 @@ async function decode(response, media, max, sdk) {
   }
   let bytes = new Uint8Array(await new Blob(chunks).arrayBuffer())
   if (media.file) {
-    if (media.file.v !== 'v2' || !media.file.hashes?.sha256) throw Error('Invalid encrypted file')
-    const packet = new sdk.EncryptedAttachment(bytes, JSON.stringify(media.file))
+    const file = media.file
+    if (file.v !== 'v2' || !file.hashes?.sha256 || !file.iv || !file.key?.k)
+      throw Object.assign(Error('Invalid encrypted file'), { mediaReason: 'Missing media key or hash' })
+    // Some bridges include padding or omit the optional JWK attributes.
+    const unpad = (s) => String(s).replace(/=+$/, '')
+    const base64 = (s) => unpad(s).replace(/-/g, '+').replace(/_/g, '/')
+    const key = {
+      ext: true,
+      key_ops: ['encrypt', 'decrypt'],
+      kty: 'oct',
+      alg: 'A256CTR',
+      ...file.key,
+      k: unpad(file.key.k).replace(/\+/g, '-').replace(/\//g, '_'),
+    }
+    const details = { key, v: 'v2', iv: base64(file.iv), hashes: { sha256: base64(file.hashes.sha256) } }
+    let packet
     try {
+      packet = new sdk.EncryptedAttachment(bytes, JSON.stringify(details))
       bytes = sdk.Attachment.decrypt(packet)
+    } catch {
+      throw Object.assign(Error('Verification failed'), { mediaReason: 'Could not verify encrypted media' })
     } finally {
-      packet.free()
+      packet?.free()
     }
   }
-  const mime = (media.mime || response.headers.get('content-type') || '').split(';')[0]
+  if (!bytes.length)
+    throw Object.assign(Error('Empty file'), { mediaReason: 'Beeper returned an empty file' })
+  let mime = (media.mime || response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+  if (!imageType.test(mime)) {
+    const prefix = Array.from(bytes.subarray(0, 12), (n) => String.fromCharCode(n)).join('')
+    if (prefix.startsWith('GIF8')) mime = 'image/gif'
+    if (prefix.startsWith('\x89PNG')) mime = 'image/png'
+    if (prefix.startsWith('\xff\xd8\xff')) mime = 'image/jpeg'
+    if (prefix.startsWith('RIFF') && prefix.endsWith('WEBP')) mime = 'image/webp'
+  }
   const type =
     imageType.test(mime) || /^(audio|video)\/[\w.+-]+$/i.test(mime) ? mime : 'application/octet-stream'
   return new Blob([bytes], { type })
