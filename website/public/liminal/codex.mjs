@@ -2395,7 +2395,7 @@ export function openCodex({
     const el = e.target
     if (el.classList.contains('proseEdit')) return writeScene(el)
     if (el.classList.contains('chapterHeading')) {
-      el.value = el.value.replace(/[\\r\\n]+/g, ' ')
+      el.value = el.value.replace(/[\r\n]+/g, ' ')
       activeBook().title = el.value
       const item = $('.chapters [aria-pressed=true]')
       if (item) item.querySelector('.chapterName').textContent = el.value
