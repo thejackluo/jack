@@ -524,4 +524,18 @@ main:has(.studioDesk){overflow:hidden;scrollbar-gutter:auto}
  .composer .intents select{max-width:48%}
 }
 
+
+dialog.deviceLogin[open]{margin:auto;padding:26px 28px;width:min(440px,calc(100vw - 28px));height:max-content;max-height:92dvh;overflow:auto;gap:15px;border-radius:16px;background:#202126;border:1px solid #404149;color:#f5f4f2;box-shadow:0 12px 55px #0006}
+.deviceLogin::backdrop{background:#08090bc9}
+.deviceLogin h2{font:32px/1.1 Georgia,serif;margin:0}
+.deviceLogin p{font-size:15px;color:#dedee3}
+.deviceLogin #approval[hidden]{display:none}
+.deviceLogin .oneCode{background:#16171a;padding:12px;border-radius:8px;gap:6px}
+.deviceLogin code{letter-spacing:.07em;color:#ffdcab;font-size:clamp(18px,5vw,25px);user-select:all;white-space:nowrap}
+.deviceLogin .openChat{font-weight:600;display:block;margin:14px 0;padding:13px;border-radius:8px;color:#1b1916;background:#f0d7b0;text-decoration:none;text-align:center}
+.deviceLogin small{display:block;color:#b9bac3;font-size:13px;line-height:1.55}
+.deviceLogin #deviceHelp{padding-top:12px;border-top:1px solid #3b3b40}
+.deviceLogin #cancelDevice{padding:5px;color:#dadbe1}
+@media(max-width:425px){dialog.deviceLogin[open]{padding:20px}.deviceLogin #copyCode{padding:7px;font-size:12px}}
+
 `

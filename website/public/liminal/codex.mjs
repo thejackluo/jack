@@ -1,4 +1,4 @@
-import { archive, localClient, signIn, visibleStream } from './studio.mjs'
+import { archive, planJob, planRequest, visibleStream } from './studio.mjs'
 import { expandStory } from './codex-story.mjs'
 import {
   scenePreview,
@@ -671,15 +671,14 @@ export function openCodex({
     }
   }
 
-  let account = conversations.get('chatgpt'),
+  let account = data.plan ? { ...data.plan, model: data.plan.models[0][0] } : null,
     connecting = null,
     undo,
     proposal,
     connectOpen = false,
-    loginNote = '',
-    showWelcome = false
+    loginNote = ''
   const usageLink =
-    '<a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage</a>'
+    '<a href="https://chatgpt.com/codex/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage</a>'
   function provider() {
     const methods = [
       ...(!account && !ask && !device && !window.LIMINAL_PERSONAL
@@ -693,83 +692,95 @@ export function openCodex({
     return `<div class="bar providers">
  ${methods.length > 1 ? select('engine', 'Reply with', methods, engine) : ''}
  ${account && engine === 'codex' ? select('model', 'ChatGPT model', account.models, account.model) : ''}
- ${window.LIMINAL_PERSONAL ? '' : connecting ? button('cancelSignIn', 'Cancel sign-in') : account ? button('manage', 'Account', '', 'bare') : button('connect', 'Continue with ChatGPT', '', 'siwc')}
+ ${window.LIMINAL_PERSONAL ? '' : account ? button('manage', 'Account', '', 'bare') : button('connect', 'Continue with ChatGPT', '', 'siwc')}
  </div>
  <div class="pair" ${connectOpen ? '' : 'hidden'}>
  ${loginNote ? `<p role="status">${esc(loginNote)}</p>` : ''}
- ${
-   connecting
-     ? ''
-     : account
-       ? `<p>${showWelcome ? 'Eligible Studio requests use your ChatGPT plan or credits. ' : ''}${usageLink}</p><div class="bar">${button('manage', 'Done')}${button('another', 'Use another account')}${button('unpair', 'Sign out')}</div>`
-       : `<strong>Set up Studio on this computer</strong><p><a download href="./Limbinal-Studio-Windows.zip">Download for Windows x64</a>. Extract the ZIP and double-click <b>Open Limbinal Studio.cmd</b>. Choose Continue with ChatGPT and allow local network access. Keep the minimized Studio window open while you write. Only the sign-in pop-up closes.</p>
- <details><summary>Mac or Linux</summary><p>Use Node.js 22 or later. <a download href="./Limbinal-Studio.cjs">Download Studio</a> and run <code>node Limbinal-Studio.cjs</code>.</p></details>
- <p>ChatGPT credentials stay on your computer. Eligible requests use your ChatGPT plan. Only send story material you want to share with OpenAI.</p>${button('manage', 'Close', '', 'bare')}`
- }
+ ${account ? `<p>ChatGPT ${esc(account.plan)} · Codex usage applies. ${usageLink}</p><div class="bar">${button('manage', 'Done')}${button('unpair', 'Sign out')}</div>` : button('manage', 'Close', '', 'bare')}
  </div>`
   }
   async function accountAction(key) {
-    if (key === 'cancelSignIn') {
-      connecting?.abort()
-      return
-    }
     if (key === 'manage') {
       connectOpen = !connectOpen
       loginNote = ''
-      showWelcome = false
       render()
       return
     }
     if (key === 'unpair') {
-      const prior = account
+      await planRequest('planDisconnect')
       account = null
-      conversations.delete('chatgpt')
-      engine = ask ? 'cloud' : device ? 'device' : window.LIMINAL_PERSONAL ? 'local' : 'login'
+      engine = ask ? 'cloud' : device ? 'device' : 'login'
       connectOpen = false
       render()
-      try {
-        await localClient(prior.key, 'disconnect')
-      } catch {
-        tell('Disconnected in Studio. Close the local window to end that session.')
-      }
       return
     }
-    const old = account
+    if (key !== 'connect' || account) return
+    const dialog = document.createElement('dialog')
+    dialog.className = 'deviceLogin'
+    dialog.setAttribute('aria-labelledby', 'connectTitle')
+    dialog.innerHTML = `<div class="between"><span class="caps">Limbinal Studio</span><button class="bare" id="cancelDevice">Cancel</button></div>
+      <h2 id="connectTitle">Connect ChatGPT</h2>
+      <p role="status">Starting a private Codex session…</p>
+      <div id="approval" hidden>
+      <div class="between oneCode"><code></code><button id="copyCode">Copy code</button></div>
+      <a class="openChat" href="https://auth.openai.com/codex/device" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+      <small>Only enter this code at auth.openai.com. Never share it in chat.</small>
+      </div>
+      <small id="deviceHelp">On your first visit, you may need to enable device code login in ChatGPT settings under Security.</small>
+      <small>Approving signs Codex in on Jack’s server for this author session, up to three hours. Requests use your ChatGPT plan.</small>`
+    root.append(dialog)
+    const label = dialog.querySelector('[role=status]'),
+      approval = $('#approval')
     connecting = new AbortController()
-    loginNote = 'Contacting the local Studio app…'
-    connectOpen = true
-    const attempt = signIn(key === 'another', connecting.signal, () => {
-      loginNote = 'Complete sign-in in the ChatGPT window.'
-      const label = $('.pair [role=status]')
-      if (label) label.textContent = loginNote
-    })
-    render()
-    try {
-      const fresh = await attempt
-      if (!host.isConnected) {
-        localClient(fresh.key, 'disconnect').catch(() => {})
-        return
+    const signal = connecting.signal
+    const cancel = () => {
+      connecting?.abort()
+      dialog.close()
+    }
+    dialog.oncancel = e => {
+      e.preventDefault()
+      cancel()
+    }
+    $('#cancelDevice').onclick = cancel
+    $('#copyCode').onclick = async e => {
+      const b = e.currentTarget
+      try {
+        await navigator.clipboard.writeText(approval.querySelector('code').textContent)
+        b.textContent = 'Copied'
+      } catch {
+        b.textContent = 'Select the code'
       }
-      if (old) localClient(old.key, 'disconnect').catch(() => {})
-      account = fresh
-      conversations.set('chatgpt', fresh)
+    }
+    dialog.showModal()
+    try {
+      const fresh = await planJob({ kind: 'login' }, signal, (stage, code) => {
+        if (stage === 'approve') {
+          label.textContent =
+            'Enter this code on OpenAI’s sign-in page, then return here. Studio connects automatically.'
+          approval.querySelector('code').textContent = code
+          approval.hidden = false
+        } else if (stage === 'models') {
+          approval.hidden = true
+          label.textContent = 'Loading your Codex models…'
+        } else if (stage === 'starting')
+          label.textContent = 'Preparing Codex. The first connection can take a minute.'
+      })
+      if (!fresh?.models?.length) throw Error('No Codex models were available.')
+      account = { ...fresh, model: fresh.models[0][0] }
       engine = 'codex'
       loginNote = ''
-      try {
-        showWelcome = !localStorage.getItem('limbinal.gpt.welcome')
-        localStorage.setItem('limbinal.gpt.welcome', '1')
-      } catch {
-        showWelcome = true
-      }
-      connectOpen = showWelcome
+      connectOpen = false
     } catch (e) {
-      loginNote = connecting.signal.aborted ? '' : e.message
+      loginNote = signal.aborted ? '' : e.message
       connectOpen = !!loginNote
     } finally {
+      dialog.close()
+      dialog.remove()
       connecting = null
       if (host.isConnected) render()
     }
   }
+
   async function generate(prompt, onProgress = () => {}, signal = new AbortController().signal) {
     let output = ''
     const delta = t => {
@@ -777,12 +788,20 @@ export function openCodex({
       onProgress('text', t)
     }
     const event = (name, text) => onProgress(name, text)
-    if (engine === 'codex' || engine === 'cloud') {
-      const response =
-        engine === 'codex'
-          ? await localClient(account.key, 'ask', { model: account.model, prompt }, signal)
-          : await ask(prompt, signal)
-      await visibleStream(response, delta, event, signal)
+    if (engine === 'codex') {
+      const names = {
+        queued: 'Connecting to Codex',
+        starting: 'Starting Codex',
+        reading: 'Reading the request',
+        reasoning: 'Reasoning',
+        writing: 'Writing',
+      }
+      await planJob({ kind: 'ask', model: account.model, prompt }, signal, (kind, value) => {
+        if (kind === 'text') delta(value)
+        else if (kind !== 'done' && kind !== 'error') event(names[kind] || kind, value)
+      })
+    } else if (engine === 'cloud') {
+      await visibleStream(await ask(prompt, signal), delta, event, signal)
     } else if (engine === 'device') {
       let model
       try {
@@ -1308,11 +1327,15 @@ export function openCodex({
     if (el)
       el.textContent = libraryChats.error
         ? 'Unable to save'
-        : libraryChats.busy
-          ? 'Saving…'
-          : currentChat()
-            ? 'Saved'
-            : ''
+        : activeTurn
+          ? streamController?.signal.aborted
+            ? 'Stopping…'
+            : 'Responding…'
+          : libraryChats.busy
+            ? 'Saving…'
+            : currentChat()
+              ? 'Saved'
+              : ''
     if ($('#chatRetry')) $('#chatRetry').hidden = !libraryChats.error
     if (libraryChats.error) tell(libraryChats.error)
   }
@@ -1946,11 +1969,11 @@ export function openCodex({
   async function act(key, v) {
     if (key === 'stop') {
       streamController?.abort()
+      chatStatus()
       return
     }
-    if (key === 'cancelSignIn') return accountAction(key)
     if (working || connecting) return
-    if (['connect', 'manage', 'unpair', 'another'].includes(key)) return accountAction(key)
+    if (['connect', 'manage', 'unpair'].includes(key)) return accountAction(key)
     if (
       [
         'sidebar',
@@ -2533,6 +2556,7 @@ export function openCodex({
     }
     if (working) {
       streamController?.abort()
+      chatStatus()
       return
     }
     if (proposal) closePanel()

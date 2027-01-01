@@ -60,7 +60,16 @@ assert.equal((await send(login, '', 'https://foreign.example')).status, 403)
 assert.equal((await send({ action: 'login', secret: 'incorrect' })).status, 401)
 assert.equal((await send({ action: 'open' })).status, 401)
 assert.equal((await send({ action: 'publish', revision: 0, book })).status, 401)
-for (const action of ['codexOpen', 'codexSave', 'codexAsk', 'chatSave'])
+for (const action of [
+  'codexOpen',
+  'codexSave',
+  'codexAsk',
+  'chatSave',
+  'planStart',
+  'planStop',
+  'planPoll',
+  'planDisconnect',
+])
   assert.equal((await send({ action })).status, 401)
 const first = await send(login)
 assert.equal(first.status, 200)

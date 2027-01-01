@@ -1,93 +1,119 @@
-// Isolated Studio fixture. No live accounts, browser requests or provider usage.
+// Real page, job handler and session encryption. No live author, provider or OpenAI calls.
 import { chromium } from 'playwright'
-import { launch } from '../public/liminal/limbinal-codex.cjs'
 import { visibleStream } from '../public/liminal/studio.mjs'
-import { generateKeyPair, SignJWT, exportJWK } from 'jose'
-import assert from 'node:assert/strict'
-import { mkdtemp, rm, readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { handlerFor } from '../netlify/functions/liminal.mjs'
+import { runCodex } from '../netlify/codex-runtime.mjs'
+import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createHash } from 'node:crypto'
-const { publicKey, privateKey } = await generateKeyPair('RS256')
-const folder = await mkdtemp(join(tmpdir(), 'studio-test-'))
-let challenge,
-  nonce,
-  params,
-  requests = 0
-const issuer = 'https://auth.openai.com',
-  site = 'https://jack-luo.com',
-  loop = 'http://127.0.0.1:49174'
-const app = await launch({
-  directory: folder,
-  request: async (url, opts) => {
-    if (url.endsWith('/oauth/token')) {
-      assert.equal(
-        createHash('sha256').update(opts.body.get('code_verifier')).digest('base64url'),
-        challenge
-      )
-      assert.equal(opts.body.get('client_id'), 'oaiapp_fixture')
-      const id_token = await new SignJWT({ nonce })
-        .setProtectedHeader({ alg: 'RS256' })
-        .setAudience('oaiapp_fixture')
-        .setSubject('author')
-        .setIssuedAt()
-        .setIssuer(issuer)
-        .setExpirationTime('5m')
-        .sign(privateKey)
-      return Response.json({
-        scope: params.get('scope'),
-        access_token: 'test-secret',
-        token_type: 'Bearer',
-        expires_in: 3600,
-        id_token,
-      })
-    }
-    if (url.endsWith('jwks.json')) return Response.json({ keys: [await exportJWK(publicKey)] })
-    assert.equal(opts.headers.Authorization, 'Bearer test-secret')
-    if (url.endsWith('/models'))
-      return Response.json({
-        models: [
-          { slug: 'test-model', display_name: 'Test model', visibility: 'list' },
-          { slug: 'hidden', visibility: 'hidden' },
-        ],
-      })
-    assert.equal(url, 'https://api.openai.com/v1/responses')
-    const body = JSON.parse(opts.body)
-    assert.equal(body.store, false)
-    assert.equal(body.stream, true)
-    assert.equal(body.model, 'test-model')
-    assert(Array.isArray(body.input))
-    requests++
-    return new Response(
-      new ReadableStream({
-        async start(c) {
-          const emit = data =>
-            c.enqueue(new TextEncoder().encode('data: ' + JSON.stringify(data) + '\n\n'))
-          emit({ type: 'response.in_progress' })
-          emit({
-            type: 'response.reasoning_summary_text.delta',
-            delta: 'Compared the actions in the scene.',
-          })
-          emit({ type: 'response.output_text.delta', delta: 'The first half' })
-          await new Promise(resolve => setTimeout(resolve, 1300))
-          if (opts.signal.aborted) return
-          emit({ type: 'response.output_text.delta', delta: ' of the answer. [05.069]' })
-          emit({ type: 'response.completed', response: { usage: { total_tokens: 125 } } })
-          c.close()
-        },
-      }),
-      { headers: { 'Content-Type': 'text/event-stream' } }
-    )
+import { setTimeout as delay } from 'node:timers/promises'
+import assert from 'node:assert/strict'
+const records = new Map()
+const store = {
+  async get(k) {
+    return records.get(k)?.data ?? null
   },
-})
+  async getWithMetadata(k) {
+    return records.get(k) ?? null
+  },
+  async delete(k) {
+    records.delete(k)
+  },
+  async setJSON(k, data, options = {}) {
+    if (
+      (options.onlyIfNew && records.has(k)) ||
+      (options.onlyIfMatch && records.get(k)?.etag !== options.onlyIfMatch)
+    )
+      return { modified: false }
+    const etag = randomUUID()
+    records.set(k, { etag, data: structuredClone(data) })
+    return { modified: true, etag }
+  },
+}
+const site = 'https://jack-luo.com',
+  secret = randomUUID(),
+  handler = handlerFor(store, secret)
+let requests = 0,
+  approve = false
+async function fake(auth, signal, work) {
+  let listener
+  const id = randomUUID()
+  return work({
+    credentials: async () => 'test-secret',
+    listen: l => {
+      listener = l
+    },
+    call: async (method, params) => {
+      if (method === 'account/login/start') {
+        assert.deepEqual(params, { type: 'chatgptDeviceCode' })
+        return {
+          verificationUrl: 'https://auth.openai.com/codex/device',
+          userCode: 'ABCD-1234',
+          loginId: id,
+        }
+      }
+      if (method === 'account/read') return { account: { type: 'chatgpt', planType: 'plus' } }
+      if (method === 'model/list')
+        return {
+          data: [
+            { model: 'test-model', displayName: 'Test model' },
+            { model: 'private', hidden: true },
+          ],
+        }
+      if (method === 'thread/start') {
+        assert.equal(auth, 'test-secret')
+        assert(params.isolatedDynamicTools && params.ephemeral)
+        assert.deepEqual(params.environments, [])
+        assert.equal(params.model, 'test-model')
+        return { thread: { id, ephemeral: true, environments: [] }, isolatedDynamicTools: true }
+      }
+      assert.equal(method, 'turn/start')
+      assert.match(params.input[0].text, /porter|ending/)
+      requests++
+      return { turn: { id } }
+    },
+    wait: async method => {
+      if (method === 'account/login/completed') {
+        while (!approve) await delay(60, null, { signal })
+        return { success: true, loginId: id }
+      }
+      assert.equal(method, 'turn/completed')
+      const emit = (method, values) => listener(method, { threadId: id, itemId: id, ...values })
+      emit('item/reasoning/textDelta', { delta: 'private-fixture' })
+      emit('item/reasoning/summaryTextDelta', { delta: 'Compared the actions in the scene.' })
+      emit('item/agentMessage/delta', { delta: 'The first half' })
+      await delay(3500, null, { signal })
+      emit('item/agentMessage/delta', { delta: ' of the answer. [05.069]' })
+      emit('thread/tokenUsage/updated', { tokenUsage: { last: { totalTokens: 125 } } })
+      return { turn: { id, status: 'completed' } }
+    },
+  })
+}
+const background = handlerFor(store, secret, '', null, (...args) => runCodex(...args, fake))
+const send = (input, cookie = '', fn = handler) =>
+  fn(
+    new Request(site + '/.netlify/functions/liminal', {
+      method: 'POST',
+      headers: { origin: site, 'content-type': 'application/json', cookie },
+      body: JSON.stringify(input),
+    })
+  )
+const login = async () =>
+  (await send({ action: 'login', secret })).headers.get('set-cookie').split(';')[0]
+const cookie = await login(),
+  other = await login()
+const jobs = []
+assert.equal((await send({ action: 'planRun', id: randomUUID() }, '', background)).status, 401)
+assert.equal(
+  (await send({ action: 'planStart', kind: 'login', id: randomUUID() }, cookie, background)).status,
+  400
+)
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH || undefined })
 try {
   const ctx = await browser.newContext({
     viewport: { width: 1366, height: 840 },
     serviceWorkers: 'block',
   })
-  await ctx.grantPermissions(['local-network-access'], { origin: site })
-  const chats = new Map()
   const errors = []
   const snap = async label => {
     if (process.env.STUDIO_SHOTS)
@@ -95,44 +121,24 @@ try {
   }
   await ctx.route('**/*', async r => {
     const u = new URL(r.request().url())
-    if (u.origin === loop) {
-      // Fulfil the one-use redirect as a synthetic consent page. Never contact an external service.
-      if (u.pathname === '/continue') {
-        const reply = await fetch(u, { redirect: 'manual' })
-        const target = new URL(reply.headers.get('location'))
-        assert.equal(target.origin, issuer)
-        params = target.searchParams
-        assert.equal(params.get('client_id'), 'dynamic_agent_client')
-        const cb = new URL(params.get('redirect_uri'))
-        assert.equal(cb.origin, loop)
-        nonce = params.get('nonce')
-        challenge = params.get('code_challenge')
-        cb.search = new URLSearchParams({
-          state: 'mismatched',
-          client_id: 'oaiapp_fixture',
-          code: 'test',
-        })
-        assert.equal((await fetch(cb)).status, 403)
-        cb.searchParams.set('state', params.get('state'))
-        return r.fulfill({
-          contentType: 'text/html',
-          body: '<script>location.replace(' + JSON.stringify(cb.href) + ')</script>',
-        })
-      }
-      return r.continue()
+    if (u.origin !== site) {
+      errors.push(u.origin)
+      return r.abort()
     }
-    if (u.origin !== site) return r.abort()
-    if (u.pathname === '/.netlify/functions/liminal') {
-      const data = r.request().postDataJSON() || {}
-      if (data.action === 'chatSave') {
-        if (data.remove) chats.delete(data.chat.id)
-        else chats.set(data.chat.id, { ...data.chat, rev: data.chat.rev + 1 })
-        return r.fulfill({ json: { ok: true, revision: data.chat.rev + 1 } })
+    if (u.pathname.startsWith('/.netlify/functions/')) {
+      const body = r.request().postDataJSON() || {}
+      if (u.pathname.endsWith('/studio-background')) {
+        assert.equal(body.action, 'planRun')
+        assert.equal((await send(body, other, background)).status, 409)
+        jobs.push(send(body, cookie, background))
+        return r.fulfill({ status: 202, body: '' })
       }
-      return r.fulfill({
-        json: { ok: true, chats: [...chats.values()], rows: null, revision: 0, ai: false },
-      })
+      const response = await send(body, cookie)
+      const result = await response.text()
+      assert(!result.includes('test-secret') && !result.includes('private-fixture'))
+      return r.fulfill({ status: response.status, body: result, contentType: 'application/json' })
     }
+
     if (!u.pathname.startsWith('/liminal/')) return r.abort()
     const file = 'public' + u.pathname + (u.pathname === '/liminal/' ? 'index.html' : '')
     try {
@@ -151,7 +157,7 @@ try {
     }
   })
   const p = await ctx.newPage()
-  p.setDefaultTimeout(9000)
+  p.setDefaultTimeout(18000)
   p.on('pageerror', e => {
     errors.push(e.message)
     console.error(e.message)
@@ -167,11 +173,23 @@ try {
     await act('send')
   }
   await p.waitForSelector('[data-do=connect]')
-  await snap('initial5')
+  await snap('initial6')
+  await p.setViewportSize({ width: 390, height: 844 })
   await act('connect')
+  await p.waitForSelector('#approval:visible')
+  assert.equal(await p.innerText('.oneCode code'), 'ABCD-1234')
+  assert.equal(await p.getAttribute('.openChat', 'href'), 'https://auth.openai.com/codex/device')
+  await snap('phone6')
+  await p.click('#cancelDevice')
+  await p.waitForSelector('.deviceLogin', { state: 'detached' })
+  await p.setViewportSize({ width: 1366, height: 840 })
+  await act('connect')
+  await p.waitForSelector('#approval:visible')
+  await snap('login6')
+  approve = true
   await p.waitForSelector('[name=model]')
   assert.equal(await p.locator('[name=model] option').count(), 1)
-  await p.getByText('Done', { exact: true }).first().click()
+
   await ask('Why does the porter wait?')
   await p
     .locator('.live .replyText')
@@ -183,7 +201,7 @@ try {
   await p.click('.trace summary')
   assert.match(await p.innerText('.trace'), /125 tokens/)
   assert.match(await p.innerText('.trace'), /Compared the actions/)
-  await snap('answer5')
+  await snap('answer6')
   await act('compareTurn')
   assert.match(await p.inputValue('#replacement'), /first half of the answer/)
   assert(await p.locator('#diff ins').count())
@@ -194,8 +212,9 @@ try {
   await p.locator('.live .replyText:text-is("The first half")').waitFor()
   await act('stop')
   await p.locator('#chatState:text-is("Saved")').waitFor()
-  assert.equal(chats.size, 2)
-  assert.equal([...chats.values()].at(-1).turns[0].state, 'Stopped')
+  const chats = records.get('studio-chats-v1').data.items
+  assert.equal(chats.length, 2)
+  assert.equal(chats[0].turns[0].state, 'Stopped')
   await p.reload()
   await p.waitForSelector('.chatList button')
   assert.equal(await p.locator('.chatList button').count(), 2)
@@ -204,22 +223,19 @@ try {
   await p.click('.chatList button:visible')
   assert.match(await p.innerText('.replyText'), /first half of the answer/)
   await p.setViewportSize({ width: 390, height: 844 })
-  await snap('mobile5')
+  await snap('mobile6')
   await act('sidebar')
-  await snap('shelf5')
+  await snap('shelf6')
   assert.equal(await p.locator('.chatList button:visible').count(), 2)
   assert.equal(requests, 2)
-  assert(!JSON.stringify([...chats.values()]).includes('test-secret'))
-  assert(!String(await readFile(join(folder, 'registration.json'))).includes('test-secret'))
-  assert.equal(
-    (
-      await fetch(loop + '/status', {
-        method: 'POST',
-        headers: { origin: 'https://invalid.example' },
-      })
-    ).status,
-    403
-  )
+  assert(!JSON.stringify([...records.values()]).includes('test-secret'))
+  assert(!JSON.stringify(chats).includes('private-fixture'))
+  await act('sidebar')
+  await act('manage')
+  await act('unpair')
+  await p.waitForSelector('[data-do=connect]')
+  assert.equal((await (await send({ action: 'codexOpen' }, cookie)).json()).plan, null)
+  await Promise.all(jobs)
   assert.deepEqual(errors, [])
   let text = ''
   await visibleStream(
@@ -236,11 +252,8 @@ try {
     )
   )
   console.log(
-    'Mock OAuth, state, PKCE, verified identity, catalog, streaming, stop, activity, search and history passed.'
+    'Device code, cancel, account isolation, encrypted storage, catalog, streaming, stop, activity, search and history passed.'
   )
 } finally {
   await browser.close()
-  app.closeAllConnections()
-  app.close()
-  await rm(folder, { recursive: true, force: true })
 }
