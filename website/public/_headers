@@ -64,3 +64,9 @@
   Permissions-Policy: camera=(), microphone=(), display-capture=(), geolocation=(), serial=(), usb=()
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self' https://matrix.beeper.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
   Cache-Control: no-store
+
+/tandem-media/*
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'; connect-src https://matrix.beeper.com https://*.beeper.com https://*.amazonaws.com https://*.cloudfront.net https://storage.googleapis.com https://*.storage.googleapis.com https://*.r2.cloudflarestorage.com; frame-ancestors 'none'; base-uri 'none'
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store

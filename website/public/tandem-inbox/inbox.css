@@ -1511,3 +1511,133 @@ textarea::placeholder {
   background: #323746;
   border-radius: 10px;
 }
+.lineTools {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.13s ease;
+}
+.line:hover .lineTools,
+.lineTools:focus-within,
+.lineTools .reply {
+  opacity: 1;
+}
+.lineTools .icon {
+  padding: 3px;
+  min-height: 31px;
+  width: 31px;
+}
+.lineTools .icon:hover {
+  background: #272934;
+}
+.lineTools svg {
+  width: 18px;
+  height: 18px;
+}
+.own .lineTools {
+  flex-direction: row-reverse;
+}
+.mineReaction,
+.choice[aria-pressed='true'] {
+  background: #414d77;
+  border-color: #94abff;
+}
+.messageActions {
+  display: grid;
+  gap: 5px;
+}
+.messageActions p {
+  font-size: 13px;
+  margin: 2px 6px 6px;
+}
+.reactionGrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  max-height: 43dvh;
+  overflow: auto;
+  padding: 3px;
+}
+.choice {
+  padding: 0;
+  min-width: 0;
+  font-size: 23px;
+  border: 1px solid transparent;
+  min-height: 42px;
+}
+.choice:hover,
+.menuItem:hover {
+  background: #313445;
+}
+.menuItem {
+  background: #252832;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  width: 100%;
+  margin-top: 4px;
+}
+.danger,
+.fixes .discard {
+  color: #ffa299;
+}
+.fixes {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.fixes button {
+  padding: 3px 10px;
+  min-height: 29px;
+  font-size: 13px;
+  background: #282c37;
+}
+.retrySend {
+  color: #b4c6ff;
+}
+.delivery {
+  overflow-wrap: anywhere;
+}
+.own .delivery {
+  text-align: right;
+}
+@media (hover: none), (max-width: 810px) {
+  .lineTools,
+  .lineTools .reply {
+    opacity: 0.82;
+  }
+
+  .lineTools,
+  .own .lineTools {
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+  .lineTools .icon,
+  .lineTools .reply {
+    width: 30px;
+    min-height: 30px;
+  }
+  .lineTools .reply {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .reactionGrid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .choice {
+    font-size: 21px;
+  }
+}
+
+.syncNow {
+  display: inline-flex;
+  color: #b1c1ff;
+  margin-left: 10px;
+  font-size: 13px;
+  min-height: 28px;
+  padding: 4px 9px;
+  background: #282c37;
+}

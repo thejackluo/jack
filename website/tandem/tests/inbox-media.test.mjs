@@ -224,3 +224,94 @@ test('Matrix download falls back without following off-site redirects and reject
     /Invalid Matrix media/,
   )
 })
+
+import { annotation, bridgeReason, copyPayload, retryDelay } from '../../public/tandem-inbox/actions.mjs'
+test('Only known emoji annotations pass the plaintext exception', () => {
+  const valid = { 'm.relates_to': { key: '👍', rel_type: 'm.annotation', event_id: '$ok' } }
+  assert.equal(annotation(JSON.stringify(valid)), true)
+  for (const invalid of [
+    { ...valid, body: 'private' },
+    { 'm.relates_to': { ...valid['m.relates_to'], key: 'private' } },
+    { 'm.relates_to': { ...valid['m.relates_to'], event_id: '~local' } },
+    { 'm.relates_to': { ...valid['m.relates_to'], note: 'secret' } },
+  ]) {
+    assert.equal(annotation(JSON.stringify(invalid)), false)
+  }
+})
+test('Bounded retry applies only to encrypted messages and transient errors', () => {
+  const msg = { getWireType: () => 'm.room.encrypted' }
+  assert.equal(retryDelay(msg, 1, { name: 'ConnectionError' }), 850)
+  assert.equal(retryDelay(msg, 2, { httpStatus: 502 }), 2400)
+  assert.equal(retryDelay(msg, 3, { httpStatus: 502 }), -1)
+  assert.equal(retryDelay(msg, 1, { httpStatus: 403 }), -1)
+  assert.equal(retryDelay(msg, 1, { httpStatus: 429, getRetryAfterMs: () => 9000 }), -1)
+  assert.equal(
+    retryDelay(msg, 1, {
+      httpStatus: 429,
+      getRetryAfterMs: () => {
+        throw Error()
+      },
+    }),
+    -1,
+  )
+  assert.equal(retryDelay({ getWireType: () => 'm.reaction' }, 1, { httpStatus: 500 }), -1)
+})
+test('Bridge retries keep reply context, reference the first event and exclude internal errors', () => {
+  const reply = { 'm.in_reply_to': { event_id: '$orig' } }
+  const ev = event(
+    '$a',
+    'm.room.message',
+    {
+      body: 'caption',
+      msgtype: 'm.image',
+      filename: 'photo.jpg',
+      file: { url: 'mxc://beeper.com/y', v: 'v2' },
+      'm.relates_to': reply,
+    },
+    me,
+  )
+  const retried = copyPayload(ev, true)
+  assert.equal(retried.filename, 'photo.jpg')
+  assert.deepEqual(retried['m.relates_to'], reply)
+  assert.deepEqual(retried['com.beeper.message_send_retry'], { original_event_id: '$a', retry_count: 1 })
+  assert.equal(copyPayload(ev, false)['com.beeper.message_send_retry'], undefined)
+  assert.equal(
+    copyPayload(event('$b', 'm.room.message', retried, me), true)['com.beeper.message_send_retry']
+      .retry_count,
+    2,
+  )
+  assert.throws(() =>
+    copyPayload(event('$x', 'm.room.message', { ...retried, 'com.beeper.view_limited': {} }, me)),
+  )
+  const diagnostic = bridgeReason(
+    { reason: 'm.bridge_unavailable', error: 'private', internal_error: 'secret' },
+    'Instagram',
+  )
+  assert.match(diagnostic, /Instagram/)
+  assert.doesNotMatch(diagnostic, /private|secret/)
+})
+test('Actions reject deleting or resending other people’s messages', async () => {
+  const room = fixture([event('$their', 'm.room.message', { body: 'theirs', msgtype: 'm.text' })])
+  Object.assign(room, { getJoinedMembers: () => [], getReceiptsForEvent: () => [] })
+  const inbox = new Inbox({
+    getRoom: () => room,
+    getUserId: () => me,
+    redactEvent: assert.fail,
+    sendMessage: assert.fail,
+  })
+  inbox.online = true
+  for (const op of ['retry', 'resend', 'delete'])
+    await assert.rejects(inbox.perform('id', { id: '$their', mine: true }, op), /Unavailable/)
+})
+test('A matching server echo replaces a failed local record even after reopening', () => {
+  const ev = event('$arrived', 'm.room.message', { body: 'one copy', msgtype: 'm.text' }, me)
+  ev.getUnsigned = () => ({ transaction_id: 'txn' })
+  const room = fixture([ev])
+  Object.assign(room, { getJoinedMembers: () => [], getReceiptsForEvent: () => [] })
+  const inbox = new Inbox({ getRoom: () => room, getUserId: () => me })
+  inbox.failedSends.set('txn', { room: 'id', content: ev.getContent(), at: 0, reason: 'disconnected' })
+  const rows = inbox.history('id')
+  assert.equal(rows.length, 1)
+  assert.ok(!rows[0].failed)
+  assert.equal(inbox.failedSends.size, 0)
+})

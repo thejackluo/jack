@@ -8,6 +8,7 @@ const assets = [
   'inbox.mjs',
   'device.mjs',
   'bridge.mjs',
+  'actions.mjs',
   'media.mjs',
   'history.mjs',
   'sample.mjs',

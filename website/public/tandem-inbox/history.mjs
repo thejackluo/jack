@@ -139,8 +139,11 @@ export function message(ev, room, me) {
   if (gallery.length) text = body || 'Gallery'
   return {
     id: ev.getId(),
+    canCopy: readable && !gallery.length && (c.msgtype === 'm.text' || !!media?.file?.url),
+    retryOf: readable ? string(c['com.beeper.message_send_retry']?.original_event_id) : '',
     senderId: person.id,
     sender: person.name,
+    perMessage: !!(profile?.avatar_url || profile?.avatar_file),
     avatar: person.avatar,
     avatarFile: person.avatarFile,
     mine: person.id === me,
@@ -163,7 +166,7 @@ export function timeline(room, me) {
     index = new Map(),
     annotations = []
   for (const event of room.getLiveTimeline().getEvents()) {
-    if (event.getType() === 'm.reaction' && !event.isRedacted()) {
+    if (event.getType() === 'm.reaction' && event.status !== 'not_sent' && !event.isRedacted()) {
       annotations.push(event)
       continue
     }
@@ -191,6 +194,7 @@ export function timeline(room, me) {
       group = { key, people: [] }
       parent.reactions.push(group)
     }
+    if (ev.getSender() === me) group.ownId = ev.getId()
     if (!group.people.some((p) => p.id === ev.getSender())) group.people.push(contact(room, ev.getSender()))
   }
   return rows

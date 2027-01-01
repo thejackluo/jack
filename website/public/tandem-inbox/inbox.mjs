@@ -1,3 +1,4 @@
+import { palette, localReason } from './actions.mjs'
 import { testChats } from './sample.mjs'
 import { imageType, maxBytes, fileType, jpegCopy } from './media.mjs'
 import { webLink, linkPattern, preview } from './history.mjs'
@@ -64,12 +65,15 @@ function status(next) {
   }
   say('connection', labels[state])
   $('signal').classList.toggle('live', state === 'live')
-  hide('refresh', state !== 'offline')
+  hide('refresh', !['offline', 'cached'].includes(state))
+  if (state === 'live') say('refresh', 'Reconnect')
   hide('verify', state !== 'live')
   if (was !== 'live' && state === 'live') {
     lastList = lastRender = ''
     delete $('avatar').dataset.header
-    live.profiles.clear()
+    live.restartOffered = false
+    live.avatarQueries.clear()
+
     live.memberLoads.clear()
     // Rebuild previously unavailable sender photos and attachments after reconnect.
     refreshVersion++
@@ -221,9 +225,12 @@ function prune() {
     downloads.delete(key)
   }
 }
+function downloadKey(media) {
+  return JSON.stringify([media.url, media.file, media.mime, media.avatar, media.identity])
+}
 async function source(id, media) {
   if (media.local) return media.local
-  const key = JSON.stringify([media.url, media.file, media.mime, media.avatar, media.identity])
+  const key = downloadKey(media)
   const cached = downloads.get(key)
   if (cached) {
     downloads.delete(key)
@@ -288,17 +295,26 @@ function face(el, r, id = selected) {
   if (Number.isInteger(r.photo)) {
     el.className = 'avatar photo p' + r.photo
     el.textContent = ''
-  } else if (!r.avatar && r.members?.length > 1) stack(r.members)
+  } else if (!live && !r.avatar && r.members?.length > 1) stack(r.members)
   else if (live) {
     lazy(el, async () => {
       let reason = 'No photo supplied by Beeper'
-      const identity = r.avatar || JSON.stringify([id, r.isRoom ? 'room' : r.senderId || r.id])
+      const identity = JSON.stringify([
+        id,
+        r.isRoom ? 'room' : r.senderId || r.id,
+        r.perMessage ? r.avatar : '',
+      ])
+      let shown = false
       async function show(src) {
         const img = make('img')
         img.alt = ''
         img.src = src
         await img.decode()
-        if (valid()) el.replaceChildren(img)
+        if (valid()) {
+          el.replaceChildren(img)
+          el.removeAttribute('title')
+          shown = true
+        }
         return true
       }
       async function attempt(url, file) {
@@ -323,17 +339,19 @@ function face(el, r, id = selected) {
             const src = URL.createObjectURL(cached)
             try {
               await show(src)
-              return
+              if (!account.online) return
             } catch {
             } finally {
               URL.revokeObjectURL(src)
             }
           }
         }
-        if (!valid() || (await attempt(r.avatar, r.avatarFile))) return
+        if (!valid()) return
         const { result, group } = await account.photoCandidates(id, r)
         if (!valid()) return
-        for (const candidate of result) if (await attempt(candidate.url, candidate.file)) return
+        for (const candidate of result) {
+          if (!valid() || (await attempt(candidate.url, candidate.file))) return
+        }
         if (group && valid()) {
           stack(group)
           return
@@ -341,11 +359,30 @@ function face(el, r, id = selected) {
       } catch {
         reason = 'Profile unavailable · Retry in inbox settings'
       }
-      if (valid()) el.title = reason
+      if (valid() && !shown) el.title = reason
     })
   }
   return el
 }
+// Long-lived tabs refresh visible photos as well as responding to room state changes.
+let lastPhotos = Date.now()
+function revalidatePhotos() {
+  if (!live?.online || document.hidden || Date.now() - lastPhotos < 300000) return
+  lastPhotos = Date.now()
+  live.avatarQueries.clear()
+  live.memberLoads.clear()
+  photoVersion++
+  for (const [key, record] of downloads)
+    if (record.avatar) {
+      downloads.delete(key)
+      if (record.src) URL.revokeObjectURL(record.src)
+    }
+  lastList = lastRender = ''
+  delete $('avatar').dataset.header
+  render()
+}
+setInterval(revalidatePhotos, 60000)
+document.addEventListener('visibilitychange', revalidatePhotos)
 function badge(network) {
   const ig = network === 'Instagram'
   const el = make('i', ig ? 'network ig' : 'network wa')
@@ -559,20 +596,22 @@ function attachment(media, card = false) {
     } catch (error) {
       if (card) box.hidden = true
       else {
-        const reason = error.limited
-          ? 'Beeper rate limit'
-          : error.code === 404
-            ? 'File not found'
-            : error.code === 403 || error.code === 401
-              ? 'Access denied'
-              : error.name === 'TimeoutError'
-                ? 'Download timed out'
-                : error.message === 'Invalid Matrix media'
-                  ? 'Unavailable through Matrix'
-                  : error.message === 'File too large'
-                    ? 'Over download limit'
-                    : 'Media unavailable'
-        box.replaceChildren(action(reason + ' · Retry', 'retry', load))
+        const reason =
+          error.mediaReason ||
+          (error.limited
+            ? 'Beeper rate limit'
+            : error.code === 404
+              ? 'File not found'
+              : error.code === 403 || error.code === 401
+                ? 'Access denied'
+                : error.name === 'TimeoutError'
+                  ? 'Download timed out'
+                  : error.message === 'Invalid Matrix media'
+                    ? 'Unavailable through Matrix'
+                    : error.message === 'File too large'
+                      ? 'Over download limit'
+                      : 'Download failed')
+        box.replaceChildren(action(reason + ' · Retry download', 'retry', load))
         if (media.thumbnail) box.prepend(attachment(media.thumbnail, true))
       }
     }
@@ -650,6 +689,160 @@ function quote(row, index) {
   }
   return b
 }
+const busyActions = new Set()
+function simulateAction(r, row, op, key) {
+  if (op === 'delete') {
+    Object.assign(row, {
+      hidden: true,
+      text: 'Message removed',
+      card: null,
+      media: null,
+      scene: false,
+      reactions: [],
+      replyId: '',
+    })
+  } else if (op === 'react') {
+    let g = row.reactions.find((item) => item.key === key)
+    if (!g) {
+      g = { key, people: [] }
+      row.reactions.push(g)
+    }
+    if (g.ownId) {
+      delete g.ownId
+      g.people = g.people.filter((p) => p.id !== 'self')
+    } else {
+      g.ownId = 'demo'
+      g.people.push({ id: 'self', name: 'You' })
+    }
+    row.reactions = row.reactions.filter((item) => item.people.length)
+  } else if (op === 'resend') {
+    r.rows.push({ ...row, id: crypto.randomUUID(), reactions: [], replies: [], ts: Date.now() })
+  }
+}
+async function act(row, op, key) {
+  const id = selected,
+    epoch = generation,
+    r = room()
+  if (!r || busyActions.has(row.id) || sending.has(id)) return
+  if (!ready() && !(op === 'delete' && row.localTxn)) {
+    receipts.set(id, 'Waiting for Beeper. Reconnect before trying again.')
+    updateComposer()
+    return
+  }
+  if (
+    op === 'delete' &&
+    !confirm(
+      row.localTxn
+        ? 'Remove this failed send from this device? This cannot recall a copy already delivered.'
+        : sample
+          ? 'Delete this sample message?'
+          : 'Delete this message? Tandem will ask Beeper to remove it. Other people may still have a copy.',
+    )
+  )
+    return
+  if (op === 'resend' && !confirm('Send a new copy of this message to ' + r.name + '?')) return
+  busyActions.add(row.id)
+  $('panel').close()
+  receipts.set(
+    id,
+    op === 'delete'
+      ? 'Deleting…'
+      : op === 'react'
+        ? 'Updating reaction…'
+        : op === 'retry'
+          ? 'Retrying…'
+          : 'Sending again…',
+  )
+  updateComposer()
+  try {
+    if (sample) simulateAction(r, row, op, key)
+    else {
+      const result = await live.perform(id, row, op, key)
+      if (epoch !== generation) return
+      if (result) outgoing.set(id, result)
+    }
+    if (op === 'delete') {
+      originals.get(id)?.delete(row.id)
+      if (replies.get(id)?.id === row.id) {
+        replies.delete(id)
+        if (id === selected) extras()
+      }
+      if (row.media) {
+        const cacheKey = downloadKey(row.media)
+        const stored = downloads.get(cacheKey)
+        if (stored?.src) URL.revokeObjectURL(stored.src)
+        downloads.delete(cacheKey)
+      }
+    }
+    if (op === 'react' || sample) receipts.delete(id)
+    else
+      receipts.set(
+        id,
+        op === 'delete'
+          ? row.localTxn
+            ? 'Failed send removed'
+            : 'Deletion requested from Beeper'
+          : 'Accepted by Beeper · Delivery unconfirmed',
+      )
+  } catch (e) {
+    if (epoch === generation)
+      receipts.set(
+        id,
+        e.userMessage ||
+          (op === 'react' ? 'Reaction failed. ' : op === 'delete' ? 'Delete failed. ' : 'Could not send. ') +
+            localReason(e),
+      )
+  } finally {
+    if (epoch === generation) {
+      busyActions.delete(row.id)
+      render()
+      updateComposer()
+    }
+  }
+}
+function messageActions(row) {
+  const box = make('div', 'messageActions')
+  const replyHere = () => {
+    $('panel').close()
+    startReply(row)
+  }
+  if (!row.localTxn && !row.failed) {
+    const grid = make('div', 'reactionGrid')
+    for (const emoji of palette) {
+      const mine = row.reactions.some((g) => g.key === emoji && g.ownId)
+      const btn = action((mine ? 'Remove ' : 'React with ') + emoji, 'choice', () => act(row, 'react', emoji))
+      btn.textContent = emoji
+      btn.setAttribute('aria-pressed', String(mine))
+      grid.append(btn)
+    }
+    box.append(
+      grid,
+      make('p', 'helper', 'Choose an emoji to react. Choose your highlighted reaction again to remove it.'),
+    )
+    if (!sample) box.append(make('p', 'helper', 'Beeper can see the emoji and which message it belongs to.'))
+    box.append(action('Reply', 'menuItem', replyHere, 'reply'))
+    box.lastChild.append('Reply')
+  }
+  if (row.mine) {
+    if (row.failed && !row.retried && (row.canCopy || row.localTxn))
+      box.append(action('Retry send', 'menuItem', () => act(row, 'retry')))
+    if (!row.localTxn && (sample || row.canCopy))
+      box.append(action('Send again', 'menuItem', () => act(row, 'resend')))
+    box.append(
+      action(row.localTxn ? 'Delete failed message' : 'Delete message', 'menuItem danger', () =>
+        act(row, 'delete'),
+      ),
+    )
+  }
+  showPanel(row.failed ? 'Failed message' : 'Message actions', box)
+}
+function startReply(row) {
+  if (sending.has(selected)) return
+  replies.set(selected, { id: row.id, sender: row.mine ? 'yourself' : row.sender, text: row.text })
+  extras()
+  input.focus()
+}
+
 function renderEntry(row, index, grouped, end) {
   const line = make('div', 'line' + (row.mine ? ' own' : '') + (grouped ? ' grouped' : ''))
   line.dataset.event = row.id
@@ -696,9 +889,17 @@ function renderEntry(row, index, grouped, end) {
   if (row.reactions.length) {
     const bar = make('div', 'reactions')
     for (const g of row.reactions) {
-      const button = action(g.key + ' · ' + g.people.map((p) => p.name).join(', '), 'reaction', () =>
-        showPanel(g.key + ' Reactions', ...g.people.map(personRow)),
-      )
+      const button = action(g.key + ' · ' + g.people.map((p) => p.name).join(', '), 'reaction', () => {
+        const nodes = g.people.map(personRow)
+        if (!row.status && room()?.secure && palette.includes(g.key))
+          nodes.push(
+            action(g.ownId ? 'Remove my reaction' : 'React with ' + g.key, 'menuItem', () =>
+              act(row, 'react', g.key),
+            ),
+          )
+        showPanel(g.key + ' Reactions', ...nodes)
+      })
+      button.classList.toggle('mineReaction', !!g.ownId)
       button.replaceChildren(
         make('span', '', g.key),
         ...g.people.slice(0, 2).map((p) => face(make('span'), p)),
@@ -726,7 +927,7 @@ function renderEntry(row, index, grouped, end) {
       }),
     )
   }
-  if (row.failed && row.media) {
+  if (row.failed && row.media && !row.retried && !row.localTxn) {
     const id = selected,
       epoch = generation
     stack.append(
@@ -766,20 +967,29 @@ function renderEntry(row, index, grouped, end) {
   } else if (row.delivery)
     stack.append(make('small', row.failed ? 'delivery failed' : 'delivery', row.delivery))
   line.append(stack)
-  if (!row.hidden && !row.locked && !row.status && room().secure)
-    line.append(
+  if (row.failed && !row.retried && !row.hidden && !row.locked) {
+    const fixes = make('div', 'fixes')
+    if (row.canCopy || row.localTxn) fixes.append(action('Retry send', 'retrySend', () => act(row, 'retry')))
+    fixes.append(
+      action(row.localTxn ? 'Delete failed message' : 'Delete message', 'discard', () => act(row, 'delete')),
+    )
+    fixes.lastChild.textContent = 'Delete'
+    stack.append(fixes)
+  }
+  if (!row.hidden && !row.locked && (!row.status || row.localTxn) && room().secure) {
+    const tools = make('div', 'lineTools')
+    if (!row.failed) tools.append(action('Reply', 'icon reply', () => startReply(row), 'reply'))
+    tools.append(
       action(
-        'Reply',
-        'icon reply',
-        () => {
-          if (sending.has(selected)) return
-          replies.set(selected, { id: row.id, sender: row.mine ? 'yourself' : row.sender, text: row.text })
-          extras()
-          input.focus()
-        },
-        'reply',
+        row.failed ? 'Failed message actions' : 'React or manage message',
+        'icon moreActions',
+        () => messageActions(row),
+        row.failed ? 'dots' : 'smile',
       ),
     )
+
+    line.append(tools)
+  }
   return line
 }
 function nearEnd() {
@@ -1181,8 +1391,20 @@ async function send() {
       extras()
     }
   } catch (error) {
-    if (epoch === generation)
-      receipts.set(id, error?.userMessage || 'Send unconfirmed. Check the chat before retrying.')
+    if (epoch === generation) {
+      // A retained SDK echo owns this failed send. Do not leave a second sendable draft.
+      if (error.retained) {
+        drafts.delete(id)
+        replies.delete(id)
+        release(id)
+        savePreferences()
+        if (selected === id) {
+          input.value = ''
+          extras()
+        }
+      }
+      receipts.set(id, error.userMessage || localReason(error))
+    }
   } finally {
     if (epoch === generation) {
       sending.delete(id)
@@ -1285,12 +1507,14 @@ function savedState() {
   const warning = d?.failed
     ? 'Local storage unavailable. Recent changes may be lost.'
     : state === 'cached' || state === 'offline'
-      ? d?.savedAt
-        ? 'Showing saved messages · Waiting for Beeper'
-        : 'Waiting for Beeper · Sending paused'
+      ? (navigator.onLine === false ? 'You’re offline' : live.connectionIssue || 'Waiting for Beeper') +
+        ' · ' +
+        (d?.savedAt ? 'Saved chats available' : 'Sending paused')
       : ''
   hide('syncNotice', !warning)
   say('syncNotice', warning)
+  if (['offline', 'cached'].includes(state))
+    $('syncNotice').append(action($('refresh').textContent, 'syncNow', () => reconnect(true)))
 }
 function options() {
   if (!live) return
@@ -1336,8 +1560,9 @@ function options() {
     ),
   )
   const refresh = action('Refresh profile pictures', 'frame', async () => {
+    refresh.disabled = true
     const account = live
-    account.profiles.clear()
+    account.avatarQueries.clear()
     account.memberLoads.clear()
     photoVersion++
     await clearPhotos(account)
@@ -1582,6 +1807,7 @@ function exit(message = '', preserve = false) {
     drafts,
     receipts,
     sending,
+    busyActions,
     downloads,
     sampleUrls,
     originals,
@@ -1685,7 +1911,57 @@ window.addEventListener('pageshow', (e) => {
 on('back', () => exit())
 on('help', () => $('instructions').showModal())
 on('done', () => $('instructions').close())
-on('refresh', () => live?.client.retryImmediately())
+function reconnect(manual = false) {
+  const account = live
+  if (!account || account.online) return
+  if (
+    manual &&
+    account.restartOffered &&
+    account.device &&
+    !account.device.failed &&
+    !files.size &&
+    !sending.size
+  ) {
+    location.reload()
+    return
+  }
+  account.client.retryImmediately()
+  account.client.wakeSync?.()
+  if (!manual) return
+  say('refresh', 'Checking…')
+  savedState()
+  probe()
+    .then((ok) => {
+      if (live !== account || account.online) return
+      account.connectionIssue = ok ? 'Beeper reachable, restarting sync' : 'Beeper sign-in unavailable'
+      account.client.retryImmediately()
+      savedState()
+    })
+    .catch(() => {
+      if (live === account && !account.online) {
+        account.connectionIssue = 'Cannot reach Beeper'
+        savedState()
+      }
+    })
+  setTimeout(() => {
+    if (live !== account || account.online) return
+    account.restartOffered = !!account.device && !account.device.failed && !files.size && !sending.size
+    say('refresh', account.restartOffered ? 'Reopen inbox' : 'Reconnect')
+    savedState()
+  }, 4500)
+}
+on('refresh', () => reconnect(true))
+window.addEventListener('online', () => reconnect())
+window.addEventListener('offline', () => {
+  if (live) {
+    live.online = false
+    status('offline')
+  }
+})
+window.addEventListener('focus', () => reconnect())
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) reconnect()
+})
 on('demo', () => {
   generation++
   sample = testChats()

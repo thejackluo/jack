@@ -99,6 +99,8 @@ export class Device {
       throw Error('Invalid session')
     this.account = account
     this.settings = (await this.load('settings')) || {}
+    this.redacted = (await this.load('redacted')) || []
+    this.failedSends = (await this.load('failedSends')) || []
     this.cryptoOptions = {
       useIndexedDB: true,
       cryptoDatabasePrefix: name,
@@ -185,6 +187,37 @@ export class Device {
   async clearPhotos() {
     this.photoEpoch++
     await transaction(this.db, 'readwrite', (s) => s.delete(IDBKeyRange.bound('photo:', 'photo;')))
+  }
+  // The key stays in the sealed timeline. Only the already encrypted Matrix bytes go here.
+  async cachedUpload(hash) {
+    const value = await this.get('upload:' + hash)
+    if (value && Date.now() - value.at < 7 * 86400000) return value.bytes
+  }
+  async keepUpload(hash, bytes) {
+    if (this.closed) return
+    await transaction(this.db, 'readwrite', (s) => {
+      const key = 'upload:' + hash
+      s.put({ at: Date.now(), bytes }, key)
+      s.put({ at: Date.now(), size: bytes.byteLength, id: key }, 'size:' + hash)
+      const records = s.getAll(IDBKeyRange.bound('size:', 'size;'))
+      records.onsuccess = () => {
+        let total = 0
+        for (const row of records.result.sort((a, b) => b.at - a.at)) {
+          total += row.size
+          if (total > 48 * 1024 * 1024 || Date.now() - row.at >= 7 * 86400000) {
+            s.delete(row.id)
+            s.delete(row.id.replace('upload:', 'size:'))
+          }
+        }
+      }
+    })
+  }
+  async dropUpload(hash) {
+    if (!this.closed)
+      await transaction(this.db, 'readwrite', (s) => {
+        s.delete('upload:' + hash)
+        s.delete('size:' + hash)
+      })
   }
   makeStore(sdk, supported) {
     const store = new sdk.MemoryStore()
@@ -276,6 +309,7 @@ export class Device {
     this.db?.close()
     this.versions.clear()
     this.cryptoOptions?.storageKey.fill(0)
+    this.redacted = this.failedSends = null
     this.account = this.key = this.settings = this.sync = this.update = null
   }
 }
