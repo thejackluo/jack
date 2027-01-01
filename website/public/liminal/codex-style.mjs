@@ -672,4 +672,76 @@ dialog.linkChooser[open]{margin:auto;padding:20px;width:min(440px,92vw);height:m
 }
 @media(max-height:500px){.editorTop{position:static}}
 
+/* Studio writing and review */
+.leaf .sceneStudio{gap:4px}
+.leaf .sceneStudio button{padding-inline:7px}
+[data-do=writeTarget],.sceneStudio [data-do=writeTarget],.composer .intents [data-do=writeTarget]{color:var(--jade)}
+.leaf .sceneStudio [data-do=revise]{color:var(--sub)}
+dialog.writerPopup[open]{margin:auto;padding:0;width:min(540px,94vw);height:max-content;max-height:90dvh;border:1px solid #444d58;border-radius:12px;overflow:auto;background:var(--paper)}
+.writerPopup::backdrop{background:#080b0fbd}
+.writerPopup .popupHead{border-bottom:1px solid var(--line);padding:14px 20px;gap:6px;flex:none}
+.popupHead h2{margin:0;font:24px/1.3 var(--serif)}
+.targetBody,.reviewContent{padding:18px 23px;overflow:auto;min-height:0}
+.targetSelect{flex-wrap:nowrap}
+.targetSelect [name=writeChapter]{flex:1}
+.targetSelect [name=writeScene]{width:auto}
+.rangePreview,.bookEdge,.writingStart p{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.6 var(--serif);color:var(--sub);margin:18px 0}
+.rangePreview{max-height:17dvh;overflow:auto;padding-right:4px}
+.targetButtons{display:grid}
+.targetButtons button{display:flex;align-items:center;justify-content:space-between;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;background:transparent;padding:13px 6px;font-size:16px}
+.targetButtons small,.otherStory small,.writingHead small{display:block;color:var(--sub);font-weight:400;margin-top:3px}
+.targetButtons button span+span{font-size:23px;color:var(--jade)}
+.otherStory{border-top:1px solid var(--line);padding:12px 6px 6px}
+.otherStory button{color:var(--jade);padding:4px 0;font-size:15px}
+.writingHead{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:7px}
+.writingHead>div:first-child{min-width:0;overflow-wrap:anywhere}
+.writingHead .bar{flex:none;gap:0}
+.writingHead button{color:var(--jade)}
+.writingHead small{max-width:45ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chatLog .writingStart{padding-top:clamp(18px,5vh,58px)}
+.writingStart h1{font-size:clamp(25px,2.4vw,34px)}
+.writingStart p:empty,.bookEdge:empty,.reviewWarning:empty{display:none}
+.writingStart p{max-height:9em;overflow:auto}
+.turnOptions{display:grid;align-items:start;gap:4px;margin:12px 0}
+.turnOptions button{color:var(--jade);padding:10px 12px;text-align:left;border:1px solid var(--line);width:fit-content;overflow-wrap:anywhere;line-height:1.55}
+.chatLog .draftText,.reviewContent textarea,.storyPages{font:18px/1.7 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+dialog.reviewDraft[open],dialog.readStory[open]{width:min(820px,94vw)}
+.reviewContent textarea{display:block;width:100%;margin-top:12px;resize:vertical;min-height:175px;background:var(--rail);caret-color:var(--jade)}
+.reviewActions{border-top:1px solid var(--line);justify-content:flex-end;padding:12px 20px}
+.reviewWarning{margin-top:10px;color:var(--rust)}
+.reviewContent #diff{padding-top:10px;font-family:var(--serif)}
+.context .material textarea{font-size:16px}
+.composer:has(.writingModes){overflow:auto;max-height:46dvh;flex:none}
+@media(max-width:760px){
+ .writingHead{align-items:flex-start;margin-top:5px;font-size:14px}
+ .writingHead .bar{display:grid}
+ .writingHead .bar button{padding:4px 7px;text-align:right}
+ .chatLog .writingStart{padding-top:18px}
+ .chatLog .writingStart button.bare{font-size:15px;line-height:1.48;padding-block:12px}
+ .writerPopup .popupHead,.reviewActions{padding:10px 13px}
+ .targetBody,.reviewContent{padding:14px}
+ .reviewActions{gap:3px}
+ .reviewActions button{padding-inline:8px}
+ .targetSelect select{font-size:16px}
+ .sceneStudio button{min-height:36px}
+ .leaf .between{gap:3px}
+ .leaf .sceneStudio{margin-left:auto}
+ .writingStart p{margin-block:10px}
+ .chatTop:has(.writingHead){overflow:auto}
+ .chatTop:has(.writingHead .bar) .chatMenu>div{position:fixed;right:10px;transform:none}
+}
+@media(max-height:520px){
+ .chatTop:has(.writingHead) .writingHead{display:none}
+ .composer:has(.writingModes){max-height:40dvh}
+}
+.chatTitle button{flex:none}
+.resumeWriting{color:var(--jade);padding-inline:0;margin-top:8px;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.reviewContent textarea{field-sizing:content;min-height:120px;max-height:47dvh}
+@media(max-width:760px){
+ .chatTitle:has(button){min-width:0}
+ .chatTitle button{padding-inline:2px}
+ .writingHead>.bar button{line-height:1.55}
+ .chatLog .writingStart button.bare{padding-block:10px}
+ .chatLog .writingStart p{max-height:7em}
+}
 `

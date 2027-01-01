@@ -1,3 +1,11 @@
+import {
+  writingTarget,
+  original,
+  destination,
+  spliceDraft,
+  splitOptions,
+  writingPrompt,
+} from './codex-writing.mjs'
 import { visualEditor, formattedHTML } from './visual-engine.mjs'
 import { archive, planJob, planRequest, visibleStream } from './studio.mjs'
 import { expandStory } from './codex-story.mjs'
@@ -39,7 +47,11 @@ const hint = s => `<p class="muted">${esc(s)}</p>`
 const csv = text => unique(text.split(',').map(s => s.trim()))
 const download = (name, text) => {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  link.href = URL.createObjectURL(
+    new Blob([text], {
+      type: name.endsWith('.txt') ? 'text/plain;charset=utf-8' : 'application/json',
+    })
+  )
   link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
@@ -124,7 +136,7 @@ export function openCodex({
       : ''
   const nav = () => {
     $('header').innerHTML =
-      `<div class="identity"><svg aria-hidden="true" width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 24 2 20V5l11 4 11-4v15zm0 0V9M6 2l7 2.5L20 2"/></svg><strong>Limbinal</strong></div><div class="bar"><small id="sync"></small><button id="retry" data-do="save" hidden>Retry</button>${undo && !editing ? button('undoEdit', 'Undo revision') : ''}<button type="button" data-do="exit" data-v="" title="Book settings" aria-label="Book settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></div>`
+      `<div class="identity"><svg aria-hidden="true" width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 24 2 20V5l11 4 11-4v15zm0 0V9M6 2l7 2.5L20 2"/></svg><strong>Limbinal</strong></div><div class="bar"><small id="sync"></small><button id="retry" data-do="save" hidden>Retry</button>${undo && !editing && (tab === 'Plan' || (tab === 'Studio' && undo.chat === currentChat())) ? button('undoEdit', 'Undo revision') : ''}<button type="button" data-do="exit" data-v="" title="Book settings" aria-label="Book settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></div>`
     status()
     const extra = ['Threads', 'Insights', 'Review', 'Backup']
     $('nav').innerHTML = ['Plan', 'Articles', 'Timeline', 'Studio', ...extra]
@@ -573,9 +585,16 @@ export function openCodex({
    .map(({ start, end }, i) => {
      const s = local[i],
        n = i + 1
+     const last = sortChats().find(
+       chat =>
+         chat.context.writing?.chapter === c.id &&
+         chat.context.writing.n === n &&
+         chat.context.writing.base === c.body
+     )
      return `<section class="leaf" id="plan-${n}">
- <div><div class="between"><span class="caps">Scene ${n} &nbsp; · &nbsp; <span id="words-${n}">${count(wordCount(c.body.slice(start, end)))} words</span></span>${button('revise', 'Revise with Studio', n, 'bare')}</div>
- <textarea class="proseEdit" id="text-${n}" data-n="${n}" aria-label="Scene ${n} manuscript" spellcheck="true" rows="1" placeholder="Begin this scene…"></textarea></div>
+ <div><div class="between"><span class="caps">Scene ${n} &nbsp; · &nbsp; <span id="words-${n}">${count(wordCount(c.body.slice(start, end)))} words</span></span><div class="bar sceneStudio">${c.body.slice(start, end).trim() ? button('revise', 'Quick edit', n, 'bare') : ''}${button('writeTarget', 'Write with Studio', n, 'bare')}</div></div>
+ <textarea class="proseEdit" id="text-${n}" data-n="${n}" aria-label="Scene ${n} manuscript" spellcheck="true" rows="1" placeholder="Begin this scene…"></textarea>
+ ${last ? button('resumeWriting', 'Resume Studio · ' + last.title, last.id, 'bare resumeWriting') : ''}</div>
  <details class="margin" ${matchMedia('(min-width:981px)').matches ? 'open' : ''}><summary>Scene notes</summary>${
    s
      ? `${s.notes
@@ -650,7 +669,7 @@ export function openCodex({
       ...(account ? [['codex', 'ChatGPT plan']] : []),
       ...(ask ? [['cloud', 'Hosted OpenAI']] : []),
       ...(device ? [['device', 'On device']] : []),
-      ['local', 'Passage search'],
+      ['local', writing ? 'Manual draft' : 'Passage search'],
     ]
     return `<div class="bar providers">
  ${methods.length > 1 ? select('engine', 'Reply with', methods, engine) : ''}
@@ -832,6 +851,392 @@ export function openCodex({
     }
     return result
   }
+  // Writing uses the regular Studio stream, conversation history and provider.
+  let writing = null
+  function popup(name, title, content) {
+    const d = document.createElement('dialog')
+    d.className = 'writerPopup ' + name
+    d.setAttribute('aria-label', title)
+    d.innerHTML = `<div class="between popupHead"><h2>${esc(title)}</h2><button type="button" class="bare" aria-label="Close">Close</button></div>${content}`
+    d.querySelector('button').onclick = () => d.close()
+    d.onclose = () => d.remove()
+    d.addEventListener('cancel', e => e.stopPropagation())
+    dlg.append(d)
+    d.showModal()
+    return d
+  }
+  function appendChapter() {
+    const id = String(Number(book.at(-1).id) + 1).padStart(2, '0')
+    if (book.length >= 80 || id.length > 3 || book.some(x => x.id === id)) {
+      tell('Cannot allocate another chapter number.')
+      return null
+    }
+    book.push({ id, title: 'New chapter', body: '', image: 'cover' })
+    planId = id
+    focusScene = 1
+    changed(true)
+    return book.at(-1)
+  }
+  function chooseWriting(n) {
+    const planSide = tab === 'Plan'
+    const el = planSide ? sceneField(n) : null
+    const from = el?.selectionStart || 0,
+      to = el?.selectionEnd || 0
+    const d = popup(
+      'chooseTarget',
+      'Write with Studio',
+      `<div class="targetBody">
+    <div class="bar targetSelect">${select('writeChapter', 'Chapter to write', sections, planSide ? planId : through)}
+    <select name="writeScene" aria-label="Scene to write"></select></div>
+    <div class="rangePreview"></div><div class="targetButtons"></div>
+    <div class="otherStory">${button('createChapter', 'Create next chapter', '', 'bare')}<small>Add an empty chapter to the private manuscript and plan it here.</small></div>
+    <div class="otherStory">${button('scratch', 'Start an independent story', '', 'bare')}<small>Separate chat with a blank manuscript. No book or Codex context.</small></div></div>`
+    )
+    const chapterBox = d.querySelector('[name=writeChapter]'),
+      sceneBox = d.querySelector('[name=writeScene]')
+    const target = () => book.find(c => c.id === chapterBox.value)
+    const sync = () => {
+      const c = target(),
+        spans = parts(c.body)
+      const suggested = planId === c.id && n <= spans.length ? n : spans.length
+      sceneBox.innerHTML = options(
+        spans.map((_, i) => [String(i + 1), 'Scene ' + (i + 1)]),
+        String(suggested)
+      )
+      update()
+    }
+    const update = () => {
+      const c = target(),
+        s = parts(c.body)[+sceneBox.value - 1]
+      const text = c.body.slice(s.start, s.end)
+      const here = el && c.id === planId && Number(sceneBox.value) === n
+      const range = here && from !== to
+      d.querySelector('.rangePreview').textContent = range
+        ? text.slice(from, to)
+        : text.slice(-245) ||
+          'An empty scene. Start with an idea or explore where the last chapter leads.'
+      const choices = [
+        ...(range
+          ? [['selection', 'Revise the selection', wordCount(text.slice(from, to)) + ' words']]
+          : []),
+        ...(here && !range && from > 0 && from < text.length
+          ? [['cursor', 'Insert at the cursor', 'Keep the text on both sides']]
+          : []),
+        [
+          'continue',
+          text.trim() ? 'Continue this scene' : 'Write the opening',
+          text.trim() ? 'Add to the end' : 'Plan the first move together',
+        ],
+        ...(text.trim() ? [['scene', 'Revise this scene', wordCount(text) + ' words']] : []),
+        ...(parts(c.body).length > 1
+          ? [['chapter', 'Revise the chapter', wordCount(c.body) + ' words']]
+          : []),
+      ]
+      d.querySelector('.targetButtons').innerHTML = choices
+        .map(
+          ([kind, label, sub]) =>
+            `<button type="button" data-kind="${kind}"><span>${esc(label)}<small>${esc(sub)}</small></span><span aria-hidden="true">›</span></button>`
+        )
+        .join('')
+    }
+    chapterBox.onchange = sync
+    sceneBox.onchange = update
+    sync()
+    d.onclick = e => {
+      const b = e.target.closest('button')
+      const scratch = b?.dataset.do === 'scratch'
+      const create = b?.dataset.do === 'createChapter'
+      if (!scratch && !create && !b?.dataset.kind) return
+      e.stopPropagation()
+      if (planSide) rememberPosition()
+      const c = scratch
+        ? { id: '', body: '', title: 'New story' }
+        : create
+          ? appendChapter()
+          : target()
+      if (!c) {
+        d.close()
+        return
+      }
+      if (create) reindex()
+      const scene = scratch || create ? 1 : +sceneBox.value
+      const carry =
+        !planSide &&
+        !writing &&
+        !scratch &&
+        !eventMode &&
+        (through === c.id || (create && through === book.at(-2).id)) &&
+        !includeSelection
+      if (planSide) closePanel()
+      const previousLimit = through
+      if (!carry) startFresh()
+      writing = writingTarget(
+        c,
+        parts(c.body)[scene - 1],
+        scene,
+        scratch ? 'scratch' : create ? 'continue' : b.dataset.kind,
+        from,
+        to
+      )
+      if (create && carry) writing.previousLimit = previousLimit
+      if (!scratch) {
+        through = chatChapter = planId = c.id
+        focusScene = scene
+        const local = scenes().find(x => x.chapter === c.id && x.number === scene)
+        if (!carry) {
+          id =
+            local?.notes.find(a => a.status !== 'Idea')?.id ||
+            local?.beats.find(a => a.status !== 'Idea')?.id ||
+            local?.mentions.keys().next().value ||
+            index.beats.filter(x => book.findIndex(b => b.id === x.from) < book.indexOf(c)).at(-1)
+              ?.id ||
+            id
+          ideas = false
+        }
+      } else {
+        full = ideas = false
+      }
+      eventMode = includeSelection = chatOpen = sideOpen = false
+      tab = 'Studio'
+      if (engine === 'local' && !window.LIMINAL_PERSONAL)
+        engine = account ? 'codex' : ask ? 'cloud' : device ? 'device' : 'login'
+      d.close()
+      if (carry && currentChat()) record()
+      render()
+    }
+  }
+  const scratchStory = () => writing?.kind === 'scratch'
+  const outOfDate = () =>
+    writing && !scratchStory() && book.find(c => c.id === writing.chapter)?.body !== writing.base
+  function writingHead() {
+    const w = writing
+    const c = book.findIndex(c => c.id === w.chapter)
+    return `<div class="writingHead"><div><strong>${esc(destination(w))}</strong><small>${scratchStory() ? wordCount(w.base) + ' words · Saved in this chat' : esc(w.title) + ' · ' + (c > 0 ? c + ' earlier ' + (c === 1 ? 'chapter' : 'chapters') + ' sampled' : 'Opening chapter')}</small></div>
+    <div class="bar">${scratchStory() ? button('readStory', 'Read story', '', 'bare') : button('returnPlan', 'View in Plan', '', 'bare')}${button('writeTarget', 'Change', '', 'bare')}</div></div>
+    ${outOfDate() ? '<div class="bad">The manuscript has changed. Choose Change to start from the current text. Earlier drafts are still here.</div>' : ''}`
+  }
+  function writingStarters() {
+    const scratch = scratchStory(),
+      opening = !writing.base.trim()
+    const prompts = scratch
+      ? [
+          'Help me find a premise. Ask one question at a time.',
+          'Let’s decide whose point of view will carry the story.',
+          'Give me three openings with different stakes.',
+        ]
+      : original(writing)
+        ? [
+            'What is this passage doing for the story?',
+            'Where does the voice slip or the action become unclear?',
+            'Give me three ways to revise this without changing the outcome.',
+          ]
+        : [
+            'What did the last scene leave unresolved?',
+            'Ask me about the decision that should drive this scene.',
+            'Suggest three directions and explain what each would cost.',
+          ]
+    const nearby = (
+      original(writing) ||
+      writing.base.slice(0, writing.begin) ||
+      book[book.findIndex(c => c.id === writing.chapter) - 1]?.body ||
+      ''
+    )
+      .trim()
+      .split(/\n\s*\n/)
+      .at(-1)
+    return `<div class="starters writingStart"><h1>${scratch ? 'What’s the first thing you see?' : original(writing) ? 'What should change?' : opening ? 'How should this chapter open?' : 'Where do we go from here?'}</h1>
+    <p>${scratch ? 'Bring a premise, an image, or a single line.' : esc(nearby.length > 200 ? '…' + nearby.slice(-193).replace(/^\S*\s/, '') : nearby)}</p>
+    ${prompts.map((text, i) => button('starter', text, i, 'bare')).join('')}</div>`
+  }
+  function writingControls() {
+    return `<div class="bar intents writingModes">${[
+      ['talk', 'Discuss'],
+      ['paths', 'Explore options'],
+      ['draft', 'Draft'],
+    ]
+      .map(([k, label]) => mode('writeMode', label, k, writing.mode === k))
+      .join('')}</div>`
+  }
+  function writingMaterial() {
+    const w = writing
+    return `<div class="material"><label>Voice sample<textarea rows="4" name="voice" maxlength="3000" placeholder="${scratchStory() ? 'Paste a sample of your writing, or develop a voice in conversation.' : 'By default Studio uses prose from near this passage and the previous chapter.'}">${esc(w.voice)}</textarea></label>
+    <small>Optional. Saved with this conversation. The sample guides style and does not establish story facts.</small></div>`
+  }
+  function writingTools(t, i) {
+    return `<div class="bar replyTools">${t.writingMode === 'draft' && t.text && t.state === 'done' ? button('reviewDraft', t.accepted ? 'View accepted draft' : 'Review draft', i, 'primary') : ''}
+    ${t.text ? button('copyTurn', 'Copy', i, 'bare') : ''}${button('retryTurn', 'Edit request', i, 'bare')}</div>`
+  }
+  function reviewDraft(i) {
+    const t = turns()[i],
+      w = writing
+    if (!w || !t || t.state !== 'done' || t.writingMode !== 'draft') return
+    const valid = () => !t.accepted && t.version === w.version && !outOfDate()
+    const old = original(w)
+    const d = popup(
+      'reviewDraft',
+      'Review draft',
+      `<div class="reviewContent">
+    <div class="between"><strong>${esc(destination(w))}</strong><small class="draftCount"></small></div>
+    <p class="reviewWarning" role="status"></p>
+    <p class="bookEdge"></p>
+    <textarea aria-label="Suggested prose" maxlength="75000" spellcheck="true" rows="9"></textarea>
+    <p class="bookEdge"></p>
+    <details class="changes"><summary>Show changes</summary><div id="diff"></div></details>
+    </div><div class="bar reviewActions"><button type="button" class="bare" id="refineDraft">Keep discussing</button><button type="button" id="acceptDraft" class="primary">${scratchStory() ? 'Add to story' : 'Apply to draft'}</button></div>`
+    )
+    const field = d.querySelector('textarea'),
+      accept = d.querySelector('#acceptDraft'),
+      warning = d.querySelector('.reviewWarning')
+    field.value = t.edited ?? t.text
+    field.readOnly = !valid()
+    const edges = d.querySelectorAll('.bookEdge')
+    if (valid()) {
+      edges[0].textContent = w.base.slice(Math.max(0, w.begin - 240), w.begin)
+      edges[1].textContent = w.base.slice(w.end, w.end + 240)
+    }
+    const changes = d.querySelector('.changes')
+    if (valid() && old.length > 0 && old.length <= 2000) changes.open = true
+    changes.hidden = !old || !valid()
+    const update = () => {
+      const next = spliceDraft(w, field.value)
+      const error = !valid()
+        ? t.accepted
+          ? 'Already applied.'
+          : 'This version is out of date. The original draft is safe.'
+        : !field.value.trim() || next === w.base
+          ? 'Enter a change before applying.'
+          : next.length > 75000
+            ? 'The chapter would exceed 75,000 characters. Shorten this draft.'
+            : !scratchStory() &&
+                (/^# /m.test(next) ||
+                  JSON.stringify(book.map(c => (c.id === w.chapter ? { ...c, body: next } : c)))
+                    .length >= 385000)
+              ? 'Remove chapter headings or shorten the text to fit the manuscript limit.'
+              : ''
+      warning.textContent = error
+      accept.disabled = !!error
+      d.querySelector('.draftCount').textContent = wordCount(field.value) + ' words'
+      if (!changes.hidden && changes.open)
+        d.querySelector('#diff').innerHTML = comparison(old, field.value)
+    }
+    changes.ontoggle = update
+    field.oninput = () => {
+      t.edited = field.value
+      record()
+      update()
+    }
+    update()
+    d.querySelector('#refineDraft').onclick = () => {
+      d.close()
+      w.mode = 'talk'
+      record()
+      render()
+      $('[name=question]').focus()
+    }
+    accept.onclick = () => {
+      update()
+      if (accept.disabled) return
+      const next = spliceDraft(w, field.value)
+      const previous = { ...w }
+      t.accepted = true
+      w.base = next
+      w.version++
+      w.mode = 'talk'
+      w.end = w.begin = w.end + next.length - previous.base.length
+      w.kind = scratchStory() ? 'scratch' : 'continue'
+      d.close()
+      if (scratchStory()) {
+        w.undo = { base: previous.base, i }
+        record()
+        render()
+        return
+      }
+      const c = book.find(c => c.id === w.chapter)
+      c.body = next
+      planId = w.chapter
+      focusScene = Math.max(1, parts(next).findIndex(s => s.end >= w.end) + 1)
+      w.n = focusScene
+      if (w.end !== parts(next)[focusScene - 1].end) w.kind = 'cursor'
+      undo = {
+        coauthor: true,
+        planId,
+        whole: previous.base,
+        next,
+        previous,
+        t,
+        chat: currentChat(),
+      }
+      record()
+      changed(true)
+      render()
+      tell('Applied to the private manuscript. You can continue here or view it in Plan.')
+    }
+  }
+  function readStory() {
+    const w = writing
+    const d = popup(
+      'readStory',
+      'Independent story',
+      `<div class="reviewContent"><div class="storyPages">${esc(w.base || 'Your accepted drafts will appear here.')}</div></div><div class="bar reviewActions">${w.undo ? button('undoStory', 'Undo last addition') : ''}${w.base ? button('exportStory', 'Download text', '', 'primary') : ''}</div>`
+    )
+    d.onclick = e => {
+      const key = e.target.closest('button')?.dataset.do
+      if (key === 'exportStory') download('Story.txt', w.base)
+      if (key === 'undoStory' && w.undo) {
+        if (turns()[w.undo.i]) turns()[w.undo.i].accepted = false
+        w.base = w.undo.base
+        w.begin = w.end = w.base.length
+        w.version++
+        delete w.undo
+        record()
+        d.close()
+        render()
+      }
+      if (key) e.stopPropagation()
+    }
+  }
+  function writingAction(key, v) {
+    if (key === 'writeTarget') return chooseWriting(+v || focusScene)
+    if (key === 'resumeWriting') {
+      const chat = libraryChats.entries.find(c => c.id === v)
+      if (!chat) return
+      rememberPosition()
+      closePanel()
+      restoreChat(chat)
+      tab = 'Studio'
+      render()
+      return
+    }
+    if (key === 'readStory') return readStory()
+    if (key === 'reviewDraft') return reviewDraft(+v)
+    if (key === 'returnPlan') {
+      if (!book.some(c => c.id === writing.chapter))
+        return tell('This chapter is no longer available.')
+      planId = writing.chapter
+      focusScene = writing.n
+      tab = 'Plan'
+      render()
+      const field = sceneField(focusScene)
+      if (field && !outOfDate()) {
+        const span = parts(writing.base)[focusScene - 1]
+        field.focus({ preventScroll: true })
+        field.setSelectionRange(writing.begin - span.start, writing.end - span.start)
+      }
+      return
+    }
+    if (key === 'choice' || key === 'starter' || key === 'writeMode') {
+      writing.mode = key === 'writeMode' ? v : key === 'starter' && v === '2' ? 'paths' : 'talk'
+      if (key !== 'writeMode') {
+        const text = key === 'choice' ? v : all('[data-do=starter]')[+v].textContent
+        question = (question ? question + '\n' : '') + text
+        question = question.slice(0, 4000)
+      }
+      if (currentChat() || question) record()
+      render()
+      $('[name=question]').focus()
+    }
+  }
+
   function editPrompt() {
     const { n, request, source, whole, begin, end } = proposal
     const scene = scenes().find(x => x.chapter === planId && x.number === n)
@@ -978,6 +1383,23 @@ export function openCodex({
       sceneField(n).focus({ preventScroll: true })
       sceneField(n).setSelectionRange(begin, begin + after.length)
       tell('Applied to the private draft.')
+    }
+    if (key === 'undoEdit' && undo?.coauthor) {
+      const c = book.find(x => x.id === undo.planId)
+      if (!c || c.body !== undo.next)
+        return tell('The chapter has changed since this proposal. Undo is unavailable.')
+      c.body = undo.whole
+      if (libraryChats.entries.includes(undo.chat) && !undo.chat.remove) {
+        const w = undo.chat.context.writing
+        if (w) Object.assign(w, undo.previous, { version: w.version + 1 })
+        undo.t.accepted = false
+        libraryChats.stage(undo.chat)
+      }
+      undo = null
+      changed(true)
+      render()
+      tell('Restored the original manuscript.')
+      return
     }
     if (key === 'undoEdit' && undo) {
       if (planId !== undo.planId || tab !== 'Plan') {
@@ -1424,7 +1846,7 @@ export function openCodex({
     if (libraryChats.error) tell(libraryChats.error)
   }
   function context() {
-    return { id, through, task, full, ideas, pins: [...pins], eventMode, chatChapter }
+    return { id, through, task, full, ideas, pins: [...pins], eventMode, chatChapter, writing }
   }
   function record() {
     const chat = currentChat() || {
@@ -1441,6 +1863,8 @@ export function openCodex({
     return chat
   }
   function startFresh() {
+    if (scratchStory()) full = true
+    writing = null
     chatId = ''
     conversations.delete('last')
     sideOpen = chatOpen = eventMode = includeSelection = false
@@ -1449,6 +1873,7 @@ export function openCodex({
   }
   function restoreChat(chat) {
     const c = chat.context
+    writing = c.writing || null
     chatId = chat.id
     conversations.set('last', chat.id)
     id = index.byId.has(c.id) ? c.id : id
@@ -1481,7 +1906,7 @@ export function openCodex({
    sortChats()
      .map(
        c =>
-         `<button data-do="loadChat" data-v="${esc(c.id)}" aria-pressed="${chatId === c.id}"><span>${esc(c.title)}</span><small>${esc(chapterName(c.context.through))} · ${c.turns.length} ${c.turns.length === 1 ? 'reply' : 'replies'}</small></button>`
+         `<button data-do="loadChat" data-v="${esc(c.id)}" aria-pressed="${chatId === c.id}"><span>${esc(c.title)}</span><small>${esc(c.context.writing?.kind === 'scratch' ? 'Independent story' : chapterName(c.context.through))} · ${c.turns.length} ${c.turns.length === 1 ? 'reply' : 'replies'}</small></button>`
      )
      .join('') || hint('Your conversations will appear here.')
  }</div>
@@ -1535,11 +1960,12 @@ export function openCodex({
       startFresh()
     }
     if (key === 'copyTurn') {
-      await navigator.clipboard.writeText(turns()[+v].text)
+      await navigator.clipboard.writeText(turns()[+v].edited ?? turns()[+v].text)
       return tell('Reply copied.')
     }
     if (key === 'retryTurn') {
       question = turns()[+v].q
+      if (writing) writing.mode = turns()[+v].writingMode || 'talk'
       record()
       render()
       return $('[name=question]').focus()
@@ -1548,6 +1974,8 @@ export function openCodex({
     if (key === 'newChat') $('[name=question]').focus()
   }
   function visibleMessage(t) {
+    if (t.writingMode === 'draft') return esc(t.edited ?? t.text)
+    if (scratchStory()) return esc(t.text)
     return t.text
       .split(/(\b\d{2,3}\.\d{3,5}[a-z]*\b)/g)
       .map((part, i) => {
@@ -1568,11 +1996,13 @@ export function openCodex({
     return `<div class="userText">${esc(t.q)}</div><div class="reply ${live ? 'live' : ''}">
  <div class="between"><strong>${esc(t.label)}</strong><small>${esc(new Date(t.time).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</small></div>
  <details class="trace"><summary><span>${live ? esc(t.activity.at(-1)) + '…' : t.state === 'done' ? 'Activity' : esc(t.state)}</span> · ${t.sources.length} sources · ${Math.round((t.ms || 0) / 1000)}s</summary><div>${activity(t)}</div></details>
- <div class="replyText">${visibleMessage(t)}</div>${t.error ? `<p class="bad">${esc(t.error)}</p>` : ''}
- ${live ? '' : `<div class="bar replyTools">${t.text ? button('copyTurn', 'Copy', i, 'bare') + (t.engine !== 'local' && t.state === 'done' && t.text.length <= 75000 ? button('compareTurn', 'Compare with ' + chapterName(through) + ', scene ' + (through === planId ? focusScene : 1), i, 'bare') : '') + button('saveTurn', 'Save as idea', i, 'bare') + button('eventTurn', t.engine === 'local' ? 'Draft event from sources' : 'Review as event', i, 'bare') : ''}${button('retryTurn', 'Edit request', i, 'bare')}</div>`}</div>`
+ <div class="replyText${t.writingMode === 'draft' ? ' draftText' : ''}">${visibleMessage(t)}</div>
+ ${!live && writing && t.options?.length && i === turns().length - 1 ? '<div class="turnOptions">' + t.options.map(o => button('choice', o, o, 'bare')).join('') + '</div>' : ''}${t.error ? `<p class="bad">${esc(t.error)}</p>` : ''}
+ ${live ? '' : writing ? writingTools(t, i) : `<div class="bar replyTools">${t.text ? button('copyTurn', 'Copy', i, 'bare') + (t.engine !== 'local' && t.state === 'done' && t.text.length <= 75000 ? button('compareTurn', 'Compare with ' + chapterName(through) + ', scene ' + (through === planId ? focusScene : 1), i, 'bare') : '') + button('saveTurn', 'Save as idea', i, 'bare') + button('eventTurn', t.engine === 'local' ? 'Draft event from sources' : 'Review as event', i, 'bare') : ''}${button('retryTurn', 'Edit request', i, 'bare')}</div>`}</div>`
   }
 
-  const sendLabel = () => (engine === 'local' ? 'Search' : 'Send')
+  const sendLabel = () =>
+    writing?.mode === 'draft' ? 'Draft' : engine === 'local' ? 'Search' : 'Send'
   const defaults = current => [
     current.type === 'Character'
       ? `What does ${current.title} stand to lose?`
@@ -1582,8 +2012,23 @@ export function openCodex({
     'Find a contradiction and show me both passages.',
     'Where does power change hands in this chapter?',
   ]
-  const detect = () => questionContext(index, question, through, ideas)
+  const detect = () =>
+    scratchStory()
+      ? { articles: [], chapters: [], blocked: [], ambiguous: [] }
+      : questionContext(index, question, through, ideas)
   function chatPrompt(matches = detect(), included = []) {
+    if (writing)
+      return writingPrompt(index, writing, {
+        question: question.trim() || defaultRequest(),
+        turns: turns(),
+        matches,
+        included,
+        full,
+        ideas,
+        pins,
+        subject: id,
+        small: engine === 'device',
+      })
     const history = turns()
       .filter(
         t =>
@@ -1628,20 +2073,27 @@ export function openCodex({
             ? 'Hosted OpenAI uses site credits'
             : engine === 'login'
               ? 'Sign in to use your ChatGPT plan'
-              : 'Search the manuscript without AI'
+              : writing
+                ? 'Paste a draft under Context'
+                : 'Search the manuscript without AI'
     const chat = currentChat()
     return `<div class="studioDesk ${sideOpen ? 'showShelf' : ''}">${shelf()}<div class="conversation">
     <div class="chatTop"><div class="between"><div class="chatTitle">${button('sidebar', 'Chats', '', 'bare smallScreen')}<b>${esc(chat?.title || 'New conversation')}</b></div>
     <div class="bar"><small id="chatState"></small><button data-do="chatRetry" id="chatRetry" hidden>Retry</button>
     ${button('toggleContext', chatOpen ? 'Hide context' : 'Context')}
     ${chat ? `<details class="chatMenu"><summary aria-label="Conversation options">•••</summary><div>${button('renameChat', 'Rename')}${button('deleteChat', 'Delete', '', 'bad')}</div></details>` : ''}</div></div>
+    ${writing ? writingHead() : ''}
     <div class="context" ${chatOpen ? '' : 'hidden'}>
-    <div class="cols"><label>Subject${select(
-      'subject',
-      'Studio subject',
-      sorted().map(x => [x.id, x.title]),
-      id
-    )}</label><label>Read through${select('through', 'Read through', sections, through)}</label>
+    ${writing ? writingMaterial() : ''}
+    ${
+      scratchStory()
+        ? ''
+        : `<div class="cols"><label>Subject${select(
+            'subject',
+            'Studio subject',
+            sorted().map(x => [x.id, x.title]),
+            id
+          )}</label>${writing ? '' : `<label>Read through${select('through', 'Read through', sections, through)}</label>`}
     <label>Material${select(
       'mode',
       'Context',
@@ -1651,18 +2103,21 @@ export function openCodex({
       ],
       full ? 'full' : 'strict'
     )}</label>
-    <label>Focus${select('task', 'Task', Object.keys(tasks), task)}</label></div>
+    ${writing ? '' : `<label>Focus${select('task', 'Task', Object.keys(tasks), task)}</label>`}</div>
     ${full ? hint('Author notes may reveal later events.') + '<label class="check"><input name="idea" type="checkbox" ' + (ideas ? 'checked' : '') + '>Include ideas</label>' : ''}
-    ${selection && through === chapter ? '<label class="check"><input type="checkbox" name="selection" ' + (includeSelection ? 'checked' : '') + '>Include selected words</label>' : ''}
-    <details><summary>Additional articles · <span id="pinCount">${pins.length}</span></summary>${picker(pins, id)}</details>
+    ${!writing && selection && through === chapter ? '<label class="check"><input type="checkbox" name="selection" ' + (includeSelection ? 'checked' : '') + '>Include selected words</label>' : ''}
+    <details><summary>Additional articles · <span id="pinCount">${pins.length}</span></summary>${picker(pins, id)}</details>`
+    }
     <details id="packet"><summary>Exact prompt · <span id="size"></span> characters</summary><pre class="brief"></pre></details>
-    <div class="bar">${button('copy', 'Copy prompt')}${button('open', 'Read article', id, 'bare')}</div>
-    <details><summary>Use an external reply</summary>${area('response', 'Paste a reply or write a note', answer, 3)}${button('keep', 'Save as idea')}${button('pasteBeat', 'Review as event')}</details>
+    <div class="bar">${button('copy', 'Copy prompt')}${scratchStory() ? '' : button('open', 'Read article', id, 'bare')}</div>
+    ${writing ? `<details><summary>Bring your own draft</summary><textarea id="pastedDraft" aria-label="Paste prose" maxlength="75000" rows="4"></textarea>${button('pasteDraft', 'Review pasted draft')}</details>` : `<details><summary>Use an external reply</summary>${area('response', 'Paste a reply or write a note', answer, 3)}${button('keep', 'Save as idea')}${button('pasteBeat', 'Review as event')}</details>`}
     </div></div>
     <div class="chatLog" role="log" aria-live="polite">
     ${
       !turns().length
-        ? `<div class="starters">
+        ? writing
+          ? writingStarters()
+          : `<div class="starters">
     <div class="subject">${image(a, 'subjectArt')}<div>
     <h1>${eventMode ? 'What happens next?' : engine === 'local' ? 'Find a passage' : esc(a.title)}</h1>
     <p class="muted">${esc(chapterName(through))} and earlier · ${full ? 'Manuscript and Codex' : 'Manuscript only'}</p></div></div>
@@ -1675,9 +2130,13 @@ export function openCodex({
       working
         ? `<div class="between"><small>Writing in this conversation</small>${button('stop', 'Stop generating')}</div>`
         : `
-    <div class="bar intents">${mode('chatType', 'Chat', 'chat', !eventMode)}${mode('chatType', 'Propose event', 'event', eventMode)}
-    ${eventMode ? select('eventChapter', 'Event chapter', sections, chatChapter) : button('studioEdit', 'Edit scene ' + (through === planId ? focusScene : 1) + ' · ' + chapterName(through), '', 'bare')}</div>
-    <div id="autoContext" aria-live="polite" hidden></div><div class="composeBox"><textarea aria-label="Message" name="question" maxlength="4000" rows="2" placeholder="${engine === 'local' ? 'Search names or phrases…' : 'Message Studio…'}">${esc(question)}</textarea>${engine === 'login' ? '' : button('send', sendLabel(), '', 'primary')}</div>
+    ${
+      writing
+        ? writingControls()
+        : `<div class="bar intents">${mode('chatType', 'Chat', 'chat', !eventMode)}${mode('chatType', 'Propose event', 'event', eventMode)}
+    ${eventMode ? select('eventChapter', 'Event chapter', sections, chatChapter) : button('writeTarget', 'Write with Studio', '', 'bare')}</div>`
+    }
+    <div id="autoContext" aria-live="polite" hidden></div><div class="composeBox"><textarea aria-label="Message" name="question" maxlength="4000" rows="2" placeholder="${writing ? (writing.mode === 'draft' ? 'Optional directions for this draft…' : writing.mode === 'paths' ? 'What should the options explore?' : 'Tell Studio what you’re considering…') : engine === 'local' ? 'Search names or phrases…' : 'Message Studio…'}">${esc(question)}</textarea>${engine === 'login' || (writing && engine === 'local') ? '' : button('send', sendLabel(), '', 'primary')}</div>
     <div class="between footerRow">${provider()}<small>${label}</small></div>`
     }</div></div></div>`
   }
@@ -1690,7 +2149,9 @@ export function openCodex({
       const notes = []
       if (included.length && engine !== 'local')
         notes.push(button('showContext', 'Using ' + included.join(' · '), '', 'bare'))
-      if (matches.blocked.length) {
+      if (matches.blocked.length && writing)
+        notes.push(hint('Writing context stops at ' + chapterName(through) + '.'))
+      if (matches.blocked.length && !writing) {
         const last = matches.blocked.at(-1)
         notes.push(
           button('includeThrough', 'Include through ' + chapterName(last.id), last.id, 'bare')
@@ -1703,7 +2164,8 @@ export function openCodex({
       el.innerHTML = notes.join('')
       el.hidden = !notes.length
     }
-    $('.brief').textContent = prompt
+    $('.brief').textContent =
+      prompt || 'This passage is too long. Select a smaller section in Plan.'
     $('#size').textContent = count(prompt.length)
   }
   function localPassages() {
@@ -1749,13 +2211,27 @@ export function openCodex({
         '. Try a name, an object or an exact phrase.'
     )
   }
+  function defaultRequest() {
+    if (!writing) return ''
+    return writing.mode === 'draft'
+      ? 'Draft the prose using the decisions in this conversation.'
+      : writing.mode === 'paths'
+        ? 'What are three possible directions?'
+        : ''
+  }
   async function sendChat() {
+    if (writing && engine === 'local')
+      return tell('Choose a model to write, or paste your draft under Context.')
+    if (outOfDate()) return tell('Choose Change to start from the updated manuscript.')
     if (engine === 'login') return accountAction('connect')
+    if (!question.trim()) question = defaultRequest()
     if (!question.trim()) return $('[name=question]').focus()
     const included = []
     const matched = detect(),
       prompt = chatPrompt(matched, included),
       chat = record()
+    if (!prompt)
+      return tell('This passage is too long for the model. Select a smaller section in Plan.')
     if (!chat.turns.length && chat.title === 'New conversation')
       chat.title = question.trim().replace(/\s+/g, ' ').slice(0, 66)
     const start = Date.now(),
@@ -1773,23 +2249,31 @@ export function openCodex({
             ? 'Hosted OpenAI'
             : 'Passage search'
     const t = (activeTurn = {
-      boundary: JSON.stringify([through, full, ideas, includeSelection]),
+      writingMode: writing?.mode,
+      version: writing?.version,
+      boundary: JSON.stringify([writing?.chapter ?? through, full, ideas, includeSelection]),
       q: question,
       text: '',
       engine,
-      chapter: matched.chapters.length === 1 ? matched.chapters[0].id : chatChapter,
+      chapter: writing
+        ? writing.chapter
+        : matched.chapters.length === 1
+          ? matched.chapters[0].id
+          : chatChapter,
       time: start,
       state: 'running',
-      sources: engine === 'local' ? [] : sources,
+      sources: engine === 'local' || scratchStory() ? [] : sources,
       label,
       activity: [
-        engine === 'local'
-          ? 'Searching the manuscript'
-          : 'Prepared ' +
-            current().title +
-            ' through ' +
-            chapterName(through) +
-            (full ? ' with Codex articles' : ' using passages only'),
+        writing
+          ? 'Prepared ' + destination(writing)
+          : engine === 'local'
+            ? 'Searching the manuscript'
+            : 'Prepared ' +
+              current().title +
+              ' through ' +
+              chapterName(through) +
+              (full ? ' with Codex articles' : ' using passages only'),
       ],
     })
     if (included.length && engine !== 'local') t.activity.push('Matched ' + included.join(' · '))
@@ -1847,6 +2331,8 @@ export function openCodex({
       }
       signal.throwIfAborted()
       if (!t.text.trim()) throw Error('Empty response. Please retry.')
+      if (writing && writing.mode !== 'draft') Object.assign(t, splitOptions(t.text))
+      if (writing) writing.mode = 'talk'
       t.state = 'done'
       t.activity.push('Completed')
       question = ''
@@ -1866,7 +2352,7 @@ export function openCodex({
       libraryChats.stage(chat, 0)
       render()
       if (!atBottom) $('.chatLog').scrollTop = offset
-      $('[name=question]').focus({ preventScroll: true })
+      if (!writing) $('[name=question]').focus({ preventScroll: true })
     }
   }
 
@@ -2094,6 +2580,44 @@ export function openCodex({
       return
     }
     if (working || connecting) return
+    if (
+      [
+        'writeTarget',
+        'resumeWriting',
+        'readStory',
+        'returnPlan',
+        'reviewDraft',
+        'choice',
+        'starter',
+        'writeMode',
+      ].includes(key)
+    ) {
+      reindex()
+      return writingAction(key, v)
+    }
+    if (key === 'pasteDraft') {
+      const text = $('#pastedDraft').value
+      if (!text.trim()) return tell('Paste the proposed prose first.')
+      const chat = record()
+      chat.turns.push({
+        q: 'Imported draft',
+        text,
+        label: 'Author',
+        time: Date.now(),
+        state: 'done',
+        sources: [],
+        engine: 'manual',
+        activity: [],
+        writingMode: 'draft',
+        version: writing.version,
+        boundary: JSON.stringify([writing.chapter, full, ideas, false]),
+      })
+      chatOpen = false
+      record()
+      render()
+      reviewDraft(chat.turns.length - 1)
+      return
+    }
     if (['connect', 'manage', 'unpair', 'rememberPlan'].includes(key)) return accountAction(key)
     if (
       [
@@ -2138,13 +2662,7 @@ export function openCodex({
     if (!proposal) rememberPosition()
     if (key !== 'save' && proposal) closePanel()
     if (key === 'addChapter') {
-      const id = String(Number(book.at(-1).id) + 1).padStart(2, '0')
-      if (book.length >= 80 || id.length > 3 || book.some(x => x.id === id))
-        return tell('Cannot allocate another chapter number.')
-      book.push({ id, title: 'New chapter', body: '', image: 'cover' })
-      planId = id
-      focusScene = 1
-      changed(true)
+      if (!appendChapter()) return
       render()
       $('.chapterHeading').select()
       return
@@ -2614,6 +3132,12 @@ export function openCodex({
         formDirty = true
         nav()
       }
+      return
+    }
+    if (el.name === 'voice' && writing) {
+      writing.voice = el.value
+      record()
+      refreshBrief()
       return
     }
     if (el.name === 'question') {
