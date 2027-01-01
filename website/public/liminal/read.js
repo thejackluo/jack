@@ -771,16 +771,31 @@ actions.password = () => {
 function login(resume = false) {
   panel(
     'Author access',
-    `<p>Sign in to edit the manuscript. Changes stay private until you publish.</p><form id="login"><input type="password" id="secret" autocomplete="current-password" aria-label="Editor password" placeholder="Editor password" required><p class="muted" id="bad" role="alert"></p><div class="line"><button class="ink" type="submit">Unlock author desk</button></div></form>`
+    `<p>Drafts stay private until you publish.</p>
+    <form id="login">
+      <label for="secret">Editor password</label>
+      <div class="credential"><input type="password" id="secret" autocomplete="current-password" aria-describedby="bad" required><button type="button" id="visibility">Show</button></div>
+      <p class="muted" id="bad" role="alert"></p>
+      <button class="ink" type="submit">Unlock author desk</button>
+    </form>`
   )
-  $('#secret').focus()
+  const field = $('#secret')
+  field.focus()
+  $('#visibility').onclick = e => {
+    const hidden = field.type === 'password'
+    field.type = hidden ? 'text' : 'password'
+    e.currentTarget.textContent = hidden ? 'Hide' : 'Show'
+    field.focus()
+  }
   $('#login').onsubmit = async e => {
     e.preventDefault()
     const secret = $('#secret').value
     const form = e.currentTarget
-    if (form.querySelector('button').disabled) return
-    form.querySelector('button').disabled = true
-    $('#secret').value = ''
+    if (form.querySelector('[type=submit]').disabled) return
+    form.querySelector('[type=submit]').disabled = true
+    field.value = ''
+    field.type = 'password'
+    $('#visibility').textContent = 'Show'
     try {
       const data = await api('login', { secret })
       if (!form.isConnected || !modal.open) return
@@ -791,7 +806,7 @@ function login(resume = false) {
     } catch (err) {
       if (form.isConnected) $('#bad').textContent = err.message
     } finally {
-      form.querySelector('button').disabled = false
+      form.querySelector('[type=submit]').disabled = false
     }
   }
 }

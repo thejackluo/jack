@@ -2972,3 +2972,74 @@ dialog[open] {
     max-width: 60vw;
   }
 }
+
+/* Author access. The reader and game keep their own type and palette. */
+@font-face {
+  font-family: DeskUI;
+  src: url(fonts/Inter_400Regular.woff) format('woff');
+  font-display: swap;
+}
+@font-face {
+  font-family: DeskText;
+  src: url(fonts/Lora_400Regular.woff) format('woff');
+  font-display: swap;
+}
+#modal:has(#login) {
+  width: min(660px, 94vw);
+  background: #191d23;
+  color: #f2f4f6;
+  border: none;
+  box-shadow: none;
+}
+#modal:has(#login)::backdrop {
+  background: #0c1119df;
+  backdrop-filter: none;
+}
+#inside:has(#login) {
+  padding: 38px 36px 40px calc(38% + 36px);
+  position: relative;
+  font: 15px/1.5 DeskUI, system-ui, sans-serif;
+}
+#inside:has(#login)::before {
+  content: '';
+  position: absolute;
+  inset: 0 62% 0 0;
+  background: url(art/canal.webp) 39% center / cover;
+}
+#inside:has(#login) header {margin-bottom: 6px}
+#inside:has(#login) h2 {font: 30px/1.3 DeskText, Georgia, serif}
+#inside:has(#login) p {font: inherit; color: #b7c1cc; margin: 0}
+#login {margin-top: 24px}
+#login .credential {position: relative; margin-top: 6px}
+#inside #login #secret {
+  background: #101419;
+  padding: 12px 70px 12px 12px;
+  color: inherit;
+  font: 16px/1.4 DeskUI, system-ui, sans-serif;
+}
+#login :focus-visible {outline: 2px solid #9edcd5; outline-offset: 2px}
+#login #visibility {
+  position: absolute;
+  inset: 0 0 0 auto;
+  padding-inline: 12px;
+  color: #9edcd5;
+  font: inherit;
+}
+#inside #login #bad:not(:empty) {margin-top: 12px; color: #ffb7ab}
+#inside #login .ink {
+  width: 100%;
+  margin-top: 22px;
+  background: #9edcd5;
+  color: #102427;
+  font: 600 15px/1.5 DeskUI, system-ui, sans-serif;
+}
+#inside #login .ink:hover {background: #c1eee7}
+@media (max-width: 640px) {
+  #modal:has(#login) {width: min(410px, 91vw)}
+  #inside:has(#login) {padding: 24px}
+  #inside:has(#login)::before {display: none}
+}
+@media (max-width: 640px) and (min-height: 610px) {
+  #inside:has(#login) {padding-top: 148px}
+  #inside:has(#login)::before {display: block; inset: 0 0 auto; height: 126px}
+}

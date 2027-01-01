@@ -64,13 +64,15 @@ The street can go quiet without pausing playback. Listen at 01.087c and 02.044a,
 
 ## Author Codex
 
+The [author workspace design guide](liminal/DESIGN.md) covers type, color and layout checks. Plan, Codex, Timeline and Studio are always available. On a phone, use **More** for Storylines, Insights, Review and Backup. The sliders beside the save status open Book settings.
+
 Open [the author workspace](https://jack-luo.com/liminal/#codex) through the existing author sign-in. The reference volume has a prologue, fourteen numbered chapters, 78 scenes and 154 articles including 36 events. Reference notes contain spoilers and editorial interpretations. Older copies retain author text and existing fields. The desk fills in missing reference fields in memory and adds four events to complete earlier reference sets. Save Codex to store edits.
 
-- **[Plan](https://jack-luo.com/liminal/#plan)** opens a full chapter for editing. Click in the prose to write, choose a scene to scroll to it or use Focus to hide the margin. Add a chapter at the end of the navigator or a scene at the end of the chapter. Add a scene note for objectives, obstacles, choices, outcomes and alternate paths. Check the note numbers after moving or dividing scenes.
+- **[Plan](https://jack-luo.com/liminal/#plan)** opens a full chapter for editing. On a phone, tap **Chapters** to open the index, then use the numbered scene buttons to move around the chapter. Expand **Scene notes** beneath the text for references and plot points. Click in the prose to write, choose a scene to scroll to it or use Focus to hide the margin. Add a chapter at the end of the navigator or a scene at the end of the chapter. Add a scene note for objectives, obstacles, choices, outcomes and alternate paths. Check the note numbers after moving or dividing scenes.
 - Plan autosaves the private manuscript after a pause. The status shows pending writes and offers Retry on failure. Blank chapters can be saved privately but must be filled before publication. **Book settings** retains the source text editor, explicit draft save, preview, export, previous versions, illustrations and publishing. Back up before large edits. History retains only the last five saves.
 - Select words or an entire scene and use **Revise with Studio**. Check the exact prompt, which includes relevant Codex notes and evidence. Notes may contain spoilers. Send the request or paste your own revision. Review the marked changes, edit the proposal, then **Apply to draft**. The latest revision has a one-step undo while the scene is unchanged and the workspace is open.
 - **Codex** has search, a Rules category, category shortcuts, expandable groups and a chapter wheel. Home returns the focused wheel to all chapters. **Chapter 5, line 69** is a manuscript reference, independent of how text wraps on screen. Selecting a source opens the corresponding paragraph. Letter suffixes preserve inserted passages. Draft lines can move as text changes.
-- **Timeline** compares reading order with estimated chronology. Expand events to edit their chapter, timing, title, action, stakes, consequences and question inline. Use Links, sources & order to change their chronology or associations. Use **Add event** or discuss a proposal in Studio. An equal time rank can represent simultaneous or uncertain timing.
+- **Timeline** opens with a list of summaries in reading order. Switch to Story time to see the estimated chronology. Expand events to edit their chapter, timing, title, action, stakes, consequences and question inline. Use Links, sources & order to change their chronology or associations. Use **Add event** or discuss a proposal in Studio. An equal time rank can represent simultaneous or uncertain timing.
 - **Storylines** follows one editable question across events. Editing the headline updates every event in the storyline. The Storyline field groups events. **Insights** compares chapter and scene lengths and maps mentions. A mention counts one matching paragraph per entry and does not establish that someone was present.
 - **Review** checks identifiers, aliases, links, citations and reveal markers. Moving between views updates the index. Revisit interpretations when editing prose.
 - **[Studio](https://jack-luo.com/liminal/#studio)** saves conversations, drafts and visible activity privately to the author account. Use New chat to start a separate conversation. Search by title, question or reply, use the menu to rename or delete, and export your history as JSON. Personal editions keep chats in that browser. Chats are separate from manuscript exports, publication and Codex backups. Hosted limits are 1.1 MB per conversation and 3 MB total. Export and remove older chats when needed.
@@ -141,7 +143,9 @@ Use Playwright with a fresh profile. Set `BROWSER_PATH` for a custom browser bin
 npx playwright install chromium webkit
 node scripts/check-liminal-codex.mjs
 node scripts/check-liminal-editor.mjs --browser
-node scripts/check-liminal-studio.mjs\n# Optional signed-out Linux runtime check. Downloads Codex from npm.\nnode scripts/liminal-studio.mjs
+node scripts/check-liminal-studio.mjs
+# Optional signed-out Linux runtime check. Downloads Codex from npm.
+node scripts/liminal-studio.mjs
 node scripts/check-liminal-offline.mjs
 WEBKIT=1 node scripts/check-liminal-offline.mjs
 node scripts/liminal-edition.mjs /tmp/Limbinal.html
