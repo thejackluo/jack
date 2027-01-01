@@ -1,3 +1,5 @@
+import { contact, message, timeline } from './history.mjs'
+import { upload, download } from './media.mjs'
 // This client has one provider, no Tandem message server, and no user-supplied endpoints.
 const baseUrl = 'https://matrix.beeper.com'
 const noop = () => {}
@@ -14,7 +16,9 @@ const logger = {
 }
 const isInstagram = (id) =>
   typeof id === 'string' && /^(?:fi\.mau\.|mautrix[-.])?instagram(?:[-_]?go)?$/i.test(id)
-export function instagramRoom(room) {
+const isWhatsApp = (id) =>
+  typeof id === 'string' && /^(?:fi\.mau\.|mautrix[-.])?whatsapp(?:[-_]?go)?$/i.test(id)
+export function networkOf(room) {
   if (!room || room.getMyMembership() !== 'join') return false
   for (const key of ['m.bridge', 'uk.half-shot.bridge', 'com.beeper.bridge']) {
     for (const event of room.currentState.getStateEvents(key) || []) {
@@ -22,57 +26,23 @@ export function instagramRoom(room) {
       if (event.isRedacted() || !data) continue
       // Only bridge metadata can select a network. Chat names and messages are untrusted.
       const id = data.network?.id || data.protocol?.id || data.protocol?.displayname
-      if (!isInstagram(id)) continue
+      const network = isInstagram(id) ? 'Instagram' : isWhatsApp(id) ? 'WhatsApp' : null
+      if (!network) continue
       const sender = event.getSender()
       if (!/^@[^:]+:(?:[a-z0-9-]+\.)*beeper\.(?:local|com|net|im)$/i.test(sender)) continue
       if (data.bridgebot && data.bridgebot !== sender) continue
-      return true
+      return network
     }
   }
   return false
 }
+export const instagramRoom = (room) => networkOf(room) === 'Instagram'
 export function secureRoom(room) {
   return (
-    instagramRoom(room) &&
+    !!networkOf(room) &&
     room.currentState.getStateEvents('m.room.encryption', '')?.getContent()?.algorithm ===
       'm.megolm.v1.aes-sha2'
   )
-}
-function eventText(ev, room, me) {
-  const type = ev.getType()
-  if (type !== 'm.room.message' && type !== 'm.room.encrypted' && type !== 'm.sticker') return null
-  const c = ev.getContent()
-  const hidden = ev.isRedacted()
-  const locked =
-    !hidden && (type === 'm.room.encrypted' || ev.isDecryptionFailure() || c.msgtype === 'm.bad.encrypted')
-  if (!hidden && !locked && c['m.relates_to']?.rel_type === 'm.replace') return null
-  const kinds = {
-    'm.image': 'Photo',
-    'm.video': 'Video',
-    'm.file': 'File',
-    'm.audio': 'Audio',
-    'm.location': 'Location',
-  }
-  const plain = ['m.text', 'm.notice', 'm.emote'].includes(c.msgtype) && typeof c.body === 'string'
-  const text = hidden
-    ? 'Message removed'
-    : locked
-      ? 'Locked message'
-      : type === 'm.sticker'
-        ? 'Sticker'
-        : plain
-          ? c.body
-          : Object.hasOwn(kinds, c.msgtype)
-            ? kinds[c.msgtype]
-            : 'Unsupported message'
-  return {
-    text,
-    locked,
-    mine: ev.getSender() === me,
-    ts: ev.getTs(),
-    sender: room.getMember(ev.getSender())?.name || 'Contact',
-    status: ev.status === 'not_sent' ? 'Failed' : ev.status && ev.status !== 'sent' ? 'Pending' : '',
-  }
 }
 export async function probe() {
   const result = await fetch(baseUrl + '/_matrix/client/v3/login', {
@@ -131,10 +101,14 @@ export async function signIn(sdk, user, password) {
   return new Inbox(
     makeClient(sdk, { accessToken: result.access_token, userId: result.user_id, deviceId: result.device_id }),
     sdk.VerificationPhase,
+    sdk,
   )
 }
 export class Inbox {
-  constructor(client, phase) {
+  constructor(client, phase, sdk) {
+    this.sdk = sdk
+    this.stopMedia = new AbortController()
+    this.exhausted = new Map()
     this.client = client
     this.phase = phase
     this.online = false
@@ -161,67 +135,156 @@ export class Inbox {
       'Room.timeline',
       'Room.redaction',
       'Room.name',
+      'Room.accountData',
+      'Room.receipt',
       'Room.localEchoUpdated',
       'Room.myMembership',
       'Event.decrypted',
       'RoomState.events',
     ])
       c.on(event, change)
-    await c.startClient({ initialSyncLimit: 32, disablePresence: true, pollTimeout: 20000 })
+    await c.startClient({
+      initialSyncLimit: 5,
+      lazyLoadMembers: true,
+      disablePresence: true,
+      pollTimeout: 20000,
+    })
   }
   rooms() {
     const me = this.client.getUserId()
     return this.client
       .getRooms()
-      .filter(instagramRoom)
+      .filter(networkOf)
       .map((room) => {
         const events = room.getLiveTimeline().getEvents()
         let last = null
-        for (let i = events.length - 1; i >= 0 && !last; i--) last = eventText(events[i], room, me)
-        const id = room.roomId
+        for (let i = events.length - 1; i >= 0 && !last; i--) last = message(events[i], room, me)
+        const id = room.roomId,
+          network = networkOf(room),
+          count = room.getUnreadNotificationCount()
+        const marked =
+          room.getAccountData('m.marked_unread')?.getContent()?.unread ??
+          room.getAccountData('com.famedly.marked_unread')?.getContent()?.unread
+        const members = room
+          .getJoinedMembers()
+          .filter((m) => m.userId !== me && !/bot:beeper\./.test(m.userId))
+          .slice(0, 3)
+          .map((m) => contact(room, m.userId))
+        const roomAvatar = room.getMxcAvatarUrl()
+        const avatar =
+          roomAvatar || (members.length < 2 && (members[0]?.avatar || (!last?.mine && last?.avatar))) || ''
+        const cursor = room.getLiveTimeline().getPaginationToken('b')
         return {
           id,
-          name: room.name || 'Instagram conversation',
+          network,
+          name: room.name || network + ' conversation',
+          avatar,
+          members,
+          avatarFile: !roomAvatar && avatar === last?.avatar ? last.avatarFile : undefined,
           last,
           secure: secureRoom(room),
-          more: !!room.getLiveTimeline().getPaginationToken('b'),
-          unread: room.getUnreadNotificationCount() > 0,
+          more: !!cursor && this.exhausted.get(id) !== cursor,
+          unread: !!marked || count > 0,
+          count,
+          marked,
         }
       })
   }
-  history(id) {
+  joined(id) {
     const room = this.client.getRoom(id)
-    if (!instagramRoom(room)) return []
+    if (this.stopped || !networkOf(room)) throw Error('Unavailable')
     return room
-      .getLiveTimeline()
-      .getEvents()
-      .map((e) => eventText(e, room, this.client.getUserId()))
-      .filter(Boolean)
+  }
+  history(id) {
+    return timeline(this.joined(id), this.client.getUserId())
+  }
+  readers(id, eventId) {
+    const room = this.joined(id),
+      event = room.findEventById(eventId)
+    if (!event) return []
+    return room
+      .getUsersReadUpTo(event)
+      .filter(
+        (user) =>
+          user !== this.client.getUserId() && user !== event.getSender() && !/bot:beeper\./.test(user),
+      )
+      .map((user) => contact(room, user).name)
+  }
+  async members(id) {
+    const room = this.joined(id)
+    await room.loadMembersIfNeeded()
+    return this.joined(id)
+      .getJoinedMembers()
+      .map((m) => contact(room, m.userId))
+  }
+  async original(id, eventId) {
+    const room = this.joined(id)
+    const raw = await this.client.fetchRoomEvent(id, eventId)
+    if (raw.event_id !== eventId || (raw.room_id && raw.room_id !== id)) throw Error('Missing reply')
+    const ev = this.client.getEventMapper()({ ...raw, room_id: id })
+    await this.client.decryptEventIfNeeded(ev)
+    return message(ev, room, this.client.getUserId())
   }
   async earlier(id) {
-    const room = this.client.getRoom(id)
-    if (!this.online || !instagramRoom(room)) throw Error('Unavailable')
-    await this.client.scrollback(room, 32)
+    const room = this.joined(id)
+    const cursor = room.getLiveTimeline().getPaginationToken('b')
+    if (!this.online || !cursor) throw Error('Unavailable')
+    await this.client.scrollback(room, 30)
+    if (room.getLiveTimeline().getPaginationToken('b') === cursor) this.exhausted.set(id, cursor)
   }
-  async send(id, text, current) {
+  async mark(id, unread) {
+    const room = this.joined(id)
+    if (!this.online) throw Error('Unavailable')
+    const latest = room
+      .getLiveTimeline()
+      .getEvents()
+      .findLast((e) => e.getId()?.startsWith('$') && !e.status)
+    if (!unread && latest) await this.client.sendReadReceipt(latest, 'm.read.private', true)
+    this.joined(id)
+    await this.client.setRoomAccountData(id, 'm.marked_unread', { unread })
+  }
+  request = (path, init) => {
+    const token = this.client.getAccessToken()
+    if (this.stopped || !token) throw Error('Signed out')
+    const signal = AbortSignal.any([
+      init.signal,
+      AbortSignal.timeout(init.method === 'POST' ? 120000 : 60000),
+    ])
+    return providerFetch(baseUrl + '/_matrix' + path, {
+      ...init,
+      signal,
+      headers: { ...init.headers, Authorization: 'Bearer ' + token },
+    })
+  }
+  media(id, media) {
+    this.joined(id)
+    return download(media, this.sdk, this.request, this.stopMedia.signal)
+  }
+  async send(id, text, current, { file, replyId } = {}) {
     const c = this.client
-    if (
-      !text.trim() ||
-      text.length > 4000 ||
-      !this.online ||
-      !secureRoom(c.getRoom(id)) ||
-      !(await c.getCrypto().isEncryptionEnabledInRoom(id)) ||
-      this.stopped ||
-      !this.online ||
-      !current() ||
-      !secureRoom(c.getRoom(id))
-    )
-      throw Error('Unavailable')
+    const safe = () => !this.stopped && this.online && current() && secureRoom(c.getRoom(id))
+    const check = async () => {
+      if (!safe() || !(await c.getCrypto().isEncryptionEnabledInRoom(id)) || !safe())
+        throw Error('Unavailable')
+    }
+    if ((!text.trim() && !file) || text.length > 4000) throw Error('Unavailable')
+    await check()
+    let content = { msgtype: 'm.text', body: text }
+    if (file) {
+      content = await upload(file, this.sdk, this.request, safe, this.stopMedia.signal)
+      if (text) content.body = text
+      await check()
+    }
+    if (!safe()) throw Error('Unavailable')
+    if (replyId) {
+      if (!replyId.startsWith('$') || !this.joined(id).findEventById(replyId))
+        throw Error('Reply unavailable')
+      content['m.relates_to'] = { 'm.in_reply_to': { event_id: replyId } }
+    }
     try {
-      const result = await c.sendTextMessage(id, text)
+      const result = await c.sendMessage(id, content)
       if (!result?.event_id) throw Error('Unconfirmed')
     } catch (error) {
-      // Clear the failed local echo. The UI keeps the draft for manual review.
       if (error?.event?.status === 'not_sent') c.cancelPendingEvent(error.event)
       throw error
     }
@@ -229,6 +292,7 @@ export class Inbox {
   async close() {
     if (this.stopped) return
     this.stopped = true
+    this.stopMedia.abort()
     this.online = false
     try {
       await this.client.logout(true)

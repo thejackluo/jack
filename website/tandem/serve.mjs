@@ -6,6 +6,7 @@ const mime = {
   css: 'text/css',
   mjs: 'text/javascript',
   svg: 'image/svg+xml',
+  webp: 'image/webp',
   woff2: 'font/woff2',
   wasm: 'application/wasm',
   zip: 'application/zip',
@@ -46,7 +47,7 @@ export async function serve(root, port = 8792, signaling) {
       const route = req.url.startsWith('/tandem-inbox/') ? 'tandem-inbox' : 'tandem'
       const name =
         route === 'tandem-inbox'
-          ? /^\/tandem-inbox\/(index\.html|inbox\.(?:css|mjs)|bridge\.mjs|vendor\/(?:client\.mjs|licenses\.txt|pkg\/matrix_sdk_crypto_wasm_bg\.wasm)|)$/.exec(
+          ? /^\/tandem-inbox\/(index\.html|inbox\.(?:css|mjs)|(?:bridge|history|media|sample)\.mjs|sample\.webp|vendor\/(?:client\.mjs|licenses\.txt|pkg\/matrix_sdk_crypto_wasm_bg\.wasm)|)$/.exec(
               req.url,
             )?.[1]
           : req.url === '/tandem/?mode=replies'
