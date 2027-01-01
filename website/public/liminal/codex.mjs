@@ -99,7 +99,7 @@ export function openCodex({
   const host = document.createElement('div')
   document.body.append(host)
   const root = host.attachShadow({ mode: 'open' })
-  root.innerHTML = `<style>${styles}</style><dialog aria-label="Author Codex"><header></header><nav></nav><div id="msg" role="status"></div><main></main></dialog>`
+  root.innerHTML = `<style>${styles}</style><dialog aria-label="Author Codex"><div class="mast"><header></header><nav aria-label="Author tools"></nav></div><div id="msg" role="status"></div><main></main></dialog>`
   const $ = q => root.querySelector(q),
     all = q => [...root.querySelectorAll(q)]
   const dlg = $('dialog'),
@@ -123,18 +123,10 @@ export function openCodex({
       : ''
   const nav = () => {
     $('header').innerHTML =
-      `<div class="identity"><strong>Limbinal</strong><small class="desktop">Last Orders</small></div><div class="bar"><small id="sync"></small><button id="retry" data-do="save" hidden>Retry</button>${undo && !editing ? button('undoEdit', 'Undo revision') : ''}${button('exit', 'Book settings')}</div>`
+      `<div class="identity"><svg aria-hidden="true" width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 24 2 20V5l11 4 11-4v15zm0 0V9M6 2l7 2.5L20 2"/></svg><strong>Limbinal</strong></div><div class="bar"><small id="sync"></small><button id="retry" data-do="save" hidden>Retry</button>${undo && !editing ? button('undoEdit', 'Undo revision') : ''}<button type="button" data-do="exit" data-v="" title="Book settings" aria-label="Book settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></div>`
     status()
-    $('nav').innerHTML = [
-      'Plan',
-      'Articles',
-      'Timeline',
-      'Threads',
-      'Insights',
-      'Studio',
-      'Review',
-      'Backup',
-    ]
+    const extra = ['Threads', 'Insights', 'Review', 'Backup']
+    $('nav').innerHTML = ['Plan', 'Articles', 'Timeline', 'Studio', ...extra]
       .map(x =>
         button(
           'nav',
@@ -142,13 +134,17 @@ export function openCodex({
             ? 'Review · ' + index.issues.length
             : { Threads: 'Storylines', Articles: 'Codex' }[x] || x,
           x,
-          (tab === x ? 'on ' : '') + (x === 'Backup' ? 'push' : '')
+          [tab === x ? 'on' : '', extra.includes(x) ? 'extra' : ''].join(' ').trim()
         )
       )
       .join('')
+    $('nav .on')?.setAttribute('aria-current', 'page')
+    $('nav .extra').insertAdjacentHTML(
+      'beforebegin',
+      `<button data-do="moreTools" class="moreTools ${extra.includes(tab) ? 'on' : ''}" aria-expanded="false">More</button>`
+    )
   }
-  const title = (head, desc) =>
-    `<div class="caps">Limbinal &nbsp; / &nbsp; Author desk</div><h1>${esc(head)}</h1>${hint(desc)}`
+  const title = (head, desc) => `<h1>${esc(head)}</h1>${hint(desc)}`
   const ref = p =>
     `<button class="ref" data-do="jump" data-v="${p.key}"><b>${esc(lineName(p.key))}</b><span>${esc(p.text)}</span></button>`
   const passage = key =>
@@ -317,7 +313,7 @@ export function openCodex({
       ],
       ['References', a.sources.map(passage).join('')],
     ].filter(([, html]) => html)
-    return `<div class="wiki"><div class="caps">Character</div><h1 tabindex="-1" id="wiki-top">${esc(a.title)}</h1>
+    return `<div class="wiki">
     <div class="bio"><div class="intro">${quote ? `<blockquote>${esc(quote.text.match(/“[^”]+”/)?.[0] || quote.text)} ${button('jump', lineName(quote.key), quote.key, 'bare')}</blockquote>` : ''}
     <p class="lead">${esc(f.Profile || intro)}</p>${f.Profile && intro !== f.Profile ? prose(intro) : ''}</div>
     ${profile}
@@ -339,7 +335,9 @@ export function openCodex({
             .flatMap(b => b.sources.filter(k => k.split('.')[0] === lookAt)),
         ])
       : []
-    const toolbar = `<div class="sheet"><div class="between"><div class="bar">${button('browse', '‹ Library', '', 'mobile')}${history.length ? button('back', '← Back', '', 'bare') : ''}<span class="badge">${a.status}</span></div>
+    const toolbar = `<div class="sheet"><div class="trail">${button('browse', '‹ Library', '', 'mobile')}${history.length ? button('back', '← Back', '', 'bare') : ''}</div>
+    <div class="between entryHead"><div><h1 tabindex="-1" id="wiki-top">${esc(a.title)}</h1>
+    <p class="muted">${esc([a.type, a.status, a.fields.Setting, a.when, a.from && 'Reveal in ' + chapterName(a.from)].filter(Boolean).join(' · '))}</p></div>
  <div class="bar">${button('edit', 'Edit')}${button('studio', 'Brainstorm', '', 'primary')}</div></div>
 `
     if (a.type === 'Character')
@@ -360,8 +358,7 @@ export function openCodex({
       return toolbar + worldPage(a, linked, beats, selected) + '</div>'
     return (
       toolbar +
-      `<div class="hero">${image(a, 'portrait ' + (a.type === 'Character' ? '' : 'landscape'))}<div><div class="caps">${esc([a.type, a.when, a.from ? 'Reveal in ' + chapterName(a.from) : ''].filter(Boolean).join(' · '))}</div><h1>${esc(a.title)}</h1>
- <p class="lead">${esc(intro)}</p></div></div>
+      `<div class="hero">${image(a, 'portrait ' + (a.type === 'Character' ? '' : 'landscape'))}<div><p class="lead">${esc(intro)}</p></div></div>
  ${rest.length ? '<p class="prose">' + esc(rest.join('\n\n')) + '</p>' : ''}
  ${a.aliases.length ? hint('Also indexed as ' + a.aliases.join(' · ')) : ''}
  ${
@@ -536,9 +533,12 @@ export function openCodex({
     el.scrollTop = 0
   }
   function fit() {
-    for (const el of all('.proseEdit,.storyQuestion,.eventText')) resize(el)
+    for (const el of all('.chapterHeading,.proseEdit,.storyQuestion,.beat[open] .eventText'))
+      if (el.offsetWidth) resize(el)
   }
   const observer = new ResizeObserver(fit)
+  document.fonts.ready.then(fit)
+  document.fonts.addEventListener('loadingdone', fit)
   const positions = new Map()
   function rememberPosition() {
     const pane = $('.writing .planPage')
@@ -608,11 +608,11 @@ export function openCodex({
     const loose = rows.filter(
       a => a.type === 'Scene note' && a.from === c.id && !local.some(s => s.notes.includes(a))
     )
-    return `<div class="planner writing ${focusMode ? 'focused' : ''}"><aside class="chapters"><div class="caps">Manuscript</div><b>${book.length} chapters · <span id="bookWords">${totalWords()}</span> words</b>
- <div>${book.map(x => mode('planChapter', chapterTitle(x.id), x.id, x.id === c.id)).join('')}${button('addChapter', '+ Chapter')}</div></aside>
- <div class="paperColumn"><div class="sceneJump"><div>${spans.map((_, i) => mode('toScene', 'Scene ' + (i + 1), i + 1, i + 1 === focusScene)).join('')}${button('addScene', '+ Scene')}</div>${button('focusMode', focusMode ? 'Show notes' : 'Focus', '', 'bare')}</div>
- <div class="planPage"><div class="caps">${chapterName(c.id)} · <span id="chapterWords">${count(wordCount(c.body))}</span> words</div>
- <input aria-label="Chapter title" class="chapterHeading" maxlength="120" value="${esc(c.title)}">
+    return `<div class="planner writing ${focusMode ? 'focused' : ''}"><aside class="chapters" id="chapterIndex"><div class="between"><strong>Manuscript</strong>${button('index', 'Close', '', 'mobile')}</div><b>${book.length} chapters · <span id="bookWords">${totalWords()}</span> words</b>
+ <div>${book.map(x => `<button data-do="planChapter" data-v="${esc(x.id)}" aria-pressed="${x.id === c.id}"><span class="no" aria-label="${chapterName(x.id)}">${+x.id ? esc(x.id) : 'P'}</span><span class="chapterName">${esc(x.title)}</span></button>`).join('')}${button('addChapter', '+ Chapter')}</div></aside>
+ <div class="paperColumn"><div class="sceneJump"><button class="mobile" data-do="index" aria-controls="chapterIndex" aria-expanded="false">Chapters ▾</button><div>${spans.map((_, i) => `<button data-do="toScene" data-v="${i + 1}" aria-label="Scene ${i + 1}" aria-pressed="${i + 1 === focusScene}"><span class="desktop">Scene </span>${i + 1}</button>`).join('')}<button data-do="addScene" aria-label="Add scene">+<span class="desktop"> Scene</span></button></div>${button('focusMode', focusMode ? 'Show notes' : 'Focus', '', 'bare')}</div>
+ <div class="planPage"><textarea aria-label="Chapter title" class="chapterHeading" maxlength="120" rows="1">${esc(c.title)}</textarea>
+ <div class="chapterStats">${chapterName(c.id)} · <span id="chapterWords">${count(wordCount(c.body))}</span> words · ${spans.length} ${spans.length === 1 ? 'scene' : 'scenes'}</div>
  ${spans
    .map(({ start, end }, i) => {
      const s = local[i],
@@ -620,7 +620,7 @@ export function openCodex({
      return `<section class="leaf" id="plan-${n}">
  <div><div class="between"><span class="caps">Scene ${n} &nbsp; · &nbsp; <span id="words-${n}">${count(wordCount(c.body.slice(start, end)))} words</span></span>${button('revise', 'Revise with Studio', n, 'bare')}</div>
  <textarea class="proseEdit" id="text-${n}" data-n="${n}" aria-label="Scene ${n} manuscript" spellcheck="true" rows="1" placeholder="Begin this scene…"></textarea></div>
- <div class="margin">${
+ <details class="margin" ${matchMedia('(min-width:981px)').matches ? 'open' : ''}><summary>Scene notes</summary>${
    s
      ? `${s.notes
          .map(
@@ -642,7 +642,7 @@ export function openCodex({
    .map(a => button('open', a.title, a.id, 'bare'))
    .join('')}</div>`
      : ''
- }</div></section>`
+ }</details></section>`
    })
    .join('')}
  ${loose.length ? '<h2>Check scene numbers</h2>' + loose.map(link).join('') : ''}
@@ -1006,13 +1006,13 @@ export function openCodex({
     }
   }
 
-  function beatView(b, i, opened = false) {
+  function beatView(b) {
     const f = b.fields
     const connected = index.linked(b)
     const src = b.sources.find(k => index.passages.has(k))
-    return `<details class="beat" data-event="${esc(b.id)}" ${opened || expanded ? 'open' : ''}><summary><small>${esc(chapterName(b.from))}${b.when ? ' · ' + esc(b.when) : ''}${b.status === 'Idea' ? ' · Idea' : ''}</small><strong>${esc(b.title)}</strong><span>${esc(b.body)}</span></summary>
+    return `<details class="beat" data-event="${esc(b.id)}" ${expanded ? 'open' : ''}><summary><small>${esc(chapterName(b.from))}${b.when ? ' · ' + esc(b.when) : ''}${b.status === 'Idea' ? ' · Idea' : ''}</small><strong>${esc(b.title)}</strong><span>${esc(b.body)}</span></summary>
    <div class="eventBody"><div class="eventEdits">
- <label>Event<input data-beat="title" maxlength="140" value="${esc(b.title)}"></label>
+ <textarea class="eventText" rows="1" aria-label="Event title" data-beat="title" maxlength="140">${esc(b.title)}</textarea>
  <div class="cols"><label>Chapter<select data-beat="from">${options(sections, b.from)}</select></label><label>Story time<input data-beat="when" maxlength="140" value="${esc(b.when)}"></label></div>
  ${[
    ['body', 'What happens'],
@@ -1033,23 +1033,22 @@ export function openCodex({
     const beats = index.beats.filter(b => !person || index.linked(b).some(x => x.id === person))
     if (chronological) beats.sort((x, y) => x.order - y.order)
     const people = sorted().filter(a => index.linked(a).some(b => b.type === 'Plot point'))
-    return `<div class="sheet flow"><div class="caps">${beats.length} events</div><div class="between"><h1>Timeline</h1><div class="bar">${button('newBeat', '+ Add event', planId, 'primary')}${button('suggest', 'Suggest with Studio', planId)}</div></div>
+    return `<div class="sheet flow"><div class="between"><h1>Timeline <small>${beats.length} events</small></h1><div class="bar">${button('newBeat', '+ Add event', planId, 'primary')}${button('suggest', 'Suggest with Studio', planId)}</div></div>
     <div class="tools">${mode('sort', 'Reading order', 'reading', !chronological)}${mode('sort', 'Story time', 'story', chronological)}${button('expand', expanded ? 'Collapse all' : 'Expand all', '', 'bare')}</div>
     <details class="follow"><summary>${person ? 'Following ' + esc(index.byId.get(person)?.title) : 'Follow a character, place or object'}</summary><div class="chips">${button('person', 'Everyone', '', 'chip')}${people.map(a => button('person', a.title, a.id, 'chip')).join('')}</div></details>
-    ${hint(chronological ? 'Estimated chronology. Events with equal ranks may overlap.' : 'In the order the reader learns what happened. Open an event to see the consequences and evidence.')}
-    <div class="eventsList">${beats.map((b, i) => beatView(b, i, i === 0 && !collapsed)).join('') || hint('No events on this path yet.')}</div></div>`
+    ${hint(chronological ? 'Estimated chronology. Events with equal ranks may overlap.' : 'Open an event to edit it or check its sources.')}
+    <div class="eventsList">${beats.map(beatView).join('') || hint('No events on this path yet.')}</div></div>`
   }
-  let collapsed = false
   function storylines() {
     const names = unique(index.beats.map(thread))
     if (!names.includes(filterThread))
       filterThread = names.includes('consent') ? 'consent' : names[0]
     const events = index.beats.filter(b => thread(b) === filterThread)
     const label = n => (Object.hasOwn(guidingQuestions, n) ? guidingQuestions[n] : n)
-    return `<div class="planner"><aside class="chapters"><div class="caps">Storylines</div><b>Follow one question</b><div>${names.map(n => mode('storyline', n + ' · ' + index.beats.filter(b => thread(b) === n).length, n, n === filterThread)).join('')}</div></aside>
-   <div class="planPage flow"><div class="caps">${esc(filterThread)} · ${events.length} events</div>${events.length ? `<label>Storyline question<textarea class="storyQuestion" rows="1" maxlength="500">${esc(events.find(a => a.fields['Story question'] !== undefined)?.fields['Story question'] ?? label(filterThread))}</textarea></label>` : '<h1>Storylines</h1>'}
-   <div class="bar">${button('newBeat', '+ Add event', events.at(-1)?.from || planId)}${button('expand', expanded ? 'Collapse all' : 'Expand all', '', 'bare')}</div>
-   <div class="eventsList">${events.map((b, i) => beatView(b, i)).join('')}</div></div></div>`
+    return `<div class="planner"><aside class="chapters"><div class="between"><strong>Storylines</strong></div><div>${names.map(n => mode('storyline', n + ' · ' + index.beats.filter(b => thread(b) === n).length, n, n === filterThread)).join('')}</div></aside>
+   <div class="planPage flow">${events.length ? `<textarea aria-label="Storyline question" class="storyQuestion" rows="1" maxlength="500">${esc(events.find(a => a.fields['Story question'] !== undefined)?.fields['Story question'] ?? label(filterThread))}</textarea>` : '<h1>Storylines</h1>'}
+   <div class="bar"><span class="caps threadName">${esc(filterThread)} · ${events.length} events</span>${button('newBeat', '+ Add event', events.at(-1)?.from || planId)}${button('expand', expanded ? 'Collapse all' : 'Expand all', '', 'bare')}</div>
+   <div class="eventsList">${events.map(beatView).join('')}</div></div></div>`
   }
   function insights() {
     const items = scenes(),
@@ -1065,7 +1064,7 @@ export function openCodex({
     const peak = Math.max(1, ...series.flatMap(x => x.hits.map(h => h.length)))
     const selected = units.find(u => sceneKey(u) === inspect)
     const length = u => sceneLabel(u) + ' · ' + count(u.words) + ' words'
-    return `<div class="sheet wide insights"><div class="between"><div><div class="caps">Manuscript · ${book.length} chapters · ${items.length} scenes</div><h1>${count(total)} words</h1></div><div class="bar">${['Chapters', 'Scenes'].map(n => mode('scale', n, n, n === scale)).join('')}</div></div>
+    return `<div class="sheet wide insights"><div class="between"><div><h1>${count(total)} words</h1><p class="muted">${book.length} chapters · ${items.length} scenes</p></div><div class="bar">${['Chapters', 'Scenes'].map(n => mode('scale', n, n, n === scale)).join('')}</div></div>
    <h2>Pacing</h2><p class="muted">Average ${count(mean)} words per ${scale === 'Scenes' ? 'scene' : 'chapter'}. Select a bar to see where it begins.</p>
    <div class="chartScroll"><div class="wordBars" style="min-width:${units.length * 15}px"><i style="bottom:${(mean * 100) / max}%"></i>${units.map((u, i) => `<button data-do="inspect" data-v="${sceneKey(u)}" aria-label="${length(u)}" aria-pressed="${u === selected}" title="${length(u)}"><span style="height:${Math.max(1, (u.words * 100) / max)}%"></span><small>${scale === 'Chapters' ? +u.chapter : u.number === 1 ? 'Ch ' + Number(u.chapter) : ''}</small></button>`).join('')}</div></div>
    ${selected ? `<div class="between readout"><b>${length(selected)} · ${esc(book.find(c => c.id === selected.chapter).title)}</b>${launch(selected, 'Write here')}</div>` : ''}
@@ -1083,7 +1082,7 @@ export function openCodex({
            .map((h, i) => {
              const u = units[i],
                label = a.title + ' · ' + sceneLabel(u) + ' · ' + h.length + ' mentions'
-             return `<td><button data-do="mentions" data-v="${esc(a.id)}:${i}" aria-label="${esc(label)}" title="${esc(label)}" ${!h.length ? 'disabled' : ''} style="--level:${h.length ? 20 + Math.sqrt(h.length / peak) * 77 : 0}%">${heatMode === 'Cells' ? h.length || '·' : ''}</button></td>`
+             return `<td><button data-do="mentions" data-v="${esc(a.id)}:${i}" aria-label="${esc(label)}" title="${esc(label)}" ${!h.length ? 'disabled' : ''} style="--level:${h.length ? 53 + Math.sqrt(h.length / peak) * 44 : 0}%">${heatMode === 'Cells' ? h.length || '·' : ''}</button></td>`
            })
            .join('')}</tr>`
      )
@@ -1119,7 +1118,7 @@ export function openCodex({
       ),
       section('References', a.sources.map(passage).join('')),
     ].filter(Boolean)
-    return `<div class="wiki world"><div class="caps">${esc([a.type, f.Setting].filter(Boolean).join(' · '))}</div><h1 id="wiki-top" tabindex="-1">${esc(a.title)}</h1>
+    return `<div class="wiki world">
    <div class="placeHead">${portrait}<div><p class="lead">${esc(a.body)}</p>${a.aliases.length ? hint('Also called ' + a.aliases.join(', ')) : ''}
    <div class="contents"><b>Contents</b>${parts.map(([k], i) => button('anchor', k, i, 'bare')).join('')}</div></div></div>
    ${parts.map(([k, html], i) => `<section><h2 tabindex="-1" id="wiki-${i}">${esc(k)}</h2>${html}</section>`).join('')}
@@ -1130,9 +1129,9 @@ export function openCodex({
     Math.max(0, ...index.beats.filter(b => b.from === from).map(b => b.order)) + 1
   function review() {
     return `<div class="sheet">${title('Continuity review', 'These local checks find broken evidence, shared aliases, mentions before a reveal and missing links. Use Studio for questions of logic, motive and meaning.')}
- <div class="notice">${index.issues.length ? index.issues.length + ' items to review' : 'No structural issues detected. Narrative consistency still needs a reading.'}</div>
+ <div class="notice">${index.issues.length ? index.issues.length + ' items to review' : 'No issues found in the references or reveal order.'}</div>
  ${index.issues.map(x => '<div class="card">' + link(index.byId.get(x.id)) + ' ' + esc(normalizeCitations(x.text)) + '</div>').join('')}
- <h2>Check a thread</h2>${hint('Compare linked evidence with your current draft, including unsaved edits.')}
+ <h2>Review an article</h2>${hint('Compare linked evidence with your current draft, including unsaved edits.')}
  <div class="tools">${select(
    'audit',
    'Subject',
@@ -1489,12 +1488,12 @@ export function openCodex({
   const sendLabel = () => (engine === 'local' ? 'Search' : 'Send')
   const defaults = current => [
     current.type === 'Character'
-      ? 'What does this character stand to lose?'
+      ? `What does ${current.title} stand to lose?`
       : current.type === 'Location'
-        ? 'Who controls access to this place?'
+        ? `Who controls access to ${current.title}?`
         : 'How could this change the balance of power?',
-    'Which details contradict each other?',
-    'Where does power change hands?',
+    'Find a contradiction and show me both passages.',
+    'Where does power change hands in this chapter?',
   ]
   function chatPrompt() {
     const history = turns()
@@ -1582,9 +1581,9 @@ export function openCodex({
     ${
       !turns().length
         ? `<div class="starters">
-    <div class="caps">${esc(a.title)} · ${esc(chapterName(through))}</div>
-    <h1>${eventMode ? 'What changes next?' : engine === 'local' ? 'Explore your manuscript' : 'What are you working on?'}</h1>
-    <p class="muted">${eventMode ? 'Explore a choice and its consequences.' : full ? 'Using your Codex and manuscript.' : 'Using only manuscript passages.'}</p>
+    <div class="subject">${image(a, 'subjectArt')}<div>
+    <h1>${eventMode ? 'What happens next?' : engine === 'local' ? 'Find a passage' : esc(a.title)}</h1>
+    <p class="muted">${esc(chapterName(through))} and earlier · ${full ? 'Manuscript and Codex' : 'Manuscript only'}</p></div></div>
     ${(engine === 'local' ? [a.title, 'home help', 'observer'] : defaults(a)).map(x => button('prompt', x, x, 'bare')).join('')}</div>`
         : ''
     }
@@ -1845,7 +1844,7 @@ export function openCodex({
         if (working) for (const el of all('.context input,.context select')) el.disabled = true
         chatStatus()
         filterChats()
-        $('.chatLog').scrollTop = $('.chatLog').scrollHeight
+        if (turns().length) $('.chatLog').scrollTop = $('.chatLog').scrollHeight
       }
     }
     main.scrollTop = 0
@@ -1858,8 +1857,11 @@ export function openCodex({
         root.getElementById('plan-' + focusScene)?.scrollIntoView({ block: 'start' })
     }
     if (tab === 'Plan' && !editing && proposal) panelForEdit(proposal.n)
-    if (!editing && (tab === 'Timeline' || tab === 'Threads')) fit()
-    $('nav .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (!editing && (tab === 'Timeline' || tab === 'Threads')) {
+      fit()
+      observer.observe(main)
+    }
+    $('nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
   function rewind() {
     listTop = 0
@@ -1939,6 +1941,7 @@ export function openCodex({
     }
     clearTimeout(timer)
     observer.disconnect()
+    document.fonts.removeEventListener('loadingdone', fit)
     document.removeEventListener('visibilitychange', flushOnHide)
     window.removeEventListener('beforeunload', before)
     dlg.close()
@@ -1967,6 +1970,11 @@ export function openCodex({
     return true
   }
   async function act(key, v) {
+    if (key === 'moreTools') {
+      const more = $('.moreTools')
+      more.setAttribute('aria-expanded', more.getAttribute('aria-expanded') !== 'true')
+      return
+    }
     if (key === 'stop') {
       streamController?.abort()
       chatStatus()
@@ -2041,6 +2049,14 @@ export function openCodex({
     }
     if (key === 'writeAt' || key === 'jump')
       return goTo(index.passages.get(v) || (key === 'writeAt' ? { chapter: v } : null))
+    if (key === 'index') {
+      const shown = $('.writing').classList.toggle('indexOpen')
+      const toggle = $('.sceneJump [data-do=index]')
+      toggle.setAttribute('aria-expanded', shown)
+      if (shown) $('.chapters [aria-pressed=true]').focus()
+      else toggle.focus()
+      return
+    }
     if (key === 'planChapter') {
       planId = v
       focusScene = positions.get(v)?.n || 1
@@ -2077,7 +2093,6 @@ export function openCodex({
     }
     if (key === 'expand') {
       expanded = !expanded
-      collapsed = !expanded
       all('.beat').forEach(el => (el.open = expanded))
       $('[data-do=expand]').textContent = expanded ? 'Collapse all' : 'Expand all'
       return
@@ -2353,6 +2368,15 @@ export function openCodex({
   })
   root.addEventListener('keydown', e => {
     if (
+      e.key === 'Enter' &&
+      !e.isComposing &&
+      e.target.matches('.chapterHeading,[data-beat=title]')
+    ) {
+      e.preventDefault()
+      e.target.blur()
+      return
+    }
+    if (
       e.target.name === 'question' &&
       e.key === 'Enter' &&
       !e.shiftKey &&
@@ -2371,9 +2395,11 @@ export function openCodex({
     const el = e.target
     if (el.classList.contains('proseEdit')) return writeScene(el)
     if (el.classList.contains('chapterHeading')) {
+      el.value = el.value.replace(/[\r\n]+/g, ' ')
       activeBook().title = el.value
       const item = $('.chapters [aria-pressed=true]')
-      if (item) item.textContent = chapterTitle(planId)
+      if (item) item.querySelector('.chapterName').textContent = el.value
+      resize(el)
       return changed(true)
     }
     if (el.classList.contains('storyQuestion')) {
@@ -2386,6 +2412,7 @@ export function openCodex({
       const detail = el.closest('.beat'),
         b = index.byId.get(detail.dataset.event),
         k = el.dataset.beat
+      if (k === 'title') el.value = el.value.replace(/[\r\n]+/g, ' ')
       if (['body', 'title', 'when', 'from'].includes(k)) b[k] = el.value
       else b.fields[k] = el.value
       detail.querySelector('summary strong').textContent = b.title
@@ -2559,6 +2586,12 @@ export function openCodex({
       chatStatus()
       return
     }
+    if ($('.moreTools[aria-expanded=true]')) {
+      act('moreTools', '')
+      $('.moreTools').focus()
+      return
+    }
+    if ($('.indexOpen')) return act('index', '')
     if (proposal) closePanel()
     else if (editing) act('cancel', '')
     else leave()

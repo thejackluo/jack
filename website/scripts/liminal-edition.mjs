@@ -50,13 +50,11 @@ if (process.argv.includes('--private-site')) {
     files,
     samples,
   }).replaceAll('<', '\\u003c')
-  const font = (
-    await fs.readFile(path.join(root, 'fonts/CormorantGaramond_400Regular.woff'))
-  ).toString('base64')
-  const css = (await read('book.css')).replace(
-    'fonts/CormorantGaramond_400Regular.woff',
-    'data:font/woff;base64,' + font
-  )
+  let css = (await read('book.css')).replace('art/canal.webp', files['art/canal.webp'])
+  for (const [filename] of css.matchAll(/fonts\/[\w-]+\.woff/g)) {
+    const font = (await fs.readFile(path.join(root, filename))).toString('base64')
+    css = css.replaceAll(filename, 'data:font/woff;base64,' + font)
+  }
   html = html.replace(
     /<a href="\.\/reader\/" id="listen">.*?<\/a>/,
     '<button data-action="samples">Voices &amp; effects</button>'

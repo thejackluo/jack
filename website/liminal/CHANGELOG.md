@@ -2,6 +2,13 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Author workspace redesign
+
+- Combined the desktop toolbars. On phones, added a chapter index, numbered scene shortcuts and a More menu. Chapter titles wrap as you type. Scene notes can collapse independently.
+- Paired the existing canal illustration with the author sign-in form and used local Inter and Lora fonts throughout the desk. Embedded these assets in the portable edition.
+- Brought article headings, status and actions together. Kept category shortcuts accessible from open articles, condensed timeline events, widened space for long heatmap names and made the Studio opening prompts reflect the selected subject.
+- Added browser checks for the phone index, secondary navigation and expandable events. No changes to the manuscript, publication state, saved data formats or Studio providers.
+
 ## 2027-01-01 · Browser-only Studio
 
 - Replaced the local launcher and loopback connection with the Codex App Server device-code flow in the private author workspace. Copy a one-time code, approve it at OpenAI, then return to Studio on the same phone or computer. Removed the desktop downloads.
