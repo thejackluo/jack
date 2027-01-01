@@ -8,9 +8,9 @@ startDate: 2026-12-31
 status: 'Ongoing'
 category: 'Productivity'
 gallery:
-  - src: '/media/tandem-desk-inbox.webp'
-    alt: 'Tandem Inbox with a chat list, sample conversation and keyboard composer'
-    caption: 'The sample inbox runs in this tab. The live beta requires a compatible Beeper account.'
+  - src: '/media/tandem-web-inbox.jpg'
+    alt: 'Tandem Inbox showing a sample group chat with a photo, replies, reactions and filters for Instagram, WhatsApp and Discord'
+    caption: 'Try the sample inbox without an account. Press Ctrl + K to find a chat across all three networks.'
   - src: '/media/tandem.webp'
     alt: 'Tandem in a desktop browser with a QR code for opening the site on an iPhone'
     caption: 'Open Tandem on your computer to generate your own private code.'
@@ -28,7 +28,7 @@ links:
     url: 'https://github.com/thejackluo/jack/tree/main/website/public/tandem-inbox'
 ---
 
-I’d open Instagram to answer one DM and catch myself watching Reels with the message still unanswered. I built [Tandem](https://jack-luo.com/tandem-inbox/) so I could get straight to the conversation and close the tab when I was done.
+I wanted to reply to a friend on Instagram without getting pulled into Reels. I built [Tandem](https://jack-luo.com/tandem-inbox/) so I could get straight to the conversation and close the tab when I was done.
 
 ### A shortcut to the people you came for
 
