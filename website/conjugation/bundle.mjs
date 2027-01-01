@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-const root=new URL('../public/conjugation/',import.meta.url)
+const root=new URL('../public/katsuyo/',import.meta.url)
 const read=f=>fs.readFileSync(new URL(f,root),'utf8')
 const uri=(file,mime)=>'data:'+mime+';base64,'+fs.readFileSync(new URL(file,root)).toString('base64')
 const css=read('style.css').replaceAll("url('fuji.webp')",()=> "url('"+uri('fuji.webp','image/webp')+"')").replaceAll("url('festival.webp')",()=> "url('"+uri('festival.webp','image/webp')+"')")

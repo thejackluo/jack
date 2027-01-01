@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-const read=f=>fs.readFileSync(new URL('../public/conjugation/'+f+'.js', import.meta.url),'utf8')
+const read=f=>fs.readFileSync(new URL('../public/katsuyo/'+f+'.js', import.meta.url),'utf8')
 const source=['verbs','course','engine','adjectives','lessons','recordings','input'].map(read).join('\n')
 const api=vm.runInNewContext(source+'\n;({verbs,adjectives,lessons,moreExamples,adjLessons,adjForms,allForms,forms,situations,valid,romaji,matches,convertKana,recordings,hasClip,gloss})',{window:{}})
 const {verbs,adjectives,lessons,moreExamples,adjLessons,adjForms,allForms,forms,situations,valid,romaji,matches,convertKana,recordings,hasClip,gloss}=api
@@ -9,7 +9,7 @@ assert.equal(adjectives.length,40)
 assert.equal(adjForms.length,12)
 assert.equal(moreExamples.length,lessons.length*2)
 assert.equal(adjLessons.length,6)
-assert.equal(situations.length,32)
+assert.equal(situations.length,66)
 for(const l of adjLessons)assert.ok(l.examples.every(Boolean)&&l.lines.length===3)
 for(const {v,f,scene} of situations)assert.ok(v&&valid(v,f)&&forms(v)[f]&&scene.reply.split('＿').length===2,scene.question)
 for(const [jp,f,expected] of [

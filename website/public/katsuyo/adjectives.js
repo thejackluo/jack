@@ -45,7 +45,7 @@ const adjectives=`
  const [jp,kana,en,noun]=line.split(' ')
  return {id:400+i,jp,kana,en,noun,type:i<24?'ai':'an',adj:true}
 })
-const wordById=id=>+id<400?verbs[id]:adjectives[id-400]
+const wordById=id=>+id>=1000?studyWords[id]:+id<400?verbs[id]:adjectives[id-400]
 Object.assign(names,{ai:'い-adjective',an:'な-adjective'})
 Object.assign(labels,{aN:'Plain negative',aP:'Plain past',aNP:'Plain past negative',aLink:'Connect · て / で',aAdv:'Adverb · く / に',aSa:'Quality noun · さ',aLooks:'Looks · そう',aHear:'I hear · そうだ',aToo:'Too · すぎる',aBecome:'Become · なる',aIf:'If · ば / なら',aMod:'Before a noun'})
 const adjForms=Object.keys(labels).filter(f=>/^a[A-Z]/.test(f))
@@ -80,7 +80,7 @@ function adjectiveBook(){
  <div class="spread"><h2>Vocabulary</h2>${btn('Try scenarios',"configure('scene')",'chip')}</div><div class="wordgrid">${adjectives.map(v=>`<button class="box word" onclick="adjDetail(${v.id})"><span class="spread"><b class="jp">${v.jp}</b><span class="tag">${names[v.type].at(0)}</span></span><span class="reading">${v.kana}</span><small>${v.en} · ${names[v.type]}</small></button>`).join('')}</div></div>`)
 }
 function adjProgress(){
- const cards=Object.entries(state.cards).filter(([k])=>+k.split('/')[0]>=400)
+ const cards=Object.entries(state.cards).filter(([k])=>+k.split('/')[0]>=400&&+k.split('/')[0]<440)
  return {known:new Set(cards.filter(([,c])=>c.correct).map(([k])=>k.split('/')[0])).size,patterns:new Set(cards.filter(([,c])=>c.correct).map(([k])=>k.split('/')[1])).size}
 }
 function adjDetail(id){

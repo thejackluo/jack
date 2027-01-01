@@ -39,3 +39,21 @@ The final battle|made notMade|5|Combine causative, passive, polarity and time. W
  const [title,f,level,intro,rule,jp,kana,en,book,v]=line.split('|')
  return {id,title,forms:f.split(' '),level:+level,intro,rule,jp,kana,en,book,examples:v.split(' ').map(j=>verbs.find(a=>a.jp===j))}
 })
+
+// The dojo is separate from the numbered path and its save IDs.
+const dojo=`
+Before an action|before|Before · 前に|Use the dictionary form before 前に, even if the whole sentence is in the past. The last verb carries the tense.|寝る 出かける 買う する|寝る前に、本を読む。|ねるまえに、ほんをよむ。|I read before bed.|出かける前に、窓を閉めた。|でかけるまえに、まどをしめた。|I closed the window before leaving.
+First this, then that|after|After · てから|Add から to the て form. The first action must be finished before the next one starts. Keep で in 読んでから.|食べる 読む 行く 来る|朝ご飯を食べてから、走ります。|あさごはんをたべてから、はしります。|I go running after breakfast.|説明を読んでから、始めてください。|せつめいをよんでから、はじめてください。|Please read the instructions before starting.
+Doing two things at once|while|While · ながら|Drop ます and attach ながら. The same person does both actions. Put the main activity last.|聞く 歩く 食べる 勉強する|音楽を聞きながら、料理する。|おんがくをききながら、りょうりする。|I cook while listening to music.|歩きながら、友達と話した。|あるきながら、ともだちとはなした。|I talked with a friend as we walked.
+Plans and intentions|plan|Intend to · つもりだ|Attach つもりだ to the dictionary form for a settled intention. A wish with たい can be less definite. For polite speech, replace だ with です.|行く 休む 勉強する 来る|夏に京都へ行くつもりだ。|なつにきょうとへいくつもりだ。|I plan to go to Kyoto this summer.|明日は休むつもりです。|あしたはやすむつもりです。|I’m planning to take tomorrow off.
+Have you ever…?|ever|Experience · たことがある|Add ことがある to the plain past form to report experience. For a specific trip yesterday, a simple past form is usually enough.|食べる 登る 行く 旅行する|富士山に登ったことがある。|ふじさんにのぼったことがある。|I’ve climbed Mount Fuji before.|納豆を食べたことがある？|なっとうをたべたことがある？|Have you ever tried natto?
+A few examples|list|List activities · たり|Add り to the plain past form, including forms ending in だ. Pair examples with たり and finish the list with する. These are sample activities, in no particular order.|読む 泳ぐ 寝る する|日曜日は本を読んだり、散歩したりする。|にちようびはほんをよんだり、さんぽしたりする。|On Sundays I do things like read and go for walks.|海で泳いだり、写真を撮ったりした。|うみでおよいだり、しゃしんをとったりした。|We swam and took pictures at the beach, among other things.
+Giving advice|advice|Should · たほうがいい|Use the plain past plus ほうがいい to recommend an action. Despite the past form, the advice concerns what to do next. For negative advice use ないほうがいい.|休む 寝る 行く 相談する|今日は早く寝たほうがいい。|きょうははやくねたほうがいい。|You should get to bed early today.|一度、先生に相談したほうがいいよ。|いちど、せんせいにそうだんしたほうがいいよ。|It would be good to talk to your teacher.
+Skipping a step|without|Without · ないで|Keep ない and add で. A following action tells us what happened instead. At the end of a sentence, ないで can also be a request to stop.|食べる 見る 待つ する|朝ご飯を食べないで、家を出た。|あさごはんをたべないで、いえをでた。|I left home without eating breakfast.|地図を見ないで、駅まで歩ける。|ちずをみないで、えきまであるける。|I can walk to the station without a map.
+Easy to do|easy|Easy to · やすい|Attach やすい to the ます stem. The result behaves like an い-adjective. 読みやすかった describes something you found easy to read.|読む 書く 使う 食べる|この本は読みやすい。|このほんはよみやすい。|This book is easy to read.|このペンは書きやすかった。|このぺんはかきやすかった。|This pen was easy to write with.
+Hard to do|hard|Hard to · にくい|Attach にくい to the ます stem for difficulty doing something. Unlike a negative potential form, it leaves room for success.|読む 話す 食べる 説明する|この字は読みにくい。|このじはよみにくい。|This handwriting is hard to read.|この違いは説明しにくい。|このちがいはせつめいしにくい。|This difference is hard to explain.
+`.trim().split('\n').map((line,i)=>{
+ const [title,f,label,rule,words,...lines]=line.split('|')
+ return {id:25+i,title,forms:[f],label,rule,examples:words.split(' ').map(j=>verbs.find(v=>v.jp===j)),lines:[lines.slice(0,3),lines.slice(3)]}
+})
+const grammarTopics=[...lessons,...dojo]

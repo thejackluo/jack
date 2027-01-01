@@ -56,16 +56,16 @@ const extraWords={0:'帰る 書く',1:'する ある',2:'食べる 買う 待つ
 function grammarTable(vs,fs){
  return fs.map(f=>`<div><h3 class="subform">${labels[f]}</h3><div class="tableWrap"><table><thead><tr><th>Word</th><th>Group</th><th>Result</th><th><span class="sr">Play</span></th></tr></thead><tbody>${vs.filter(v=>valid(v,f)).map(v=>{
  const k=forms(v,true)[f],j=forms(v)[f]
- return `<tr><td><b lang="ja">${v.jp}</b><small>${v.kana===v.jp?'':v.kana+' · '}${v.en}</small></td><td>${v.adj?names[v.type][0]:names[v.type].split(' · ')[0]}</td><td><strong lang="ja">${j}</strong><small>${k===j?'':k}</small></td><td>${audioBtn(k,j)}</td></tr>`
+ return `<tr><td><b lang="ja">${v.jp}</b><small>${v.kana===v.jp?'':v.kana+' · '}${v.en}</small></td><td>${v.adj?names[v.type][0]:names[v.type].split(' · ')[0]}</td><td><strong lang="ja">${j}</strong><small>${k===j?'':k}</small></td><td>${audioBtn(k,j,v.jp)}</td></tr>`
  }).join('')}</tbody></table></div></div>`).join('')
 }
 function examplesBlock(lines){
- return `<section><h2 class="mb">In conversation</h2>${lines.map(([j,k,e])=>`<div class="example flex"><div class="grow"><div class="jp" lang="ja">${j}</div><span class="reading">${k}</span><small>${e}</small></div>${audioBtn(k)}</div>`).join('')}</section>`
+ return `<section><h2 class="mb">In conversation</h2>${lines.map(([j,k,e])=>`<div class="example flex"><div class="grow"><div class="jp" lang="ja">${j}</div><span class="reading">${k}</span><small>${e}</small></div>${audioBtn(k,j)}</div>`).join('')}</section>`
 }
 function verbGuide(l){
  const vs=[...l.examples,...(extraWords[l.id]||'').split(' ').map(w=>verbs.find(v=>v.jp===w)).filter(Boolean)]
  return `<details><summary>Vocabulary · 10 new verbs</summary><table><tbody>${verbs.slice(l.id*10,l.id*10+10).map(v=>`<tr><td><b>${v.jp}</b><small>${v.kana}</small></td><td>${v.en}<small>${names[v.type]}</small></td><td>${audioBtn(v.kana,v.jp)}</td></tr>`).join('')}</tbody></table></details>
- <div class="tip"><h3>How to build it</h3><p>${l.rule}</p></div>${extraChart(l)}
+ <div class="tip"><h3>How to build it</h3><p>${l.rule}</p></div>${l.id===2?naiChart():extraChart(l)}
  ${grammarTable(vs,l.forms)}
  ${examplesBlock([[l.jp,l.kana,l.en],...moreExamples.slice(l.id*2,l.id*2+2)])}`
 }
@@ -103,6 +103,40 @@ const situations=`
 忙しい|aNP|昨日はどうだった？|How was yesterday?|昨日はあまり＿。|Tell a friend you weren’t very busy.|The negative くない changes to くなかった in the past.
 簡単|aToo|初級でいい？|Is the beginner class OK?|いや、私には＿。|It’s too easy for you. Use the plain form.|すぎる describes an excess. Drop な before it.
 安い|aIf|この傘、買う？|Will you buy this umbrella?|もっと＿、買うよ。|You’ll buy it if it’s cheaper. Use the ば pattern.|Replace the last い with ければ.
+飲む|pol|毎朝、何を飲みますか。|What do you drink each morning?|お茶を＿。|Answer your teacher politely about your usual tea.|A regular habit uses the nonpast. Match the polite register of the question.
+行く|pol|週末はどこへ行きますか。|Where are you going this weekend?|京都へ＿。|Tell your new coworker you’re going to Kyoto. Use polite speech.|The weekend is still ahead. ます can describe a future trip.
+食べる|pol|朝はパンですか。|Do you have bread in the morning?|いいえ、ご飯を＿。|Tell a guest politely that you eat rice.|The speaker describes a routine. Keep the polite register.
+働く|pn|明日もお仕事ですか。|Are you working tomorrow too?|いいえ、明日は＿。|Tell a customer politely that you won’t work tomorrow.|明日 points forward. Use the negative counterpart of ます.
+買う|neg|それ、買うの？|Are you buying it?|高いから＿。|Tell a friend you won’t buy it. Be casual.|買う changes う to わ before ない.
+ある|neg|小銭、ある？|Have you got any change?|ごめん、一円も＿。|Tell a friend you don’t have a single yen.|For existence, the negative of ある is simply ない.
+走る|past|どうやって間に合ったの？|How did you make it in time?|駅まで＿。|Tell a friend you ran to the station.|走る belongs to the godan group, so the past has a small っ.
+払う|pp|会計はもう済みましたか。|Have you settled the bill?|はい、もう＿。|Politely confirm that you paid.|The transaction is over, so put ます in the past.
+借りる|ppn|昨日、本を借りましたか。|Did you borrow a book yesterday?|いいえ、何も＿。|Reply politely that you didn’t borrow anything.|Use ませんでした to deny a completed past action.
+開ける|te|どうやって部屋に入ったの？|How did you get inside?|ドアを＿、入った。|Link opening the door to going inside. Use a single connecting form.|The last verb supplies the past tense. て joins the steps.
+飲む|te|朝の習慣は？|What’s your morning routine?|水を＿、走りに行く。|Link drinking water with going for a run using the simple connector.|Final む becomes んで when connecting actions.
+食べる|want|今、何が食べたい？|What do you feel like eating?|ラーメンが＿。|Tell a friend you want ramen.|The speaker is describing a current wish, so use たい.
+帰る|noWant|もう帰ろうか。|Shall we head home?|まだ＿よ。|You don’t want to go home yet. Use a casual negative wish.|Change the final い of たい to くない.
+急ぐ|ba|間に合うかな？|Can we make it?|今すぐ＿、間に合うよ。|Reassure a friend that hurrying will be enough. Use the ば condition.|Change ぐ to げ and add ば.
+逃げる|cmd|火事だ！|Fire!|早く＿！|Shout a direct order to flee.|The emergency calls for the imperative. Replace る with ろ.
+動く|stop|足元にヘビがいる！|There’s a snake underfoot!|そこから＿！|Shout a blunt command not to move.|A strong prohibition adds な to the dictionary form.
+褒める|pass|満点を取るとどうなる？|What happens when you get full marks?|先生に＿。|Describe being praised by the teacher each time, in plain speech.|The student receives the praise. The teacher is marked with に.
+参加する|couldntP|会議はどうでしたか。|How was the meeting?|出張で＿。|Tell a colleague politely you couldn’t attend because you were away on business.|できませんでした expresses past inability with する verbs.
+別れる|didntWant|その時どう思った？|How did you feel then?|本当は＿。|Say casually that you didn’t want to break up.|Put the negative wish in the past. The break-up itself is a separate event.
+残業する|notMade|また残業させられた？|Did they make you work late again?|いや、今回は＿。|Say they didn’t make you do overtime this time. Give the full plain form.|Negate the past of the causative-passive, keeping who was made to act in focus.
+寝る|before|いつ歯を磨くの？|When do you brush your teeth?|＿、歯を磨く。|Put brushing before going to bed.|Keep the dictionary form before 前に.
+食べる|after|いつ薬を飲む？|When do you take the medicine?|ご飯を＿、飲む。|You finish eating first. Mark that order with から.|てから makes finishing the meal a prerequisite.
+聞く|while|料理中、何してるの？|What else do you do while cooking?|音楽を＿、料理するよ。|Listening happens at the same time as cooking.|Attach ながら to the ます stem. One person does both things.
+行く|plan|夏はどうするの？|What are you doing in summer?|北海道へ＿。|It’s already your intention to go. Use plain つもり.|つもりだ indicates a decision, beyond a wish.
+登る|ever|富士山は初めて？|Is this your first time on Mt Fuji?|いや、一度＿。|Tell a friend you’ve had the experience of climbing it once.|The plain past plus ことがある reports experience.
+読む|list|休みの日は何をするの？|What do you do on days off?|本を＿、映画を見たりする。|List reading as one of several activities.|Mirror the second example with another たり form.
+休む|advice|熱があるんだ。|I have a fever.|今日は＿よ。|Recommend that your friend rest. Use the positive ほうがいい pattern.|Use the past-shaped form for a recommendation about today.
+見る|without|答えを見た？|Did you look at the answer?|ううん、答えを＿、解いた。|You solved it without looking.|ないで connects the action you skipped to the action you took.
+使う|easy|新しいアプリ、どう？|How’s the new app?|すごく＿よ。|Tell a friend it’s easy to use.|Attach やすい to 使い to describe ease of use.
+読む|hard|この字、読める？|Can you read this handwriting?|読めるけど、ちょっと＿。|You can read it, but it’s hard to read.|にくい describes difficulty even though the task is possible.
+高い|aN|そのかばん、高かった？|Was that bag expensive?|ううん、今も＿よ。|Reassure a friend it isn’t expensive even now.|Use くない to deny an い-adjective in the present.
+静か|aP|昨日の図書館はどうだった？|How was the library yesterday?|とても＿。|Tell a friend that it was quiet yesterday.|A な-adjective takes だった for a plain statement about the past.
+安い|aLink|このお店、どう？|How is this place?|＿、おいしいよ。|Link being cheap with being delicious.|Replace the last い with くて before another adjective.
+涼しい|aBecome|秋はどうなる？|What happens in autumn?|だんだん＿。|Say that the weather gradually gets cooler.|Use くなる to describe a change in an い-adjective.
 `.trim().split('\n').map((line,id)=>{
  const [word,f,question,en,reply,cue,why]=line.split('|')
  return {v:[...verbs.slice(0,250),...adjectives].find(x=>x.jp===word),f,scene:{id,question,en,reply,cue,why}}

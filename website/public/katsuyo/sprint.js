@@ -42,7 +42,7 @@ function pickTab(tab){
  <select aria-label="Filter by pack or set" id="packFilter" onchange="draft.pack=this.value;listPicks()"><option value="all">All sets</option>${unlocked()?'<option value="0">Pack 1</option><option value="1">Pack 2</option>':''}
  <optgroup label="Everyday">${lessons.map(l=>'<option value="l'+l.id+'">'+two(l.id+1)+' · '+l.title+'</option>').join('')}</optgroup>${unlocked()?'<optgroup label="Festival">'+themes.map((n,i)=>'<option value="t'+i+'">'+n+'</option>').join('')+'</optgroup>':''}</select>
  </div><div class="spread pickTools"><button class="small" id="pickedOnly" onclick="draft.only=!draft.only;listPicks()"></button><div class="flex"><button id="useSet" onclick="bulk('only')">Use shown</button><button id="addSet" onclick="bulk(true)">Add shown</button><button onclick="bulk(false)">Remove</button></div></div>`:
- common+`<select id="scope" aria-label="Select a lesson" onchange="if(this.value!==''){draft.forms=new Set(lessons[this.value].forms);listPicks()}"><option value="">Pick one lesson</option>${lessons.map(l=>'<option value="'+l.id+'">'+two(l.id+1)+' · '+l.title+'</option>').join('')}</select></div>`
+ common+`<select id="scope" aria-label="Select a lesson" onchange="if(this.value!==''){draft.forms=new Set(grammarTopics[this.value].forms);listPicks()}"><option value="">Pick one lesson</option>${grammarTopics.map(l=>'<option value="'+l.id+'">'+two(l.id+1)+' · '+l.title+'</option>').join('')}</select></div>`
  if(verbsTab){$('#typeFilter').value=draft.filter;if($('#packFilter'))$('#packFilter').value=draft.pack}
  listPicks()
 }
@@ -80,7 +80,7 @@ function togglePick(node,item){
 function listPicks(keep=false){
  const list=$('#pickList'),top=list.scrollTop
  if(draft.tab==='forms'){
-  list.innerHTML=chapters.map((name,i)=>`<div class="groupTitle">${name}</div><div class="pickGrid">${lessons.slice(i*5,i*5+5).flatMap(l=>l.forms).map(f=>`<button class="toggleForm" aria-pressed="${draft.forms.has(f)}" onclick="togglePick(this,'${f}')"><i>${icon('check',14)}</i>${labels[f]}</button>`).join('')}</div>`).join('')
+  list.innerHTML=[...chapters,'Grammar dojo'].map((name,i)=>`<div class="groupTitle">${name}</div><div class="pickGrid">${(i===5?dojo:lessons.slice(i*5,i*5+5)).flatMap(l=>l.forms).map(f=>`<button class="toggleForm" aria-pressed="${draft.forms.has(f)}" onclick="togglePick(this,'${f}')"><i>${icon('check',14)}</i>${labels[f]}</button>`).join('')}</div>`).join('')
  }else{
   const listV=selectionWords()
   $('#pickedOnly').textContent=draft.only?'Show all':'Selected only'

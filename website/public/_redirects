@@ -10,3 +10,7 @@
 # Former Last Orders draft entry. Preserve the separate original manga.
 /liminal/novel/ /liminal/ 301
 /liminal/Liminal-Last-Orders.epub /liminal/Limbinal.epub 301
+
+# Keep old Katsuyō bookmarks and asset links working.
+/conjugation/ /katsuyo/ 301
+/conjugation/* /katsuyo/:splat 301

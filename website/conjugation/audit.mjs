@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-const read = f=>fs.readFileSync(new URL('../public/conjugation/'+f+'.js', import.meta.url),'utf8')
+const read = f=>fs.readFileSync(new URL('../public/katsuyo/'+f+'.js', import.meta.url),'utf8')
 const source=['verbs','course','engine'].map(read).join('\n')
 const {verbs,lessons,forms,romaji,labels,valid,gloss,matches,battleDeck,schedule}=vm.runInNewContext(source+'\n;({verbs,lessons,forms,romaji,labels,valid,gloss,matches,battleDeck,schedule})')
 const v=jp=>verbs.find(a=>a.jp===jp)
 assert.equal(verbs.length,400)
 assert.equal(new Set(verbs.map(a=>a.jp)).size,400)
 assert.equal(lessons.length,25)
-assert.equal(Object.keys(labels).length,37)
+assert.equal(Object.keys(labels).length,47)
 let count=0
 for(const word of verbs){
  assert.ok(word.past&&word.en)

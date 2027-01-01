@@ -9,7 +9,7 @@ const path=require('node:path')
   const errors=[]
   page.setDefaultTimeout(4000)
   page.on('pageerror',e=>errors.push(String(e)))
-  const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'../public/conjugation/index.html')).href
+  const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'../public/katsuyo/index.html')).href
   await page.goto(url)
   const ev=s=>page.evaluate(s),click=s=>page.locator(s).first().click()
   assert.equal(await page.locator('.lessonRow:disabled').count(),4)
@@ -28,7 +28,7 @@ const path=require('node:path')
      const answer=forms(v,true)[f]
      document.querySelector('#response').value=i<goal?answer:'miss'
      document.querySelector('form').requestSubmit()
-     if(i===2 && document.querySelector('.life span').textContent!=='5 HP')throw Error('bad HP')
+     if(i===2 && round.foe.hp!==round.foe.max-33)throw Error('bad HP')
      document.querySelector('.nextBtn').click()
     }
    },goal)
@@ -91,7 +91,7 @@ const path=require('node:path')
    check()
    const l=lessons[i]
    $('#response').value=forms(l.examples[0],true)[l.forms[0]]
-   warmUp();startBattle(i)
+   warmUp();startBattle(i,10)
    for(let j=0;j<10;j++){
     const {v,f}=round.q
     $('#response').value=forms(v,true)[f]
