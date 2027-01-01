@@ -1,3 +1,7 @@
+import { createRequire } from 'node:module'
+const { Attachment } = createRequire(new URL('../client/package.json', import.meta.url))(
+  '@matrix-org/matrix-sdk-crypto-wasm',
+)
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { serve } from '../serve.mjs'
@@ -15,6 +19,13 @@ let tries = 0,
   sync = 0,
   seq = 0
 const me = '@sample:beeper.com'
+let initialFilter, uploaded
+const markers = []
+const pixel = Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64')
+const packet = Attachment.encrypt(pixel)
+const file = { ...JSON.parse(packet.mediaEncryptionInfo), url: 'mxc://beeper.com/holiday' }
+const encrypted = Buffer.from(packet.encryptedData)
+packet.free()
 const bot = '@instagrambot:beeper.local'
 const event = (type, content, key, sender = bot) => ({
   type,
@@ -35,6 +46,29 @@ function chat(name, network, encrypted) {
   const timeline = [event('m.room.message', { msgtype: 'm.text', body: 'Hi <img src=x onerror=alert(1)>' })]
   if (encrypted)
     timeline.push(event('m.room.encrypted', { algorithm: 'm.megolm.v1.aes-sha2', ciphertext: 'fixture' }))
+  if (network === 'whatsapp') {
+    state.push(event('m.room.avatar', { url: 'mxc://beeper.com/person' }, ''))
+    const photo = event('m.room.message', {
+      msgtype: 'm.image',
+      body: 'holiday.gif',
+      file,
+      info: { mimetype: 'image/gif', size: pixel.length },
+    })
+    timeline.push(
+      photo,
+      event('m.reaction', {
+        'm.relates_to': { rel_type: 'm.annotation', event_id: photo.event_id, key: '🔥' },
+      }),
+      event('m.room.message', {
+        msgtype: 'm.text',
+        body: 'https://example.org/album',
+        'm.relates_to': { 'm.in_reply_to': { event_id: photo.event_id } },
+        'm.url_previews': [
+          { 'og:title': 'Our trip', 'matrix:image:encryption': file, 'og:image:type': 'image/gif' },
+        ],
+      }),
+    )
+  }
   return {
     state: { events: state },
     timeline: { events: timeline, limited: false, prev_batch: 'p0' },
@@ -87,7 +121,32 @@ await context.route('**/*', async (route) => {
     return fulfill({ chunk: [event('m.room.member', { membership: 'join' }, me, me)] })
   if (path.endsWith('/capabilities')) return fulfill({ capabilities: {} })
   if (path.endsWith('/messages')) return fulfill({ start: 'p0', end: 'p0', chunk: [] })
+  if (path.includes('/media/download/')) {
+    assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
+    const avatar = path.endsWith('/person')
+    return route
+      .fulfill({
+        body: avatar ? pixel : encrypted,
+        headers: {
+          'access-control-allow-origin': '*',
+          'content-type': avatar ? 'image/gif' : 'application/octet-stream',
+        },
+      })
+      .catch(() => {})
+  }
+  if (path.endsWith('/media/v3/upload')) {
+    assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
+    assert.equal(address.search, '')
+    uploaded = req.postDataBuffer()
+    return fulfill({ content_uri: 'mxc://beeper.com/newfile' })
+  }
+  if (path.includes('/account_data/m.marked_unread')) {
+    markers.push(req.postDataJSON().unread)
+    return fulfill({})
+  }
+  if (path.includes('/receipt/m.read.private/')) return fulfill({})
   if (path.endsWith('/sync')) {
+    if (!sync) initialFilter = JSON.parse(address.searchParams.get('filter'))
     if (sync++) await new Promise((r) => setTimeout(r, 700))
     return fulfill({
       next_batch: 'n' + sync,
@@ -99,6 +158,7 @@ await context.route('**/*', async (route) => {
             ? {
                 '!first:beeper.com': chat('Oak', 'instagram', true),
                 '!plain:beeper.com': chat('Elm', 'instagram', false),
+                '!wa:beeper.com': chat('Willow', 'whatsapp', true),
                 '!other:beeper.com': chat('Instagram', 'other', true),
               }
             : {},
@@ -134,6 +194,23 @@ try {
   await p.click('#demo')
   await p.waitForSelector('#compose')
   await shot('chat')
+  await p.click('#profile')
+  assert.equal(await p.locator('#content .member').count(), 3)
+  await p.click('#dismiss')
+  await p.locator('.reaction').last().click()
+  assert.match(await p.textContent('#content'), /Mira/)
+  await p.click('#dismiss')
+  await p.locator('#scroll').evaluate((el) => el.scrollTo(0, 0))
+  await p.waitForSelector('#earlier', { state: 'hidden' })
+  await p.click('.quote')
+  await p.waitForSelector('.flash')
+  await p.locator('.line').last().hover()
+  await p.locator('.reply').last().click()
+  await p.click('#emoji')
+  await p.locator('.glyph').first().click()
+  assert.equal(await p.inputValue('#compose'), '😀')
+  await p.click('#send')
+  assert.match(await p.locator('.quote').last().textContent(), /4:30/)
   await p.fill('#compose', 'Sample draft')
   await p.getByText('Nina Patel', { exact: true }).first().click()
   assert.equal(await p.inputValue('#compose'), '')
@@ -179,6 +256,48 @@ try {
   await p.fill('#pass', 'fixture')
   await p.click('#signin')
   await p.waitForSelector('.contact')
+  assert.equal(await p.locator('.contact').count(), 3)
+  assert.equal(initialFilter.room.timeline.limit, 5)
+  assert.equal(initialFilter.room.state.lazy_load_members, true)
+  assert.ok(!calls.some((path) => path.endsWith('/messages')))
+  await p.getByRole('button', { name: 'WhatsApp', exact: true }).click()
+  assert.equal(await p.locator('.contact').count(), 1)
+  await p.click('.contact')
+  await p.waitForFunction(() =>
+    ['.tile img', '#messages .view img', '.card img'].every((sel) =>
+      Array.from(document.querySelectorAll(sel)).some((img) => img.naturalWidth === 1),
+    ),
+  )
+  assert.equal(await p.locator('.card strong').textContent(), 'Our trip')
+  assert.match(await p.locator('.quote').textContent(), /Photo/)
+  assert.match(await p.locator('.reaction').textContent(), /🔥/)
+  await p.click('#mark')
+  await p.waitForFunction(() => document.querySelector('#mark').title === 'Mark as read')
+  await p.click('#onlyUnread')
+  assert.equal(await p.locator('.contact').count(), 1)
+  await p.click('#mark')
+  await p.waitForFunction(() => document.querySelectorAll('.contact').length === 0)
+  assert.deepEqual(markers, [true, false])
+  await p.click('#onlyUnread')
+  await p.locator('.line').last().hover()
+  await p.locator('.reply').last().click()
+  await p.setInputFiles('#image', { name: 'private-name.gif', mimeType: 'image/gif', buffer: pixel })
+  await p.waitForSelector('#extras img')
+  await p.fill('#compose', 'secret caption')
+  await p.click('#send')
+  await p.waitForFunction(() => document.querySelector('#receipt').textContent.includes('Accepted'))
+  assert.ok(uploaded && uploaded.length === pixel.length)
+  assert.notDeepEqual(uploaded, pixel)
+  assert.match(sends[0].path, /wa.*send\/m.room.encrypted/)
+  assert.ok(sends[0].body.ciphertext)
+  assert.doesNotMatch(JSON.stringify(sends), /secret caption|private-name|newfile/)
+  await p.locator('#earlier').evaluate((button) => button.click())
+  await p.waitForSelector('#earlier', { state: 'hidden' })
+  assert.ok(calls.some((path) => path.endsWith('/messages')))
+  console.log(
+    'PASS five-event lazy sync, WhatsApp, unread state, encrypted GIF download and upload, profile, replies and rich previews',
+  )
+  await p.getByRole('button', { name: 'Instagram', exact: true }).click()
   assert.equal(await p.locator('.contact').count(), 2)
   await p.locator('.contact').filter({ hasText: 'Elm' }).click()
   assert.equal(await p.isEnabled('#compose'), false)
@@ -189,8 +308,8 @@ try {
   await p.fill('#compose', 'fixture outbound')
   await p.press('#compose', 'Enter')
   await p.waitForFunction(() => /Accepted|unconfirmed/.test(document.querySelector('#receipt').textContent))
-  assert.equal(sends.length, 1)
-  assert.match(sends[0].path, /\/send\/m.room.encrypted\//)
+  assert.equal(sends.length, 2)
+  assert.match(sends[1].path, /\/send\/m.room.encrypted\//)
   assert.ok(sends[0].body.ciphertext)
   assert.ok(!JSON.stringify(sends).includes('fixture outbound'))
   await p.click('#signout')

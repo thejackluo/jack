@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "matrix-js-sdk": "45.4.0",
-    "esbuild": "0.28.2"
+    "@matrix-org/matrix-sdk-crypto-wasm": "19.3.1",
+    "esbuild": "0.28.2",
+    "matrix-js-sdk": "45.4.0"
   }
 }
