@@ -1,4 +1,3 @@
-import { encore, listenForEncore } from './encore'
 import { notation } from './notation'
 import { loadRoll, drawPiano, drawHalo, drawPhrases, palette } from './piano'
 import { instrument } from './duet'
@@ -13,7 +12,10 @@ const label = t => (numbered(t) ? t.id + ' · ' + t.title : t.title)
 const hasScore = t => t.score || t.transcription
 const hasMidi = t => t.midi || t.transcription
 const revision = t => (t.version ? '?v=' + t.version : '')
-const mp3 = t => '/assets/audio/' + (t.id === '013' ? '013-flow' : t.id) + '.mp3' + revision(t)
+const mp3 = t => {
+  const file = t.take ? 'originals/' + t.take : t.id === '013' ? '013-flow' : t.id
+  return '/assets/audio/' + file + '.mp3' + revision(t)
+}
 
 export function listening(tracks, remember, reduce) {
   const audio = $('#flow'),
@@ -29,9 +31,8 @@ export function listening(tracks, remember, reduce) {
   const local = tracks.filter(t => !t.cloud)
   const ordered = [...local, ...tracks.filter(t => t.cloud)]
   const room = () => document.body.dataset.room
-  let track = tracks.find(t => t.id === '013'),
-    player = audio
-  const featured = local.find(t => t.featured) || local[0]
+  const featured = local[0]
+  let track = featured, player = audio
   const modes = document.querySelectorAll('.listeningModes button')
   const sheet = notation(seekTo, reduce)
   const sheetButton = $('[data-view="sheet"]')
@@ -62,13 +63,15 @@ export function listening(tracks, remember, reduce) {
   }
 
   function showView() {
-    const view = audioOnly ? 'audio' : readingScore ? 'sheet' : 'piano'
-    $('#music').classList.toggle('audioOnly', audioOnly)
+    const view = audioOnly || track.take ? 'audio' : readingScore ? 'sheet' : 'piano'
+    $('#music').classList.toggle('audioOnly', view === 'audio')
     $('#music').classList.toggle('readingScore', readingScore)
-    for (const button of modes)
+    for (const button of modes) {
+      button.disabled = !!track.take && button.dataset.view !== 'audio'
       button.setAttribute('aria-pressed', String(button.dataset.view === view))
+    }
     const unavailable = $('#watchPiano').disabled
-    $('#pianoUnavailable').hidden = audioOnly || !unavailable
+    $('#pianoUnavailable').hidden = view === 'audio' || !unavailable
     sheetButton.hidden = !hasScore(track) || unavailable
     sheetView.hidden = !readingScore
     $('#openPiano').hidden = view !== 'piano' || unavailable
@@ -104,7 +107,7 @@ export function listening(tracks, remember, reduce) {
       scoreStrip()
       drawPiano(grand, notes, at, reduce.matches, track.id, pedal, true, duet.sounding, beats, bars)
     } else if (room() === 'music' && readingScore) sheet.follow(at)
-    else if (room() === 'music' && !audioOnly)
+    else if (room() === 'music' && !audioOnly && !track.take)
       drawPiano(roll, notes, at, reduce.matches, track.id, pedal, false, undefined, beats, bars)
     else if (room() === 'home' && !player.paused && !reduce.matches)
       drawHalo(halo, notes, at, track.id)
@@ -128,6 +131,7 @@ export function listening(tracks, remember, reduce) {
   reduce.addEventListener('change', draw)
 
   async function prepare() {
+    if (track.take) return
     if (loading === track || notes.length || (audioOnly && room() === 'music' && !studio.open))
       return
     const requested = track
@@ -176,7 +180,6 @@ export function listening(tracks, remember, reduce) {
   }
 
   function tick() {
-    countListen(track, player)
     const time = player.currentTime || 0,
       duration = track.duration
     seek.value = scrub.value = time
@@ -293,6 +296,7 @@ export function listening(tracks, remember, reduce) {
       else audio.pause()
       audio.onloadedmetadata = null
       audio.controls = false
+      if (next.take && studio.open) studio.close()
       track = next
       notes = []
       pedal = []
@@ -359,9 +363,11 @@ export function listening(tracks, remember, reduce) {
 
   function addTrack(t) {
     const i = tracks.indexOf(t)
-    if (t.cloud && !list.querySelector('h3')) {
+    const section = t === local[0] ? 'Piano' : t.id === '001' ? 'Soundtracks' :
+      t === local.find(item => item.take) ? 'Original takes' : t === ordered[local.length] ? 'On SoundCloud' : ''
+    if (section) {
       const heading = document.createElement('h3')
-      heading.textContent = 'On SoundCloud'
+      heading.textContent = section
       list.append(heading)
     }
     const b = document.createElement('button')
@@ -372,11 +378,7 @@ export function listening(tracks, remember, reduce) {
     b.querySelector('b').textContent = t.title
     b.querySelector('time').textContent = clock(Math.round(t.duration))
     buttons.set(t, b)
-    if (t === encore) {
-      b.firstChild.textContent = '✦'
-      b.classList.add('encoreTrack')
-      list.insertBefore(b, list.querySelector('h3'))
-    } else list.append(b)
+    list.append(b)
     b.onclick = () => {
       if (t === track) toggle()
       else select(t, true)
@@ -388,28 +390,6 @@ export function listening(tracks, remember, reduce) {
     }
   }
   ordered.forEach(addTrack)
-  const gift = $('#encoreGift')
-  const countListen = listenForEncore(tracks, announce => {
-    tracks.push(encore)
-    ordered.splice(local.length, 0, encore)
-    addTrack(encore)
-    if (!announce) return
-    $('#encoreTitle').textContent = encore.title
-    $('#encoreArt').src = '/gallery/shelf/albums/' + encore.art + '.webp'
-    gift.showModal()
-  })
-  $('#encorePlay').onclick = () => {
-    gift.close()
-    if (room() !== 'music') location.hash = 'music/' + encore.id
-    select(encore, true)
-    if (!studio.open) {
-      $('#music .mix').scrollIntoView({
-        block: 'center',
-        behavior: reduce.matches ? 'instant' : 'smooth',
-      })
-      $('#play').focus({ preventScroll: true })
-    }
-  }
   $('#playAll').onclick = () => {
     select(local[0])
     if (audio.readyState) audio.currentTime = 0
@@ -523,8 +503,7 @@ export function listening(tracks, remember, reduce) {
   return {
     pause: () => player.pause(),
     enter(id) {
-      // Keep bookmarks from the first edition behind the same encore requirement.
-      if (id === 'chaos-6-3-astra') id = encore.id
+      if (id === 'chaos-6-3-astra') id = 'chaos-and-abyss-movement-4'
       inView = true
       const chosen = tracks.find(t => t.id === id)
       select(

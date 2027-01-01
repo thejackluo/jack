@@ -1,0 +1,149 @@
+---
+import { works } from '../../data/gallery.json'
+
+const chapters = ['Winter light', 'Coast & hills', 'Gardens', 'City lines', 'Postcards']
+const spreads = Array.from({ length: Math.ceil(works.length / 10) }, (_, i) =>
+  works.slice(i * 10, i * 10 + 10)
+)
+---
+<section id="collage" hidden>
+  <div class="heading">
+    <h1>Photographs</h1>
+    <a href="#album/book">Open the book</a>
+  </div>
+  <nav class="chapters" aria-label="Photograph collections">
+    <button aria-pressed="true" data-group="all">All {works.length}</button>
+    {chapters.map((name, i) => <button aria-pressed="false" data-group={i}>{name}</button>)}
+  </nav>
+  {spreads.map((spread, i) => (
+  <div class="wall" data-chapter={Math.floor(i / 2)}>
+    {spread.map(photo => {
+      const id = photo.id.toLowerCase()
+      return <button class="photoTile" data-file={photo.image} data-caption={photo.title}
+        data-place={photo.location + ' · ' + photo.date} aria-label={'Enlarge ' + photo.title}>
+        <img src={'/gallery/shelf/prints/' + id + '.webp'} loading="lazy"
+          width={photo.width} height={photo.height} alt={photo.description} />
+        <span>{photo.title}</span>
+      </button>
+    })}
+  </div>
+  ))}
+  <div class="subnav"><a href="#cities">City notes</a><a href="/gallery/">Bookshelf</a></div>
+  <dialog id="photoViewer" aria-label="Photograph">
+    <form method="dialog"><button autofocus>Close</button></form>
+    <img alt="" />
+    <div class="photoControls">
+      <button data-step="-1">Previous</button>
+      <div aria-live="polite"><strong></strong><small></small></div>
+      <button data-step="1">Next</button>
+    </div>
+  </dialog>
+</section>
+<script>
+  const allPrints = Array.from(document.querySelectorAll<HTMLButtonElement>('#collage .photoTile'))
+  const viewer = document.querySelector<HTMLDialogElement>('#photoViewer')!
+  const image = viewer.querySelector('img')!
+  let prints = allPrints
+  const filters = document.querySelectorAll<HTMLButtonElement>('#collage [data-group]')
+  filters.forEach(button => button.onclick = () => {
+    filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)))
+    const group = button.dataset.group
+    document.querySelectorAll<HTMLElement>('#collage [data-chapter]').forEach(wall => {
+      wall.hidden = group !== 'all' && group !== wall.dataset.chapter
+    })
+    prints = allPrints.filter(print => !print.closest('[hidden]'))
+  })
+  let current = 0
+  function display(index: number) {
+    current = (index + prints.length) % prints.length
+    const print = prints[current]
+    image.alt = print.querySelector('img')!.alt
+    image.src = print.dataset.file!
+    viewer.querySelector('strong')!.textContent = print.dataset.caption!
+    viewer.querySelector('small')!.textContent = print.dataset.place! + ' · ' + (current + 1) + ' / ' + prints.length
+    if (!viewer.open) viewer.showModal()
+  }
+  allPrints.forEach(print => print.onclick = () => display(prints.indexOf(print)))
+  viewer.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+    button.onclick = () => display(current + Number(button.dataset.step))
+  })
+  viewer.onkeydown = event => {
+    if (event.key === 'ArrowLeft') display(current - 1)
+    if (event.key === 'ArrowRight') display(current + 1)
+  }
+  let x = 0
+  image.onpointerdown = event => { x = event.clientX; image.setPointerCapture(event.pointerId) }
+  image.onpointerup = event => {
+    if (Math.abs(event.clientX - x) > 40) display(current + Math.sign(x - event.clientX))
+  }
+</script>
+
+<style>
+  #collage { max-width: 100rem; margin: auto }
+  .chapters {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 0 clamp(1rem, 3vw, 3rem); margin: 0 auto 1.5rem;
+  }
+  .chapters button { min-height: 44px; font-weight: 550 }
+  .chapters button[aria-pressed=true] {
+    color: var(--wine); text-decoration: underline; text-underline-offset: .4em;
+  }
+  .wall:not([hidden]) {
+    --gutter: clamp(5px, .75vw, 12px);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: min(7.5vw, 8rem);
+    gap: var(--gutter);
+    margin-bottom: var(--gutter);
+  }
+  .wall:nth-of-type(odd) { direction: rtl }
+  .photoTile { position: relative; overflow: hidden; background: var(--cloth); cursor: zoom-in; direction: ltr }
+  .photoTile:nth-child(1) { grid-area: 1 / 1 / 7 / 6 }
+  .photoTile:nth-child(2) { grid-area: 1 / 6 / 4 / 9 }
+  .photoTile:nth-child(3) { grid-area: 4 / 6 / 7 / 9 }
+  .photoTile:nth-child(4) { grid-area: 1 / 9 / 5 / 13 }
+  .photoTile:nth-child(5) { grid-area: 5 / 9 / 7 / 11 }
+  .photoTile:nth-child(6) { grid-area: 5 / 11 / 7 / 13 }
+  .photoTile:nth-child(7) { grid-area: 7 / 1 / 10 / 5 }
+  .photoTile:nth-child(8) { grid-area: 7 / 5 / 10 / 7 }
+  .photoTile:nth-child(9) { grid-area: 7 / 7 / 10 / 10 }
+  .photoTile:nth-child(10) { grid-area: 7 / 10 / 10 / 13 }
+  .photoTile img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s }
+  .photoTile span {
+    position: absolute; inset: auto 0 0; padding: 3rem 1rem 1rem;
+    color: white; font-weight: 550; background: linear-gradient(transparent, #140c23ce);
+    opacity: 0; transition: opacity .25s;
+  }
+  .photoTile:is(:hover,:focus-visible) span { opacity: 1 }
+  @media (prefers-reduced-motion:no-preference) {
+    .photoTile:hover img { transform: scale(1.035) }
+  }
+  #photoViewer {
+    inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    padding: 0 clamp(1rem, 4vw, 4rem); color: white; background: #130e19;
+    border: 0; margin: 0; border-radius: 0;
+  }
+  #photoViewer[open] { display: grid; grid-template-rows: 3.75rem minmax(0,1fr) auto }
+  #photoViewer form { justify-self: end; align-self: center }
+  #photoViewer img { width: 100%; height: 100%; object-fit: contain; touch-action: pan-y pinch-zoom }
+  #photoViewer button { min-height: 44px; color: #fff3ec }
+  #photoViewer button:focus-visible { outline-color: #ffc0ad }
+  #photoViewer button:hover { color: #ffc0ad }
+  .photoControls { display: grid; grid-template-columns: 1fr 4fr 1fr; align-items: center; padding: 1rem 0 1.5rem; gap: .75rem }
+  .photoControls button:last-child { text-align: right }
+  .photoControls div { text-align: center }
+  .photoControls strong { font: 500 1.4rem var(--book) }
+  .photoControls small { display: block; color: #d7ccd7; margin-top: .2rem; font-size: .9rem }
+  @media (max-width: 700px) {
+    .wall:not([hidden]) { grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 26vw; direction: ltr }
+    .wall .photoTile:nth-child(n) { grid-area: span 2 / span 1 }
+    .wall .photoTile:nth-child(1) { grid-area: span 3 / span 2 }
+    .wall .photoTile:nth-child(6) { grid-row: span 3 }
+    .wall .photoTile:nth-child(7) { grid-area: span 3 / span 1 }
+    .wall .photoTile:nth-child(10) { grid-area: span 3 / span 2 }
+    .heading { flex-wrap: wrap; gap: .35rem }
+    .chapters { gap: 0 1rem }
+    .photoControls { grid-template-columns: 1fr 1fr; padding-bottom: max(.75rem, env(safe-area-inset-bottom)) }
+    .photoControls div { grid-area: 1 / 1 / auto / span 2 }
+  }
+</style>

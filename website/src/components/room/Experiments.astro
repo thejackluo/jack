@@ -1,4 +1,5 @@
 ---
+import SketchLab from './SketchLab.astro'
 const { initial } = Astro.props
 const experiments = [
   {
@@ -67,12 +68,23 @@ const experiments = [
 <section id="experiments" hidden={initial !== 'experiments'}>
   <div class="heading">
     <h1>Experiments</h1>
-    <a href="#archive">Explore</a>
+    <a href="#notes">Sketchbook</a>
   </div>
-  <p class="benchline">
-    <a href="/conjugation/"><img src="/conjugation/fox.png" width="32" height="30" alt="" style="image-rendering:pixelated;vertical-align:middle;display:inline" /> Play Katsuyō</a>
-    · Practice Japanese with a fox, 400 verbs, 40 adjectives and recorded speech.
-  </p>
+  <SketchLab />
+  <nav class="labProjects" aria-label="More experiments">
+    {[
+      ['/conjugation/', '/media/conjugation-festival.webp', 'Katsuyō', 'Practice Japanese with a fox, 400 verbs, 40 adjectives and recorded speech.'],
+      ['/senate-throne/', '/media/senate-throne.webp', 'Senate Throne', 'Move a senator and see who gives away their allegiance.'],
+      ['/liminal/', '/liminal/art/cover.webp', 'Limbinal · Last Orders', 'Read an illustrated story in the browser.'],
+      ['/projects/#work/jackputer', '/media/jackputer.webp', 'Jackputer', 'Trace a single bit back to the NAND gates.'],
+    ].map(([href, image, name, intro]) => (
+      <a href={href}>
+        <img src={image} alt="" loading="lazy" />
+        <strong>{name}</strong>
+        <span>{intro}</span>
+      </a>
+    ))}
+  </nav>
   <div class="surface">
     <div class="objects bench">
       <a href="/is4/" class="thing cartridge">
@@ -242,3 +254,18 @@ const experiments = [
     <a href="/projects/#work/t-run">Planning a trip on the T</a>
   </div>
 </section>
+
+<style>
+  .labProjects {
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem,2vw,2rem);
+    max-width: 82rem; margin: 0 auto 3rem;
+  }
+  .labProjects a { display: block; text-decoration: none }
+  .labProjects img { width: 100%; aspect-ratio: 1.55; object-fit: cover; border-radius: .4rem }
+  .labProjects strong { display: block; margin: .8rem 0 .4rem; font: 520 1.45rem/1.1 var(--book) }
+  .labProjects a:hover strong { text-decoration: underline }
+  .labProjects span { font-size: .96rem }
+  @media (max-width: 850px) {
+    .labProjects { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 32rem; row-gap: 2rem }
+  }
+</style>

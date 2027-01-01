@@ -856,13 +856,6 @@ header #searchRoom {
   scroll-margin-bottom: 7rem;
 }
 @media (max-aspect-ratio: 4/5) {
-  .firstScreen .harbor picture {
-    height: 94%;
-    mask-image: linear-gradient(black 96%, transparent);
-  }
-  .firstScreen .harbor {
-    background: #170f28;
-  }
   .harbor a {
     height: 30%;
   }
@@ -943,4 +936,49 @@ header #searchRoom {
     padding-top: calc(var(--bar) + .75rem);
     padding-bottom: 20svh;
   }
+}
+/* Keep the skyline at its native aspect ratio and let the sky extend above it. */
+#home .firstScreen, #home .harbor {
+  background: radial-gradient(ellipse at 50% 64%,#301343,transparent 71%),#190c33;
+}
+body[data-room='home'] .siteHeader { background: #190c33 }
+body[data-room='home'] .siteHeader:after { background: linear-gradient(#190c33, transparent) }
+body[data-room='home'] .siteHeader { --paper: #241638 }
+#home .harbor picture {
+  top: auto;
+  height: min(42.95vw, 65%);
+  mask-image: linear-gradient(transparent, black 10%);
+}
+#home .harbor picture img { margin: 0; width: 100%; max-height: none; object-fit: fill }
+#home .harbor:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #210f36bb 0%, transparent 58%);
+  z-index: 1;
+  pointer-events: none;
+}
+#home .homebody { padding-bottom: 30svh }
+#home .lockup .portrait { object-position: 50% 75% }
+#home .intro { text-shadow: 0 1px 6px #18052d }
+@media (max-aspect-ratio: 1/1) {
+  #home .homebody { padding-bottom: min(40vw,25svh) }
+  #home .harbor picture { height: 45vw }
+  #home .harbor a { height: 36vw }
+}
+@media (max-width: 600px) and (min-height: 680px) {
+  #home .homebody { padding-bottom: max(28svh, 52vw) }
+  #home .harbor picture {
+    bottom: 3rem;
+    height: min(52vw, 29svh);
+    mask-image: linear-gradient(transparent, black 12%, black 79%, transparent);
+  }
+  #home .harbor a { bottom: 3rem }
+}
+@media (min-aspect-ratio: 9/5) {
+  #home .homebody { padding-bottom: 26svh }
+}
+@media (max-height: 590px) and (min-width: 601px) {
+  #home .homebody { padding-bottom: 5.2rem }
+  #home .harbor picture { height: 50% }
 }

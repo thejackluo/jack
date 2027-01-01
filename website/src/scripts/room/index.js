@@ -182,8 +182,9 @@ for (const link of $$('.sides a')) {
     shots.style.objectPosition = id === 'l0' ? '48% 39%' : '50% 50%'
   }
   const hide = () => {
-    shots.src = src('original')
-    shots.alt = 'Jack in a garden'
+    shots.src = thumb('a12')
+    shots.alt = 'Jack at the Bund in Shanghai'
+    shots.style.objectPosition = ''
   }
   link.onpointerenter = e => {
     if (e.pointerType === 'mouse') reveal()
@@ -213,7 +214,7 @@ function pick() {
               ['press', 'How I ended up in the news'],
             ]
           : [
-              ['music/013', 'Tonight’s listen · 013-flow'],
+              ['music/kokoro-nanode', 'Tonight’s listen · Kokoro Nanode'],
               ['album', 'Tonight’s photograph · The Bund'],
             ]
   let chosen = choices[t.getDate() % 2]
@@ -240,8 +241,8 @@ function pick() {
     delete positions.journey
     pick()
   }
-  shots.src = src('original')
-  shots.alt = 'Jack in a garden'
+  shots.src = thumb('a12')
+  shots.alt = 'Jack at the Bund in Shanghai'
 }
 function remember(key, title) {
   write('last', { key, title })
@@ -733,27 +734,7 @@ function mapPlane(el) {
 function fitArt() {
   $$('main>section:not([hidden]) .mapimage').forEach(mapPlane)
 }
-const photoOrder = [
-  'a12',
-  'a16',
-  'a19',
-  'b01',
-  'b02',
-  'b03',
-  'b04',
-  'b05',
-  'b06',
-  'b07',
-  'b08',
-  'b09',
-  'b10',
-  'b11',
-  'b13',
-  'b14',
-  'b16',
-  'b17',
-  'b18',
-]
+const photoOrder = Object.keys(photos)
 const reading = $('.reading'),
   binding = $('#binding'),
   titles = { album: 'Photographs', notes: 'Sketchbook', liminal: 'Liminal', vivarium: 'Vivarium' }
@@ -794,7 +775,11 @@ function setupBook(key, param) {
   const val = read('bookmarks')?.[key]
   spot = Number.isInteger(val) ? clamp(0, seq.length - 1, val) : 0
   if (book === 'album' && photoOrder.includes(param)) spot = photoOrder.indexOf(param)
+  if (book === 'notes' && notes.some(([id]) => id === param)) spot = notes.findIndex(([id]) => id === param)
   $('#bookTitle').textContent = titles[book]
+  const back = $('#reader .heading a')
+  back.href = book === 'album' ? '#album' : '#experiments'
+  back.textContent = book === 'album' ? 'All photographs' : 'Experiments'
   $('#readLinks').innerHTML =
     '<button id="resetBook">Start over</button>' +
     (key === 'notes'
@@ -1512,13 +1497,14 @@ function show() {
   }
   if (room === 'journey') trail.leave()
   if (room === 'reader') counter++
+  if (room === 'collage') $('#photoViewer').close()
   if (room === 'work') $('#filmDemo')?.replaceChildren()
   if (room === 'mangaRoom') $('#mangaHost').replaceChildren()
   stopGear()
   setMenu(false)
   routeKey = key
   const comic = key === 'liminal' || key === 'vivarium'
-  const dest = comic ? 'mangaRoom' : titles[key] ? 'reader' : key
+  const dest = key === 'album' && !param ? 'collage' : comic ? 'mangaRoom' : titles[key] ? 'reader' : key
   room = dest
   if (comic) {
     returnKey = oldRoute || 'archive'
@@ -1538,11 +1524,12 @@ function show() {
       ? 'projects'
       : ['notes', 'bike', 'shorts', 'cities'].includes(key)
         ? 'experiments'
-        : ['music', 'letter', 'press', 'reader'].includes(dest)
+        : ['music', 'letter', 'press', 'reader', 'collage'].includes(dest)
           ? 'archive'
           : dest
   $$('header a,#osDock a').forEach(el => {
     if (
+      (active === 'writer' && el.pathname === '/writing/') ||
       el.hash === '#' + active ||
       (!el.hash && paths[el.pathname] === active && el.origin === location.origin)
     )

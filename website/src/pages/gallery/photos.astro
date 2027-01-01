@@ -6,19 +6,9 @@ const { gallery, works } = data;
 const wingA = works.filter((w) => w.wing === 'A');
 const wingB = works.filter((w) => w.wing === 'B');
 
-// Asymmetric mosaic: [colSpan, rowSpan] per work index on a 4-column grid.
-// Portraits (all works are 3:4) fill their tile with object-fit: cover.
-const spansA: [number, number][] = [
-  [3, 4], // A12 centrepiece — dominant tile
-  [1, 2],
-  [1, 2],
-];
-const spansB: [number, number][] = [
-  [2, 4], [1, 2], [1, 2], [1, 2], [1, 2],
-  [2, 4], [1, 2], [1, 2], [1, 2], [1, 2],
-  [2, 2], [2, 2],
-  [1, 2], [1, 2], [1, 2], [1, 2],
-];
+// Repeat the layout for future additions. Keep the wide Sphere photograph uncropped.
+const spansA: [number, number][] = [[2,4],[1,2],[1,2],[1,2],[1,2],[2,2]];
+const spansB: [number, number][] = [[2,4],[1,2],[1,2],[1,2],[1,2],[2,2],[2,2]];
 const tileClass = (c: number, r: number) =>
   c >= 2 ? `work tile-c${c} tile-r${r}` : `work tile-r${r}`;
 const collections = [
@@ -69,14 +59,14 @@ const collections = [
           >
             <div class="mosaic">
               {c.works.map((w, j) => (
-                <figure class={tileClass(...c.spans[j])}>
+                <figure class={w.width > w.height ? 'work tile-c2 tile-r2' : tileClass(...c.spans[j % c.spans.length])}>
                   <button
                     class="thumb"
                     data-open={w.id}
                     aria-label={`View ${w.title} full size`}
                   >
                     <img
-                      src={w.image}
+                      src={'/gallery/shelf/prints/' + w.id.toLowerCase() + '.webp'}
                       alt={w.description}
                       width={w.width}
                       height={w.height}
@@ -122,6 +112,7 @@ const collections = [
   </dialog>
 
   <script is:inline define:vars={{ works }}>
+    works.sort((a, b) => a.wing.localeCompare(b.wing));
     const order = works.map((w) => w.id);
     const dlg = document.getElementById('lightbox');
     const img = document.getElementById('lb-img');
@@ -343,7 +334,7 @@ const collections = [
   .mosaic {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 190px;
+    grid-auto-rows: min(16vw, 190px);
     grid-auto-flow: dense;
     gap: 14px;
   }
@@ -587,7 +578,7 @@ const collections = [
 
     .mosaic {
       grid-template-columns: repeat(2, 1fr);
-      grid-auto-rows: 160px;
+      grid-auto-rows: min(30vw, 160px);
       gap: 10px;
     }
 
