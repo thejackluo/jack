@@ -1,3 +1,13 @@
+import {
+  chapterName,
+  lineName,
+  readLine,
+  sceneIndex,
+  scenePreview,
+  chaptersOf,
+  wordCount,
+} from '../public/liminal/codex-desk.mjs'
+import { expandStory } from '../public/liminal/codex-story.mjs'
 import { portraits, withProfiles } from '../public/liminal/codex-profiles.mjs'
 import { readFileSync as read, existsSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
@@ -30,6 +40,26 @@ console.log(
   rows.filter(a => a.art && !existsSync(file('art/' + a.art + '.webp'))).map(a => a.art)
 )
 assert(validate(rows))
+assert.equal(lineName('05.069'), 'Chapter 5, line 69')
+assert.equal(chapterName('00'), 'Prologue')
+for (const key of idx.passages.keys()) assert.equal(readLine(lineName(key)), key)
+assert.equal(readLine(lineName('01.00122')), '01.00122')
+const plan = sceneIndex(idx)
+assert.equal(plan.length, 78)
+assert(plan.every(s => scenePreview(s).body && scenePreview(s).title !== 'Scene ' + s.number))
+assert.equal(plan.flatMap(s => s.beats).length, 36)
+assert.equal(
+  plan.reduce((n, s) => n + s.words, 0),
+  book.reduce((n, c) => n + wordCount(c.body), 0)
+)
+assert.equal(chaptersOf(plan, book).length, book.length)
+assert.equal(
+  rows.filter(a => a.type === 'Location' && a.fields.History && a.fields.Description).length,
+  33
+)
+assert(idx.beats.every(b => b.fields.Question && b.fields.Consequence && b.fields.Scene))
+assert.deepEqual(expandStory(rows, article), rows)
+
 const cast = rows.filter(a => a.type === 'Character')
 assert.equal(cast.filter(a => a.fields.Profile).length, 21)
 assert.equal(cast.filter(a => a.fields.History).length, 10)
@@ -59,7 +89,7 @@ assert.deepEqual(withProfiles([cleared]), [cleared])
 assert(!validate([...rows, rows[0]]))
 assert(!validate([{ ...rows[0], fields: { bad: 'field' } }]))
 assert.equal(idx.issues.length, 0)
-assert.equal(idx.beats.length, 32)
+assert.equal(idx.beats.length, 36)
 assert.equal(new Set(idx.beats.map(b => b.from)).size, 15)
 assert.equal([...idx.passages.values()].filter(p => !p.stable).length, 0)
 const scoped = { subject: 'y', through: '02', task: 'Analyze', question: '' }

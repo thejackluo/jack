@@ -1,4 +1,4 @@
-import endpoint, { handlerFor } from '../netlify/functions/liminal.mjs'
+import endpoint, { handlerFor, editorProvider } from '../netlify/functions/liminal.mjs'
 import assert from 'node:assert/strict'
 import { randomUUID, randomBytes, scryptSync } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -110,7 +110,34 @@ const initial =
   salt +
   '.' +
   scryptSync(secret, salt, 32, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }).toString('hex')
-const controlled = handlerFor(store, undefined, initial)
+const sent = []
+const controlled = handlerFor(store, undefined, initial, async prompt => {
+  sent.push(prompt)
+  return prompt.includes('Suggest ONE possible plot')
+    ? 'Title: A second visitor\nAction: The porter gets a second request.\nStakes: One lift.\nConsequence: A visitor misses the train.\nQuestion: Who waits?'
+    : 'Check the queue [05.069]'
+})
+for (const direct of [true, false]) {
+  const answer = await editorProvider(
+    direct
+      ? { LIMINAL_AI_KEY: 'fixture' }
+      : { NETLIFY_AI_GATEWAY_KEY: 'fixture', NETLIFY_AI_GATEWAY_URL: 'https://mock.example/v1/' },
+    async (url, options) => {
+      assert.equal(
+        url,
+        direct ? 'https://api.openai.com/v1/responses' : 'https://mock.example/v1/chat/completions'
+      )
+      assert.equal(JSON.parse(options.body).store, false)
+      return Response.json(
+        direct
+          ? { output: [{ content: [{ type: 'output_text', text: 'result' }] }] }
+          : { choices: [{ message: { content: 'result' } }] }
+      )
+    }
+  )('question')
+  assert.equal(answer, 'result')
+}
+assert.equal(editorProvider({}), null)
 const call = (payload, session = '') => send(payload, session, undefined, controlled)
 const credentials = res => res.headers.get('set-cookie')?.split(';')[0]
 assert.equal((await call({ action: 'password', secret, next: randomUUID() })).status, 401)
@@ -208,7 +235,7 @@ if (process.argv.includes('--browser')) {
     await p.waitForSelector('#writer:visible')
     await p.getByText('Ryohashi', { exact: true }).first().waitFor()
     const press = (key, value) => p.click(`[data-do="${key}"][data-v="${value}"]`)
-    assert.equal(await p.locator('aside select, [name="tags"], [data-do="tag"]').count(), 0)
+    assert.equal(await p.locator('.grid aside select, [name="tags"], [data-do="tag"]').count(), 0)
     assert.equal(await p.locator('.group').count(), 6)
     await press('group', 'Characters')
     assert.equal(await p.locator('.item[data-v="r"]').isVisible(), false)
@@ -223,9 +250,9 @@ if (process.argv.includes('--browser')) {
     assert.equal(await p.locator('form [name="tags"]').count(), 0)
     await p.locator('form [data-do="cancel"]').first().click()
     await p.locator('.wheel').press('ArrowDown')
-    assert.match(await p.innerText('.wheel [aria-selected=true]'), /^00/)
+    assert.match(await p.innerText('.wheel [aria-selected=true]'), /^Prologue/)
     await press('step', '1')
-    assert.match(await p.innerText('.wheel [aria-selected=true]'), /^01/)
+    assert.match(await p.innerText('.wheel [aria-selected=true]'), /^Chapter 1/)
     await p.locator('.wheel').press('Home')
     await p.fill('#query', 'Ryohashi')
     await press('open', 'r')
@@ -244,6 +271,68 @@ if (process.argv.includes('--browser')) {
     assert.equal(await p.innerText('article h1'), 'Yumi')
     assert(await p.locator('dialog article').evaluate(el => el.scrollWidth <= el.clientWidth))
     await p.setViewportSize({ width: 1280, height: 800 })
+    const nav = value => press('nav', value)
+    await nav('Plan')
+    await press('planChapter', '05')
+    assert((await p.innerText('.planPage')).includes('The machine on the stairs'))
+    await press('note', '05:1')
+    await p.fill('[name="Objective"]', 'Get the home help up the stairs')
+    await p.click('form .primary')
+    await p.getByText('Get the home help up the stairs', { exact: false }).first().waitFor()
+    await nav('Threads')
+    await press('storyline', 'consent')
+    assert((await p.innerText('.planPage')).includes('Can a person change an answer?'))
+    await nav('Insights')
+    await press('scale', 'Scenes')
+    assert.equal(await p.locator('.wordBars button').count(), 78)
+    await press('heat', 'Timeline')
+    await p.locator('.heat button[data-do=mentions]:enabled').first().click()
+    await p.waitForSelector('#mentions .ref')
+    await nav('Timeline')
+    assert.equal(await p.locator('details.beat').count(), 36)
+    await press('expand', '')
+    assert.equal(await p.locator('.beat[open]').count(), 36)
+    await press('sort', 'story')
+    await press('suggest', '05')
+    assert.equal(sent.length, 0)
+    await press('chatType', 'chat')
+    await p.fill('[name=question]', 'What changes?')
+    await press('send', '')
+    await p.waitForSelector('.reply')
+    assert((await p.innerText('.reply')).includes('Chapter 5, line 69'))
+    await press('chatType', 'event')
+    await p.fill('[name=question]', 'What can the porter do?')
+    await press('send', '')
+    await p.waitForSelector('[data-do=eventTurn][data-v="1"]')
+    assert(sent[1].includes('Check the queue'))
+    await press('eventTurn', '1')
+    assert.equal(await p.inputValue('form [name=title]'), 'A second visitor')
+    assert.equal(await p.inputValue('form [name=from]'), '05')
+    assert.equal(await p.inputValue('form [name=status]'), 'Idea')
+    await p.click('form .primary')
+    assert.equal(await p.locator('details.beat').count(), 37)
+    await p.click('[data-do=save]')
+    await p.getByText('Codex saved.', { exact: false }).waitFor()
+    await nav('Articles')
+    await press('category', 'Objects')
+    await p.fill('#query', 'home help')
+    await p.click('.item[data-v=homehelp]')
+    assert((await p.innerText('dialog article')).includes('lilac bow'))
+    await p.click('article [data-do="jump"][data-v="05.019"]')
+    await p.waitForSelector('#copy:visible')
+    assert(
+      (
+        await p.locator('#copy').evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))
+      ).includes('her husband') ||
+        (
+          await p
+            .locator('#copy')
+            .evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))
+        ).includes('Her husband')
+    )
+    await p.selectOption('#bookSelect', '0')
+    await p.click('#openCodex')
+    await p.waitForSelector('.grid')
     await p.click('[data-do="exit"]')
     assert.equal((await sessions[0].cookies())[0].httpOnly, true)
     const tab = await newTab(sessions[0])

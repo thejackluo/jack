@@ -119,12 +119,22 @@
     <section id="writer" class="view paper" hidden>
       <header class="readerBar"><button data-action="closeEditor"><i data-icon="left"></i>Close</button><b>Author desk</b><button data-action="export"><i data-icon="download"></i>Export</button></header>
       <div class="desk">
-        <div class="line deskAccess"><button id="openCodex" class="ink" type="button">Codex</button><div id="editMode"></div><button data-action="password" id="password" hidden>Password</button></div>
-        <div class="line"><select id="bookSelect" aria-label="Edit chapter"></select><button data-action="add">+ Chapter</button><button data-action="versions" aria-label="Version history and import" title="Version history and import"><i data-icon="history"></i></button></div>
-        <div class="titling"><input id="chapterTitle" maxlength="120" placeholder="Chapter title" aria-label="Chapter title"><select id="plate" aria-label="Chapter illustration"></select></div>
-        <textarea id="copy" aria-label="Manuscript text" placeholder="Write here. Blank lines separate paragraphs. Use *italics* and * * * for scene breaks."></textarea>
-        <div class="line"><small id="editStats"></small><small id="saveState" role="status"></small></div>
-        <div class="line end"><button data-action="logout" id="logout">Sign out</button><button data-action="proof">Preview</button><button data-action="save" class="ink">Save draft</button><button data-action="publish" class="ink" id="publish">Publish</button></div>
+        <div class="writeTools">
+          <button data-space="Plan">Plan</button><button id="writingMode" aria-pressed="true" title="Return to the manuscript">Write</button>
+          <button id="openCodex" type="button">Codex</button><button data-space="Timeline">Timeline</button><button data-space="Studio">Studio</button>
+          <button id="quiet" aria-pressed="false" title="Hide the scene margin">Focus</button>
+          <button data-action="versions" aria-label="Version history and import" title="Version history and import"><i data-icon="history"></i></button>
+        </div>
+        <div class="manuscript">
+          <div class="draftTitle"><div><select id="bookSelect" aria-label="Edit chapter"></select><button data-action="add">+ Chapter</button><button id="splitScene">+ Scene</button></div>
+          <input id="chapterTitle" maxlength="120" placeholder="Chapter title" aria-label="Chapter title"></div>
+          <textarea id="copy" aria-label="Manuscript text" placeholder="Write here. Blank lines separate paragraphs. Use *italics* and * * * for scene breaks."></textarea>
+          <aside id="margin"><div class="msLabel">In this chapter</div><div id="sceneNav"></div><div id="sceneMemo"></div>
+          <button data-space="Plan">Plan this scene</button><button data-space="Studio">Discuss selection</button>
+          <label class="msLabel" for="plate">Chapter illustration</label><select id="plate" aria-label="Chapter illustration"></select>
+          <div id="editMode"></div></aside>
+        </div>
+        <div class="line end"><small id="editStats"></small><small id="saveState" role="status"></small><button data-action="password" id="password" hidden>Password</button><button data-action="logout" id="logout">Sign out</button><button data-action="proof">Preview</button><button data-action="save" class="ink">Save draft</button><button data-action="publish" id="publish">Publish</button></div>
       </div>
     </section>
   </main>

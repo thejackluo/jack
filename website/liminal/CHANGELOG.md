@@ -2,6 +2,12 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Author desk, scene planning and Studio
+
+- Added chapter and scene planning, a writing margin with a focus mode, editable scene notes and alternate outcomes, a pacing chart, a mention heatmap and source labels that open the corresponding paragraph.
+- Expanded the timeline to 36 reference events and replaced the thread matrix with question-led storylines. Added 33 place histories and longer Home help and Recovery van articles. The manuscript, reader and game cues are unchanged.
+- Added back-and-forth Studio conversations, editable event proposals, a local passage search and optional support for Netlify AI Gateway. Tested with an in-memory author account and simulated model responses. No production draft writes or live model requests.
+
 ## 2027-01-01 · Codex library and character articles
 
 - Added six category shortcuts, expandable entry previews and a manuscript section wheel. Removed tag controls. Plot points have a dedicated overview thread with support for older backups.
