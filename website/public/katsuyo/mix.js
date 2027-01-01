@@ -108,10 +108,9 @@ function campaignCards(id,size,mixed){
    if(i>=0)cards[i]={v:verbs.find(v=>v.jp===name),f:pick(lessons.slice(0,id).flatMap(l=>l.forms).filter(f=>valid(verbs.find(v=>v.jp===name),f))),ensure:true}
   }
  }
- if(!mixed)return cards
  const scenes=situations.filter(c=>l.forms.includes(c.f)&&c.v.id<(id+1)*10)
- const result=variedDeck(cards,scenes)
- if(!result.some(c=>c.scene)&&scenes.length){
+ const result=mixed?variedDeck(cards,scenes):cards
+ if(mixed&&!result.some(c=>c.scene)&&scenes.length){
   const spot=result.findIndex(c=>scenes.some(s=>s.v===c.v&&s.f===c.f))
   if(spot>=0)result[spot]={...scenes.find(s=>s.v===result[spot].v&&s.f===result[spot].f),kind:'scene'}
   else{
@@ -126,9 +125,24 @@ function campaignCards(id,size,mixed){
   let i=result.findIndex(c=>c.f===f)
   if(i<0){
    i=result.findIndex((c,j)=>!reserved.has(j)&&!c.scene&&valid(c.v,f))
-   if(i>=0)result[i]={v:result[i].v,f,kind:'form'}
+   if(i>=0)result[i]={...result[i],f,kind:'form'}
   }
   reserved.add(i)
+ }
+ // When a longer battle cycles through the lesson, use earlier vocabulary
+ // for repeats while keeping the requested ending and all required examples.
+ const used=new Set(result.filter(c=>c.ensure||c.scene).map(key))
+ for(let i=0;i<result.length;i++){
+  const c=result[i]
+  if(c.ensure||c.scene)continue
+  if(used.has(key(c))){
+   const choices=vs.filter(v=>valid(v,c.f)&&!used.has(key({v,f:c.f})))
+   if(choices.length){
+    const v=pick(choices)
+    result[i]={...c,v,alt:styleChoices(v,c.f).slice(1)}
+   }
+  }
+  used.add(key(result[i]))
  }
  return result
 }
@@ -181,5 +195,18 @@ function balanced(vs,fs,size,recorded=false){
  if(!all.length)return []
  const pack=all.slice(0,Math.max(size,5))
  const eligible=recorded?(v,f)=>valid(v,f)&&hasClip(forms(v,true)[f],forms(v)[f]):valid
- return ensureGroups(pack,vs,fs,eligible)
+ ensureGroups(pack,vs,fs,eligible)
+ // A new player can have fewer verbs than questions. Cycle the words with
+ // unused endings before repeating an identical verb and form.
+ while(pack.length<size){
+  const cycle=[]
+  for(const v of shuffled(vs)){
+   const available=fs.filter(f=>eligible(v,f)&&!pack.some(c=>c.v===v&&c.f===f))
+   if(available.length)cycle.push({v,f:pick(available)})
+   if(cycle.length+pack.length===size)break
+  }
+  if(!cycle.length)break
+  pack.push(...cycle)
+ }
+ return pack
 }

@@ -49,6 +49,8 @@ const server=http.createServer((req,res)=>{
   console.log('Offline launch, all study answers and 327 recordings checked')
   const failures=await ev('('+function(){
    const fail=[],patterns=new Set()
+   const first=balanced(verbs.slice(0,10),allForms,15)
+   if(new Set(first.map(c=>c.v.id+'/'+c.f)).size!==15)fail.push(['early refill'])
    const test=(cards,n,id)=>{
     const jp=cards.map(c=>c.v.jp),groups=cards.map(c=>c.v.type)
     if(cards.length!==n||!['する','来る'].every(x=>jp.includes(x))||!['i','g'].every(x=>groups.includes(x)))fail.push([id,n,'groups',jp])
