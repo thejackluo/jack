@@ -46,7 +46,7 @@
     "color": "#41294e",
     "hook": "I know 行く means go. Can I say “I couldn’t go” before the conversation moves on?",
     "body": "I wanted a way to practice Japanese verbs out loud. Each short lesson ends in a battle between a little fox and a mountain spirit. Eight correct answers open the next stop on the trail.",
-    "how": "A rule engine builds Japanese forms and their readings from 250 verbs. It keeps a review date for each verb and ending you practice. The browser handles speech playback and optional dictation. Timed sprints measure speed separately from the lesson score."
+    "how": "A rule engine builds Japanese forms and their readings from 400 verbs across two packs. It keeps a review date for each verb and ending you practice. The browser handles speech playback and optional dictation. Custom sprints track speed, while delayed reviews test what I can still produce a day later."
   },
   "senate-throne": {
     "short": "Senate Throne",

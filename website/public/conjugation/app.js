@@ -1,8 +1,9 @@
 'use strict'
 const $=q=>document.querySelector(q), app=$('#app'),modal=$('#modal'),key='jl.conjugation.1'
-const initial=()=>({best:{},open:{},cards:{},days:{},xp:0,combo:0,pb:0,history:[],rate:.9,voice:'',auto:false,reading:true,goal:20})
+const initial=()=>({best:{},open:{},cards:{},days:{},xp:0,combo:0,pb:0,volume:52,history:[],rate:.9,voice:'',auto:false,reading:true,goal:20})
 let state=initial(),saves=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key))||{})}catch{ saves=false }
+state.records={30:0,60:state.pb,120:0,...state.records}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saves=true}catch{saves=false;toast('Storage unavailable. Progress lasts until you close this tab.')}}
 let current=()=>lessons.findIndex(l=>(state.best[l.id]||0)<8)
 const nextId=()=>current()<0?24:current()
@@ -30,6 +31,7 @@ function header(){
 }
 function page(html){header();app.innerHTML=html;scrollTo(0,0)}
 function show(title,html){
+ modal.classList.remove("builder")
  modal.innerHTML=`<div class="spread modalHead"><h2>${title}</h2>${square('close','modal.close()','Close')}</div>`+html+'<p class="small accent mt8" id="modalNote" role="status"></p>'
  if(!modal.open)modal.showModal();modal.scrollTop=0
 }
@@ -38,7 +40,7 @@ modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundin
 function stopVoice(){if(recognizer){const r=recognizer;recognizer=null;r.abort();$('.hotMic')?.classList.remove('hotMic')}window.speechSynthesis?.cancel()}
 function jpVoices(){return (window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja([-_]|$)/i.test(v.lang))}
 function say(text,slow=false,failed=()=>{}){
- stopVoice()
+ stopVoice();hush()
  const voices=jpVoices()
  function fail(){notice('Japanese audio unavailable. Install a Japanese system voice and reopen the game.');failed()}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||(speechSynthesis.getVoices().length&&!voices.length)){fail();return}
@@ -52,7 +54,7 @@ function mic(b){
  if(recognizer){recognizer.stop();return}
  const input=$('#response'),SR=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!SR){input.focus();notice('Voice recognition is unavailable here. Use Japanese keyboard dictation or type your answer.');return}
- stopVoice()
+ stopVoice();hush()
  let rec
  const reset=()=>{b.classList.remove('hotMic');b.title='Speak Japanese';if(recognizer===rec)recognizer=null}
  try{
@@ -71,6 +73,7 @@ function settings(){
  <div class="flex"><label class="grow">Playback speed<select onchange="state.rate=+this.value;save()">${[.65,.8,.9,1,1.15].map(n=>'<option value="'+n+'" '+(n===state.rate?'selected':'')+'>'+n+'×</option>').join('')}</select></label>${btn(icon('speak')+'Test voice',"say('おはようございます')")}</div>
  <label class="flex"><input type="checkbox" ${state.auto?'checked':''} onchange="state.auto=this.checked;save()">Read answers aloud</label>
  <label class="flex"><input type="checkbox" ${state.reading?'checked':''} onchange="state.reading=this.checked;save()">Show readings on new prompts</label>
+ <div class="effectSetting"><label for="volume">Fox sound effects</label><div class="flex"><input type="range" min="0" max="100" step="1" value="${state.volume}" id="volume" oninput="$('#gain').textContent=this.value+'%';hush()" onchange="setVolume(this.value);this.parentElement.querySelector('button').textContent=state.volume?'Mute':'Unmute'"><b id="gain">${state.volume}%</b>${btn(state.volume?'Mute':'Unmute','setVolume(state.volume?0:52);settings()','chip')}</div></div>
  <label>Daily question goal<select onchange="state.goal=+this.value;save();if(!round&&section==='home'&&!activeLesson)home()">${[10,20,30,50].map(n=>'<option '+(n===state.goal?'selected':'')+'>'+n+'</option>').join('')}</select></label>
  <p class="small">Tap the mic to dictate, then edit the transcript before submitting. Your device may use a network speech service. This game stores progress in this browser and does not save recordings.</p>
  <p class="small">Use full standard forms. For romaji, type long vowels as in <b>ikou</b> and small っ as a double consonant, as in <b>itta</b>.</p></div>`)
@@ -84,29 +87,33 @@ function go(where,force=false){
  if(where==='stats')stats()
 }
 const modes={
- sprint:['bolt','Sprint','Race the 60-second clock','#fff0bc'],
+ sprint:['bolt','Sprint','Pick verbs, forms & time','#fff0bc'],
  translate:['translate','Translation','Japanese ↔ English','#d9f4e8'],
  listen:['listen','Listening','Write what you hear','#ece5ff'],
  review:['scroll','Review','Spaced recall','#ffe1d2']
 }
-function modeRows(){
- return Object.entries(modes).map(([k,[sprite,name,desc,col]])=>`<button class="mode" onclick="configure('${k}')"><span class="modeIcon" style="background:${col}">${pixel(sprite,30)}</span><span class="grow">${name}<small>${k==='review'&&dueNow().length?dueNow().length+' due now':desc}</small></span>${icon('right',19)}</button>`).join('')
+function modeRows(skipSprint=false){
+ return Object.entries(modes).filter(([k])=>!skipSprint||k!=='sprint').map(([k,[sprite,name,desc,col]])=>`<button class="mode" onclick="configure('${k}')"><span class="modeIcon" style="background:${col}">${pixel(sprite,30)}</span><span class="grow">${name}<small>${k==='review'&&dueNow().length?dueNow().length+' due now':desc}</small></span>${icon('right',19)}</button>`).join('')
 }
 function home(){
  const i=nextId(),l=lessons[i],n=today(),due=dueNow().length
- page(`<section class="hero">
+ page(`<section class="hero ${state.byNight?'night':''}">
  ${Array.from({length:13},(_,j)=>'<i class="petal" style="left:'+(48+j*4)+'%;top:0;animation-delay:-'+((j*7.37)%11)+'s"></i>').join('')}
  <div><div class="eyebrow">${pixel('sword',20)} Lesson ${two(i+1)} / 25</div>
  <h1>${l.title}</h1>
  <p>${i===0?'Learn to speak politely with 10 everyday verbs.':chapters[Math.floor(i/5)]+' · 10 new verbs'}</p>
- ${btn((current()<0?'Replay lesson':state.open[i]?'Continue lesson':'Start lesson')+' '+icon('next'),"lesson("+i+")",'btn primary')}</div></section>
+ ${btn((current()<0?'Replay lesson':state.open[i]?'Continue lesson':'Start lesson')+' '+icon('next'),"lesson("+i+")",'btn primary')}</div>
+ <button class="foxSpot" title="Pet the fox" aria-label="Pet the fox" onclick="pet(this)"></button>
+ <button class="skyToggle" title="Change scenery" aria-label="Change scenery" onclick="state.byNight=!state.byNight;save();cue('magic');home()">${pixel(state.byNight?'flame':'star',16)} ${state.byNight?'Sunset':'Night'}</button>
+ </section>
  <div class="dashboard"><section><div class="spread sectionHead"><h2>Learning path</h2><small>${done()} / 25 cleared</small></div>
  <div id="trail" class="box"></div></section>
  <aside><div class="spread sectionHead"><h2>Quick play</h2>${due?btn(due+' due',"configure('review')",'link accent'):''}</div>
  <div class="box">${modeRows()}</div>
- <div class="box daily"><div class="spread"><b>Daily goal</b><small>${n} / ${state.goal} questions</small></div><div class="bar"><i style="width:${Math.min(100,n/state.goal*100)}%"></i></div></div>
+ <div class="box daily"><div class="spread"><b>${pixel(n>=state.goal?'star':'flame',17)} Daily goal</b><small>${n} / ${state.goal} questions</small></div><div class="bar"><i style="width:${Math.min(100,n/state.goal*100)}%"></i></div></div>
  </aside></div>
- <footer class="spread wrap"><a href="https://jack-luo.com/experiments/">Jack Luo’s experiments</a><span>${saves?'Progress saved on this browser':'Storage unavailable'}</span></footer>`)
+ ${ticket()}
+ <footer class="spread wrap"><a href="https://jack-luo.com/projects/#work/conjugation">About this project</a><a href="https://jack-luo.com/experiments/">Jack Luo’s experiments</a><span>${saves?'Progress saved on this browser':'Storage unavailable'}</span></footer>`)
  trail()
 }
 function trail(){
@@ -120,7 +127,10 @@ function trail(){
  }).join('')
 }
 function practice(){
- page(`<div class="smallWrap"><h1>Practice</h1><p class="muted mt8 mb">Choose any form or mix the lessons you’ve reached.</p><div class="box">${modeRows()}</div><div class="box pad mt"><div class="flex gap20">${pixel('sword',35)}<div class="grow"><h3>Free battle</h3><small>Ten questions at your own pace.</small></div>${btn('Set up',"configure('free')")}</div></div></div>`)
+ page(`<div class="narrow"><div class="spread wrap"><h1>Practice</h1>${btn('My stats '+icon('next',16),"go('stats')",'link')}</div><section class="hero festival sprintHero mb">
+ <div><div class="eyebrow">${pixel('bolt',19)} Sprint · 30 / 60 / 120 s</div><h1>Beat the clock</h1><p>Pick your verbs and forms. Score one point for each correct answer.</p>
+ <div class="flex wrap">${btn('Set up sprint '+icon('next',17),"sprintSetup()",'btn primary')}${state.sprint?btn('Replay '+state.sprint.seconds+'s','replaySprint()','btn again'):''}</div></div></section>
+ <div class="box">${modeRows(true)}</div><div class="box pad mt"><div class="flex gap20">${pixel('sword',35)}<div class="grow"><h3>Free battle</h3><small>Ten questions at your own pace.</small></div>${btn('Set up',"configure('free')")}</div></div></div>`)
 }
 function extraChart(l){
  if([0,2,10,11,13,16,19,20].includes(l.id))return '<details><summary>Godan sound chart</summary>'+['Dictionary','a row','i row','e row','o row'].map((a,i)=>'<div class="spread line"><small>'+a+'</small><span class="jp">'+rows[i]+'</span></div>').join('')+'</details>'
@@ -146,18 +156,10 @@ function ready(id){return '<div class="flex">'+foe(id,47)+'<div class="grow"><b>
 function warmUp(){
  const {id,forms:fs,examples}=activeLesson,v=examples[0]
  if(!matches($('#response').value,v,fs[0])){$('#hint').textContent='Try '+forms(v,true)[fs[0]]+' ('+romaji(forms(v,true)[fs[0]])+'). Type it once to remember.';$('#response').select();return}
- state.open[id]=true;save();stopVoice();$('#warm').innerHTML=ready(id);$('#warm button').focus()
-}
-function verbBook(){
- page(`<h1>Verb book</h1><p class="mt8 muted">250 everyday verbs · Tap a verb for its forms and audio.</p>
- <div class="flex mt mb"><input id="find" placeholder="Search Japanese, romaji or English" aria-label="Search verbs" oninput="words()">
- <select aria-label="Verb group" style="max-width:31%" id="group" onchange="words()"><option value="">All groups</option><option value="g">Godan</option><option value="i">Ichidan</option><option value="sk">Irregular</option></select></div><div id="words" class="wordgrid"></div>`);words()
-}
-function words(){
- const q=clean($('#find').value),gr=$('#group').value
- $('#words').innerHTML=verbs.filter(v=>(!gr||gr.includes(v.type))&&[v.jp,v.kana,v.en,romaji(v.kana)].some(s=>clean(s).includes(q))).map(v=>`<button class="box word" onclick="verbDetail(${v.id})"><div class="spread"><span class="jp">${v.jp}</span><span class="tag">${two(Math.floor(v.id/10)+1)}</span></div><div class="reading">${v.kana}</div><small>${v.en} · ${names[v.type]}</small></button>`).join('')||'<p>No matching verbs.</p>'
+ state.open[id]=true;save();cue("chirp");stopVoice();$('#warm').innerHTML=ready(id);$('#warm button').focus()
 }
 function verbDetail(id){
+ if(id>=250&&!unlocked())return openPack()
  const v=verbs[id],kan=forms(v,true),jp=forms(v)
  show(v.jp,`<div class="spread mb"><div>${v.kana} · ${romaji(v.kana)}<br>${v.en} · ${names[v.type]}</div>${audioBtn(v.kana)}</div>${btn('Practice this verb',"configure('free',"+id+")",'btn wide primary')}${allForms.filter(f=>valid(v,f)).map(f=>`<div class="line flex"><div class="grow"><small>${labels[f]} · ${gloss(v,f)}</small><b class="jp">${jp[f]}</b><div class="reading">${kan[f]}</div></div>${audioBtn(kan[f])}</div>`).join('')}`)
 }
