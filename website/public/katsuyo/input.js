@@ -95,13 +95,28 @@ function stopVoice(){
  if(recognizer){const r=recognizer;recognizer=null;r.abort();$('.hotMic')?.classList.remove('hotMic')}
  window.speechSynthesis?.cancel()
 }
-function jpVoices(){return (window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja([-_]|$)/i.test(v.lang))}
-function hasClip(k,w){return !!recordings[w]&&recordings[w][0]===k}
-function audioBtn(k,w=k){
- const human=hasClip(k,w),source=human?'Recorded speaker':'Device voice'
- return `<button type="button" class="voice ${human?'native':''}" title="${source}" aria-label="${source} · ${k}" onclick="say('${k}',false,undefined,'${w}')">${icon('speak',18)}</button>`
+function jpVoices(){
+ // Locality is available through the Web Speech API. Model architecture is not.
+ return (window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService))
 }
-function say(k,slow=false,failed=()=>{},w=k,only=false,device=false){
+function voiceChoices(){
+ return '<option value="">Automatic · prefer local</option>'+jpVoices().map(v=>'<option value="'+esc(v.name)+'" '+(state.voice===v.name?'selected':'')+'>'+esc(v.name)+(v.localService?' · local':' · network')+'</option>').join('')
+}
+window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if($('#deviceVoice'))$('#deviceVoice').innerHTML=voiceChoices()})
+function hasClip(k,w){return !!recordings[w]&&recordings[w][0]===k}
+function audioBtn(k,w=k,root=''){
+ const human=hasClip(k,w),source=human?'Recorded speaker':state.humanOnly?'Reading & audio options':'Device voice'
+ return `<button type="button" class="voice ${human?'native':''}" title="${source}" aria-label="${source} · ${k}" onclick="playWord('${k}','${w}','${root}')">${icon(!human&&state.humanOnly?'library':'speak',18)}</button>`
+}
+function playWord(k,w,root){
+ if(hasClip(k,w)||!state.humanOnly)return say(k,false,undefined,w)
+ const base=root||round?.q?.v?.jp
+ const url='https://www.gavo.t.u-tokyo.ac.jp/ojad/eng/search/index'+(base?'/word:'+encodeURIComponent(base):'')
+ show('Pronunciation',`<div class="stack"><b class="jp">${w}</b><div>${k} · ${romaji(k)}</div><p>This form has no exact recording here. Human recordings only is on.</p>
+ ${base?'<a target="_blank" rel="noopener" href="'+url+'">Look up '+base+' in OJAD ↗</a>':''}
+ ${btn('Try device voice once',"say('"+k+"',false,undefined,'"+w+"',false,true)")}<small>Device voices may use AI. Change the playback preference in Settings.</small></div>`)
+}
+function say(k,slow=false,failed=()=>{},w=k,only=false,device=false,allow=false){
  stopVoice();hush()
  const token=voiceTurn
  const fail=()=>{if(token===voiceTurn){notice('Audio unavailable. Try recorded forms or install a Japanese voice.');failed()}}
@@ -109,8 +124,9 @@ function say(k,slow=false,failed=()=>{},w=k,only=false,device=false){
   if(token!==voiceTurn)return
   currentAudio=null
   const voices=jpVoices()
-  if(only||!window.speechSynthesis||!window.SpeechSynthesisUtterance||(speechSynthesis.getVoices().length&&!voices.length))return fail()
-  const u=new SpeechSynthesisUtterance(k.replace(/([てで])はいけない$/,'$1わいけない'))
+  if(only||(state.humanOnly&&!device&&!allow)||!window.speechSynthesis||!window.SpeechSynthesisUtterance||(speechSynthesis.getVoices().length&&!voices.length))return fail()
+  const natural=w!==k&&/[。、？！]/.test(w)?w:k
+  const u=new SpeechSynthesisUtterance(natural.replace(/([てで])はいけない$/,'$1わいけない'))
   u.lang='ja-JP';u.rate=slow?.65:state.rate
   if(voices.length)u.voice=voices.find(v=>v.name===state.voice)||voices[0]
   u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()}
@@ -119,13 +135,13 @@ function say(k,slow=false,failed=()=>{},w=k,only=false,device=false){
  }
  if(device||!hasClip(k,w))return synth()
  const a=currentAudio=new Audio('data:audio/mpeg;base64,'+recordings[w][1])
- a.playbackRate=slow?.72:Math.min(1.15,state.rate/.9)
+ a.preservesPitch=true;a.playbackRate=slow?.72:Math.min(1.25,state.rate/.9)
  a.onended=()=>{if(currentAudio===a)currentAudio=null}
  a.onerror=()=>{if(currentAudio===a)synth()}
  a.play().catch(()=>{if(currentAudio===a)synth()})
 }
 function audioCredits(){
- show('Voices & sources',`<div class="stack"><p>${Object.keys(recordings).length} Japanese recordings by <b>Fukujinzuke</b>, recorded with Lingua Libre. Converted from WAV to MP3 under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p><div class="tip">Green speakers play recordings. Other words and example sentences use your device’s Japanese voice when available.</div><a href="https://www.gavo.t.u-tokyo.ac.jp/ojad/eng/search/index" target="_blank" rel="noopener">Compare conjugations and pitch accent in OJAD ↗</a><details><summary>Original recordings on Wikimedia Commons</summary>${Object.keys(recordings).map(w=>'<a class="source" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-'+encodeURIComponent(w)+'.wav">'+w+'</a>').join(' ')}</details></div>`)
+ show('Voices & sources',`<div class="stack"><p>${Object.keys(recordings).length} Japanese recordings by <b>Fukujinzuke</b>, recorded with Lingua Libre. Converted from WAV to MP3 under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p><div class="tip">Green speakers play recordings. A book opens the reading and pronunciation options. You can enable device speech in Settings.</div><a href="https://www.gavo.t.u-tokyo.ac.jp/ojad/eng/search/index" target="_blank" rel="noopener">Compare conjugations and pitch accent in OJAD ↗</a><details><summary>Original recordings on Wikimedia Commons</summary>${Object.keys(recordings).map(w=>'<a class="source" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:LL-Q5287_(jpn)-Fukujinzuke-'+encodeURIComponent(w)+'.wav">'+w+'</a>').join(' ')}</details></div>`)
 }
 jpVoices()
 

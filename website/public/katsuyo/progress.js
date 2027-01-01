@@ -98,7 +98,7 @@ function learningStats(p){
  ${foxArt('happy')}</div>
  ${meter(p.known.size,400)}
  <div class="spread wrap mt8"><b>${400-p.known.size} left to get right</b><span>${400-p.seen.size} unseen</span></div>
- <div class="totals">${[[p.seen.size,'Tried'],[p.known.size,'Got right'],[p.retained.size,'Retained'],[p.patterns.size+'/37','Forms correct']].map(([n,l])=>'<div><strong>'+n+'</strong>'+l+'</div>').join('')}</div></div>
+ <div class="totals">${[[p.seen.size,'Tried'],[p.known.size,'Got right'],[p.retained.size,'Retained'],[p.patterns.size+'/'+allForms.length,'Forms correct']].map(([n,l])=>'<div><strong>'+n+'</strong>'+l+'</div>').join('')}</div></div>
  <div class="box pad coverage"><h2>Verb packs</h2>
  ${coverage('Everyday',verbs.slice(0,250),'sprintSetup(verbs.slice(0,250).map(v=>v.id),pathForms())')}
  ${coverage('Lantern Festival',verbs.slice(250),unlocked()?'sprintSetup(verbs.slice(250).map(v=>v.id),pathForms())':'openPack()',!unlocked())}

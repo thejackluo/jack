@@ -2,11 +2,15 @@
 
 ## Current game rules
 
-The original brief below describes the first two releases. Katsuyō keeps the old save key, URL, 80% threshold and 25-lesson progression. The clock now applies to scored questions in every mode. A prompt has 20 seconds with a separate overall sprint deadline. A missed deadline scores once. A failed listening prompt is ungraded and pauses until replay or exit. Reading feedback costs no time toward a personal speed record.
+The original brief below describes the first two releases. Katsuyō keeps the old save key, 80% threshold and 25-lesson progression. The clock now applies to scored questions in every mode. A prompt has 20 seconds with a separate overall sprint deadline. A missed deadline scores once. A failed listening prompt is ungraded and pauses until replay or exit. Reading feedback costs no time toward a personal speed record.
 
 Battle lengths range from 5 to 50. The campaign stores the best score normalized to ten, plus a separate count and answer time by length. Accuracy breaks ties before speed. A fresh best on the same setup requires more correct answers or the same number in less time. Endless practice begins at three hearts and subtracts one second per five prompts until only three seconds remain. The high score counts correct answers. Every 250 XP earns a level.
 
-The third pack introduces 40 adjectives in six lessons. Read, listen, type or speak. Setups include 32 situations that supply an intent instead of naming an ending. Keep the 400 verb IDs stable. Never apply adjective coverage toward verb unlocks. Keep native clip matches distinct from device speech, never save a microphone transcript, and retain keyboard access without speech support.
+The third pack introduces 40 adjectives in six lessons. Read, listen, type or speak. Setups include 66 situations that supply an intent instead of naming an ending. Keep the 400 verb IDs stable. Never apply adjective coverage toward verb unlocks. Keep native clip matches distinct from device speech, never save a microphone transcript, and retain keyboard access without speech support.
+
+The game now lives at `/katsuyo/`. Legacy links redirect to the same section. Precache local content for offline play and keep a standalone HTML edition. Default to human recordings. Require explicit selection for synthesized speech.
+
+The suggested length becomes 15 at level four or lesson six. A wave lasts five prompts. Match spirit health to the player’s level and increase it for bosses. Award a combo bonus to damage as well as XP. Draw from known words, including する, 来る, godan, ichidan and exceptions for the current form. Preserve explicit filters in custom practice. Expose all grammar tables without a prerequisite.
 
 ## Original release
 ## Product specification • 1 January 2027
@@ -27,7 +31,7 @@ A sunset at Fuji, a red scarf, a small fox and a succession of original pixel sp
 Original explanations and example sentences. Link to independent reading from Tae Kim, MaruMori and Bunpro. Teach standard forms first, explicitly separate potential from passive, and restrict English glosses to compatible verbs. Do not mark one sense as uniquely correct where the same surface form can express two. The listening exercise accepts a kana transcript. Speech input is opt-in. The browser or OS supplies voices and recognition, which may involve its speech service. Never embed a personal token. No account, recording store, remote progress database or scenario RPG in this release.
 
 ## Delivery and acceptance
-Publish under /conjugation/ on jack-luo.com and link from the experiment shelf. Provide Japanese Academy shortcuts and a reusable check-in. Keep Notion content and credentials out of the public app. Store progress on this browser. A shareable text summary is a manual transfer.
+Publish under /katsuyo/ on jack-luo.com and link from the experiment shelf. Provide Japanese Academy shortcuts and a reusable check-in. Keep Notion content and credentials out of the public app. Store progress on this browser. A shareable text summary is a manual transfer.
 
 - Run a pure data and morphology audit covering 400 distinct entries, all lessons, godan sound changes, 来る, 行く, する, ある, compound forms and answer normalization.
 - Exercise gated unlock, 70% retry, 80% pass, reload persistence, due dates, form filters, the timer, voice failure and translation feedback.

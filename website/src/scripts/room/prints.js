@@ -23,7 +23,7 @@ const prints = {
     <circle cx="160" cy="158" r="104" fill="#ffa474" />
     <path d="M0 224h55v-17h39v-25h122v15h51v15h53v108H0Z" fill="#854d73"/>
     <path d="M0 259h72v-14h44v8h92v-10h68v-14h44v91H0Z" fill="#41294e"/>
-    <image href="/conjugation/fox.png" x="79" y="83" width="162" height="153" style="image-rendering:pixelated"/>
+    <image href="/katsuyo/fox.png" x="79" y="83" width="162" height="153" style="image-rendering:pixelated"/>
     `,
   'senate-throne': () => `
     <g transform="rotate(-9 160 160)">
