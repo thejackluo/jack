@@ -1,7 +1,7 @@
 import { annotation, palette, localReason, bridgeReason, retryDelay, copyPayload } from './actions.mjs'
-import { contact, message, timeline } from './history.mjs'
+import { avatarInfo, contact, message, timeline } from './history.mjs'
 import { Device } from './device.mjs'
-import { upload, download } from './media.mjs'
+import { avatarUri, upload, download } from './media.mjs'
 // This client has one provider, no Tandem message server, and no user-supplied endpoints.
 const baseUrl = 'https://matrix.beeper.com'
 const noop = () => {}
@@ -33,10 +33,19 @@ function bridgeInfo(room) {
       const sender = event.getSender()
       if (!/^@[^:]+:(?:[a-z0-9-]+\.)*beeper\.(?:local|com|net|im)$/i.test(sender)) continue
       if (data.bridgebot && data.bridgebot !== sender) continue
-      return { network, sender, avatar: data.channel?.avatar_url }
+      return {
+        network,
+        sender,
+        channel: data.channel,
+        kind: data['com.beeper.room_type.v2'] || data['com.beeper.room_type'],
+      }
     }
   }
   return false
+}
+function thumbnail(data) {
+  const info = data?.info
+  return { avatar: info?.thumbnail_file?.url || info?.thumbnail_url, avatarFile: info?.thumbnail_file }
 }
 export const networkOf = (room) => bridgeInfo(room)?.network || false
 export const instagramRoom = (room) => networkOf(room) === 'Instagram'
@@ -158,7 +167,9 @@ export class Inbox {
     this.stopMedia = new AbortController()
     this.exhausted = new Map()
 
-    this.memberLoads = new Map()
+    this.refreshProfiles = false
+    this.directPeers = new Map()
+    this.directPictures = new Map()
     this.sent = new Set()
     this.failedSends = new Map()
     this.uploads = new Map()
@@ -206,6 +217,8 @@ export class Inbox {
       if (ev.getType() === 'm.room.avatar') this.avatarQueries.delete('room:' + ev.getRoomId())
       if (ev.getType() === 'm.room.member') {
         this.avatarQueries.delete('profile:' + ev.getStateKey())
+        this.avatarQueries.delete('full:' + ev.getStateKey())
+        this.avatarQueries.delete('joined:' + ev.getRoomId())
         this.avatarQueries.delete(JSON.stringify([ev.getRoomId(), ev.getStateKey()]))
       }
     })
@@ -230,6 +243,12 @@ export class Inbox {
   }
   rooms() {
     const me = this.client.getUserId()
+    this.directPeers.clear()
+    this.directPictures.clear()
+    const direct = this.client.getAccountData('m.direct')?.getContent()
+    for (const [uid, ids] of Object.entries(direct || {})) {
+      if (Array.isArray(ids)) for (const id of ids) this.directPeers.set(id, uid)
+    }
     return this.client
       .getRooms()
       .filter(networkOf)
@@ -252,10 +271,30 @@ export class Inbox {
           .slice(0, 3)
           .map((m) => contact(room, m.userId))
         const avatarState = room.currentState.getStateEvents('m.room.avatar', '')?.getContent()
-        const avatarFile = avatarState?.file || avatarState?.['com.beeper.avatar_file']
-        const roomAvatar = avatarFile?.url || room.getMxcAvatarUrl() || info.avatar
-        const avatar =
-          roomAvatar || (members.length < 2 && (members[0]?.avatar || (!last?.mine && last?.avatar))) || ''
+        const statePicture = avatarInfo(avatarState),
+          channelPicture = avatarInfo(info.channel)
+        const isGroup = members.length > 1 || info.kind === 'group_dm' || room.getJoinedMemberCount() > 3
+        const peer = members[0]?.id || this.directPeers.get(id)
+        const person = members[0]?.avatar
+          ? members[0]
+          : !last?.mine && last?.senderId !== info.sender && (!peer || peer === last?.senderId)
+            ? last
+            : null
+        const picture = statePicture.avatar
+          ? statePicture
+          : channelPicture.avatar
+            ? channelPicture
+            : (!isGroup && person) || {}
+        const avatar = picture.avatar || ''
+        if (
+          !isGroup &&
+          peer &&
+          (info.kind === 'dm' || this.directPeers.get(id) === peer) &&
+          avatar &&
+          !picture.perMessage
+        ) {
+          this.directPictures.set(peer, { avatar, avatarFile: picture.avatarFile, network })
+        }
         const cursor = room.getLiveTimeline().getPaginationToken('b')
         return {
           id,
@@ -263,7 +302,7 @@ export class Inbox {
           name: room.name || network + ' conversation',
           avatar,
           members,
-          avatarFile: avatarFile || (!roomAvatar ? members[0]?.avatarFile || last?.avatarFile : undefined),
+          avatarFile: picture.avatarFile,
           isRoom: true,
           last,
           secure: secureRoom(room),
@@ -399,92 +438,129 @@ export class Inbox {
       }
     return rows
   }
-  // Coalesce lookups across the list, open header, sender columns and reaction chips.
+  // Cached successful lookups are scoped to this session. A transient failure
+  // should not turn into five minutes of missing pictures.
   async avatarLookup(key, path) {
     const current = this.avatarQueries.get(key)
-    if (current && Date.now() - current.at < 300000) return current.promise
-    const entry = { at: Date.now() }
-    entry.promise = this.request(path, {
-      signal: AbortSignal.any([this.stopMedia.signal, AbortSignal.timeout(6000)]),
-    })
-      .then(async (res) => (res.ok ? await res.json() : null))
-      .catch(() => null)
+    if (current && Date.now() < current.expires) return current.promise
+    const entry = { expires: Date.now() + 300000 }
+    entry.promise = (async () => {
+      try {
+        const res = await this.request(path, {
+          signal: AbortSignal.any([this.stopMedia.signal, AbortSignal.timeout(5500)]),
+        })
+        if (res.ok) return { data: await res.json() }
+        if (res.status === 404) return {}
+        entry.expires = Date.now() + 15000
+        return { issue: 'Profile HTTP ' + res.status }
+      } catch {
+        entry.expires = Date.now() + 10000
+        return { issue: 'Profile lookup interrupted' }
+      }
+    })()
     this.avatarQueries.set(key, entry)
     return entry.promise
   }
-  async photoCandidates(id, record) {
+  // With lazy membership a DM may contain just our own membership and the bridge
+  // bot. Use the actual m.direct mapping, never a match on a display name.
+  photoContext(id, record) {
     const room = this.joined(id),
       info = bridgeInfo(room),
       me = this.client.getUserId()
-    const others = () =>
-      room
-        .getJoinedMembers()
-        .filter((m) => m.userId !== me && m.userId !== info.sender && !/bot:beeper\./.test(m.userId))
-    const result = []
-    const add = (url, file) => {
-      if (
-        typeof url === 'string' &&
-        url.startsWith('mxc://') &&
-        !result.some((c) => c.url === url && !!c.file === !!file)
-      )
-        result.push({ url, file })
-    }
-    const from = (data) => {
-      if (!data) return
-      const file = data.avatar_file || data['com.beeper.avatar_file'] || data.file
-      add(file?.url || data.avatar_url || data.url, file)
-    }
-    const state = '/client/v3/rooms/' + encodeURIComponent(id) + '/state/'
-    const groupPhoto =
-      record.isRoom && this.online ? this.avatarLookup('room:' + id, state + 'm.room.avatar/') : null
-    if (record.isRoom && !others().length && room.getJoinedMemberCount() <= 10 && this.online) {
-      if (!this.memberLoads.has(id))
-        this.memberLoads.set(
-          id,
-          room.loadMembersIfNeeded().catch(() => {}),
-        )
-      await this.memberLoads.get(id)
-    }
-    const members = others()
-    const group = members.length > 1 ? members.slice(0, 3).map((p) => contact(room, p.userId)) : null
-    let user = record.isRoom
-      ? group
-        ? null
-        : members[0]?.userId || room.getAvatarFallbackMember()?.userId || room.guessDMUserId()
-      : record.senderId || record.id
-    if (record.isRoom && (user === me || user === info.sender || /bot:beeper\./.test(user))) user = null
-    const direct = members.length === 1 && members[0].userId === user
-    const lookup =
-      this.online &&
-      user &&
-      user !== info.sender &&
-      /^@[^:]+:(?:[a-z0-9-]+\.)*beeper\.(?:local|com|net|im)$/i.test(user)
-    const who = encodeURIComponent(user)
-    const [fresh, profile, member] = await Promise.all([
-      groupPhoto,
-      lookup ? this.avatarLookup('profile:' + user, '/client/v3/profile/' + who + '/avatar_url') : null,
-      lookup && (!record.isRoom || !record.avatar)
-        ? this.avatarLookup(JSON.stringify([id, user]), state + 'm.room.member/' + who)
-        : null,
-    ])
-    if (record.perMessage) add(record.avatar, record.avatarFile)
-    if (record.isRoom && (!direct || fresh?.url !== record.avatar)) from(fresh)
-    // Prefer a new membership avatar when /sync changed it since the last profile query.
-    if (member?.avatar_url && member.avatar_url !== record.avatar) from(member)
-    from(profile)
-    from(member)
-    from(fresh)
-    add(record.avatar, record.avatarFile)
+    const human = (user) => user && user !== me && user !== info.sender && !/bot:beeper\./.test(user)
+    const members = room.getJoinedMembers().filter((m) => human(m.userId))
+    const group = members.length > 1 || info.kind === 'group_dm' || room.getJoinedMemberCount() > 3
+    const peer = group ? null : members[0]?.userId || this.directPeers.get(id)
+    const user = record.isRoom ? (human(peer) ? peer : null) : record.senderId || record.id
+    return { room, info, human, members, group, user, direct: user && user === peer && human(peer) }
+  }
+  knownPhotos(id, record) {
+    const { room, info, user, direct } = this.photoContext(id, record)
+    const photos = []
     if (user) {
-      const person = contact(room, user)
-      add(person.avatar, person.avatarFile)
-      add(this.client.getUser(user)?.avatarUrl)
+      const dm = this.directPictures.get(user)
+      if (dm?.network === info.network) photos.push(dm)
+      photos.push(contact(room, user))
+      // Some saved sessions have incomplete SDK user records. They are
+      // optional, and cannot veto room or membership photos.
+      try {
+        photos.push({ avatar: this.client.getUser(user)?.avatarUrl })
+      } catch {}
     }
     if (record.isRoom || direct) {
-      add(room.getMxcAvatarUrl())
-      add(info.avatar)
+      const state = room.currentState.getStateEvents('m.room.avatar', '')?.getContent()
+      photos.push(avatarInfo(state), avatarInfo(info.channel), thumbnail(state))
     }
-    return { result, group: record.isRoom ? group : null }
+    return photos
+  }
+  // Called separately from knownPhotos so a slow profile server cannot hold
+  // already synced images or encrypted local thumbnails hostage.
+  async photoCandidates(id, record) {
+    const { room, info, human, members, group, direct, ...context } = this.photoContext(id, record)
+    const root = '/client/v3/rooms/' + encodeURIComponent(id)
+    const state = root + '/state/'
+    const issues = []
+    const lookup = async (key, path) => {
+      try {
+        const { data, issue } = await this.avatarLookup(key, path)
+        if (issue) issues.push(issue)
+        return data
+      } catch {
+        // Keep independent sources usable even when one profile API throws.
+        issues.push('Profile lookup interrupted')
+      }
+    }
+    let people = members.slice(0, 3).map((m) => contact(room, m.userId))
+    let user = context.user
+    const result = []
+    if (this.online) {
+      const freshRoom = record.isRoom || direct ? lookup('room:' + id, state + 'm.room.avatar') : null
+      // Only fetch a roster for small conversations. This call is bounded
+      // and shared, unlike loading all historical membership events.
+      const roster = () => lookup('joined:' + id, root + '/joined_members')
+      const small = room.getJoinedMemberCount() <= 10
+      if (record.isRoom && small && ((!people.length && !user) || (group && people.length < 2))) {
+        const joined = (await roster())?.joined
+        if (joined) {
+          people = Object.entries(joined)
+            .filter(([uid]) => human(uid))
+            .slice(0, 3)
+            .map(([uid, data]) => ({
+              id: uid,
+              name: data.display_name || data.displayname || uid,
+              ...avatarInfo(data),
+            }))
+          if (!group && people.length === 1) user = people[0].id
+          if (people.length > 1) user = null
+        }
+      }
+      const eligible =
+        user && user !== info.sender && /^@[^:]+:(?:[a-z0-9-]+\.)*beeper\.(?:local|com|net|im)$/i.test(user)
+      const who = encodeURIComponent(user)
+      const [fresh, profile, member] = await Promise.all([
+        freshRoom,
+        eligible ? lookup('profile:' + user, '/client/v3/profile/' + who + '/avatar_url') : null,
+        eligible && (!record.isRoom || !record.avatar)
+          ? lookup(JSON.stringify([id, user]), state + 'm.room.member/' + who)
+          : null,
+      ])
+      const roomPhoto = avatarInfo(fresh),
+        memberPhoto = avatarInfo(member)
+      if (record.isRoom && (!direct || roomPhoto.avatar !== record.avatar)) result.push(roomPhoto)
+      if (memberPhoto.avatar && memberPhoto.avatar !== record.avatar) result.push(memberPhoto)
+      result.push(avatarInfo(profile), memberPhoto, roomPhoto, thumbnail(fresh))
+      if (eligible) {
+        if (!result.some((p) => avatarUri(p.avatar)) && !issues.includes('Profile HTTP 429')) {
+          result.push(avatarInfo(await lookup('full:' + user, '/client/v3/profile/' + who)))
+        }
+        const person = people.find((p) => p.id === user)
+        if (person) result.push(person)
+        if (small && !result.some((p) => avatarUri(p.avatar)) && !issues.includes('Profile HTTP 429')) {
+          result.push(avatarInfo((await roster())?.joined?.[user]))
+        }
+      }
+    }
+    return { result, group: record.isRoom && people.length > 1 ? people : null, issue: issues[0] }
   }
   async members(id) {
     const room = this.joined(id)
@@ -558,7 +634,11 @@ export class Inbox {
       signal,
       headers: { ...init.headers, Authorization: 'Bearer ' + token },
     }).then((response) => {
-      if (response.type !== 'opaqueredirect' || init.method || !path.startsWith('/client/v1/media/'))
+      if (
+        response.type !== 'opaqueredirect' ||
+        init.method ||
+        !/^\/(?:client\/v1\/media|media\/v3)\/(?:download|thumbnail)\//.test(path)
+      )
         return response
       return redirectedMedia(path, token, signal)
     })

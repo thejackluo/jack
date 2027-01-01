@@ -8,14 +8,21 @@ const kinds = {
   'm.location': 'Location',
   'm.sticker': 'Sticker',
 }
+// Both room state and membership can carry an encrypted avatar independently of messages.
+export function avatarInfo(data) {
+  const avatarFile =
+    data?.['org.matrix.msc3414.file'] || data?.avatar_file || data?.['com.beeper.avatar_file'] || data?.file
+  const avatar = string(avatarFile?.url) || string(data?.avatar_url) || string(data?.url)
+  return { avatar, avatarFile }
+}
 export function contact(room, id) {
   const member = room.getMember(id)
   const data = member?.events?.member?.getContent?.()
-  const avatarFile = data?.avatar_file || data?.['com.beeper.avatar_file']
+  const { avatar, avatarFile } = avatarInfo(data)
   return {
     id,
     name: member?.name || id?.split(':')[0]?.replace(/^@/, '') || 'Contact',
-    avatar: avatarFile?.url || member?.getMxcAvatarUrl?.() || member?.user?.avatarUrl || '',
+    avatar: avatar || member?.getMxcAvatarUrl?.() || member?.user?.avatarUrl || '',
     avatarFile,
   }
 }
@@ -121,8 +128,8 @@ export function message(ev, room, me) {
   const profile = !hidden && !locked && c['com.beeper.per_message_profile']
   if (profile) {
     person.name = string(profile.displayname) || person.name
-    person.avatar = string(profile.avatar_file?.url || profile.avatar_url) || person.avatar
-    person.avatarFile = profile.avatar_file
+    const override = avatarInfo(profile)
+    if (override.avatar) Object.assign(person, override)
   }
   const restricted = !!c['com.beeper.view_limited']
   if (restricted && !hidden && !locked) text = 'Limited-view media · Open in the original app'
@@ -143,7 +150,7 @@ export function message(ev, room, me) {
     retryOf: readable ? string(c['com.beeper.message_send_retry']?.original_event_id) : '',
     senderId: person.id,
     sender: person.name,
-    perMessage: !!(profile?.avatar_url || profile?.avatar_file),
+    perMessage: !!avatarInfo(profile).avatar,
     avatar: person.avatar,
     avatarFile: person.avatarFile,
     mine: person.id === me,

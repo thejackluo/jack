@@ -57,6 +57,14 @@ function chat(name, network, encrypted) {
     event('m.bridge', { protocol: { id: network }, bridgebot: bot }, 'fi.mau.' + network),
   ]
   if (encrypted) state.push(event('m.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' }, '', me))
+  if (name === 'Elm')
+    state.push(
+      event(
+        'm.room.avatar',
+        { 'org.matrix.msc3414.file': { ...file, url: 'mxc://beeper.com/EncryptedAvatar_42-Z' } },
+        '',
+      ),
+    )
   if (name === 'Oak')
     state.push(event('m.room.member', { membership: 'join', displayname: 'Oak' }, friend, friend))
   const timeline = [
@@ -153,8 +161,23 @@ await context.route('**/*', async (route) => {
     if (!tries++) return fulfill({ errcode: 'M_FORBIDDEN', error: 'test failure' }, 403)
     return fulfill({ access_token: 'dummy_local_session', user_id: me, device_id: 'SAMPLEDEVICE' })
   }
-  if (path.includes('/profile/') && path.endsWith('/avatar_url'))
+  if (path.includes('/profile/') && path.endsWith('/avatar_url')) {
+    if (photoRevision === 2) return fulfill({ errcode: 'M_NOT_FOUND' }, 404)
     return fulfill({ avatar_url: 'mxc://beeper.com/profile' + photoRevision })
+  }
+  if (photoRevision === 2 && path.includes('/profile/') && decodeURIComponent(path).endsWith('/' + friend))
+    return fulfill({
+      avatar_url: 'https://matrix.beeper.com/_matrix/media/v3/download/beeper.com/profile2?ignored=value',
+    })
+  if (path.endsWith('/EncryptedAvatar_42-Z')) {
+    assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
+    assert.ok(path.includes('/download/'))
+    return route.fulfill({
+      body: encrypted,
+      headers: { 'access-control-allow-origin': '*', 'content-type': 'application/octet-stream' },
+    })
+  }
+  if (path.endsWith('/profile3')) return fulfill({ errcode: 'M_NOT_FOUND' }, 404)
   if (path.includes('/media/thumbnail/') && path.includes('/profile'))
     return route.fulfill({
       body: path.endsWith('profile2')
@@ -379,10 +402,29 @@ try {
   await p.click('#signin')
   await p.waitForFunction(() => document.querySelector('#check').textContent.includes('Could not sign in'))
   assert.equal(await p.inputValue('#pass'), '')
+  // Simulate the reported profile exception on a room with a valid picture.
+  // This used to discard the synced picture before issuing a media GET.
+  await p.evaluate(async () => {
+    const { Inbox } = await import('./bridge.mjs')
+    for (const key of ['knownPhotos', 'photoCandidates']) {
+      const original = Inbox.prototype[key]
+      Inbox.prototype[key] = function (id, ...rest) {
+        if (id.startsWith('!plain:')) throw Error('Unavailable profile')
+        return original.call(this, id, ...rest)
+      }
+    }
+  })
   await p.fill('#pass', 'fixture')
   await p.click('#signin')
   await p.waitForSelector('.contact')
   assert.equal(await p.locator('.contact').count(), 3)
+  await p.locator('.contact').filter({ hasText: 'Elm' }).locator('.avatar img').waitFor()
+  assert.equal(calls.filter((s) => s.endsWith('/EncryptedAvatar_42-Z')).length, 1)
+  assert.ok(!calls.some((path) => path.includes('!plain') && path.endsWith('/members')))
+  assert.ok(
+    !calls.some((path) => path.includes('/media/v3/download/') && path.endsWith('/EncryptedAvatar_42-Z')),
+  )
+  console.log('PASS encrypted room avatar despite a thrown profile lookup')
   assert.equal(initialFilter.room.timeline.limit, 5)
   assert.equal(initialFilter.room.state.lazy_load_members, true)
   assert.ok(!calls.some((path) => path.endsWith('/messages')))
@@ -549,6 +591,14 @@ try {
   await p.fill('#user', me)
   await p.fill('#pass', 'fixture')
   await p.check('#permit')
+  await p.evaluate(async () => {
+    const { Device } = await import('./device.mjs')
+    const old = Device.prototype.photo
+    Device.prototype.photo = function (key) {
+      if (key.includes('!first:')) throw Error('Local photo unavailable')
+      return old.call(this, key)
+    }
+  })
   await p.check('#remember')
   await p.click('#signin')
   await p.waitForFunction(() => document.querySelector('#saveState').textContent === 'Saved on this device')
@@ -569,7 +619,18 @@ try {
   }, previous)
   assert.ok(lookups() > profiles)
   await p.waitForFunction(() => document.querySelector('#avatar img')?.naturalWidth === 2)
-  console.log('PASS loading new pixels from changed profile URL')
+  console.log('PASS loading new pixels from the full profile after the avatar-only request failed')
+  photoRevision = 3
+  await p.click('#deviceSettings')
+  await p.getByRole('button', { name: 'Refresh profile pictures' }).click()
+  await p.waitForFunction(() => document.querySelector('#avatar')?.title === 'Saved photo')
+  assert.equal(await p.locator('#avatar img').evaluate((img) => img.naturalWidth), 2)
+  await p.click('#deviceSettings')
+  await p.waitForFunction(() => document.querySelector('#photoSummary')?.textContent.includes('Saved photo'))
+  assert.doesNotMatch(await p.textContent('#photoSummary'), /Oak|@|mxc|https|profile3/i)
+  await p.click('#dismiss')
+  photoRevision = 2
+  console.log('PASS failed refresh keeps previous pixels and exposes only aggregate status')
   await p.waitForSelector('.seen')
   assert.match(await p.textContent('.seen'), /Seen by Oak/)
   await p.locator('#earlier').evaluate((btn) => btn.click())
