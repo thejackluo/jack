@@ -17,11 +17,7 @@ featured: false
 gallery:
   - src: '/assets/projects/efficore.png'
     alt: 'Efficore optimization dashboard'
-links:
-  - label: 'Visit Mira Energy'
-    url: 'https://mira.energy'
-  - label: 'F6S profile'
-    url: 'https://www.f6s.com/company/mira-energy'
+links: []
 ---
 
 Efficore is built around a simple but aggressive idea: stop treating grid power, generators, batteries, solar panels, and cooling as separate silos. Instead, optimize the whole system as one controllable unit.

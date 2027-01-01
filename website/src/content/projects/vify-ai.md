@@ -19,7 +19,7 @@ gallery:
     alt: 'Vify.ai scam detection interface'
 links:
   - label: 'View on Devpost'
-    url: 'https://devpost.com/software/vify-ai'
+    url: 'https://devpost.com/software/prod-ai'
 ---
 
 Vify.ai is an AI-powered scam detector built in 48 hours at UC Berkeley's AI Hackathon (July 2024). It tackles a real problem: many people don't know how to spot sophisticated scams until it's too late, and even if they suspect something, they're unsure what to do next.

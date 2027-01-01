@@ -149,11 +149,14 @@
   transform: none;
   scroll-margin-block: 6rem;
 }
-#work .workActions a::after {
-  content: '→' / '';
-  transform: rotate(-45deg);
-  margin-left: 0.3em;
-  font-size: 0.9em;
+#work .workActions a[target]::after {
+  content: '';
+  width: 0.58em;
+  height: 0.58em;
+  margin-left: 0.4em;
+  border-top: 0.1em solid;
+  border-right: 0.1em solid;
+  background: linear-gradient(135deg, transparent 42%, currentColor 43% 57%, transparent 58%);
 }
 #work .workActions button {
   width: auto;
@@ -175,6 +178,7 @@
 #work .workActions a:first-child {
   background: var(--wine);
   border-radius: 0.4rem;
+  margin-top: 0;
   padding: 0.7rem 1rem;
   color: white;
   text-decoration: none;

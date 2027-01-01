@@ -62,6 +62,7 @@ try {
       const expected = project.links.filter(
         ([, url]) => !project.youtube || url !== 'https://www.youtube.com/watch?v=' + project.youtube
       )
+      if (!project.links.length) expected.push(['Read the full write-up →', '/projects/' + id + '/'])
       assert.deepEqual(
         await actions.evaluateAll((links) => links.map((a) => [a.textContent, a.getAttribute('href')])),
         expected

@@ -548,7 +548,9 @@ function arrange(offset = 0) {
   })
 }
 // The first destination in the project record is the real app, game or source.
-const primaryLink = project => project.links.length ? ext(...project.links[0]) : ''
+const writeUp = project =>
+  `<a class="readProject" href="/projects/${project.id}/">Read the full write-up →</a>`
+const primaryLink = project => project.links.length ? ext(...project.links[0]) : writeUp(project)
 function openProject(project) {
   history.pushState(null, '', '/projects/#work/' + project.id)
   navigate()
@@ -626,7 +628,7 @@ function showWork(p) {
        <p>${p.how}</p>
      </section>` : ''}
      <p class="projectStack">${p.stack.join(' · ')}</p>
-     <a class="readProject" href="/projects/${p.id}/">Read the full write-up →</a>
+     ${p.links.length ? writeUp(p) : ''}
    </div>
  </div>
  <div class="subnav workNext">
