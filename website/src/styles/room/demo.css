@@ -150,9 +150,27 @@
   scroll-margin-block: 6rem;
 }
 #work .workActions a::after {
-  content: '↗' / '';
+  content: '→' / '';
+  transform: rotate(-45deg);
   margin-left: 0.3em;
   font-size: 0.9em;
+}
+#work .workActions button {
+  width: auto;
+  cursor: pointer;
+}
+#work .workActions button[aria-expanded='false']::before {
+  content: '';
+  margin-right: 0.45em;
+  border-block: 0.32em solid transparent;
+  border-left: 0.52em solid currentColor;
+}
+@media (min-width: 1000px) {
+  #work .workActions:has(:nth-child(4)) {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-items: start;
+  }
 }
 #work .workActions a:first-child {
   background: var(--wine);
@@ -189,6 +207,12 @@
 }
 #work .projectShot {
   touch-action: pan-y pinch-zoom;
+}
+#work .projectShot img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
 }
 #work .workNext {
   justify-content: space-between;
@@ -239,6 +263,9 @@
   #work .workActions {
     justify-content: center;
   }
+  #work .projectShot img {
+    max-height: min(60vw, 18rem);
+  }
   #work .workNext a:last-child {
     text-align: right;
   }
@@ -257,6 +284,15 @@
   }
 }
 @media (max-width: 365px) {
+  #work .workActions {
+    gap: 0.2rem 0.6rem;
+  }
+  #work .workActions :is(a, button) {
+    font-size: 0.9rem;
+  }
+  #work .workActions a:first-child {
+    padding-inline: 0.65rem;
+  }
   #projects .editionsNav {
     gap: 0.8rem;
   }

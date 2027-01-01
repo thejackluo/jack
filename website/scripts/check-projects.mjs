@@ -71,6 +71,19 @@ try {
         await work.locator('[data-film]').count(),
         Number(!!(project.video || project.youtube))
       )
+      if (project.video || project.youtube) {
+        const toggle = work.locator('[data-film]')
+        await toggle.click()
+        const media = work.locator('#filmDemo video, #filmDemo iframe')
+        assert.equal(
+          await media.getAttribute('src'),
+          project.video || 'https://www.youtube-nocookie.com/embed/' + project.youtube + '?autoplay=1'
+        )
+        assert.ok(await media.isVisible())
+        await toggle.click()
+        assert.equal(await media.count(), 0)
+        assert.ok(await shot.isVisible())
+      }
       assert.ok(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         id + ' at ' + width

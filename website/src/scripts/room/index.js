@@ -613,7 +613,7 @@ function showWork(p) {
     <figcaption>${p.role} · ${p.year}</figcaption>
     <div class="workActions">
       ${primaryLink(p)}
-      ${hasFilm ? '<button data-film aria-expanded="false" aria-controls="filmDemo">▷ Watch video</button>' : ''}
+      ${hasFilm ? '<button data-film aria-expanded="false" aria-controls="filmDemo">Watch video</button>' : ''}
       ${otherLinks.map(link => ext(...link)).join('')}
     </div>
     <div id="filmDemo" hidden></div>
@@ -653,7 +653,7 @@ function showWork(p) {
         film.hidden = true
         film.replaceChildren()
         shot.hidden = false
-        watch.textContent = '▷ Watch video'
+        watch.textContent = 'Watch video'
         return
       }
       player.pause()
