@@ -1,5 +1,5 @@
 // Install only for trusted devices. Never intercept Beeper, API requests or private media.
-const bucket = 'tandem-inbox-shell-1'
+const bucket = 'tandem-inbox-shell-2'
 const root = self.registration.scope
 const assets = [
   '',
@@ -29,7 +29,10 @@ self.addEventListener('install', (event) =>
     })(),
   ),
 )
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+// Retire the old public modules only once the entire replacement has installed.
+self.addEventListener('activate', (event) =>
+  event.waitUntil(Promise.all([self.clients.claim(), caches.delete('tandem-inbox-shell-1')])),
+)
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET' || !assets.includes(req.url) || req.headers.has('authorization')) return

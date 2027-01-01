@@ -1,6 +1,6 @@
 import { palette, localReason } from './actions.mjs'
 import { testChats } from './sample.mjs'
-import { imageType, maxBytes, fileType, jpegCopy } from './media.mjs'
+import { avatarUri, imageType, maxBytes, fileType, jpegCopy } from './media.mjs'
 import { webLink, linkPattern, preview } from './history.mjs'
 import { acquire, remembered, Device, forget } from './device.mjs'
 import { probe, prepare, signIn, resume } from './bridge.mjs'
@@ -70,11 +70,11 @@ function status(next) {
   hide('verify', state !== 'live')
   if (was !== 'live' && state === 'live') {
     lastList = lastRender = ''
-    delete $('avatar').dataset.header
+    delete $('avatar').headerKey
     live.restartOffered = false
     live.avatarQueries.clear()
 
-    live.memberLoads.clear()
+    for (const [key, item] of downloads) if (item.failed) downloads.delete(key)
     // Rebuild previously unavailable sender photos and attachments after reconnect.
     refreshVersion++
   }
@@ -165,7 +165,33 @@ function previewScene() {
   return el
 }
 // Only visible tiles request media. Trusted devices can retain encrypted profile thumbnails.
-const queue = [],
+function loader(limit) {
+  let active = 0
+  const items = []
+  function drain() {
+    while (items.length && active < limit) {
+      const [el, job] = items.shift()
+      if (!el.isConnected) continue
+      active++
+      job().finally(() => {
+        active--
+        drain()
+      })
+    }
+  }
+  return {
+    push(el, job) {
+      items.push([el, job])
+      drain()
+    },
+    clear() {
+      items.length = 0
+    },
+  }
+}
+const queue = loader(5),
+  thumbnails = loader(4),
+  profiles = loader(3),
   deferred = new WeakMap()
 // Stop observing discarded off-screen rows even if they never intersected.
 new MutationObserver((records) => {
@@ -182,33 +208,20 @@ const resize = new ResizeObserver(() => {
 })
 resize.observe($('messages'))
 resize.observe(scroll)
-let active = 0
 const observer = new IntersectionObserver(
   (entries) => {
     for (const item of entries) {
       if (!item.isIntersecting) continue
       observer.unobserve(item.target)
       const job = deferred.get(item.target)
-      if (job) queue.push([item.target, job])
+      if (job) job.loader.push(item.target, job.run)
       deferred.delete(item.target)
     }
-    drain()
   },
   { rootMargin: '100px' },
 )
-function drain() {
-  while (queue.length && active < 5) {
-    const [el, job] = queue.shift()
-    if (!el.isConnected) continue
-    active++
-    job().finally(() => {
-      active--
-      drain()
-    })
-  }
-}
-function lazy(el, job) {
-  deferred.set(el, job)
+function lazy(el, job, loader = queue) {
+  deferred.set(el, { loader, run: job })
   observer.observe(el)
 }
 function prune() {
@@ -226,13 +239,13 @@ function prune() {
   }
 }
 function downloadKey(media) {
-  return JSON.stringify([media.url, media.file, media.mime, media.avatar, media.identity])
+  return JSON.stringify([media.url, media.file, media.mime, media.avatar])
 }
 async function source(id, media) {
   if (media.local) return media.local
   const key = downloadKey(media)
   const cached = downloads.get(key)
-  if (cached) {
+  if (cached && (!cached.failed || Date.now() < cached.failed)) {
     downloads.delete(key)
     downloads.set(key, cached)
     return cached.promise
@@ -246,14 +259,27 @@ async function source(id, media) {
     .then((blob) => {
       if (epoch !== generation) throw Error('Closed')
       if (media.avatar && version !== photoVersion) throw Error('Refresh')
-      if (media.avatar && live.device) live.device.keepPhoto(media.identity, blob).catch(() => {})
+      if (media.avatar && live.device) {
+        record.blob = blob
+        record.saved = new Set()
+      }
       record.src = URL.createObjectURL(blob)
       record.size = blob.size
       setTimeout(prune, 100)
       return record.src
     })
     .catch((err) => {
-      if (epoch === generation && downloads.get(key) === record) downloads.delete(key)
+      if (epoch === generation && downloads.get(key) === record) {
+        if (media.avatar) {
+          record.failed = Date.now() + (err.limited ? 30000 : 10000)
+          setTimeout(
+            () => {
+              if (downloads.get(key) === record) downloads.delete(key)
+            },
+            err.limited ? 30000 : 10000,
+          )
+        } else downloads.delete(key)
+      }
       throw err
     })
   downloads.set(key, record)
@@ -261,33 +287,36 @@ async function source(id, media) {
 }
 let photoVersion = 0,
   refreshVersion = 0
-async function clearPhotos(account) {
-  for (const [key, record] of downloads)
-    if (record.avatar) {
-      if (record.src) URL.revokeObjectURL(record.src)
-      downloads.delete(key)
-    }
-  await account.device?.clearPhotos().catch(() => {})
+const photoBindings = new WeakMap()
+function photoError(err) {
+  if (err.limited) return 'Photo HTTP 429'
+  if (err.mediaReason) return err.mediaReason
+  if (err.code && typeof err.code === 'number') return 'Photo HTTP ' + err.code
+  if (err.name === 'TimeoutError') return 'Photo request timed out'
+  if (err.message === 'File too large') return 'Photo exceeds 5 MB'
+  return 'Photo download interrupted'
 }
-function face(el, r, id = selected) {
+function face(el, r, id = selected, keep = false) {
   const name = r.name || r.sender || 'Contact'
-  const index = [...name].reduce((acc, x) => acc + x.codePointAt(0), 0) % 5
-  el.className = 'avatar shade' + index
-  el.removeAttribute('title')
-  el.textContent = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((s) => [...s][0] || '')
-    .join('')
-    .toUpperCase()
-    .slice(0, 4)
+  if (!keep || !el.querySelector(':scope > img')) {
+    const index = [...name].reduce((acc, x) => acc + x.codePointAt(0), 0) % 5
+    el.className = 'avatar shade' + index
+    el.removeAttribute('title')
+    el.textContent = name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((s) => [...s][0] || '')
+      .join('')
+      .toUpperCase()
+      .slice(0, 4)
+  }
   const version = photoVersion,
-    account = live,
-    stamp = Symbol()
-  el.photoRequest = stamp
+    account = live
+  const binding = { id, r }
+  photoBindings.set(el, binding)
   const valid = () =>
-    el.isConnected && account === live && stamp === el.photoRequest && version === photoVersion
+    el.isConnected && account === live && binding === photoBindings.get(el) && version === photoVersion
   function stack(members) {
     el.className = 'avatar stack'
     el.replaceChildren(...members.slice(0, 3).map((p) => face(make('span'), p, id)))
@@ -297,92 +326,192 @@ function face(el, r, id = selected) {
     el.textContent = ''
   } else if (!live && !r.avatar && r.members?.length > 1) stack(r.members)
   else if (live) {
-    lazy(el, async () => {
-      let reason = 'No photo supplied by Beeper'
-      const identity = JSON.stringify([
-        id,
-        r.isRoom ? 'room' : r.senderId || r.id,
-        r.perMessage ? r.avatar : '',
-      ])
-      let shown = false
-      async function show(src) {
-        const img = make('img')
-        img.alt = ''
-        img.src = src
-        await img.decode()
-        if (valid()) {
+    binding.identity = JSON.stringify([
+      id,
+      r.isRoom ? 'room' : r.senderId || r.id,
+      r.perMessage ? r.avatar : '',
+    ])
+    lazy(
+      el,
+      async () => {
+        if (!valid()) return
+        const { identity } = binding
+        let shown = !!el.querySelector(':scope > img'),
+          reason = '',
+          synced = false
+        binding.status = 'Loading'
+        updatePhotoSummary()
+        const tried = new Set()
+        function status(label) {
+          if (!valid()) return
+          binding.status = label
+          el.title = label === 'Loaded' ? '' : label
+          updatePhotoSummary()
+        }
+        async function show(src) {
+          const img = make('img')
+          img.alt = ''
+          img.src = src
+          await img.decode()
+          if (!valid()) return
           el.replaceChildren(img)
           el.removeAttribute('title')
           shown = true
         }
-        return true
-      }
-      async function attempt(url, file) {
-        if (!url) return false
-        if (!url.startsWith('mxc://')) {
-          reason = 'Photo is not available through Matrix'
-          return false
-        }
-        try {
-          const src = await source(id, { url, avatar: true, file, identity })
-          return await show(src)
-        } catch {
-          reason = 'Photo unavailable · Retry in inbox settings'
-          return false
-        }
-      }
-      try {
-        if (account.device) {
-          const cached = await account.device.photo(identity).catch(() => null)
-          if (!valid()) return
-          if (cached) {
-            const src = URL.createObjectURL(cached)
+        async function attempt(photos) {
+          for (const { avatar, avatarFile: file } of photos) {
+            if (!valid()) return
+            if (!avatar) continue
+            const url = avatarUri(avatar)
+            if (!url) {
+              reason ||= String(avatar).startsWith('localmxc://')
+                ? 'Only available in Beeper on this device'
+                : 'Unsupported photo address'
+              continue
+            }
+            const media = { url, avatar: true, file }
+            const key = downloadKey(media)
+            if (tried.has(key)) continue
+            tried.add(key)
             try {
+              const src = await source(id, media)
+              if (!valid()) return
               await show(src)
-              if (!account.online) return
-            } catch {
-            } finally {
-              URL.revokeObjectURL(src)
+              if (!valid()) return
+              const record = downloads.get(key)
+              if (account.device?.keepPhoto && record?.blob && !record.saved.has(identity)) {
+                record.saved.add(identity)
+                Promise.resolve()
+                  .then(() => account.device.keepPhoto(identity, record.blob))
+                  .catch(() => record.saved.delete(identity))
+              }
+              synced = true
+              status('Loaded')
+              return
+            } catch (err) {
+              reason = photoError(err)
+              if (err.limited) return
             }
           }
         }
-        if (!valid()) return
-        const { result, group } = await account.photoCandidates(id, r)
-        if (!valid()) return
-        for (const candidate of result) {
-          if (!valid() || (await attempt(candidate.url, candidate.file))) return
+        try {
+          if (!shown && account.device) {
+            let cached
+            // A missing method on an older device snapshot or a synchronous
+            // storage error must not prevent a network attempt.
+            try {
+              cached = await account.device.photo?.(identity)
+            } catch {}
+            if (!valid()) return
+            if (cached) {
+              const src = URL.createObjectURL(cached)
+              try {
+                await show(src)
+                status('Saved photo')
+              } catch {
+              } finally {
+                URL.revokeObjectURL(src)
+              }
+            }
+          }
+          if (!valid()) return
+          if (!account.online && shown) return
+          // A synced record is sufficient. Never require the optional SDK
+          // member/profile helpers to succeed before displaying its photo.
+          if (account.online) {
+            await attempt([r])
+            if (!synced && valid()) {
+              try {
+                await attempt(account.knownPhotos(id, r))
+              } catch {
+                reason ||= 'Room profile lookup failed'
+              }
+            }
+          }
+          if (!valid() || (synced && (r.perMessage || !account.refreshProfiles))) return
+          // Profile refreshes and slow or missing members cannot starve the
+          // thumbnail queue or the message attachment queue.
+          profiles.push(el, async () => {
+            if (!valid()) return
+            try {
+              const { result, group, issue } = await account.photoCandidates(id, r)
+              if (!valid()) return
+              // Once an already displayed candidate is confirmed, do not
+              // replace it with a lower-priority image on refresh.
+              for (const candidate of result) {
+                if (!valid()) return
+                const url = avatarUri(candidate.avatar)
+                if (!url) {
+                  if (candidate.avatar) reason ||= 'Unsupported photo address'
+                  continue
+                }
+                if (synced && tried.has(downloadKey({ url, file: candidate.avatarFile, avatar: true }))) break
+                await attempt([candidate])
+                if (synced) break
+              }
+              if (!valid() || synced) return
+              if (group && !shown) {
+                binding.status = ''
+                stack(group)
+                updatePhotoSummary()
+                return
+              }
+              reason ||= issue
+            } catch {
+              reason ||= 'Beeper profile lookup failed'
+            }
+            if (synced) return
+            status(
+              shown
+                ? 'Saved photo'
+                : reason || (account.online ? 'No picture supplied' : 'Waiting for Beeper'),
+            )
+          })
+        } catch {
+          if (!synced) status(shown ? 'Saved photo' : reason || 'Photo display failed')
         }
-        if (group && valid()) {
-          stack(group)
-          return
-        }
-      } catch {
-        reason = 'Profile unavailable · Retry in inbox settings'
-      }
-      if (valid() && !shown) el.title = reason
-    })
+      },
+      thumbnails,
+    )
   }
   return el
 }
-// Long-lived tabs refresh visible photos as well as responding to room state changes.
+// Only aggregate fixed labels for currently rendered contacts. Keep this on
+// the device and never surface a raw provider error, identifier, or URL.
+function updatePhotoSummary() {
+  const output = $('photoSummary')
+  if (!output) return
+  const counts = new Map(),
+    seen = new Set()
+  for (const el of document.querySelectorAll('.avatar')) {
+    const binding = photoBindings.get(el)
+    if (!binding?.status || seen.has(binding.identity)) continue
+    seen.add(binding.identity)
+    counts.set(binding.status, (counts.get(binding.status) || 0) + 1)
+  }
+  output.textContent =
+    Array.from(counts, ([label, n]) => label + ' · ' + n).join('   /   ') ||
+    'Open a chat to check its pictures.'
+}
 let lastPhotos = Date.now()
-function revalidatePhotos() {
-  if (!live?.online || document.hidden || Date.now() - lastPhotos < 300000) return
+function revalidatePhotos(manual = false) {
+  if (!live?.online || document.hidden || (!manual && Date.now() - lastPhotos < 300000)) return
   lastPhotos = Date.now()
   live.avatarQueries.clear()
-  live.memberLoads.clear()
+  live.refreshProfiles = true
   photoVersion++
   for (const [key, record] of downloads)
     if (record.avatar) {
       downloads.delete(key)
       if (record.src) URL.revokeObjectURL(record.src)
     }
-  lastList = lastRender = ''
-  delete $('avatar').dataset.header
-  render()
+  for (const el of document.querySelectorAll('.avatar')) {
+    const binding = photoBindings.get(el)
+    if (binding && el.isConnected) face(el, binding.r, binding.id, true)
+  }
 }
 setInterval(revalidatePhotos, 60000)
-document.addEventListener('visibilitychange', revalidatePhotos)
+document.addEventListener('visibilitychange', () => revalidatePhotos())
 function badge(network) {
   const ig = network === 'Instagram'
   const el = make('i', ig ? 'network ig' : 'network wa')
@@ -433,6 +562,7 @@ function renderList() {
       r.name,
       r.network,
       r.avatar,
+      r.avatarFile,
       r.members,
       r.last?.ts,
       r.last?.text,
@@ -1009,10 +1139,10 @@ function renderThread(force = false) {
     hide('extras')
     return
   }
-  const headerKey = JSON.stringify([r.id, r.name, r.avatar, r.members])
-  if ($('avatar').dataset.header !== headerKey) {
+  const headerKey = JSON.stringify([r.id, r.name, r.avatar, r.avatarFile, r.members])
+  if ($('avatar').headerKey !== headerKey) {
     face($('avatar'), r)
-    $('avatar').dataset.header = headerKey
+    $('avatar').headerKey = headerKey
   }
   say('person', r.name)
   say('detail', r.network + (sample ? ' · Sample' : r.secure ? ' via Beeper' : ' · Read only'))
@@ -1072,7 +1202,6 @@ function renderThread(force = false) {
       r.id,
       r.secure,
       r.name,
-      photoVersion,
       refreshVersion,
       row,
       grouped,
@@ -1559,19 +1688,15 @@ function options() {
       'When this is on, Tandem sends a read receipt after you reach the newest message in an active chat. The network decides whether others see it. Marking unread cannot undo a shared receipt.',
     ),
   )
-  const refresh = action('Refresh profile pictures', 'frame', async () => {
-    refresh.disabled = true
-    const account = live
-    account.avatarQueries.clear()
-    account.memberLoads.clear()
-    photoVersion++
-    await clearPhotos(account)
-    if (live !== account) return
+  const summary = make('p', 'helper')
+  summary.id = 'photoSummary'
+  summary.setAttribute('role', 'status')
+  box.append(make('strong', '', 'Profile pictures'), summary)
+  const refresh = action('Refresh profile pictures', 'frame', () => {
     $('panel').close()
-    lastList = lastRender = ''
-    delete $('avatar').dataset.header
-    render()
+    revalidatePhotos(true)
   })
+  refresh.disabled = !live.online
   const buttons = make('div', 'buttons')
   buttons.append(
     refresh,
@@ -1579,6 +1704,7 @@ function options() {
   )
   box.append(buttons)
   showPanel('Inbox settings', box)
+  updatePhotoSummary()
 }
 on('deviceSettings', options)
 let pendingRead
@@ -1799,7 +1925,9 @@ function exit(message = '', preserve = false) {
   rooms = []
   photoVersion++
   observer.disconnect()
-  queue.length = 0
+  queue.clear()
+  thumbnails.clear()
+  profiles.clear()
   for (const item of downloads.values()) if (item.src) URL.revokeObjectURL(item.src)
   for (const id of files.keys()) release(id)
   for (const src of sampleUrls) URL.revokeObjectURL(src)
@@ -1820,8 +1948,10 @@ function exit(message = '', preserve = false) {
   $('panel').close()
   panelVersion++
   emojis(false)
-  delete $('avatar').dataset.header
+  delete $('avatar').headerKey
   delete $('avatar').dataset.avatar
+  photoBindings.delete($('avatar'))
+  $('avatar').removeAttribute('title')
   $('recent').onclick = null
   $('thread').classList.remove('dragging')
 

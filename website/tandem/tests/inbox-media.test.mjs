@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { networkOf, secureRoom, Inbox } from '../../public/tandem-inbox/bridge.mjs'
-import { upload, download, maxBytes, mediaPath } from '../../public/tandem-inbox/media.mjs'
-import { preview, timeline, webLink } from '../../public/tandem-inbox/history.mjs'
+import { upload, download, maxBytes, mediaPath, avatarUri } from '../../public/tandem-inbox/media.mjs'
+import { preview, timeline, webLink, contact, avatarInfo } from '../../public/tandem-inbox/history.mjs'
 const sdk = createRequire(new URL('../client/package.json', import.meta.url))(
   '@matrix-org/matrix-sdk-crypto-wasm',
 )
@@ -314,4 +314,168 @@ test('A matching server echo replaces a failed local record even after reopening
   assert.equal(rows.length, 1)
   assert.ok(!rows[0].failed)
   assert.equal(inbox.failedSends.size, 0)
+})
+
+test('Avatar references never follow supplied URLs or reuse their query parameters', () => {
+  assert.equal(
+    avatarUri('https://matrix.beeper.com/_matrix/media/v3/download/beeper.com/id123?ignored=1'),
+    'mxc://beeper.com/id123',
+  )
+  assert.equal(
+    avatarUri('https://hs.beeper.com/_matrix/client/v1/media/thumbnail/beeper.local/Ab-c_d?width=128'),
+    'mxc://beeper.local/Ab-c_d',
+  )
+  for (const candidate of [
+    'https://tracker.test/pixel',
+    'https://matrix.beeper.com.attacker.test/_matrix/media/v3/download/test/a',
+    'mxc://beeper.com/../login',
+    'https://matrix.beeper.com/_matrix/media/v3/download/beeper.com/..%2flogin',
+    'localmxc://beeper.com/abc',
+    'mxc://beeper.local/a?access_token=x',
+  ]) {
+    assert.equal(avatarUri(candidate), '')
+  }
+})
+
+test('Bridge encrypted membership and room avatars preserve the key and hash', async () => {
+  const packet = sdk.Attachment.encrypt(new Uint8Array([41, 42, 43]))
+  const file = { ...JSON.parse(packet.mediaEncryptionInfo), url: 'mxc://beeper.com/profile-x' }
+  const body = Buffer.from(packet.encryptedData)
+  packet.free()
+  const data = { 'org.matrix.msc3414.file': file }
+  const person = contact(
+    { getMember: () => ({ events: { member: { getContent: () => data } } }) },
+    '@a:beeper.local',
+  )
+  assert.equal(person.avatar, file.url)
+  assert.deepEqual(person.avatarFile, avatarInfo(data).avatarFile)
+  const photo = await download(
+    { avatar: true, url: person.avatar, file: person.avatarFile },
+    sdk,
+    async (path) => {
+      assert.ok(path.includes('/download/'))
+      return new Response(body)
+    },
+  )
+  assert.deepEqual([...new Uint8Array(await photo.arrayBuffer())], [41, 42, 43])
+})
+
+function lazyRoom({
+  peer,
+  network = 'instagram',
+  id = '!dm',
+  avatar,
+  kind = 'dm',
+  size = 2,
+  loaded = false,
+} = {}) {
+  const bot = '@bridge:beeper.local'
+  const meta = event(
+    'meta',
+    'm.bridge',
+    { protocol: { id: network }, bridgebot: bot, 'com.beeper.room_type.v2': kind },
+    bot,
+  )
+  const room = fixture([], network, false)
+  const people = loaded ? [{ userId: peer }] : []
+  return Object.assign(room, {
+    roomId: id,
+    name: 'Test',
+    currentState: {
+      getStateEvents: (key) =>
+        key === 'm.bridge'
+          ? [meta]
+          : key === 'm.room.avatar' && avatar
+            ? event('avatar', 'm.room.avatar', { url: avatar })
+            : null,
+    },
+    getUnreadNotificationCount: () => 0,
+    getAccountData: () => undefined,
+    getLiveTimeline: () => ({ getEvents: () => [], getPaginationToken: () => null }),
+    getJoinedMemberCount: () => size,
+    getJoinedMembers: () => people,
+    getAvatarFallbackMember: () => undefined,
+    guessDMUserId: () => bot,
+    loadMembersIfNeeded: assert.fail,
+  })
+}
+function lazySession(rooms, direct = {}) {
+  const inbox = new Inbox({
+    getRoom: (id) => rooms.find((r) => r.roomId === id),
+    getRooms: () => rooms,
+    getUserId: () => me,
+    getUser: () => undefined,
+    getAccountData: () => ({ getContent: () => direct }),
+  })
+  inbox.online = true
+  return inbox
+}
+test('An absent lazy member is recovered by the joined roster, with concurrent requests coalesced', async () => {
+  const room = lazyRoom(),
+    inbox = lazySession([room]),
+    calls = []
+  inbox.request = async (path) => {
+    calls.push(path)
+    return path.endsWith('joined_members')
+      ? Response.json({
+          joined: {
+            [me]: { avatar_url: 'mxc://beeper.com/me' },
+            '@bridge:beeper.local': { avatar_url: 'mxc://beeper.com/bot' },
+            '@other:beeper.local': { display_name: 'Test', avatar_url: 'mxc://beeper.com/other' },
+          },
+        })
+      : Response.json({}, { status: 404 })
+  }
+  const [r] = inbox.rooms()
+  const [a, b] = await Promise.all([inbox.photoCandidates(r.id, r), inbox.photoCandidates(r.id, r)])
+  assert.deepEqual(a, b)
+  assert.deepEqual(a.result.map((p) => p.avatar).filter(Boolean), ['mxc://beeper.com/other'])
+  assert.equal(calls.filter((s) => s.endsWith('joined_members')).length, 1)
+  assert.ok(!calls.some((s) => s.includes('bridge%3A') || s.includes('sample%3A')))
+})
+test('Only the same account on the same network can reuse its direct conversation avatar', async () => {
+  const peer = '@one:beeper.local'
+  const dm = lazyRoom({ avatar: 'mxc://beeper.com/direct' })
+  const group = lazyRoom({ id: '!group', size: 50, kind: 'group_dm', avatar: 'mxc://beeper.com/group' })
+  const other = lazyRoom({ id: '!other', size: 50, network: 'whatsapp', kind: 'group_dm' })
+  const inbox = lazySession([dm, group, other], { [peer]: [dm.roomId] })
+  inbox.rooms()
+  const known = (id, user) =>
+    inbox
+      .knownPhotos(id, { id: user, name: 'Test' })
+      .map((p) => p.avatar)
+      .filter(Boolean)
+  assert.deepEqual(known(group.roomId, peer), ['mxc://beeper.com/direct'])
+  assert.deepEqual(known(group.roomId, '@two:beeper.local'), [])
+  assert.deepEqual(known(other.roomId, peer), [])
+  inbox.request = async (path) => {
+    assert.ok(!path.endsWith('/joined_members'))
+    return Response.json({}, { status: 404 })
+  }
+  await inbox.photoCandidates(group.roomId, { isRoom: true })
+})
+test('A thumbnail timeout falls through to the authenticated original', async () => {
+  const calls = []
+  const blob = await download({ avatar: true, url: 'mxc://beeper.com/photo' }, sdk, async (path) => {
+    calls.push(path)
+    if (path.includes('/thumbnail/')) throw new DOMException('Timed out', 'TimeoutError')
+    return new Response('original')
+  })
+  assert.equal(await blob.text(), 'original')
+  assert.equal(calls.length, 2)
+  assert.equal(calls[1], '/client/v1/media/download/beeper.com/photo')
+})
+
+test('A throwing profile endpoint does not discard independent membership photos', async () => {
+  const uid = '@one:beeper.local'
+  const room = lazyRoom({ peer: uid, loaded: true })
+  const inbox = lazySession([room])
+  const [record] = inbox.rooms()
+  inbox.avatarLookup = async (key, path) => {
+    if (path.includes('/profile/')) throw Error('Profile lookup failed')
+    if (path.includes('m.room.member/')) return { data: { avatar_url: 'mxc://beeper.com/fromMember' } }
+    return {}
+  }
+  const photos = await inbox.photoCandidates(room.roomId, record)
+  assert.ok(photos.result.some((p) => p.avatar === 'mxc://beeper.com/fromMember'))
 })

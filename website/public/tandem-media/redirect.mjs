@@ -4,7 +4,7 @@
 self.onmessage = async ({ data: { path, token } }) => {
   try {
     if (
-      !/^\/(?:client\/v1\/media|media\/v3)\/(?:thumbnail|download)\/(?:[a-z0-9-]+\.)*beeper\.(?:com|local|net|im)\/[\w.~-]+(?:%3D){0,2}(?:\?width=96&height=96&method=crop)?$/i.test(
+      !/^\/(?:client\/v1\/media|media\/v3)\/(?:thumbnail|download)\/(?:[a-z0-9-]+\.)*beeper\.(?:com|local|net|im)\/[\w.~-]+(?:%3D){0,2}(?:\?width=96&height=96&method=crop(?:&allow_redirect=false)?|\?allow_redirect=false)?$/i.test(
         path,
       ) ||
       /\/\.{1,2}(?:$|\?)/.test(path)

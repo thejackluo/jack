@@ -7,6 +7,23 @@ export function mediaPath(uri) {
     throw Error('Invalid Matrix media')
   return encodeURIComponent(match[1]) + '/' + encodeURIComponent(match[2])
 }
+// A bridge may return the homeserver's HTTP rendering of an MXC. Recover only the
+// media identity. Never follow a supplied URL, filename, token or query string.
+export function avatarUri(value) {
+  if (typeof value !== 'string' || value.length > 4096) return ''
+  let uri = value.trim()
+  const wrapped =
+    /^https:\/\/(?:matrix|hs)\.beeper\.com\/_matrix\/(?:client\/v1\/media|media\/(?:r0|v3))\/(?:download|thumbnail)\/([^/?#]+)\/([^/?#]+)(?:[?#].*)?$/i.exec(
+      uri,
+    )
+  try {
+    if (wrapped) uri = 'mxc://' + decodeURIComponent(wrapped[1]) + '/' + decodeURIComponent(wrapped[2])
+    mediaPath(uri)
+    return uri
+  } catch {
+    return ''
+  }
+}
 export function fileType(file) {
   if (file.type && file.type !== 'application/octet-stream') return file.type
   const types = {
@@ -124,18 +141,39 @@ export async function download(media, sdk, request, signal, saved) {
   let failure
   for (const endpoint of endpoints) {
     try {
-      const response = await request(endpoint, { signal })
+      // A slow thumbnail must not prevent the original from loading.
+      const timeout = media.avatar
+        ? AbortSignal.timeout(endpoint.includes('/thumbnail/') ? 4000 : 9000)
+        : null
+      const response = await request(endpoint, {
+        signal: timeout ? AbortSignal.any([signal, timeout].filter(Boolean)) : signal,
+      })
       if (response.status === 429) throw Object.assign(Error('Rate limited'), { limited: true })
       if (!response.ok || !response.body)
         throw Object.assign(Error('Media unavailable'), { code: response.status })
       const blob = await decode(response, media, max, sdk)
-      if (media.avatar && typeof createImageBitmap === 'function') {
-        const image = await createImageBitmap(blob)
-        image.close()
+      if (media.avatar && typeof Image !== 'undefined') {
+        // Use the same decoder as the actual avatar. Some browsers reject valid
+        // images in createImageBitmap even though they can display them.
+        const image = new Image()
+        const src = URL.createObjectURL(blob)
+        try {
+          image.src = src
+          await image.decode()
+        } catch {
+          throw Object.assign(Error('Invalid photo'), { mediaReason: 'Unreadable image' })
+        } finally {
+          URL.revokeObjectURL(src)
+        }
       }
       return blob
     } catch (err) {
-      if (signal?.aborted || err.limited || err.name === 'TimeoutError' || err.message === 'File too large')
+      if (
+        signal?.aborted ||
+        err.limited ||
+        (!media.avatar && err.name === 'TimeoutError') ||
+        err.message === 'File too large'
+      )
         throw err
       // A failure of the older endpoint must not hide a useful error from the authenticated endpoint.
       if (!failure || err.mediaReason || (!failure.mediaReason && !failure.code)) failure = err
