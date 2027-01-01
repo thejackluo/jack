@@ -41,6 +41,13 @@
     "body": "At MIT SIPB I worked on ARK’s agent and memory modules. I wanted to be able to try a different language model without rewriting every tool or starting the conversation from scratch.",
     "how": "We represent the workflow as a graph. One step might retrieve a memory, another might call a tool, and the result determines where the agent goes next. I used Pydantic to check the data passed between Python modules so each one knows what it can expect from the others."
   },
+  "conjugation": {
+    "short": "Conjugation",
+    "color": "#41294e",
+    "hook": "I know 行く means go. Can I say “I couldn’t go” before the conversation moves on?",
+    "body": "I wanted a way to practice Japanese verbs out loud. Each short lesson ends in a battle between a little fox and a mountain spirit. Eight correct answers open the next stop on the trail.",
+    "how": "A rule engine builds Japanese forms and their readings from 250 verbs. It keeps a review date for each verb and ending you practice. The browser handles speech playback and optional dictation. Timed sprints measure speed separately from the lesson score."
+  },
   "senate-throne": {
     "short": "Senate Throne",
     "color": "#173451",

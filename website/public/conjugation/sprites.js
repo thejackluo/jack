@@ -1,0 +1,220 @@
+// Original indexed pixel sprites. One glyph per pixel. The art is rendered once per colorway.
+const colors={X:'#242039',D:'#443758',B:'#90605c',b:'#ce8967',w:'#fff8df',W:'#ffffff',a:'#ffcb7a',o:'#ff873c',r:'#e95237',R:'#b62b36',y:'#ffda56',Y:'#f09a23',v:'#9475e8',V:'#5946a0',l:'#d4bdff',m:'#78d6b1',M:'#328477',g:'#44ac90',c:'#8bdde7',C:'#3b83b9',P:'#ef6798',p:'#ffb7c8',u:'#ccc3d8'}
+const sprites={
+ fox:`
+..XX..........XX..
+.XooX........XooX.
+.XraoXX....XXoarX.
+.XrwaooXXXXooawrX.
+.XrowooooaooooorX.
+.XooooooaaooooooX.
+XrooooooaaaooooorX
+XroXXoooawoooXXorX
+XowXWooawwwaoWXwoX
+XwwXXwwwwwwwwXXwwX
+.XwpwwwXXXXwwwpwX.
+..XwwwwwXXwwwwwX..
+...XXwwwwwwwwXX...
+..XrrXXXXXXXXrrX..
+...XRRrrrrrrRRX...
+....XXRRRRRRXX....
+......XXXXXX......`,
+ flame:`
+......X.....
+.....XoX....
+....XoaX....
+....XoooX.X.
+..XXooooXXoX
+.XrooyoooooX
+.XrooyyooorX
+XrooywyyooX.
+XroyywwyooX.
+XrroywyyorX.
+.XrroyyorX..
+..XXrrrXX...
+....XXX.....`,
+ star:`
+......XX......
+.....XyyX.....
+.....XwyX.....
+....XwwyyX....
+XXXXwwyyyyXXXX
+XyyyyyyyyyyyYX
+.XyyyyyyyyyYX.
+..XyyyyyyyYX..
+...XyyyyyyX...
+..XyyyYYyyYX..
+..XyyYXXYYyX..
+..XYXX..XXYX..
+..XX......XX..`,
+bolt:`
+......XXXXXX..
+.....XwyyyYX..
+....XwyyyYX...
+...XwyyyYX....
+..XwyyyYX.....
+.XwyyyyXXXXX..
+.XyyyyyyyyYX..
+.XXXXyyyyYX...
+....XyyyYX....
+...XyyyYX.....
+...XyyYX......
+..XyyYX.......
+..XYX.........
+..XX..........`,
+translate:`
+.XXXXXXXXXX.....
+XmmmmmmmmmX.....
+XmwmmwmmwmX.....
+XmwwwwwwwmX.....
+XmmwmmmwmmX.....
+XmmmwmwXXXXXXXX.
+XmmmmXXvvvvvvvX.
+XmmwXvXvvvwvvvX.
+XmwmmvXvvwvwvvX.
+.XXXmXXvwvvvwvX.
+...XX.XvwwwwwvX.
+......XvwvvvwvX.
+......XvvvvvvvX.
+.......XXXXvXX..
+...........XX...`,
+listen:`
+.....XXXXXX.....
+...XXllllllXX...
+..XllXXXXXXllX..
+.XllX......XllX.
+.XvX........XvX.
+XvvX........XvvX
+XvXXX......XXXvX
+XXclvX....XvlcXX
+XvclvX....XvlcvX
+XvclvX....XvlcvX
+XvclvX....XvlcvX
+.XvlvX....XvlvX.
+..XXX......XXX..`,
+scroll:`
+...XXXXXXXXXXXX.
+..XwwwwwwwwwwwX.
+.XwaaaaaaaaaXwaX
+.XwwwwwwwwwwXaaX
+.XwwBBBBBwwwXXXX
+.XwwwwwwwwwwX...
+.XwwBBBBBBwwX...
+.XwwwwwwwwwwX...
+.XwwBBBBwwwwX...
+.XwwwwwwwwwwX...
+.XwwwwwwwwwwX...
+XXXXXXXXXXXX....
+XaaaaaaaabX.X...
+XbbbbbbbbXwX....
+.XXXXXXXXXX.....`,
+sword:`
+..........XXXXX
+.........XwwwcX
+........XwwwcCX
+.......XwwwcCCX
+......XwwwcCCX.
+.....XwwwcCCX..
+.XX.XwwwcCCX...
+.XyXwwwcCCX....
+.XayXwcCCX.....
+..XYyXCCX......
+...XyyXX.......
+..XbXXyX.......
+.XbX.XyX.......
+XRX...XX.......
+.X.............`,
+lock:`
+...XXXXX...
+..XwwwwwX..
+.XwuXXXuwX.
+.XuX...XuX.
+.XuX...XuX.
+XXXXXXXXXXX
+XwwwwwwwwwX
+XuuuuXuuuuX
+XuuuXXXuuuX
+XuuuuXuuuuX
+XuuuuuuuuuX
+.XXXXXXXXX.`,
+book:`
+...XXXXXXXXXX.
+..XlwwwwwwwwX.
+.XvvvvvvvvvXX.
+.XvXXXXXXXXvX.
+.XvXwwwwwXvX..
+.XvXwyyywXvX..
+.XvXwwwwwXvX..
+.XvXXXXXXXvX..
+.XvvvvvvvvvX..
+.XvvvvvvvvvX..
+.XvvvvvvvvvX..
+.XvXXXXXXXXX..
+.XVwwwwwwwwX..
+..XXXXXXXXXX..`,
+spirit:`
+......XXX.........
+.....XmmmX.....XX.
+.....XmgmX...XXmX.
+......XgX.XXXggX..
+.......XXXgggXX...
+.....XXmmXXXX.....
+....XmwwmmmmmX....
+...XmwwmmmmmmmX...
+..XmmmmmmmmmmmmX..
+..XmmXXmmmmXXmmX..
+.XmmmXWmmmmWXmmmX.
+.XmmmXXmmmmXXmmmX.
+XgmpmmmXwwXmmmpmgX
+XgmmmmmmXXmmmmmmgX
+XggmmmmmmmmmmmmggX
+.XggggmmmmmmggggX.
+..XXMMggggggMMXX..
+....XXXXXXXXXX....`,
+ghost:`
+.......XXXX.......
+.....XXllllXX.....
+....XlwwlllllX....
+...XlwllllllllX...
+...XllllvvllllX...
+..XlvXXvvvvXXvlX..
+..XvvXWvvvvWXvvX..
+..XvvXXvvvvXXvvX..
+.XvpvvvvXXvvvvpvX.
+XvlvvvvXwwXvvvvlvX
+XlllvvvvXXvvvvlllX
+.XXvvvvvvvvvvvvXX.
+..XvvvvvvvvvvvvX..
+.XvVVvvvvvvvvVVvX.
+.XvvvVvVvvVvVvvvX.
+.XvXXvvXvvXvvXXvX.
+..X..XX.XX.XX..X..`,
+heart:`
+.XXXX..XXXX.
+XppppXXppppX
+XpwwpppppppX
+XpwpPPPPPPPX
+XppPPPPPPPPX
+.XRPPPPPPRX.
+..XRPPPPRX..
+...XRPPRX...
+....XRRX....
+.....XX.....`
+}
+const cache={}
+function pixel(id,size=24,tone=0){
+ const key=id+tone
+ if(!cache[key]){
+  const art=sprites[id].trim().split('\n'),c=document.createElement('canvas'),ctx=c.getContext('2d')
+  c.width=Math.max(...art.map(a=>a.length));c.height=art.length
+  const swap=[{}, {m:'c',g:'C',M:'V'}, {m:'a',g:'o',M:'r'}, {l:'p',v:'P',V:'R'}, {l:'a',v:'o',V:'r'}][tone]||{}
+  art.forEach((s,y)=>[...s].forEach((a,x)=>{if(colors[a]){ctx.fillStyle=colors[swap[a]||a];ctx.fillRect(x,y,1,1)}}))
+  cache[key]=c.toDataURL()
+ }
+ return '<img class="pixel" alt="" width="'+size+'" src="'+cache[key]+'">'
+}
+function foe(i,size=48){let n=Math.floor(i/5);return pixel(n<3?'spirit':'ghost',size,n)}
+function icon(name,size=20){
+ const paths={next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',right:'m9 6 6 6-6 6',left:'m15 6-6 6 6 6',check:'m5 12 4 4 10-10',close:'m6 6 12 12M6 18 18 6',speak:'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 6q6 6 0 12',mic:'M9 6a3 3 0 1 1 6 0v5a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',settings:'M4 6h5m5 0h6M4 12h10m5 0h1M4 18h2m5 0h9M9 4h4v4H9zM14 10h4v4h-4zM6 16h4v4H6z',path:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15',play:'m8 4 12 8-12 8z',stats:'M5 20v-7h3v7zM11 20V4h3v16zM17 20V9h3v11z',library:'M3 5q6-2 9 1 3-3 9-1v14q-6-2-9 1-3-3-9-1zM12 6v14',review:'M4 10a8 8 0 1 1 1 7M4 5v5h5M12 8v5l3 2',copy:'M9 9h11v12H9zM5 16H3V3h12v2',practice:'m4 3 3 1 12 12-3 3L4 7zM13 20l7-7m-2 5 3 3M5 16l6-6M4 13l7 7m-5-2-3 3M14 8l5-5h2v3l-5 5'}
+ return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
+}
