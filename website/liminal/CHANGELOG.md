@@ -2,6 +2,12 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Write with Studio
+
+- Connect Plan to a persistent Studio conversation about a selection, insertion point, scene or chapter. Add a blank chapter in Studio or start an independent story with text export.
+- Discuss choices, explore alternatives and draft prose using the previous ending, chapter excerpts, Codex matches and an optional voice sample. Review, edit and refine proposals before accepting them into the private draft.
+- Added fixture checks for precise edits, voice and chapter grounding, branching suggestions, undo, stale targets, scratch story isolation and proposal recovery after reload. The production manuscript and credentials remain untouched.
+
 ## 2027-01-01 · Visual editing and Studio context
 
 - Edit Codex articles and scene notes on the page with formatting, internal links, undo and section shortcuts. Backups retain plain text and optional structured formatting.

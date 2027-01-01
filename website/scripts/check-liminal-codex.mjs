@@ -1,4 +1,10 @@
 import {
+  writingTarget,
+  writingPrompt,
+  splitOptions,
+  spliceDraft,
+} from '../public/liminal/codex-writing.mjs'
+import {
   chapterName,
   lineName,
   readLine,
@@ -145,3 +151,60 @@ assert(
 console.log(
   'Public guide, links, source anchors, timeline, private context and drift checks passed.'
 )
+// Range edits, prompt scope and story isolation.
+const w = writingTarget(book[5], { start: 0, end: book[5].body.length }, 1, 'selection', 3, 20)
+const args = {
+  question: 'How should Hiroto leave?',
+  turns: [],
+  matches: questionContext(idx, 'How should Hiroto leave?', '05'),
+  included: [],
+  full: false,
+  ideas: false,
+  pins: [],
+  subject: 'h',
+}
+const chat = writingPrompt(idx, w, args)
+assert(chat.includes('Earlier chapters') && chat.includes('Voice sample:'))
+assert(!chat.includes('[06.') && !chat.includes('Editorial '))
+assert.equal(spliceDraft(w, 'sample'), w.base.slice(0, 3) + 'sample' + w.base.slice(20))
+const insert = writingTarget(book[5], { start: 3, end: 81 }, 1, 'cursor', 15)
+assert.equal(spliceDraft(insert, 'sample'), w.base.slice(0, 18) + 'sample' + w.base.slice(18))
+const continuation = writingTarget(book[5], { start: 3, end: 81 }, 1, 'continue')
+assert.equal(
+  spliceDraft(continuation, 'sample'),
+  w.base.slice(0, 81) + '\n\nsample' + w.base.slice(81)
+)
+const wide = writingTarget(book[14], { start: 0, end: 0 }, 1, 'chapter')
+assert.equal(spliceDraft(wide, 'Replacement'), 'Replacement')
+wide.base = 'x'.repeat(32000)
+wide.end = wide.base.length
+wide.mode = 'draft'
+assert.equal(writingPrompt(idx, wide, args), '')
+wide.mode = 'paths'
+const request = writingPrompt(idx, wide, { ...args, small: true, full: true })
+assert(request && request.length <= 8300 && request.includes('Previous ending'))
+const blank = writingTarget(
+  { id: '', title: 'New story', body: '' },
+  { start: 0, end: 0 },
+  1,
+  'scratch'
+)
+blank.voice = 'My own example'
+const independent = writingPrompt(idx, blank, {
+  ...args,
+  question: 'Begin at dawn.',
+  turns: [
+    {
+      q: 'Private',
+      text: 'Book spoilers',
+      engine: 'codex',
+      state: 'done',
+      boundary: '["05",false,false,false]',
+    },
+  ],
+})
+assert(independent.includes('My own example') && !/Hiroto|Ryohashi|Book spoilers/.test(independent))
+assert.deepEqual(splitOptions('Which way?\nCHOICE: North\nCHOICE: South'), {
+  text: 'Which way?',
+  options: ['North', 'South'],
+})
