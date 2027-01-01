@@ -23,7 +23,7 @@ function cue(name,rate=1,delay=0,volume=1){
  if(!decoded)return
  const when=performance.now()
  decoded.then(buffer=>{
-  if(!buffer||performance.now()-when>500||!state.volume||recognizer||window.speechSynthesis?.speaking)return
+  if(!buffer||performance.now()-when>500||!state.volume||recognizer||currentAudio||window.speechSynthesis?.speaking)return
   const source=ctx.createBufferSource(),gain=ctx.createGain()
   source.buffer=buffer;source.playbackRate.value=rate
   source.connect(gain);gain.connect(bus)
@@ -115,4 +115,74 @@ function pet(spot){
  mark.className='petMark'
  spot.append(mark)
  setTimeout(()=>mark.remove(),850)
+}
+
+// Short percussive button taps with a softer, lower last-seconds tick.
+function tapSound(tick=false){
+ if(!state.volume||recognizer||currentAudio||window.speechSynthesis?.speaking)return
+ arm()
+ if(!ctx||ctx.state!=='running')return
+ const t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain()
+ osc.frequency.setValueAtTime(tick?520:980,t)
+ osc.frequency.exponentialRampToValueAtTime(tick?220:350,t+.04)
+ gain.gain.setValueAtTime(.0001,t)
+ gain.gain.exponentialRampToValueAtTime(state.volume*(tick?.0012:.00085),t+.004)
+ gain.gain.exponentialRampToValueAtTime(.0001,t+.055)
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.06)
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button,summary,select,input[type=checkbox]')
+ if(button&&!button.matches('.voice,.listen,.entry .square,:disabled'))tapSound()
+},true)
+
+// Draw once at tile resolution. The garden occupies the right of a pack card
+// or extends across the battle scene, leaving the central play area uncluttered.
+function drawGarden(){
+ const parent=$('.garden,.orchard,.grove')
+ if(!parent)return
+ const battle=parent.classList.contains('grove')
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ c.className='blossoms';c.width=240;c.height=76;c.ariaHidden='true'
+ let seed=97
+ const rnd=n=>{seed=seed*16807%2147483647;return Math.floor(seed*n/2147483647)}
+ const rect=(x,y,w,h,tone)=>{g.fillStyle=tone;g.fillRect(x,y,w,h)}
+ const sky=g.createLinearGradient(0,0,0,76)
+ sky.addColorStop(0,'#885689');sky.addColorStop(.52,'#ffa08c');sky.addColorStop(.78,'#ffd989');sky.addColorStop(1,'#cf6176')
+ rect(0,0,240,76,sky)
+ for(let i=0;i<60;i++)rect(rnd(240),rnd(39),rnd(24)+1,1,'#ffd6a763')
+ const sun=battle?120:183
+ for(let y=-15;y<=15;y++){
+  const w=Math.round(Math.sqrt(230-y*y))
+  rect(sun-w,33+y,w*2,1,'#ffecac')
+ }
+ for(let x=0;x<240;x+=3){
+  const y=Math.floor(47+Math.sin(x*.05)*5+Math.cos(x*.17)*1.5)
+  rect(x,y,3,54-y,'#b36382')
+ }
+ rect(0,54,240,22,'#864e79')
+ for(let i=0;i<90;i++)rect(sun+rnd(45)-26,54+rnd(18),rnd(10)+1,1,['#faad87','#ffdc99','#e07385'][i%3])
+ const tree=(x,y,scale)=>{
+  for(let i=0;i<52;i++){
+   const h=Math.min(14,Math.round((i-12)*(i-12)/32))
+   rect(x+Math.floor(h*scale),y+i,4,3,'#392445')
+  }
+  for(let i=0;i<12;i++){
+   rect(x-2*i,y+9-i,4,2,'#43244d')
+   rect(x+2*i,y+14-i,4,2,'#43244d')
+  }
+  for(let i=0;i<115;i++){
+   const xx=rnd(53)-26, yy=rnd(14)-9+Math.floor(Math.abs(xx)*.23)
+   rect(x+xx,y+yy,3+rnd(5),3+rnd(4),['#6f3464','#b54673','#ee6889','#ff9fa4'][i%4])
+   rect(x+xx+1,y+yy,2,1,'#ffddbd')
+  }
+ }
+ if(battle){tree(11,21,-1);tree(224,19,1)}
+ else{tree(230,19,-1);tree(110,36,1)}
+ for(let x=0;x<240;x+=2){
+  const y=Math.round(68-Math.min(14,Math.abs((battle?120:178)-x)*.15)+Math.sin(x*.1)*2)-rnd(4)
+  rect(x,y,2,76-y,'#362346');rect(x,y,2,2,'#783a62')
+  if(rnd(4)===1)rect(x,y-1,2,2,'#ff8e9b')
+ }
+ for(let i=0;i<48;i++)rect(rnd(240),rnd(65),2,1,'#ffd4cf')
+ parent.prepend(c)
 }

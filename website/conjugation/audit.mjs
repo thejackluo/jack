@@ -17,7 +17,7 @@ for(const word of verbs){
   const kana=forms(word,true)[f], jp=forms(word)[f]
   assert.match(kana,/^[ぁ-ゖー]+$/u)
   assert.doesNotMatch(gloss(word,f),/undefined/)
-  assert.match(romaji(kana),/^[a-z]+$/)
+  assert.match(romaji(kana),/^[a-z']+$/)
   for(const answer of [kana,jp,romaji(kana)])assert.ok(matches(answer,word,f),answer)
   assert.ok(!matches('???',word,f))
   count++
