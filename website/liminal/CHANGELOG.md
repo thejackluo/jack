@@ -2,6 +2,12 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Studio conversations and ChatGPT plan access
+
+- Replaced terminal pairing with Continue with ChatGPT and an optional packaged Windows client. Added local authorization, an account model picker and a usage link. Sign-in requires the desktop client on the same computer.
+- Added private conversation history, drafts, search, rename, delete, export, chapter-aware follow-ups, streaming, stop and visible activity. Compare a reply against a scene before applying it.
+- Checked the website build, Codex index, author API, publication isolation, conflicts and Chromium desktop and phone layouts. Exercised sign-in and streaming with a simulated issuer and model. No live ChatGPT account, Windows desktop or production author credentials were used.
+
 ## 2027-01-01 · Inline manuscript editing
 
 - Made Plan the default author view. Edit continuous chapters, jump to scenes and source paragraphs, add chapters and scenes, and autosave the private manuscript. Book settings retains publication and backups.

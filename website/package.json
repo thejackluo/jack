@@ -14,7 +14,7 @@
     "predev": "npm run liminal:prepare && npm run tandem:build",
     "dev": "astro dev",
     "build": "astro build",
-    "postbuild": "node scripts/cache-journal-photos.mjs",
+    "postbuild": "node scripts/cache-journal-photos.mjs && node scripts/liminal-studio.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test": "astro check",
@@ -39,6 +39,7 @@
     "@netlify/blobs": "^11.1.9",
     "astro": "^5.13.9",
     "fflate": "0.8.2",
+    "jose": "6.2.12",
     "node-ical": "^0.27.6",
     "sharp": "0.34.4"
   },

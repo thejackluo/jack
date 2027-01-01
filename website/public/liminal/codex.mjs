@@ -1,3 +1,4 @@
+import { archive, localClient, signIn, visibleStream } from './studio.mjs'
 import { expandStory } from './codex-story.mjs'
 import {
   scenePreview,
@@ -57,6 +58,7 @@ export function openCodex({
   markDraft,
   exportBook,
   ask,
+  saveChat,
   initialRows,
   initialTab = 'Articles',
   sceneNumber = 1,
@@ -669,57 +671,137 @@ export function openCodex({
     }
   }
 
-  let token = '',
-    connecting = false,
+  let account = conversations.get('chatgpt'),
+    connecting = null,
     undo,
     proposal,
-    connectOpen = false
-  const provider =
-    () => `<div class="bar providers">${select('engine', 'Reply with', [...(ask ? [['cloud', 'Hosted OpenAI']] : []), ...(token ? [['codex', 'ChatGPT · Codex']] : []), ...(device ? [['device', 'On device']] : []), ['local', 'Passage search']], engine)}
-${window.LIMINAL_PERSONAL ? '' : button('connect', token ? 'Manage Codex' : 'Connect Codex', '', 'bare')}</div>
-<div class="pair" ${connectOpen ? '' : 'hidden'}>
-<p>On this computer, install <a target="_blank" rel="noopener" href="https://developers.openai.com/codex/cli/">Codex CLI</a> and Node.js. <a href="./limbinal-codex.cjs" download>Download the connector</a> and run <code>node limbinal-codex.cjs</code> in its folder. Sign in with ChatGPT in the browser if prompted.</p>
-<p>Keep the terminal open. Paste its pairing code below and allow local network access. Only the prompt you send goes to Codex. Your ChatGPT credentials stay on this computer.</p>
-${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="Pairing code" type="password" autocomplete="off" placeholder="Pairing code" id="pairCode">${button('pair', 'Connect')}</div>`}</div>`
-  async function connector(code, prompt) {
-    const result = await fetch('http://127.0.0.1:49173/' + (prompt ? 'ask' : 'status'), {
-      method: 'POST',
-      credentials: 'omit',
-      redirect: 'error',
-      referrerPolicy: 'no-referrer',
-      headers: { Authorization: 'Bearer ' + code, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt }),
-      signal: AbortSignal.timeout(prompt ? 155000 : 9000),
-    }).catch(() => {
-      throw Error('Could not reach Codex. Check the connector terminal and local network access.')
-    })
-    if (!result.ok)
-      throw Error(
-        result.status === 403
-          ? 'Pairing code rejected. Use the current terminal code.'
-          : 'Codex could not answer. Check your terminal, login and usage limits.'
-      )
-    return (await result.json()).answer
+    connectOpen = false,
+    loginNote = '',
+    showWelcome = false
+  const usageLink =
+    '<a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Manage usage</a>'
+  function provider() {
+    const methods = [
+      ...(!account && !ask && !device && !window.LIMINAL_PERSONAL
+        ? [['login', 'ChatGPT plan']]
+        : []),
+      ...(account ? [['codex', 'ChatGPT plan']] : []),
+      ...(ask ? [['cloud', 'Hosted OpenAI']] : []),
+      ...(device ? [['device', 'On device']] : []),
+      ['local', 'Passage search'],
+    ]
+    return `<div class="bar providers">
+ ${methods.length > 1 ? select('engine', 'Reply with', methods, engine) : ''}
+ ${account && engine === 'codex' ? select('model', 'ChatGPT model', account.models, account.model) : ''}
+ ${window.LIMINAL_PERSONAL ? '' : connecting ? button('cancelSignIn', 'Cancel sign-in') : account ? button('manage', 'Account', '', 'bare') : button('connect', 'Continue with ChatGPT', '', 'siwc')}
+ </div>
+ <div class="pair" ${connectOpen ? '' : 'hidden'}>
+ ${loginNote ? `<p role="status">${esc(loginNote)}</p>` : ''}
+ ${
+   connecting
+     ? ''
+     : account
+       ? `<p>${showWelcome ? 'Eligible Studio requests use your ChatGPT plan or credits. ' : ''}${usageLink}</p><div class="bar">${button('manage', 'Done')}${button('another', 'Use another account')}${button('unpair', 'Sign out')}</div>`
+       : `<strong>Set up Studio on this computer</strong><p><a download href="./Limbinal-Studio-Windows.zip">Download for Windows x64</a>. Extract the ZIP and double-click <b>Open Limbinal Studio.cmd</b>. Choose Continue with ChatGPT and allow local network access. Keep the minimized Studio window open while you write. Only the sign-in pop-up closes.</p>
+ <details><summary>Mac or Linux</summary><p>Use Node.js 22 or later. <a download href="./Limbinal-Studio.cjs">Download Studio</a> and run <code>node Limbinal-Studio.cjs</code>.</p></details>
+ <p>ChatGPT credentials stay on your computer. Eligible requests use your ChatGPT plan. Only send story material you want to share with OpenAI.</p>${button('manage', 'Close', '', 'bare')}`
+ }
+ </div>`
   }
-  async function generate(prompt) {
-    if (engine === 'codex') return connector(token, prompt)
-    if (engine === 'cloud') return ask(prompt)
-    if (engine !== 'device')
-      throw Error('Connect Codex to generate a revision, or paste your own replacement.')
-    let model
+  async function accountAction(key) {
+    if (key === 'cancelSignIn') {
+      connecting?.abort()
+      return
+    }
+    if (key === 'manage') {
+      connectOpen = !connectOpen
+      loginNote = ''
+      showWelcome = false
+      render()
+      return
+    }
+    if (key === 'unpair') {
+      const prior = account
+      account = null
+      conversations.delete('chatgpt')
+      engine = ask ? 'cloud' : device ? 'device' : window.LIMINAL_PERSONAL ? 'local' : 'login'
+      connectOpen = false
+      render()
+      try {
+        await localClient(prior.key, 'disconnect')
+      } catch {
+        tell('Disconnected in Studio. Close the local window to end that session.')
+      }
+      return
+    }
+    const old = account
+    connecting = new AbortController()
+    loginNote = 'Contacting the local Studio app…'
+    connectOpen = true
+    const attempt = signIn(key === 'another', connecting.signal, () => {
+      loginNote = 'Complete sign-in in the ChatGPT window.'
+      const label = $('.pair [role=status]')
+      if (label) label.textContent = loginNote
+    })
+    render()
     try {
-      model = await globalThis.LanguageModel.create()
-      if (model.measureInputUsage && (await model.measureInputUsage(prompt)) > model.inputQuota)
-        throw Error('too long')
-      return await model.prompt(prompt)
-    } catch {
-      throw Error(
-        'On-device generation failed. Select a shorter passage or switch to another model.'
-      )
+      const fresh = await attempt
+      if (!host.isConnected) {
+        localClient(fresh.key, 'disconnect').catch(() => {})
+        return
+      }
+      if (old) localClient(old.key, 'disconnect').catch(() => {})
+      account = fresh
+      conversations.set('chatgpt', fresh)
+      engine = 'codex'
+      loginNote = ''
+      try {
+        showWelcome = !localStorage.getItem('limbinal.gpt.welcome')
+        localStorage.setItem('limbinal.gpt.welcome', '1')
+      } catch {
+        showWelcome = true
+      }
+      connectOpen = showWelcome
+    } catch (e) {
+      loginNote = connecting.signal.aborted ? '' : e.message
+      connectOpen = !!loginNote
     } finally {
-      model?.destroy()
+      connecting = null
+      if (host.isConnected) render()
     }
   }
+  async function generate(prompt, onProgress = () => {}, signal = new AbortController().signal) {
+    let output = ''
+    const delta = t => {
+      output += t
+      onProgress('text', t)
+    }
+    const event = (name, text) => onProgress(name, text)
+    if (engine === 'codex' || engine === 'cloud') {
+      const response =
+        engine === 'codex'
+          ? await localClient(account.key, 'ask', { model: account.model, prompt }, signal)
+          : await ask(prompt, signal)
+      await visibleStream(response, delta, event, signal)
+    } else if (engine === 'device') {
+      let model
+      try {
+        model = await globalThis.LanguageModel.create({ signal })
+        if (model.measureInputUsage && (await model.measureInputUsage(prompt)) > model.inputQuota)
+          throw Error('too long')
+        if (model.promptStreaming)
+          for await (const chunk of model.promptStreaming(prompt, { signal })) delta(chunk)
+        else delta(await model.prompt(prompt, { signal }))
+      } catch {
+        signal.throwIfAborted()
+        throw Error('Try a shorter passage or choose another model.')
+      } finally {
+        model?.destroy()
+      }
+    } else throw Error('Sign in with ChatGPT or choose an available model.')
+    return output
+  }
+
   function comparison(a, b) {
     const tokens = t => t.match(/\s+|[\p{L}\p{N}]+|[^\s]/gu) || []
     let x = tokens(a),
@@ -774,7 +856,8 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     $('#replaceEdit').disabled = !proposal.after.trim() || proposal.source === proposal.after
     $('#diff').innerHTML = proposal.after ? comparison(proposal.source, proposal.after) : ''
     $('#diff').hidden = !proposal.after
-    $('#askEdit').disabled = !prompt || engine === 'local' || !proposal.request.trim()
+    $('#askEdit').disabled =
+      !prompt || ['local', 'login'].includes(engine) || !proposal.request.trim()
   }
   function panelForEdit(n) {
     const el = sceneField(n)
@@ -822,33 +905,8 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     connectOpen = false
   }
   async function aiAction(key, v) {
-    if (key === 'connect') {
-      connectOpen = !connectOpen
-      $('.pair').hidden = !connectOpen
-      $('#pairCode')?.focus()
-    }
-    if (key === 'pair' || key === 'unpair') {
-      if (connecting) return
-      if (key === 'pair') {
-        const code = $('#pairCode').value.trim()
-        if (!code) return tell('Enter the pairing code from the terminal.')
-        connecting = true
-        try {
-          await connector(code)
-          if (!host.isConnected) return
-          token = code
-          engine = 'codex'
-        } finally {
-          connecting = false
-        }
-      } else {
-        token = ''
-        engine = ask ? 'cloud' : device ? 'device' : 'local'
-      }
-      connectOpen = false
-      render()
-    }
-    if (key === 'studioEdit') {
+    if (key === 'studioEdit' || key === 'compareTurn') {
+      const turn = key === 'compareTurn' ? turns()[+v] : null
       if (through !== planId) {
         planId = through
         focusScene = 1
@@ -856,6 +914,12 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       tab = 'Plan'
       render()
       panelForEdit(focusScene)
+      if (turn && proposal) {
+        proposal.after = turn.text
+        $('#replacement').value = turn.text
+        reflect()
+        $('#diff').scrollIntoView({ block: 'start' })
+      }
     }
     if (key === 'revise') {
       rememberPosition()
@@ -876,13 +940,22 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       $('.revision').inert = true
       tell('Reading the scene and Codex…')
       try {
-        const text = await generate(editPrompt())
+        let streamed = ''
+        const text = await generate(editPrompt(), (kind, chunk) => {
+          if (kind === 'text') {
+            streamed += chunk
+            $('#replacement').value = streamed
+          }
+        })
         if (!text?.trim()) throw Error('Empty response. Try a smaller passage.')
         proposal.after = text
         $('#replacement').value = text
         reflect()
         tell('')
         $('#diff').scrollIntoView({ block: 'center' })
+      } catch (err) {
+        $('#replacement').value = proposal.after
+        throw err
       } finally {
         working = false
         $('.revision').inert = false
@@ -1217,25 +1290,179 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       selection: includeSelection && through === chapter ? selection : '',
     })
   }
-  const chatKey = () =>
-    JSON.stringify([
-      id,
-      through,
-      full,
-      ideas,
-      includeSelection,
-      pins,
-      includeSelection ? selection.slice(0, 4000) : '',
-    ])
-  const turns = () => conversations.get(chatKey()) || []
   let eventMode = false,
-    engine = ask ? 'cloud' : 'local',
+    engine = account ? 'codex' : ask ? 'cloud' : window.LIMINAL_PERSONAL ? 'local' : 'login',
     chatChapter = chapter,
-    chatOpen = false
-  if (initialTab === 'Studio') {
-    through = chapter
-    id = index.beats.find(x => x.from === chapter)?.id || id
+    chatOpen = false,
+    chatId = '',
+    sideOpen = false,
+    streamController,
+    historyFilter = '',
+    activeTurn
+  const libraryChats = archive(data.chats, saveChat, chatStatus)
+  const currentChat = () => libraryChats.entries.find(c => c.id === chatId)
+  const turns = () => currentChat()?.turns || []
+  const sortChats = () => [...libraryChats.entries].sort((a, b) => b.updated - a.updated)
+  function chatStatus() {
+    const el = $('#chatState')
+    if (el)
+      el.textContent = libraryChats.error
+        ? 'Unable to save'
+        : libraryChats.busy
+          ? 'Saving…'
+          : currentChat()
+            ? 'Saved'
+            : ''
+    if ($('#chatRetry')) $('#chatRetry').hidden = !libraryChats.error
+    if (libraryChats.error) tell(libraryChats.error)
   }
+  function context() {
+    return { id, through, task, full, ideas, pins: [...pins], eventMode, chatChapter }
+  }
+  function record() {
+    const chat = currentChat() || {
+      id: crypto.randomUUID(),
+      title: 'New conversation',
+      turns: [],
+      rev: 0,
+    }
+    chatId = chat.id
+    conversations.set('last', chatId)
+    chat.context = context()
+    chat.draft = question
+    libraryChats.stage(chat)
+    return chat
+  }
+  function startFresh() {
+    chatId = ''
+    conversations.delete('last')
+    sideOpen = chatOpen = eventMode = includeSelection = false
+    pins = []
+    historyFilter = question = answer = ''
+  }
+  function restoreChat(chat) {
+    const c = chat.context
+    chatId = chat.id
+    conversations.set('last', chat.id)
+    id = index.byId.has(c.id) ? c.id : id
+    through = book.some(x => x.id === c.through) ? c.through : chapter
+    chatChapter = book.some(x => x.id === c.chatChapter) ? c.chatChapter : through
+    task = Object.hasOwn(tasks, c.task) ? c.task : 'Analyze'
+    pins = c.pins.filter(x => index.byId.has(x))
+    full = !!c.full
+    ideas = !!c.ideas
+    eventMode = !!c.eventMode
+    sideOpen = chatOpen = includeSelection = false
+    question = chat.draft
+    answer = ''
+    historyFilter = ''
+  }
+  if (initialTab === 'Studio') {
+    if (location.hash !== '#studio' || selection) {
+      through = chapter
+      id = index.beats.find(x => x.from === chapter)?.id || id
+    }
+    if (!selection && sortChats().length) restoreChat(sortChats()[0])
+  }
+  function shelf() {
+    return `<aside class="chatShelf"><div class="between"><b>Conversations</b>${button('sidebar', 'Close', '', 'bare smallScreen')}</div>
+ ${button('newChat', '＋ New chat', '', 'newConversation')}
+ <input id="chatSearch" type="search" aria-label="Search conversations" placeholder="Search conversations" value="${esc(historyFilter)}">
+ <div class="chatList">${
+   sortChats()
+     .map(
+       c =>
+         `<button data-do="loadChat" data-v="${esc(c.id)}" aria-pressed="${chatId === c.id}"><span>${esc(c.title)}</span><small>${esc(chapterName(c.context.through))} · ${c.turns.length} ${c.turns.length === 1 ? 'reply' : 'replies'}</small></button>`
+     )
+     .join('') || hint('Your conversations will appear here.')
+ }</div>
+ ${button('exportChats', 'Export conversations', '', 'bare')}</aside>`
+  }
+  function filterChats() {
+    const q = historyFilter.trim().toLowerCase()
+    for (const b of all('[data-do=loadChat]')) {
+      const chat = libraryChats.entries.find(c => c.id === b.dataset.v)
+      b.hidden =
+        q &&
+        ![chat.title, chat.draft, ...chat.turns.flatMap(t => [t.q, t.text])]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
+    }
+  }
+  async function chatAction(key, v) {
+    const chat = currentChat()
+    if (key === 'chatRetry') {
+      tell('')
+      return libraryChats.flush()
+    }
+    if (key === 'sidebar') {
+      sideOpen = !sideOpen
+      $('.studioDesk').classList.toggle('showShelf', sideOpen)
+      return
+    }
+    if (key === 'exportChats')
+      return download('Limbinal-conversations.json', JSON.stringify(sortChats(), null, 2))
+    if (key === 'newChat') {
+      startFresh()
+      task = 'Analyze'
+    }
+    if (key === 'loadChat') restoreChat(libraryChats.entries.find(c => c.id === v))
+    if (key === 'renameChat') {
+      const title = prompt('Conversation title', chat.title)?.trim()
+      if (!title) return
+      chat.title = title.slice(0, 120)
+      libraryChats.stage(chat)
+    }
+    if (key === 'deleteChat') {
+      if (!confirm('Delete this conversation and all its replies?')) return
+      chat.remove = true
+      libraryChats.stage(chat)
+      await libraryChats.flush()
+      if (libraryChats.entries.includes(chat)) {
+        delete chat.remove
+        return
+      }
+      startFresh()
+    }
+    if (key === 'copyTurn') {
+      await navigator.clipboard.writeText(turns()[+v].text)
+      return tell('Reply copied.')
+    }
+    if (key === 'retryTurn') {
+      question = turns()[+v].q
+      record()
+      render()
+      return $('[name=question]').focus()
+    }
+    render()
+    if (key === 'newChat') $('[name=question]').focus()
+  }
+  function visibleMessage(t) {
+    return t.text
+      .split(/(\b\d{2,3}\.\d{3,5}[a-z]*\b)/g)
+      .map((part, i) => {
+        if (i % 2 && index.passages.has(part)) return button('jump', lineName(part), part, 'bare')
+        return esc(part)
+          .replace(/^\x23{1,4} (.+)$/gm, '<strong class="chatHeading">$1</strong>')
+          .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      })
+      .join('')
+  }
+  function activity(t) {
+    return `<ol>${t.activity.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${t.summary ? `<div class="summaryText"><b>Model summary</b><br>${esc(t.summary)}</div>` : ''}
+ ${t.sources.length ? `<details class="supplied"><summary>${t.sources.length} manuscript passages provided</summary><div class="chips">${t.sources.map(k => (index.passages.has(k) ? button('jump', lineName(k), k, 'chip') : esc(lineName(k)))).join('')}</div></details>` : ''}`
+  }
+  function turnView(t, i) {
+    const live = t === activeTurn
+    return `<div class="userText">${esc(t.q)}</div><div class="reply ${live ? 'live' : ''}">
+ <div class="between"><strong>${esc(t.label)}</strong><small>${esc(new Date(t.time).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</small></div>
+ <details class="trace"><summary><span>${live ? esc(t.activity.at(-1)) + '…' : t.state === 'done' ? 'Activity' : esc(t.state)}</span> · ${t.sources.length} sources · ${Math.round((t.ms || 0) / 1000)}s</summary><div>${activity(t)}</div></details>
+ <div class="replyText">${visibleMessage(t)}</div>${t.error ? `<p class="bad">${esc(t.error)}</p>` : ''}
+ ${live ? '' : `<div class="bar replyTools">${t.text ? button('copyTurn', 'Copy', i, 'bare') + (t.engine !== 'local' && t.state === 'done' && t.text.length <= 75000 ? button('compareTurn', 'Compare with ' + chapterName(through) + ', scene ' + (through === planId ? focusScene : 1), i, 'bare') : '') + button('saveTurn', 'Save as idea', i, 'bare') + button('eventTurn', t.engine === 'local' ? 'Draft event from sources' : 'Review as event', i, 'bare') : ''}${button('retryTurn', 'Edit request', i, 'bare')}</div>`}</div>`
+  }
+
   const sendLabel = () => (engine === 'local' ? 'Search' : 'Send')
   const defaults = current => [
     current.type === 'Character'
@@ -1248,15 +1475,20 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
   ]
   function chatPrompt() {
     const history = turns()
-      .filter(t => t.engine === engine)
-      .slice(-4)
-      .map(t => 'Writer: ' + t.q.slice(0, 480) + '\nEarlier suggestion: ' + t.text.slice(0, 850))
+      .filter(
+        t =>
+          t.state === 'done' &&
+          t.engine !== 'local' &&
+          t.boundary === JSON.stringify([through, full, ideas, includeSelection])
+      )
+      .slice(-12)
+      .map(t => 'Writer: ' + t.q.slice(0, 1400) + '\nEarlier suggestion: ' + t.text.slice(0, 3600))
       .join('\n')
     const intent = eventMode
       ? 'Suggest ONE possible plot event for ' +
         chapterTitle(chatChapter) +
         '. This is a proposal, never canon. Write exactly five plain lines with these prefixes: Title:, Action:, Stakes:, Consequence:, Question:. Make the decision and the cost specific.'
-      : 'Answer the latest question directly. Distinguish manuscript evidence from ideas. Keep citations like [05.069].'
+      : 'Answer the latest question directly. Distinguish manuscript evidence from ideas. Cite only the bracketed paragraph IDs supplied with evidence.'
     const opening = (index.sections.get(through) || [])
       .filter(p => p.text !== '* * *')
       .slice(0, 4)
@@ -1271,8 +1503,8 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
         intent,
       ].join('\n\n')
     return [
-      history.slice(-4200),
-      brief().slice(0, 19800),
+      history.slice(-9200),
+      brief().slice(0, 23500 - Math.min(9200, history.length)),
       opening,
       'Latest request: ' + question,
       intent,
@@ -1281,27 +1513,24 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       .join('\n\n')
       .slice(0, 29900)
   }
-  function showReply(t) {
-    return t.text
-      .split(/(\b\d{2,3}\.\d{3,5}[a-z]*\b)/g)
-      .map((part, i) =>
-        i % 2 && index.passages.has(part) ? button('jump', lineName(part), part, 'bare') : esc(part)
-      )
-      .join('')
-  }
   function studio() {
     const a = current()
     const label =
       engine === 'codex'
-        ? 'Sending shares the displayed prompt with Codex through your computer'
-        : engine === 'cloud'
-          ? 'Send shares the prompt with OpenAI and may use hosting credits'
-          : engine === 'device'
-            ? 'On this device · first use may download a model'
-            : 'Local search · matches manuscript passages without generating text'
-    return `<div class="conversation">
-    <div class="chatTop"><div class="between"><div><div class="caps">${eventMode ? 'Timeline · ' + esc(chapterName(chatChapter)) : 'Studio'}</div><h2>${esc(a.title)}</h2></div>
-    <div class="bar">${button('toggleContext', chatOpen ? 'Hide context' : 'Context')}${button('newChat', 'New chat', '', 'bare')}</div></div>
+        ? 'Using ChatGPT plan · ' + usageLink
+        : engine === 'device'
+          ? 'Runs in this browser'
+          : engine === 'cloud'
+            ? 'Hosted OpenAI uses site credits'
+            : engine === 'login'
+              ? 'Sign in to use your ChatGPT plan'
+              : 'Search the manuscript without AI'
+    const chat = currentChat()
+    return `<div class="studioDesk ${sideOpen ? 'showShelf' : ''}">${shelf()}<div class="conversation">
+    <div class="chatTop"><div class="between"><div class="chatTitle">${button('sidebar', 'Chats', '', 'bare smallScreen')}<b>${esc(chat?.title || 'New conversation')}</b></div>
+    <div class="bar"><small id="chatState"></small><button data-do="chatRetry" id="chatRetry" hidden>Retry</button>
+    ${button('toggleContext', chatOpen ? 'Hide context' : 'Context')}
+    ${chat ? `<details class="chatMenu"><summary aria-label="Conversation options">•••</summary><div>${button('renameChat', 'Rename')}${button('deleteChat', 'Delete', '', 'bad')}</div></details>` : ''}</div></div>
     <div class="context" ${chatOpen ? '' : 'hidden'}>
     <div class="cols"><label>Subject${select(
       'subject',
@@ -1328,27 +1557,25 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     </div></div>
     <div class="chatLog" role="log" aria-live="polite">
     ${
-      !turns().length && !working
-        ? `<div class="starters"><h1>${eventMode ? 'What changes next?' : engine === 'local' ? 'Find a passage' : 'What are you working through?'}</h1>
-    <p class="muted">${eventMode ? 'Describe the choice or conflict. You can revise the proposal before adding it.' : esc(chapterName(through)) + ' and earlier · ' + (full ? 'with author notes' : 'passages only')}</p>
+      !turns().length
+        ? `<div class="starters">
+    <div class="caps">${esc(a.title)} · ${esc(chapterName(through))}</div>
+    <h1>${eventMode ? 'What changes next?' : engine === 'local' ? 'Explore your manuscript' : 'What are you working on?'}</h1>
+    <p class="muted">${eventMode ? 'Explore a choice and its consequences.' : full ? 'Using your Codex and manuscript.' : 'Using only manuscript passages.'}</p>
     ${(engine === 'local' ? [a.title, 'home help', 'observer'] : defaults(a)).map(x => button('prompt', x, x, 'bare')).join('')}</div>`
         : ''
     }
-    ${turns()
-      .map(
-        (
-          t,
-          i
-        ) => `<div class="userText">${esc(t.q)}</div><div class="reply"><div class="caps">${t.engine === 'local' ? 'Manuscript matches' : 'Studio · suggestion'}</div><div class="replyText">${showReply(t)}</div>
-    <div class="bar">${button('saveTurn', 'Save as idea', i, 'bare')}${button('eventTurn', t.engine === 'local' ? 'Draft event from sources' : 'Review as event', i, 'bare')}</div></div>`
-      )
-      .join('')}
-    ${working ? `<div class="userText">${esc(question)}</div><p role="status">Reading the manuscript…</p>` : ''}</div>
-    <div class="composer"><div class="bar">${mode('chatType', 'Chat', 'chat', !eventMode)}${button('studioEdit', 'Edit scene ' + (through === planId ? focusScene : 1) + ' · ' + chapterName(through))}${mode('chatType', 'Propose event', 'event', eventMode)}
-    ${eventMode ? select('eventChapter', 'Event chapter', sections, chatChapter) : ''}
-    </div>${provider()}
-    <div class="composeBox"><textarea aria-label="Message" name="question" maxlength="2500" rows="2" placeholder="${engine === 'local' ? 'Search names or phrases…' : 'Ask about the story…'}">${esc(question)}</textarea>${button('send', sendLabel(), '', 'primary')}</div>
-    <small>${esc(label)}. ${engine === 'local' ? (window.LIMINAL_PERSONAL ? 'Copy a prompt in Context.' : 'Connect Codex for AI, or copy a prompt in Context.') : 'Save ideas to keep them after closing the desk.'}</small></div></div>`
+    ${turns().map(turnView).join('')}</div>
+    <div class="composer">
+    ${
+      working
+        ? `<div class="between"><small>Writing in this conversation</small>${button('stop', 'Stop generating')}</div>`
+        : `
+    <div class="bar intents">${mode('chatType', 'Chat', 'chat', !eventMode)}${mode('chatType', 'Propose event', 'event', eventMode)}
+    ${eventMode ? select('eventChapter', 'Event chapter', sections, chatChapter) : button('studioEdit', 'Edit scene ' + (through === planId ? focusScene : 1) + ' · ' + chapterName(through), '', 'bare')}</div>
+    <div class="composeBox"><textarea aria-label="Message" name="question" maxlength="4000" rows="2" placeholder="${engine === 'local' ? 'Search names or phrases…' : 'Message Studio…'}">${esc(question)}</textarea>${engine === 'login' ? '' : button('send', sendLabel(), '', 'primary')}</div>
+    <div class="between footerRow">${provider()}<small>${label}</small></div>`
+    }</div></div></div>`
   }
   function refreshBrief() {
     const prompt = chatPrompt()
@@ -1399,33 +1626,123 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     )
   }
   async function sendChat() {
+    if (engine === 'login') return accountAction('connect')
     if (!question.trim()) return $('[name=question]').focus()
     const prompt = chatPrompt(),
-      key = chatKey(),
-      prior = turns()
+      chat = record()
+    if (!chat.turns.length && chat.title === 'New conversation')
+      chat.title = question.trim().replace(/\s+/g, ' ').slice(0, 66)
+    const start = Date.now(),
+      sources = unique(
+        [...prompt.matchAll(/^\[(\d{2,3}\.\d{3,5}[a-z]*)\] /gm)]
+          .map(m => m[1])
+          .filter(k => index.passages.has(k))
+      )
+    const label =
+      engine === 'codex'
+        ? 'ChatGPT · ' + account.models.find(m => m[0] === account.model)[1]
+        : engine === 'device'
+          ? 'On device'
+          : engine === 'cloud'
+            ? 'Hosted OpenAI'
+            : 'Passage search'
+    const t = (activeTurn = {
+      boundary: JSON.stringify([through, full, ideas, includeSelection]),
+      q: question,
+      text: '',
+      engine,
+      chapter: chatChapter,
+      time: start,
+      state: 'running',
+      sources: engine === 'local' ? [] : sources,
+      label,
+      activity: [
+        engine === 'local'
+          ? 'Searching the manuscript'
+          : 'Prepared ' +
+            current().title +
+            ' through ' +
+            chapterName(through) +
+            (full ? ' with Codex articles' : ' using passages only'),
+      ],
+    })
+    chat.turns.push(t)
+    chat.draft = ''
+    libraryChats.stage(chat, 0)
     working = true
-    chatOpen = false
+    sideOpen = chatOpen = connectOpen = false
+    streamController = new AbortController()
     render()
-    main.inert = true
-    let err = ''
+    const log = $('.chatLog'),
+      live = $('.live'),
+      signal = streamController.signal
+    let lastStore = start,
+      frame = 0,
+      lastPaint = 0
+    const follow = () => log.scrollHeight - log.scrollTop - log.clientHeight < 115
+    function paint() {
+      frame = 0
+      if (!live?.isConnected) return
+      const bottom = follow()
+      live.querySelector('.replyText').textContent = t.text
+      live.querySelector('.trace summary').textContent =
+        t.activity.at(-1) + '… · ' + Math.floor((Date.now() - start) / 1000) + 's'
+      if (live.querySelector('.trace').open) {
+        const expanded = live.querySelector('.supplied')?.open
+        live.querySelector('.trace>div').innerHTML = activity(t)
+        if (expanded) live.querySelector('.supplied').open = true
+      }
+      if (bottom) log.scrollTop = log.scrollHeight
+      lastPaint = Date.now()
+    }
+    const tick = setInterval(paint, 1000)
+    function progress(kind, value) {
+      if (kind === 'text') t.text += value
+      else if (kind === 'Summary') t.summary = ((t.summary || '') + value).slice(0, 6000)
+      else if (!t.activity.includes(kind)) t.activity.push(kind)
+      if (!frame && Date.now() - lastPaint > 35) frame = requestAnimationFrame(paint)
+      if (Date.now() - lastStore > 9000) {
+        libraryChats.stage(chat, 0)
+        lastStore = Date.now()
+      }
+    }
     try {
-      let text
-      if (engine === 'local') text = localPassages()
-      else text = await generate(prompt)
-      if (!text?.trim()) throw Error('Empty response.')
-      conversations.set(key, [...prior, { q: question, text, engine, chapter: chatChapter }])
+      if (engine === 'local') {
+        t.text = localPassages()
+        t.sources = unique(
+          [...t.text.matchAll(/\b\d{2,3}\.\d{3,5}[a-z]*\b/g)]
+            .map(m => m[0])
+            .filter(k => index.passages.has(k))
+        )
+      } else {
+        progress('Waiting for ' + label)
+        await generate(prompt, progress, signal)
+      }
+      signal.throwIfAborted()
+      if (!t.text.trim()) throw Error('Empty response. Please retry.')
+      t.state = 'done'
+      t.activity.push('Completed')
       question = ''
-      conversations.delete('input:' + key)
     } catch (e) {
-      err = e.message + ' Your message is here to retry.'
+      t.state = signal.aborted ? 'Stopped' : 'Interrupted'
+      t.activity.push(t.state)
+      if (!signal.aborted) t.error = e.message
+      chat.draft = question
     } finally {
+      const atBottom = follow(),
+        offset = log.scrollTop
+      clearInterval(tick)
+      cancelAnimationFrame(frame)
+      t.ms = Date.now() - start
+      streamController = activeTurn = null
       working = false
-      main.inert = false
+      libraryChats.stage(chat, 0)
       render()
-      tell(err)
+      if (!atBottom) $('.chatLog').scrollTop = offset
       $('[name=question]').focus({ preventScroll: true })
     }
   }
+
   function draftFrom(t, asBeat) {
     if (!t.text.trim()) return tell('Add your notes first.')
     const a = article(asBeat ? 'Plot point' : 'Article')
@@ -1469,8 +1786,6 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     observer.disconnect()
     reindex()
     tell('')
-    if (tab === 'Studio' && !editing && !question)
-      question = conversations.get('input:' + chatKey()) || ''
 
     nav()
     if ($('.list')?.clientHeight) listTop = $('.list').scrollTop
@@ -1501,7 +1816,12 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
         Backup: backup,
       }[tab]()
       if (tab === 'Studio') {
-        refreshBrief()
+        if (!working) refreshBrief()
+        for (const el of all('.chatShelf,.chatTop,.chatLog .reply:not(.live) .replyTools'))
+          el.inert = working
+        if (working) for (const el of all('.context input,.context select')) el.disabled = true
+        chatStatus()
+        filterChats()
         $('.chatLog').scrollTop = $('.chatLog').scrollHeight
       }
     }
@@ -1529,7 +1849,7 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
   }
   function replace(next, newId, preserve = false) {
     if (!validate(next)) throw Error('Invalid Codex. Please use a compatible JSON export.')
-    if (!newId) conversations.clear()
+    if (!newId) startFresh()
     resetFilters()
     const updated = expandStory(withProfiles(next), article)
     rows = validate(updated) ? updated : next
@@ -1561,17 +1881,29 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     if (section) $('article .selected')?.scrollIntoView({ block: 'center' })
   }
   const flushOnHide = () => {
-    if (document.hidden && (dirty || manuscriptDirty)) persist()
+    if (document.hidden) {
+      libraryChats.flush()
+      if (dirty || manuscriptDirty) persist()
+    }
   }
   document.addEventListener('visibilitychange', flushOnHide)
   function before(e) {
-    if (dirty || formDirty || saving || manuscriptDirty) {
+    if (dirty || formDirty || saving || manuscriptDirty || libraryChats.busy || working) {
       e.preventDefault()
       e.returnValue = true
     }
   }
   async function leave() {
     if (working || !discardEditor()) return
+    connecting?.abort()
+    await libraryChats.flush()
+    if (
+      libraryChats.error &&
+      !confirm(
+        'Chat changes are unsaved. Leave anyway? You can export your history in Studio first.'
+      )
+    )
+      return
     await persist()
     if (dirty || manuscriptDirty || saving) {
       if (
@@ -1612,14 +1944,32 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     return true
   }
   async function act(key, v) {
+    if (key === 'stop') {
+      streamController?.abort()
+      return
+    }
+    if (key === 'cancelSignIn') return accountAction(key)
     if (working || connecting) return
+    if (['connect', 'manage', 'unpair', 'another'].includes(key)) return accountAction(key)
+    if (
+      [
+        'sidebar',
+        'loadChat',
+        'newChat',
+        'renameChat',
+        'deleteChat',
+        'exportChats',
+        'chatRetry',
+        'retryTurn',
+        'copyTurn',
+      ].includes(key)
+    )
+      return chatAction(key, v)
     reindex()
     if (
       [
-        'pair',
-        'unpair',
-        'connect',
         'studioEdit',
+        'compareTurn',
         'revise',
         'cancelEdit',
         'askEdit',
@@ -1746,7 +2096,7 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       return
     }
     if (key === 'suggest') {
-      clearStudio()
+      startFresh()
       const beat = index.beats.find(x => x.from === v)
       if (beat) id = beat.id
       chatChapter = v
@@ -1768,25 +2118,14 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     }
     if (key === 'chatType') {
       eventMode = v === 'event'
-      if (eventMode) task = 'Brainstorm'
-      render()
-      return
-    }
-    if (key === 'newChat') {
-      if (
-        (turns().length || question || answer) &&
-        !confirm('Clear this chat? Saved ideas will remain.')
-      )
-        return
-      conversations.delete(chatKey())
-      conversations.delete('input:' + chatKey())
-      question = answer = ''
+      task = eventMode ? 'Brainstorm' : 'Analyze'
+      if (currentChat()) record()
       render()
       return
     }
     if (key === 'prompt') {
       question = v
-      conversations.set('input:' + chatKey(), question)
+      record()
       $('[name=question]').value = v
       refreshBrief()
       $('[name=question]').focus()
@@ -1805,8 +2144,16 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     }
     if (key === 'nav') {
       if (!discardEditor()) return
-      if (tab === 'Studio') question = ''
-      if (v === 'Studio' && tab === 'Plan') {
+      if (tab === 'Studio' && v !== 'Studio') {
+        chatOpen = connectOpen = false
+        historyFilter = ''
+      }
+      if (tab === 'Studio' && v !== 'Studio') {
+        question = ''
+        sideOpen = false
+      }
+      if (v === 'Studio' && tab !== 'Studio' && currentChat()) restoreChat(currentChat())
+      if (v === 'Studio' && tab === 'Plan' && !currentChat()) {
         through = chatChapter = planId
         const s = scenes().find(x => x.chapter === planId && x.number === focusScene)
         id = s?.beats[0]?.id || s?.mentions.keys().next().value || id
@@ -1934,6 +2281,7 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       return
     }
     if (key === 'studio' || key === 'audit') {
+      startFresh()
       if (key === 'audit') {
         const next = $('[name=audit]').value
         if (next !== id) clearStudio()
@@ -2035,6 +2383,11 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       reflect()
       return
     }
+    if (el.id === 'chatSearch') {
+      historyFilter = el.value
+      filterChats()
+      return
+    }
     if (el.id === 'query') {
       closed.clear()
       query = el.value
@@ -2065,7 +2418,7 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     }
     if (el.name === 'question') {
       question = el.value
-      conversations.set('input:' + chatKey(), question)
+      if (question.trim() || currentChat()) record()
       refreshBrief()
     }
     if (el.name === 'response') answer = el.value
@@ -2119,6 +2472,9 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
       return
     }
     switch (el.name) {
+      case 'model':
+        account.model = v
+        break
       case 'engine':
         engine = v
         break
@@ -2132,7 +2488,7 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
         matrixKind = v
         break
       case 'subject':
-        clearStudio()
+        pins = []
         id = v
         break
       case 'task':
@@ -2152,11 +2508,13 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
         break
       case 'links':
         pins = all('[name=links]:checked').map(x => x.value)
+        if (currentChat()) record()
         refreshBrief()
         return
       default:
         return
     }
+    if (tab === 'Studio' && currentChat()) record()
     render()
   })
   root.addEventListener(
@@ -2169,6 +2527,14 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
   )
   dlg.oncancel = e => {
     e.preventDefault()
+    if (connecting) {
+      connecting.abort()
+      return
+    }
+    if (working) {
+      streamController?.abort()
+      return
+    }
     if (proposal) closePanel()
     else if (editing) act('cancel', '')
     else leave()
@@ -2180,19 +2546,20 @@ ${token ? button('unpair', 'Disconnect') : `<div class="bar"><input aria-label="
     Promise.resolve()
       .then(() => globalThis.LanguageModel.availability())
       .then(v => {
-        device = v === 'available' && !token
+        device = v === 'available' && !account
         if (
           device &&
           !ask &&
           tab === 'Studio' &&
           !editing &&
           !working &&
+          !connecting &&
           host.isConnected &&
           !question
         ) {
           if (!ask) engine = 'device'
           render()
-        } else if (device && !ask && !question && !proposal) engine = 'device'
+        } else if (device && !ask && !question && !proposal && !connecting) engine = 'device'
       })
       .catch(() => {})
 }

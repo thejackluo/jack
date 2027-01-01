@@ -141,8 +141,9 @@ let book = [],
   busy = false
 let options = get('typeset', { size: 20, paper: 'ivory', sans: false, leading: 1.75 }),
   marks = []
-async function api(action, fields = {}) {
+async function api(action, fields = {}, signal) {
   const res = await fetch(apiPath, {
+    signal,
     cache: 'no-store',
     credentials: 'same-origin',
     ...(action
@@ -153,6 +154,12 @@ async function api(action, fields = {}) {
         }
       : {}),
   })
+  if (
+    action === 'codexAsk' &&
+    res.ok &&
+    res.headers.get('content-type')?.includes('text/event-stream')
+  )
+    return res
   const data = await res.json().catch(() => ({}))
   if (!res.ok || !('ok' in data))
     throw Error(data.error || 'The author service is unavailable. The book is still readable.')
@@ -721,7 +728,7 @@ function editor(data) {
   selectDraft(origin === 'reader' ? idx : 0)
   if (openCodexOnEntry) {
     openCodexOnEntry = false
-    $('#openCodex').click()
+    loadDesk(location.hash === '#studio' ? 'Studio' : 'Articles')
   } else loadDesk('Plan')
 }
 actions.password = () => {
@@ -1141,7 +1148,8 @@ async function loadDesk(initialTab) {
       art,
       chapter: draft[editIdx].id,
       selection: copy.value.slice(copy.selectionStart, copy.selectionEnd),
-      ask: data.ai ? async prompt => (await api('codexAsk', { prompt })).answer : null,
+      ask: data.ai ? (prompt, signal) => api('codexAsk', { prompt, stream: true }, signal) : null,
+      saveChat: personal ? null : (chat, remove) => api('chatSave', { chat, remove }),
       save: async (rows, revision) => {
         if (!personal) {
           const result = await api('codexSave', { rows, revision })
@@ -1180,6 +1188,6 @@ async function loadDesk(initialTab) {
 }
 
 // A direct author link still goes through the normal server session and login.
-let openCodexOnEntry = !personal && location.hash === '#codex'
+let openCodexOnEntry = !personal && ['#codex', '#studio'].includes(location.hash)
 if (openCodexOnEntry || (!personal && location.hash === '#plan'))
   actions.edit().catch(() => toast('Could not load the manuscript. Reopen the author desk.'))

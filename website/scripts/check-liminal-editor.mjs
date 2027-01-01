@@ -60,7 +60,7 @@ assert.equal((await send(login, '', 'https://foreign.example')).status, 403)
 assert.equal((await send({ action: 'login', secret: 'incorrect' })).status, 401)
 assert.equal((await send({ action: 'open' })).status, 401)
 assert.equal((await send({ action: 'publish', revision: 0, book })).status, 401)
-for (const action of ['codexOpen', 'codexSave', 'codexAsk'])
+for (const action of ['codexOpen', 'codexSave', 'codexAsk', 'chatSave'])
   assert.equal((await send({ action })).status, 401)
 const first = await send(login)
 assert.equal(first.status, 200)
@@ -82,6 +82,20 @@ assert.deepEqual(
   [200, 409]
 )
 assert.deepEqual((await (await send({ action: 'codexOpen' }, cookie)).json()).rows, privateRows)
+const privateChat = {
+  id: randomUUID(),
+  title: 'Private conversation',
+  rev: 0,
+  draft: 'writer',
+  context: { pins: [] },
+  turns: [],
+}
+const writeChat = (chat, remove = false) => send({ action: 'chatSave', chat, remove }, cookie)
+assert.equal((await writeChat(privateChat)).status, 200)
+assert.equal((await writeChat(privateChat)).status, 409)
+assert.equal((await (await send({ action: 'codexOpen' }, cookie)).json()).chats[0].draft, 'writer')
+assert.equal((await writeChat({ ...privateChat, rev: 1 }, true)).status, 200)
+assert.deepEqual((await (await send({ action: 'codexOpen' }, cookie)).json()).chats, [])
 const auth = (action, revision, b = book) => send({ action, revision, book: b }, cookie)
 assert.equal((await auth('publish', 0, [{ ...book[0], body: '' }])).status, 400)
 assert.equal((await auth('save', 0, [{ ...book[0], image: 'out' }])).status, 400)
@@ -338,7 +352,7 @@ if (process.argv.includes('--browser')) {
     await press('chatType', 'chat')
     await p.fill('[name=question]', 'What changes?')
     await press('send', '')
-    await p.waitForSelector('.reply')
+    await p.waitForSelector('.reply [data-do=saveTurn]')
     assert((await p.innerText('.reply')).includes('Chapter 5, line 69'))
     await press('chatType', 'event')
     await p.fill('[name=question]', 'What can the porter do?')
