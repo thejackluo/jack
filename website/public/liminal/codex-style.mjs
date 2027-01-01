@@ -252,4 +252,135 @@ blockquote button{color:var(--sub);font:12px system-ui;padding:5px}
  .grid .categories button{min-height:30px;padding:6px 8px}
 }
 
+
+/* Plan, storylines and event reading */
+dialog header{min-height:56px;padding-block:8px}
+dialog .ref{grid-template-columns:145px 1fr;padding-block:14px}
+dialog .ref b{font:500 13px/1.5 system-ui}
+dialog [aria-pressed=true]:not(.categories button,.gallery button){background:#42382d;color:#f1ce9b;border-color:#785d3d}
+.planner{display:grid;grid-template-columns:clamp(245px,24vw,340px) minmax(0,1fr);height:100%}
+.planner aside{padding:24px 0 0;gap:12px}
+.chapters>b,.chapters>.caps{margin-inline:21px}
+.chapters>div:last-child{overflow:auto;scrollbar-width:thin;padding-bottom:24px}
+.chapters button{display:block;width:100%;text-align:left;padding:14px 21px;border-radius:0;background:#1f2025;border:0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.chapters button[data-do=storyline]{text-transform:capitalize}
+.chapters button[aria-pressed=true]{box-shadow:inset 3px 0 var(--jade)}
+.planPage{overflow:auto;padding:36px max(5%,(100% - 1120px)/2) 85px;scroll-padding-top:12px}
+.planPage>*{max-width:870px;margin-inline:auto}
+.dek{font:20px/1.6 var(--serif);color:#dad9d7;margin-bottom:20px}
+.sceneLine{padding:24px 0;border-top:1px solid var(--line);margin-top:22px}
+.sceneLine h2{margin-top:8px}
+.sceneLine p{color:#cbcbd2;margin:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+.sceneLine .bare,.worldEvent .bare,.planPage .bare,.eventBody .bare,.readout .bare,.reply .bare{color:var(--jade);text-align:left;padding-inline:4px}
+.sceneLine details,.eventBody details{background:none;border:0;padding:6px 0;font-size:14px;color:#c5c6ce}
+.sceneNote{padding:6px 16px;border-left:2px solid #9a7f5a;background:#202125}
+.sceneNote p b{margin-right:8px}
+.flow{max-width:965px}
+.flow .tools{gap:6px}
+.flow .follow{background:none;padding:11px 14px;margin-bottom:15px}
+.eventsList{margin-top:22px;border-left:1px solid #51483c;padding-left:22px;margin-left:5px}
+details.beat{background:none;border-radius:0;padding:0;border:0;border-top:1px solid var(--line);margin:0;position:relative}
+.beat>summary{display:grid;gap:5px;padding:20px 34px 20px 0;list-style:none}
+.beat>summary::-webkit-details-marker{display:none}
+.beat>summary:before{content:'';position:absolute;top:24px;left:-27px;width:7px;height:7px;border-radius:50%;background:#27272c;border:1px solid #dcb987}
+.beat[open]>summary:before{background:#e8c591}
+.beat>summary:after{content:'+';font:22px/1 system-ui;position:absolute;right:5px;top:25px;color:var(--sub)}
+.beat[open]>summary:after{content:'−'}
+.beat summary small{color:#e4c59d;font-weight:450}
+.beat summary strong{font:26px/1.25 var(--serif)}
+.beat>summary:hover strong{color:var(--jade)}
+.beat summary span,.eventBody p,.worldEvent p{color:#cacbd3;line-height:1.72;font-weight:400;white-space:pre-line}
+.eventBody{padding:0 12px 24px 0;max-width:780px}
+.eventBody h3{font:600 14px/1.5 system-ui;color:#efeff0;margin:13px 0 4px}
+.eventBody h3:first-child{margin-top:0}
+.eventBody .chips{margin-top:16px}
+.placeHead{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:26px}
+.placePicture{width:37%;background:#2c2d33;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.placeHead>div{flex:1;min-width:0}
+.placeHead .contents{margin-top:15px}
+.world .chip{margin:2px 0}
+.worldEvent{margin:14px 0}
+.worldEvent button{font-size:16px}
+@container(max-width:670px){.placeHead{display:block}.placePicture{width:100%;max-height:230px;margin-bottom:16px}}
+/* Pacing and mentions */
+.insights .tools{gap:6px}
+.insights .tools button{font-size:13px;padding:7px 10px}
+.chartScroll,.heatScroll{overflow:auto;scrollbar-width:thin;border:1px solid var(--line);border-radius:8px;margin:16px 0;max-height:58vh;background:#1f2025}
+.wordBars{display:flex;position:relative;height:180px;margin:20px 20px 36px;background:repeating-linear-gradient(0deg,#393a41 0px,#393a41 1px,transparent 1px,transparent 25%)}
+.wordBars i{position:absolute;height:2px;background:#d8aa6a;width:100%;z-index:1;pointer-events:none}
+.wordBars button{padding:0;position:relative;display:flex;align-items:end;justify-content:center;height:100%;flex:1;background:none;border:none}
+.wordBars span{display:block;background:#83c9e6;width:min(34px,68%);border-radius:2px 2px 0 0}
+.wordBars button[aria-pressed=true] span{background:#ffde9a}
+.wordBars small{position:absolute;bottom:-24px;white-space:nowrap;font-weight:400;font-size:12px}
+.heat{width:100%;font-variant-numeric:tabular-nums}
+.heat th,.heat td{padding:2px}
+.heat th{font-weight:550;padding:8px 4px;color:#dedde2}
+.heat td:first-child,.heat th:first-child{text-align:left;padding:4px 10px}
+.heat td:first-child span{float:right;color:#bbc1cc;line-height:32px}
+.heat td:first-child button{max-width:min(160px,35vw);text-overflow:ellipsis;white-space:nowrap}
+.heat td:not(:first-child) button{width:100%;min-width:34px;height:33px;padding:0;font-size:12px;background:color-mix(in srgb,#8dd5eb var(--level),#282931);border:none;border-radius:3px;color:#17181b}
+.heat td:not(:first-child) button:disabled{color:#82848e}
+.heat td:not(:first-child) button:hover{outline:2px solid var(--jade)}
+.strips td:not(:first-child) button{min-width:8px;border-radius:0}
+.strips td:not(:first-child){padding:3px 0}
+.strips th:not(:first-child){font-size:11px}
+.strips td:not(:first-child) button:not(:disabled){box-shadow:inset 2px 0 #eac48f}
+.readout{padding:5px 12px;background:#232429;border-radius:5px}
+#mentions{padding-bottom:32px}
+/* Conversation */
+.conversation{display:flex;flex-direction:column;max-width:860px;margin:auto;height:100%;padding:0 24px;min-height:0}
+.chatTop{border-bottom:1px solid var(--line);padding:16px 0;max-height:55%;overflow:auto;flex:none}
+.chatTop h2{margin:3px 0;font-size:24px}
+.context{margin:18px 0 0;padding:14px;background:#202126}
+.context .muted{margin:6px 0}
+.chatLog{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;padding:12px}
+.starters{padding:clamp(16px,8vh,92px) 2px 10px}
+.starters h1{font-size:clamp(28px,3vw,40px)}
+.starters p{margin:0 0 22px}
+.starters .bare{display:block;text-align:left;padding:11px 2px;color:var(--jade);font-weight:450;font-size:15px}
+.userText,.replyText{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.7}
+.userText{background:#303138;border-radius:15px 15px 2px 15px;padding:10px 17px;max-width:83%;width:fit-content;margin:18px 0 26px auto}
+.replyText{margin:7px 0 14px}
+.replyText button{padding:0;color:var(--jade)}
+.composer{padding:10px 0 18px}
+.composer .bar{gap:4px}
+.composer :is(select,button){padding:7px 9px;font-size:13px}
+.composer select{max-width:36%}
+.composer select:last-child{margin-left:auto}
+.composeBox{display:flex;align-items:end;background:#26272d;border:1px solid #484950;border-radius:14px;padding:10px;margin:9px 0;gap:10px}
+.composeBox:focus-within{border-color:#bfa478}
+.composeBox textarea{background:none;resize:none;outline:none;border:none;padding:4px;line-height:1.5;min-height:50px;font-size:16px}
+.composeBox button{padding:10px 22px}
+.composer small{font-size:12px}
+@media(max-width:760px){
+ .planner{display:flex;flex-direction:column}
+ .planner .chapters{padding:0;display:block;height:auto;flex:none}
+ .chapters>b,.chapters>.caps{display:none}
+ .chapters>div:last-child{display:flex;padding:0;scrollbar-width:none}
+ .chapters button{flex:none;padding:14px 16px;font-size:13px;width:auto;max-width:80vw}
+ .planPage{padding:22px 15px 85px}
+ .planPage .caps{font-size:10px}
+ .planPage h1{font-size:30px}
+ .eventsList{padding-left:15px}
+ .beat>summary:before{left:-20px}
+ .beat summary strong{font-size:22px}
+ dialog .ref{grid-template-columns:1fr;gap:3px}
+ .conversation{padding:0 12px}
+ .chatLog{padding:8px 4px}
+ .chatTop{padding:9px 0}
+ .chatTop h2{font-size:19px}
+ .chatTop .bar{gap:2px}
+ .chatTop button{font-size:13px;padding:7px 8px}
+ .composer{padding:4px 0 10px}
+ .composer small{font-size:11px;line-height:1.4;display:block}
+ .composer select{max-width:112px}
+ .composeBox button{padding:9px 13px}
+ .composeBox{margin:6px 0}
+ .starters{padding-top:19px}
+ .context{padding:8px}
+ .heat td:first-child{padding:3px 6px}
+ .heat td:first-child button{padding-inline:3px;font-size:13px;max-width:29vw}
+ .heat th:first-child{font-size:12px}
+}
+
 `

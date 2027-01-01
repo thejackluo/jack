@@ -1,3 +1,4 @@
+import { expandStory } from './codex-story.mjs'
 import { withProfiles } from './codex-profiles.mjs'
 // The author index derives from the existing public field guide. Reader discoveries stay independent.
 export const kinds = {
@@ -15,15 +16,16 @@ export const kinds = {
     'Change',
   ],
   Lore: ['Notes'],
-  Location: ['Atmosphere', 'Access', 'Constraint'],
-  Object: ['Custody', 'Meaning', 'Continuity'],
+  Location: ['Setting', 'Description', 'History', 'Atmosphere', 'Access', 'Constraint'],
+  Object: ['Setting', 'Description', 'History', 'Custody', 'Meaning', 'Continuity'],
   Rule: ['Scope', 'Limit', 'Consequence'],
   Custom: ['Practice', 'Meaning'],
   Institution: ['Mandate', 'Leverage'],
   Motivation: ['Want', 'Cost'],
-  'Plot point': ['Consequence', 'Question', 'Thread'],
+  'Plot point': ['Scene', 'Consequence', 'Question', 'Thread'],
   Theme: ['Question', 'Counterpoint'],
-  Article: ['Notes'],
+  'Scene note': ['Objective', 'Obstacle', 'Choice', 'Outcome', 'Alternative', 'Scene number'],
+  Article: ['Setting', 'Description', 'History', 'Notes'],
 }
 export const statuses = ['Canon', 'Reading', 'Idea']
 export function article(type = 'Article') {
@@ -924,5 +926,5 @@ export function seed(guide, cards) {
       status: 'Canon',
     })
   })
-  return withProfiles(rows)
+  return expandStory(withProfiles(rows), article)
 }

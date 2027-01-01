@@ -568,26 +568,145 @@ document.addEventListener('keydown', e => {
 
 // The standalone author's copy only writes on this device. Hosted editing always
 // requires a server session. No password, credential or hosted draft is cached.
+const deskChats = new Map()
+let deskRows = [],
+  sceneNumber = 1,
+  outlines = [],
+  makeNotes
+async function getDeskData() {
+  const data = personal
+    ? JSON.parse(localStorage.getItem('limbinal.codex.v1') || '{}')
+    : await api('codexOpen')
+  return data
+}
+async function loadMargin(active) {
+  try {
+    const module = window.LimbinalTools || (await import('./codex.mjs'))
+    const data = await getDeskData()
+    if (active !== draft || view !== 'writer' || !draft.length) return
+    makeNotes = module.writingNotes
+    deskRows = data.rows || []
+    outlines = makeNotes(draft, volumeLines, lexicon, data.rows)
+    refreshMargin()
+  } catch {
+    /* Writing remains available independently of optional notes. */
+  }
+}
+const deskChapter = id => (+id ? 'Chapter ' + Number(id) : 'Prologue')
+function sceneStarts(text) {
+  return [
+    0,
+    ...Array.from(
+      text.matchAll(/^\* \* \*[ \t]*$/gm),
+      m => m.index + m[0].length + text.slice(m.index + m[0].length).match(/^\s*/)[0].length
+    ),
+  ]
+}
+function moveCursor(start, end = start) {
+  const copy = $('#copy')
+  copy.focus()
+  copy.setSelectionRange(start, end)
+  const mirror = copy.cloneNode()
+  mirror.removeAttribute('id')
+  mirror.style.cssText =
+    'position:fixed;left:-200vw;top:0;height:0;min-height:0;width:' +
+    copy.offsetWidth +
+    'px;visibility:hidden;overflow:auto;'
+  for (const prop of [
+    'font',
+    'letterSpacing',
+    'lineHeight',
+    'padding',
+    'border',
+    'boxSizing',
+    'scrollbarGutter',
+  ])
+    mirror.style[prop] = getComputedStyle(copy)[prop]
+  mirror.value = copy.value.slice(0, start)
+  copy.after(mirror)
+  copy.scrollTop = Math.max(0, mirror.scrollHeight - copy.clientHeight / 3)
+  mirror.remove()
+  refreshMargin()
+}
+function refreshMargin() {
+  const c = draft[editIdx]
+  if (!c || view !== 'writer') return
+  const text = c.body,
+    starts = sceneStarts(text)
+  sceneNumber = starts.filter(start => start <= $('#copy').selectionStart).length
+  $('#sceneNav').innerHTML = starts
+    .map((start, i) => {
+      const block = text
+        .slice(start, starts[i + 1])
+        .replace(/\* \* \*\s*$/, '')
+        .trim()
+      const note =
+        deskRows.find(
+          a =>
+            a.type === 'Scene note' && a.from === c.id && Number(a.fields['Scene number']) === i + 1
+        ) || outlines.find(s => s.chapter === c.id && s.number === i + 1)
+      return `<button data-offset="${start}" aria-current="${sceneNumber === i + 1}"><b>Scene ${i + 1}</b><small>${words(block).toLocaleString()} words</small><span>${esc((note?.title || block || 'New scene').slice(0, 125))}</span></button>`
+    })
+    .join('')
+  const note = deskRows.find(
+    a =>
+      a.type === 'Scene note' && a.from === c.id && Number(a.fields['Scene number']) === sceneNumber
+  )
+  const outline = outlines.find(s => s.chapter === c.id && s.number === sceneNumber)
+  $('#sceneMemo').textContent = note
+    ? [note.body, note.fields.Objective, note.fields.Choice].filter(Boolean).join('\n\n')
+    : [outline?.body, outline?.people?.join(' · ')].filter(Boolean).join('\n\n')
+}
+$('#sceneNav').onclick = e => {
+  const b = e.target.closest('button')
+  if (b) moveCursor(Number(b.dataset.offset))
+}
+$('#quiet').onclick = () => {
+  const on = $('#writer').classList.toggle('quiet')
+  $('#quiet').setAttribute('aria-pressed', String(on))
+  $('#quiet').textContent = on ? 'Show notes' : 'Focus'
+  $('#copy').focus()
+}
+$('#writingMode').onclick = () => $('#copy').focus()
+$('#splitScene').onclick = () => {
+  const copy = $('#copy'),
+    at = copy.selectionEnd
+  copy.setRangeText('\n\n* * *\n\n', at, at, 'end')
+  copy.dispatchEvent(new Event('input', { bubbles: true }))
+  moveCursor(copy.selectionEnd)
+}
+for (const type of ['click', 'keyup', 'select']) $('#copy').addEventListener(type, refreshMargin)
+for (const el of document.querySelectorAll('#writer [data-space]'))
+  el.onclick = () => loadDesk(el.dataset.space)
+
 let versions = []
 const cloneBook = b => b.map(ch => ({ ...ch }))
 function draftStats() {
+  refreshMargin()
   $('#editStats').textContent =
-    words($('#copy').value).toLocaleString() + ' words · ' + draft.length + ' sections'
+    words($('#copy').value).toLocaleString() +
+    ' words · ' +
+    sceneStarts($('#copy').value).length +
+    ' scenes'
   $('#saveState').textContent = busy ? 'Saving…' : edits ? 'Unsaved changes' : 'Up to date'
 }
 function selectDraft(i) {
   editIdx = clamp(i, 0, draft.length - 1)
   $('#bookSelect').innerHTML = draft
-    .map((c, j) => `<option value="${j}">${esc(c.id + ' · ' + c.title)}</option>`)
+    .map((c, j) => `<option value="${j}">${esc(deskChapter(c.id) + ' · ' + c.title)}</option>`)
     .join('')
   $('#bookSelect').value = String(editIdx)
   $('#plate').value = draft[editIdx].image
   $('#chapterTitle').value = draft[editIdx].title
   $('#copy').value = draft[editIdx].body
+  $('#copy').setSelectionRange(0, 0)
   $('#copy').scrollTop = 0
   draftStats()
 }
 function editor(data) {
+  deskRows = []
+  outlines = []
+  deskChats.clear()
   draft = cloneBook(data.draft || book)
   versions = data.versions || []
   revision = data.revision || 0
@@ -603,7 +722,7 @@ function editor(data) {
   if (openCodexOnEntry) {
     openCodexOnEntry = false
     $('#openCodex').click()
-  }
+  } else loadMargin(draft)
 }
 actions.password = () => {
   if (busy || personal) return
@@ -698,12 +817,18 @@ $('#plate').onchange = e => {
 $('#bookSelect').onchange = e => selectDraft(+e.target.value)
 $('#chapterTitle').oninput = e => {
   draft[editIdx].title = e.target.value
-  $('#bookSelect').selectedOptions[0].textContent = draft[editIdx].id + ' · ' + e.target.value
+  $('#bookSelect').selectedOptions[0].textContent =
+    deskChapter(draft[editIdx].id) + ' · ' + e.target.value
   edits = true
   draftStats()
 }
 $('#copy').oninput = e => {
   draft[editIdx].body = e.target.value
+  if (
+    sceneStarts(e.target.value).length !==
+    outlines.filter(s => s.chapter === draft[editIdx].id).length
+  )
+    outlines = outlines.filter(s => s.chapter !== draft[editIdx].id)
   edits = true
   draftStats()
 }
@@ -898,7 +1023,10 @@ actions.versions = () => {
           '. This replaces open text. Save or update the reader separately.</p><div class="line"><button class="soft" data-action="dismiss">Cancel</button><button class="ink" id="allowImport">Load into editor</button></div>'
       )
       $('#allowImport').onclick = () => {
+        deskChats.clear()
+        outlines = []
         draft = restored
+        loadMargin(draft)
         edits = true
         selectDraft(0)
         dismiss()
@@ -914,6 +1042,9 @@ actions.versions = () => {
         const i = +b.dataset.rev
         draft = cloneBook(i === -2 ? book : i === -1 ? baseBook : versions[i].book)
         edits = true
+        deskChats.clear()
+        outlines = []
+        loadMargin(draft)
         selectDraft(editIdx)
         dismiss()
       })
@@ -931,6 +1062,11 @@ function leaveDesk(signOut) {
       }
     }
     draft = []
+    deskRows = []
+    outlines = []
+    deskChats.clear()
+    $('#sceneNav').replaceChildren()
+    $('#sceneMemo').textContent = ''
     versions = []
     edits = false
     $('#copy').value = ''
@@ -959,15 +1095,16 @@ window.addEventListener('beforeunload', e => {
 })
 
 // Lazy author workspace. Capture current text, including unsaved edits, without publishing it.
-$('#openCodex').onclick = async function () {
-  if (busy || !draft.length) return
-  this.disabled = true
+$('#openCodex').onclick = () => loadDesk('Articles')
+let openingDesk = false
+async function loadDesk(initialTab) {
+  if (busy || !draft.length || openingDesk) return
+  openingDesk = true
+  $('#openCodex').disabled = true
   const active = draft
   try {
-    const { openCodex } = window.LimbinalTools || (await import('./codex.mjs'))
-    const data = personal
-      ? JSON.parse(localStorage.getItem('limbinal.codex.v1') || '{}')
-      : await api('codexOpen')
+    const { openCodex, writingNotes } = window.LimbinalTools || (await import('./codex.mjs'))
+    const data = await getDeskData()
     if (view !== 'writer' || active !== draft) return
     const copy = $('#copy')
     const cards = {}
@@ -978,7 +1115,14 @@ $('#openCodex').onclick = async function () {
         .map(el => el.querySelector('dt').textContent + ' · ' + el.querySelector('dd').textContent)
         .join('\n')
     }
+    makeNotes = writingNotes
+    outlines = makeNotes(draft, volumeLines, lexicon, data.rows)
+    deskRows = data.rows || []
+    refreshMargin()
     openCodex({
+      initialTab,
+      sceneNumber,
+      conversations: deskChats,
       book: draft,
       guide: lexicon,
       lines: volumeLines,
@@ -989,31 +1133,39 @@ $('#openCodex').onclick = async function () {
       selection: copy.value.slice(copy.selectionStart, copy.selectionEnd),
       ask: data.ai ? async prompt => (await api('codexAsk', { prompt })).answer : null,
       save: async (rows, revision) => {
-        if (!personal) return api('codexSave', { rows, revision })
+        if (!personal) {
+          const result = await api('codexSave', { rows, revision })
+          deskRows = rows
+          outlines = makeNotes(draft, volumeLines, lexicon, rows)
+          refreshMargin()
+          return result
+        }
         const prev = JSON.parse(localStorage.getItem('limbinal.codex.v1') || '{}')
         if ((prev.revision || 0) !== revision)
           throw Error('Another tab saved first. Export before reopening.')
         const next = { rows, revision: revision + 1 }
         localStorage.setItem('limbinal.codex.v1', JSON.stringify(next))
+        deskRows = rows
+        outlines = makeNotes(draft, volumeLines, lexicon, rows)
+        refreshMargin()
         return next
       },
-      jump: (id, text) => {
+      jump: (id, text, number) => {
         selectDraft(draft.findIndex(c => c.id === id))
-        copy.focus()
-        const i = copy.value.indexOf(text)
-        if (i >= 0) {
-          copy.setSelectionRange(i, i + text.length)
-          copy.scrollTop = Math.max(
-            0,
-            (copy.scrollHeight * i) / Math.max(1, copy.value.length) - copy.clientHeight / 3
-          )
-        }
+        if (!text) return moveCursor(0)
+        const block = [...copy.value.matchAll(/(?:^|\n\s*\n)(\S[\s\S]*?)(?=\n\s*\n|$)/g)][number]
+        const start =
+          block && block[1].trim() === text
+            ? block.index + block[0].indexOf(block[1])
+            : copy.value.indexOf(text)
+        if (start >= 0) moveCursor(start, start + text.length)
       },
     })
   } catch (error) {
     toast(error.message)
   } finally {
-    this.disabled = false
+    openingDesk = false
+    $('#openCodex').disabled = false
   }
 }
 
