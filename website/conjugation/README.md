@@ -1,13 +1,24 @@
-# Jack Luo’s Conjugation
+# Katsuyō
 
 [Play](https://jack-luo.com/conjugation/) · [Design and acceptance criteria](DESIGN.md) · [Practice](https://jack-luo.com/conjugation/#practice)
 
 This is a static game. The site build copies `website/public/conjugation/` unchanged. The other files here are development notes and tests. Nothing in the game needs an API key, account or third-party script.
 
+## Katsuyō release
+
+The original URL and browser storage key are unchanged. Use `#adjectives` for the open third pack, `#scene` for conversations, or `#listen` to transcribe recorded forms or transform a spoken dictionary form. The 40 adjective IDs begin at 400 and share the scheduler. They do not unlock Lantern Festival. The 32 conversation answers use the same word and form keys as other exercises.
+
+The app includes 295 WAV recordings converted to mono MP3 by the release build. Speaker and recorder [Fukujinzuke](https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation_by_Fukujinzuke), Lingua Libre, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). For every spelling in `recordings.js` the original Commons filename is `LL-Q5287 (jpn)-Fukujinzuke-<spelling>.wav`. Settings links each recording individually. Only an exact spelling and reading match uses the clip. A device voice can cover other forms and sentences. The verb book links to the University of Tokyo’s [OJAD](https://www.gavo.t.u-tokyo.ac.jp/ojad/eng/pages/usage_search) for further listening. The game does not redistribute OJAD audio.
+
+Adjective references include [Tae Kim](https://guidetojapanese.org/learn/grammar/adjectives), [similarity and hearsay](https://guidetojapanese.org/learn/grammar/similarity) and [Tofugu on さ](https://www.tofugu.com/japanese-grammar/adjective-suffix-sa/). The tables, examples and conversational prompts are original.
+
 ## Run locally
 
 From the repository root run `python3 -m http.server 8200 --directory website/public`. Open http://localhost:8200/conjugation/. Use localhost or HTTPS for microphone access. Opening index.html directly is enough to practice by typing.
 
+- `node website/conjugation/bundle.mjs Katsuyo.html` creates the standalone game, including recordings, effects, and artwork.
+- `node website/conjugation/audit-katsuyo.mjs` checks incremental typing, all 13,860 conjugations, scenarios, adjective fixtures and recording matches.
+- `node website/conjugation/play-katsuyo.cjs` uses the same browser configuration as play.cjs and also decodes every clip, tests adjustable rounds and checks seven widths.
 - `node website/conjugation/audit.mjs` runs the dependency-free curriculum, morphology, answer and scheduling checks.
 - With the site's Playwright dependency and Chromium installed, run `node website/conjugation/play.cjs`. Set CHROMIUM to override the browser path. An optional first argument points at a served game URL. The runner uses a new browser context, checks campaign progress at 70% and 80% and plays through the final lesson. It simulates speech support, including missing audio. Check an actual Japanese voice separately on a supported device.
 - From website, `npm run build` builds the complete portfolio. Confirm the Games experiment appears under Projects, the fox opens /conjugation/ from Experiments, and the project article links to play.
@@ -20,8 +31,8 @@ The engine builds kana and written forms independently. English labels give one 
 
 ## Game rules
 
-- A guided production opens a ten-question battle. The first uses ten focus questions. Later ones include eight focus and two older questions, preferring due items from earlier lessons. A player can retry indefinitely. The highest completed score determines access. Free practice, sprints and reviews never unlock the path.
-- Each correct answer earns 10 XP, plus 5 from the third consecutive correct answer in a round. A local calendar day with an answered item counts for the streak. A sprint lasts 30, 60 or 120 wall-clock seconds including feedback. Response times are measured from prompt display through submission.
+- A guided production opens a battle of 5, 10, 15, 20, 30 or 50 prompts. Each ten-card batch after lesson one mixes eight focus questions with two older questions. A score of 80% passes. A player can retry indefinitely. The highest completed score determines access. Free practice, sprints and reviews never unlock the path.
+- Each correct answer earns 10 XP, plus 5 from the third consecutive correct answer in a round. Add 5 within five seconds or 2 within ten. Every 250 XP earns one level. Questions allow 20 seconds. Endless starts with three hearts, losing one per miss, and shortens the timer one second after every five questions to a floor of three seconds. A local calendar day with an answered item counts for the streak. A sprint lasts 30, 60 or 120 wall-clock seconds including feedback. Response times are measured from prompt display through submission.
 - Review dates use elapsed 24-hour days. A miss resets that verb and form to due now. On-time successful reviews move to 1, 3, 7, 14 and 30 days, then repeat at 30. Early reviews cannot advance an interval. Review counts include all modes. Treat English-choice recognition and oral production as different evidence when evaluating progress.
 - Local storage key `jl.conjugation.1` contains per-pair review records, best scores, daily totals, preferences and up to 40 recent round summaries. The interface displays the last ten. It saves results and does not retain dictated text. Different origins, browser profiles and downloaded copies have separate saves. Clearing site data clears progress.
 - Entry points include #lesson-1 through #lesson-25, #review, #sprint, #listen, #translate, #free, #verbs, #pack-2 and #stats. Direct lesson links respect prerequisites. Each session has a Copy study log action for manual transfer. No credentials or private notebook URLs belong in the site.
@@ -38,7 +49,7 @@ The browser test checks saves at 49 verbs and 100 answers, 50 and 99, and 50 and
 
 ## Speech and limitations
 
-Speech synthesis uses the system Japanese voice with kana readings. The microphone uses Japanese browser speech recognition after a tap. Users inspect and submit the transcript. A browser may send audio to its own recognition provider. The game cannot grade pitch accent or distinguish homophones from audio alone. When speech is unavailable, use keyboard dictation or type. Japanese audio requires a voice installed or available in the browser.
+Speech synthesis uses the system Japanese voice with kana readings for items without recordings. The microphone uses Japanese browser speech recognition after a tap. Users inspect and submit the transcript or opt in to automatic submission. A browser may send audio to its own recognition provider. The game cannot grade pitch accent or distinguish homophones from audio alone. When speech is unavailable, use keyboard dictation or type. Recordings-only mode requires no synthesis support.
 
 ## Reading and artwork
 

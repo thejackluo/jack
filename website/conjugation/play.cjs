@@ -77,7 +77,7 @@ const path=require('node:path')
   await ev(`go('home',true);window.spoken=[]
   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],speak:u=>spoken.push(u.text),cancel(){}}})
   window.SpeechSynthesisUtterance=class{ constructor(t){this.text=t} }
-  configure('listen');launch('listen',-1)`)
+  configure('listen');$('#source').value='device';launch('listen',-1)`)
   assert.ok(await ev('spoken[0]===forms(round.q.v,true)[round.q.f]'))
   await ev('hear(true)')
   assert.equal(await ev('round.replays'),1)

@@ -1,0 +1,10 @@
+import fs from 'node:fs'
+const root=new URL('../public/conjugation/',import.meta.url)
+const read=f=>fs.readFileSync(new URL(f,root),'utf8')
+const uri=(file,mime)=>'data:'+mime+';base64,'+fs.readFileSync(new URL(file,root)).toString('base64')
+const css=read('style.css').replaceAll("url('fuji.webp')",()=> "url('"+uri('fuji.webp','image/webp')+"')").replaceAll("url('festival.webp')",()=> "url('"+uri('festival.webp','image/webp')+"')")
+const html=read('index.html').replace('href="fox.png"',()=> 'href="'+uri('fox.png','image/png')+'"')
+ .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
+ .replace(/<script src="([\w-]+\.js)"><\/script>/g,(_,name)=>'<script>'+read(name).replace("fetch('effects.mp3')",()=>"fetch('"+uri('effects.mp3','audio/mpeg')+"')").replaceAll('</script>','<\\/script>')+'\n</script>')
+if(!process.argv[2])throw Error('Pass the destination path for Katsuyo.html')
+fs.writeFileSync(process.argv[2],html)

@@ -1,9 +1,9 @@
 ---
-title: 'Jack Luo’s Conjugation'
+title: 'Katsuyō'
 role: 'Designer and developer'
 tech: ['JavaScript', 'Web Speech API', 'Canvas']
-summary: 'A pixel-art game for recalling Japanese verb endings fast enough to use them in conversation.'
-description: 'Learn one ending, say it aloud and take on a ten-question battle. Follow a fox through 25 lessons and unlock a second pack for a total of 400 verbs.'
+summary: 'A pixel-art Japanese game where you hear a word, choose an ending and say it back.'
+description: 'Practice 400 Japanese verbs and 40 adjectives. Race your best time, respond to conversations and practice with recorded Japanese speech.'
 startDate: 2027-01-01
 category: 'Games'
 status: 'Ongoing'
@@ -14,21 +14,31 @@ gallery:
   - src: '/media/conjugation-festival.webp'
     alt: 'The Lantern Festival verb pack with a fox on a bridge and ten themed sets'
 links:
-  - label: 'Play Jack Luo’s Conjugation'
+  - label: 'Play Katsuyō'
     url: 'https://jack-luo.com/conjugation/'
   - label: 'Build a custom sprint'
     url: 'https://jack-luo.com/conjugation/#sprint'
+  - label: 'Explore the adjective garden'
+    url: 'https://jack-luo.com/conjugation/#adjectives'
+  - label: 'Try a conversation'
+    url: 'https://jack-luo.com/conjugation/#scene'
   - label: 'Open the verb book'
     url: 'https://jack-luo.com/conjugation/#verbs'
 ---
 
-[Play Jack Luo’s Conjugation](/conjugation/) or [jump into practice](/conjugation/#practice).
+[Play Katsuyō](/conjugation/) or [jump into practice](/conjugation/#practice).
 
 I kept running into the same problem while learning Japanese. I could recognize a verb when I read it, but a conversation gives you very little time to work backwards from the dictionary form.
 
 ## One ending at a time
 
-Start with 飲む. You might order a drink with 飲みます, say you want one with 飲みたい, or explain that you couldn’t finish a drink by saying 全部は飲めませんでした. The game breaks these changes into steps. Each lesson has a short explanation, worked examples and a warm-up. Eight correct answers in a ten-question battle open the next lesson.
+Start with 飲む. You might order a drink with 飲みます, say you want one with 飲みたい, or explain that you couldn’t finish a drink by saying 全部は飲めませんでした. The game breaks these changes into steps. Each lesson has a vocabulary list, a table of forms, three sentences and a warm-up. Choose a battle length and score 80% to open the next lesson. Each question gives you 20 seconds. Faster correct answers earn bonus XP.
+
+## Did you see it or hear it?
+
+You see a cake in a bakery window. おいしそう means it looks delicious. A friend recommends the cake over the phone. おいしいそうだ reports what you heard. The [adjective garden](/conjugation/#adjectives) covers both patterns, plus adverbs, nouns ending in さ and other ways to use 40 common adjectives.
+
+[Scenarios](/conjugation/#scene) give you a question and a gap in the reply. You have to decide which ending fits. If you missed the concert because you were ill, 行けなかった explains that you couldn’t go. 行かなかった just says you didn’t go.
 
 ## Build a sprint
 
@@ -40,4 +50,8 @@ The first pack has 250 everyday verbs. Get 100 answers right across at least 50 
 
 The game remembers each verb and form you try in your browser. Mistakes come back first. Successful recalls move to longer intervals. The [stats page](/conjugation/#stats) shows how many verbs you’ve tried, how many you’ve gotten right, and how many you could produce again on a later review.
 
-You can type in Japanese or romaji. With a supported browser and a Japanese voice, you can also listen to a form and dictate an answer. You get to check the transcript before submitting it.
+Type romaji and the game converts it to hiragana. Space cycles through matching spellings. In a supported browser, tap the microphone to answer in Japanese. Check the transcript or switch on automatic submission.
+
+In [Listening](/conjugation/#listen), transcribe a conjugation or hear a dictionary form and supply the requested ending. Choose Endless for three hearts and a shorter timer every five questions.
+
+The game includes 295 [Lingua Libre recordings by Fukujinzuke](https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation_by_Fukujinzuke), converted to MP3 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The in-game credits link to each file. Other prompts can use a Japanese device voice.

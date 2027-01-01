@@ -1,4 +1,14 @@
-# Jack Luo’s Conjugation
+# Katsuyō
+
+## Current game rules
+
+The original brief below describes the first two releases. Katsuyō keeps the old save key, URL, 80% threshold and 25-lesson progression. The clock now applies to scored questions in every mode. A prompt has 20 seconds with a separate overall sprint deadline. A missed deadline scores once. A failed listening prompt is ungraded and pauses until replay or exit. Reading feedback costs no time toward a personal speed record.
+
+Battle lengths range from 5 to 50. The campaign stores the best score normalized to ten, plus a separate count and answer time by length. Accuracy breaks ties before speed. A fresh best on the same setup requires more correct answers or the same number in less time. Endless practice begins at three hearts and subtracts one second per five prompts until only three seconds remain. The high score counts correct answers. Every 250 XP earns a level.
+
+The third pack introduces 40 adjectives in six lessons. Read, listen, type or speak. Setups include 32 situations that supply an intent instead of naming an ending. Keep the 400 verb IDs stable. Never apply adjective coverage toward verb unlocks. Keep native clip matches distinct from device speech, never save a microphone transcript, and retain keyboard access without speech support.
+
+## Original release
 ## Product specification • 1 January 2027
 
 **Goal.** Hear or read a verb, retrieve the requested Japanese ending and say the result accurately in a few seconds. Speed matters after accuracy. Keep the 80% path untimed and measure speed separately.
