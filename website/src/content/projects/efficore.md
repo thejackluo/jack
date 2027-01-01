@@ -18,9 +18,9 @@ gallery:
   - src: '/assets/projects/efficore.png'
     alt: 'Efficore optimization dashboard'
 links:
-  - label: 'Website'
+  - label: 'Visit Mira Energy'
     url: 'https://mira.energy'
-  - label: 'F6S Profile'
+  - label: 'F6S profile'
     url: 'https://www.f6s.com/company/mira-energy'
 ---
 

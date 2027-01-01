@@ -22,10 +22,10 @@ gallery:
     alt: 'T Run guided demo tour: the full MBTA rail network as an interactive map with chapter captions'
     caption: 'Guided demo — a seven-chapter tour computed from the live GTFS schedule'
 links:
-  - label: 'Guided demo'
-    url: 'https://mbta-route-studio.vercel.app/demo'
-  - label: 'Live app'
+  - label: 'Open route studio'
     url: 'https://mbta-route-studio.vercel.app'
+  - label: 'Guided tour'
+    url: 'https://mbta-route-studio.vercel.app/demo'
   - label: 'GitHub'
     url: 'https://github.com/thejackluo/t'
 ---

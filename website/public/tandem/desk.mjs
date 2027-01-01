@@ -21,7 +21,7 @@ if (guest) {
   document.body.classList.add('guest')
 }
 if (['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol === 'file:')
-  $('project').href = 'https://jack-luo.com/projects/tandem/'
+  $('project').href = 'https://jack-luo.com/projects/#work/tandem'
 let mode = 'usb',
   adapter,
   stream,

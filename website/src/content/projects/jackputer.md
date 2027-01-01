@@ -19,7 +19,7 @@ gallery:
     alt: 'Jackputer chip visualization index'
     caption: 'Chip visualizations'
 links:
-  - label: 'Live site'
+  - label: 'Explore the chips'
     url: 'https://thejackluo.github.io/jackputer/'
   - label: 'GitHub'
     url: 'https://github.com/thejackluo/jackputer'

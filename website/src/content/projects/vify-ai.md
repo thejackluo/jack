@@ -18,7 +18,7 @@ gallery:
   - src: '/assets/projects/vify.png'
     alt: 'Vify.ai scam detection interface'
 links:
-  - label: 'Devpost'
+  - label: 'View on Devpost'
     url: 'https://devpost.com/software/vify-ai'
 ---
 

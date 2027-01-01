@@ -65,7 +65,7 @@ const searchIndex = [
   ...projects.map(project => ({
     type: 'project',
     title: project.data.title,
-    url: `/projects/${project.slug}/`,
+    url: `/projects/#work/${project.slug}`,
     excerpt: project.data.summary,
     tags: project.data.tech,
   })),

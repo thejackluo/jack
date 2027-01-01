@@ -1,7 +1,6 @@
 import { illustration } from './prints'
 import { readingTrail } from './trail'
 import { listening } from './listening'
-import { demo } from './demos'
 import { dragCases, moveBetween, setAtmosphere } from './motion'
 import './visits'
 ;('use strict')
@@ -226,14 +225,13 @@ function pick() {
     known.has(last.key.split('/')[0])
   )
     chosen = [last.key, 'Reopen ' + last.title]
-  daily.href = '#' + chosen[0]
+  daily.href = (chosen[0].startsWith('work/') ? '/projects/#' : '#') + chosen[0]
   daily.textContent = chosen[1]
   $('#forget').hidden = !last
   $('#forget').onclick = () => {
     write('last', null)
     write('bookmarks', {})
     write('work', 0)
-    workbenches.clear()
     write('city', 0)
     write('manga-liminal', null)
     write('manga-vivarium', null)
@@ -383,7 +381,7 @@ function initDeck() {
     .map((p, i) => '<button data-k="' + i + '">' + p.short + '</button>')
     .join('')
   function selectCase(k) {
-    if (pos === k) location.hash = 'work/' + projects[k].id
+    if (pos === k) openProject(projects[k])
     else choose(k)
   }
   Array.from(cases.children).forEach((c, k) => (c.onclick = () => selectCase(k)))
@@ -447,7 +445,7 @@ function initDeck() {
       (p, k) =>
         '<article class="projectSheet" id="sheet-' +
         p.id +
-        '"><a href="#work/' +
+        '"><a href="/projects/#work/' +
         p.id +
         '" aria-label="Read about ' +
         p.short +
@@ -461,18 +459,16 @@ function initDeck() {
         p.year +
         ' · ' +
         p.role +
-        '</p><h3><a href="#work/' +
+        '</p><h3><a href="/projects/#work/' +
         p.id +
         '">' +
         p.title +
         '</a></h3><p>' +
         p.body +
-        '</p><div class="links"><a href="#work/' +
+        '</p><div class="links"><a href="/projects/#work/' +
         p.id +
-        '">Open project</a>' +
-        (p.category === 'Games' && p.links.length
-          ? ext(...p.links[0])
-          : '<a href="#work/' + p.id + '/try">' + invitation(p) + '</a>') +
+        '">How it works</a>' +
+        primaryLink(p) +
         '<button data-position="' +
         k +
         '">Show in carousel</button></div></div></article>'
@@ -551,22 +547,12 @@ function arrange(offset = 0) {
     index.children[i].setAttribute('aria-pressed', String(!dist))
   })
 }
-const invitations = {
-  'agent-school': 'Review an order',
-  rolo: 'Find a contact',
-  weave: 'Plan a week',
-  'magk-excel': 'Edit a report',
-  efficore: 'Use the battery',
-  arkos: 'Swap models',
-  asymmetry: 'Find a match',
-  't-run': 'Race the train',
-  jackputer: 'Wire a gate',
-  jackipedia: 'Follow a trail',
-  'vify-ai': 'Spot the scam',
-  calendai: 'Edit an event',
-  'into-space-4': 'Trace the climb',
+// The first destination in the project record is the real app, game or source.
+const primaryLink = project => project.links.length ? ext(...project.links[0]) : ''
+function openProject(project) {
+  history.pushState(null, '', '/projects/#work/' + project.id)
+  navigate()
 }
-const invitation = p => invitations[p.id] || 'Try demo'
 function choose(k) {
   pos = shelf.includes(k) ? k : shelf[0]
   $$('#shelfMeter i').forEach((b, i) => b.classList.toggle('lit', i === shelf.indexOf(pos)))
@@ -587,15 +573,10 @@ function choose(k) {
     p.title +
     '</h2><p>' +
     p.hook +
-    '</p><div class="links"><a href="#work/' +
+    '</p><div class="links"><a href="/projects/#work/' +
     p.id +
-    '">Open project</a>' +
-    '<a href="#work/' +
-    p.id +
-    '/try">' +
-    invitation(p) +
-    '</a>' +
-    (p.links.length ? ext(...p.links[0]) : '') +
+    '">How it works</a>' +
+    primaryLink(p) +
     '</div>'
 }
 function step(n) {
@@ -604,10 +585,8 @@ function step(n) {
 $('#prevCase').onclick = () => step(-1)
 $('#nextCase').onclick = () => step(1)
 function goWork(d) {
-  location.hash = 'work/' + projects[nearby(d)].id
+  openProject(projects[nearby(d)])
 }
-// Keep changes in each example when moving between projects, only for this page visit.
-const workbenches = new Map()
 function showWork(p) {
   const prior = pos
   pos = projects.indexOf(p)
@@ -615,6 +594,9 @@ function showWork(p) {
   write('work', pos)
   remember('work/' + p.id, p.short)
   const hasFilm = !!(p.video || p.youtube)
+  const otherLinks = p.links.slice(1).filter(([, url]) =>
+    !p.youtube || url !== 'https://www.youtube.com/watch?v=' + p.youtube
+  )
   const work = $('#work')
   work.innerHTML = `
  <div class="heading">
@@ -622,27 +604,34 @@ function showWork(p) {
  </div>
  <div class="workTrail">
     <span>${projectKind(p)} · ${p.category}</span>
-    <a href="#work/${projects[nearby(-1)].id}" aria-label="Previous project, ${projects[nearby(-1)].short}">← Previous</a>
-    <a href="#work/${projects[nearby(1)].id}" aria-label="Next project, ${projects[nearby(1)].short}">Next →</a>
+    <a href="/projects/#work/${projects[nearby(-1)].id}" aria-label="Previous project, ${projects[nearby(-1)].short}">← Previous</a>
+    <a href="/projects/#work/${projects[nearby(1)].id}" aria-label="Next project, ${projects[nearby(1)].short}">Next →</a>
  </div>
  <div class="caseStudy">
    <figure>
     <button class="projectShot" aria-label="Enlarge ${p.short} image"><img src="${src(p.id)}" alt="${p.imageAlt.replaceAll('"', '&quot;')}" draggable="false"></button>
     <figcaption>${p.role} · ${p.year}</figcaption>
-    <div class="workActions"><button data-try>Try the demo ↓</button>${hasFilm ? '<button data-film>▷ Watch video</button>' : ''}</div>
+    <div class="workActions">
+      ${primaryLink(p)}
+      ${hasFilm ? '<button data-film aria-expanded="false" aria-controls="filmDemo">▷ Watch video</button>' : ''}
+      ${otherLinks.map(link => ext(...link)).join('')}
+    </div>
     <div id="filmDemo" hidden></div>
    </figure>
    <div>
      <h2>${p.hook}</h2>
      <p>${p.body}</p>
-     <div id="demo" class="demo" tabindex="-1"></div>
-     <p class="muted">${p.stack.join(' · ')}</p>
-     <div class="links">${p.links.map(([l, u]) => ext(l, u)).join('')}<a href="/projects/${p.id}/">Full case study</a></div>
+     ${p.how ? `<section class="projectMethod" aria-labelledby="methodHeading">
+       <h3 id="methodHeading">How it works</h3>
+       <p>${p.how}</p>
+     </section>` : ''}
+     <p class="projectStack">${p.stack.join(' · ')}</p>
+     <a class="readProject" href="/projects/${p.id}/">Read the full write-up →</a>
    </div>
  </div>
  <div class="subnav workNext">
-   <a href="#work/${projects[nearby(-1)].id}">← ${projects[nearby(-1)].short}</a>
-   <a href="#work/${projects[nearby(1)].id}">${projects[nearby(1)].short} →</a>
+   <a href="/projects/#work/${projects[nearby(-1)].id}">← ${projects[nearby(-1)].short}</a>
+   <a href="/projects/#work/${projects[nearby(1)].id}">${projects[nearby(1)].short} →</a>
  </div>`
   const shot = $('.projectShot', work)
   shot.onclick = () => showZoom(p.image, p.title)
@@ -651,20 +640,15 @@ function showWork(p) {
     () => goWork(-1),
     () => goWork(1)
   )
-  if (workbenches.has(p.id)) $('#demo').replaceWith(workbenches.get(p.id))
-  else {
-    demo($('#demo'), p.id)
-    workbenches.set(p.id, $('#demo'))
-  }
   const moveTo = el => {
     el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' })
     el.focus({ preventScroll: true })
   }
-  $('[data-try]', work).onclick = () => moveTo($('#demo'))
   if (hasFilm) {
     const watch = $('[data-film]', work),
       film = $('#filmDemo')
     watch.onclick = () => {
+      watch.setAttribute('aria-expanded', String(film.hidden))
       if (!film.hidden) {
         film.hidden = true
         film.replaceChildren()
@@ -1389,7 +1373,7 @@ let captured = null
 document.addEventListener(
   'click',
   e => {
-    const anchor = e.target.closest('a[href^="#"]')
+    const anchor = e.target.closest('a[href^="#"], a[href^="/projects/#work/"]')
     if (anchor) captured = { key: routeKey, y: scrollY, time: performance.now() }
   },
   true
@@ -1510,6 +1494,9 @@ function show() {
   if (key === 'explore') key = 'archive'
   if (!known.has(key)) key = 'home'
   if (key === 'work' && !projects.some(p => p.id === param)) key = 'projects'
+  // Preserve old bookmarks, including /#work/name/try, without a second history entry.
+  if (key === 'work' && location.pathname + location.hash !== '/projects/#work/' + param)
+    history.replaceState(history.state, '', '/projects/' + location.search + '#work/' + param)
   const oldRoom = room,
     oldRoute = routeKey
   if (oldRoute)
@@ -1619,11 +1606,6 @@ function show() {
       if (key === routeKey && Math.abs(window.scrollY - y) > 3) window.scrollTo(0, y)
     })
   setAtmosphere(dest)
-  if (dest === 'work' && location.hash.endsWith('/try')) {
-    const target = $('#demo')
-    target.focus({ preventScroll: true })
-    target.scrollIntoView({ block: 'center', behavior: 'instant' })
-  }
   if (dest === 'journey') {
     setCurrentYear()
     trail.scrolled()
@@ -1665,7 +1647,7 @@ document.addEventListener('click', e => {
   if (!hash && !paths[a.pathname]) return
   e.preventDefault()
   const path = hash ? Object.keys(paths).find(k => paths[k] === hash) : a.pathname
-  const url = path || '/#' + hash
+  const url = hash.startsWith('work/') ? '/projects/#' + hash : path || '/#' + hash
   if (url !== location.pathname + location.hash) history.pushState(null, '', url)
   navigate()
 })
@@ -1704,7 +1686,7 @@ window.addEventListener('keydown', e => {
   }
   const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
   if (room === 'projects' && e.key === 'Enter' && e.target === deck) {
-    location.hash = 'work/' + projects[pos].id
+    openProject(projects[pos])
     return
   }
   if (!d) return

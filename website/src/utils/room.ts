@@ -42,11 +42,12 @@ export async function getRoomProjects() {
         stack: data.tech,
         image,
         imageAlt: data.gallery[0]?.alt || data.title + ' screenshot',
-        thumb: print ? '/media/' + id + '.webp' : image,
+        thumb: print && !('useGallery' in print && print.useGallery) ? '/media/' + id + '.webp' : image,
         links: data.links.map(({ label, url }) => [label, url]),
         short: print?.short ?? data.title,
         hook: print?.hook ?? data.summary,
         body: print?.body ?? data.description,
+        how: print?.how,
         color: print?.color ?? '#762445',
       }
     })

@@ -70,7 +70,7 @@ const { Content } = await entry.render();
 
             {entry.data.links.length > 0 && (
               <div class="project-links">
-                <a class="project-link-button" href={`/#work/${entry.slug}`}>Interactive preview</a>
+                <a class="project-link-button" href={`/projects/#work/${entry.slug}`}>Project overview</a>
                 {entry.data.links.map(link => {
                   const isGithub = link.url.includes('github.com');
                   return (

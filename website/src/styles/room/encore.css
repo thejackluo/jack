@@ -230,11 +230,9 @@
   #nextCase:before {
     content: '→';
   }
-  #projects #choice .links a[target] {
-    display: none;
-  }
   #projects #choice .links {
-    gap: 1.45rem;
+    gap: 0 1rem;
+    flex-wrap: wrap;
   }
   #projects #choice h2 {
     font-size: 1.55rem;

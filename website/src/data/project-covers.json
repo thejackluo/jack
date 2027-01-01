@@ -2,85 +2,108 @@
   "agent-school": {
     "short": "Agent School",
     "color": "#79223e",
-    "hook": "A Slack room where people and software can both pick up a task.",
-    "body": "I kept coming back to a practical question. If an agent gets stuck halfway through a job, where does a teammate step in? I started Agent School with shared Slack rooms where people can see the work, step in, and hand it back. Rolo and Jackipedia grew out of the same experiments."
+    "hook": "Where do I step in when an agent gets stuck?",
+    "body": "If an agent is halfway through a task and needs my approval, I want to see what it tried. I also want a teammate to be able to pick it up without asking me to forward an entire chat. That’s why I started with a shared Slack thread.",
+    "how": "The Slack API gives us a thread to tie the work to. The model proposes a tool call with structured arguments. We check those arguments and the agent’s permissions before running it. If a step needs a decision, the person reviewing it already has the conversation in front of them."
   },
   "rolo": {
     "short": "Rolo",
     "color": "#194643",
-    "hook": "I remember a conversation about an introduction. I’ve forgotten the name.",
-    "body": "Suppose I met someone at a dinner months ago. I remember the conversation, the friend who introduced us and the promise I made. An address book wants the one fact I’m missing. Rolo searches the conversation itself, then shows me where that memory came from."
+    "hook": "I remember what we talked about. What was their name?",
+    "body": "Suppose we met at dinner six months ago. I remember a friend introducing us, a conversation about robotics and a promise to follow up. The one thing my address book wants me to type is the one thing I forgot.",
+    "how": "I combine keyword search with a search for similar meanings. The first is great for a name or an acronym. The second can connect “robotics” to a note about a robot arm. Rolo merges the rankings, reranks the candidates and shows the original context so I can check the match."
   },
   "weave": {
     "short": "Weave",
     "color": "#4a325f",
-    "hook": "I wanted a habit tracker that could tell the difference between a plan and a practice.",
-    "body": "A goal like learning Japanese can sit in a notebook for a year. In Weave you turn it into a small commitment you can finish today. A photo, a timer or a short reflection gives you a record of what you actually did."
+    "hook": "What did I actually do about learning Japanese today?",
+    "body": "“Learn Japanese” could sit on my to-do list for a year. “Conjugate ten verbs before dinner” is something I can finish tonight. I wanted Weave to make that distinction every day.",
+    "how": "In the Expo app, I can attach a photo, a timer or a short note to an action. A Python API backed by Supabase keeps that history. After I write my evening reflection, Weave suggests three things to do tomorrow, so I have somewhere concrete to start."
   },
   "magk-excel": {
     "short": "MAGK Excel",
     "color": "#2f436f",
-    "hook": "When the next quarterly filing lands, the spreadsheet should already know what to do.",
-    "body": "We designed MAGK Excel for analysts who kept copying the same tables out of new reports. A request becomes a sequence of steps you can inspect, correct and run again. The useful part comes three months later, when the numbers change and the procedure still works."
+    "hook": "The second quarterly report is the interesting one.",
+    "body": "An analyst can usually get a table out of a PDF. What gets tedious is doing it again for every company, every quarter, and then checking that the numbers landed in the right cells. We built MAGK Excel so the analyst could keep the procedure.",
+    "how": "A model on Amazon Bedrock turns a request into a sequence of steps that the analyst can inspect. PyMuPDF reads the report, Python transforms the rows and openpyxl writes the workbook. When the next filing arrives, you can change the input and run those same steps again."
   },
   "efficore": {
     "short": "Efficore",
     "color": "#384438",
     "hook": "What should a solar battery do before the evening peak?",
-    "body": "A building has several clocks. Solar output peaks at noon, a cooling system reacts to heat and the electricity price changes by the hour. We built models to compare when to store, use or buy power under those competing demands."
+    "body": "At noon, putting surplus solar power into a battery seems obvious. But how much should I keep in reserve for an outage? And would I save more by cooling the building a little earlier? We wanted to work out those decisions together.",
+    "how": "We built a digital twin, a simulation of the building and its equipment. We feed it forecasts for demand, solar output and electricity prices, then compare different schedules for charging the battery and running the cooling system. The model has to respect equipment limits and keep enough backup power available."
   },
   "arkos": {
     "short": "ARKOS",
     "color": "#412941",
-    "hook": "What does an assistant keep when you swap out the model?",
-    "body": "I worked on the boundary between memory, tools and the model in an open-source assistant. Keeping them separate makes it possible to change how an agent reasons without throwing away the context it needs to be useful."
+    "hook": "If I swap out the model, what happens to the assistant’s memory?",
+    "body": "At MIT SIPB I worked on ARK’s agent and memory modules. I wanted to be able to try a different language model without rewriting every tool or starting the conversation from scratch.",
+    "how": "We represent the workflow as a graph. One step might retrieve a memory, another might call a tool, and the result determines where the agent goes next. I used Pydantic to check the data passed between Python modules so each one knows what it can expect from the others."
   },
   "senate-throne": {
     "short": "Senate Throne",
     "color": "#173451",
-    "hook": "You can move your rivals’ pawns. The trick is figuring out who your rivals are.",
-    "body": "The throne is worth two points at each vote. Slide a senator off it and watch who tries to put them back. Over five rounds, those little decisions give away which senators secretly serve the same house."
+    "hook": "You can move anyone’s pawn. Whose side are they on?",
+    "body": "The throne is worth two points at each vote. Move a senator off it and watch who tries to put them back. I like how a perfectly reasonable move can give away which house you secretly serve.",
+    "how": "The TypeScript game keeps the guided round separate from your saved match, so you can experiment in the tutorial without losing your turn. A service worker caches the game for offline play. The save belongs to the browser or installed app you played in."
   },
   "tandem": {
     "short": "Tandem",
     "color": "#223b55",
     "hook": "Can I answer an Instagram DM without getting pulled into Reels?",
-    "body": "I built a free web inbox for Instagram, WhatsApp and Discord. I can find a chat, paste a photo and reply from my keyboard. Tandem connects directly to Beeper Cloud over Matrix. Sessions are temporary unless I choose to save an encrypted copy in my browser."
+    "body": "I built Tandem so I could hit Ctrl + K, find a friend, paste a photo and get back to work. Instagram, WhatsApp and Discord share one free web inbox. You can try it with sample chats before connecting an account.",
+    "how": "I used Matrix, an open protocol for decentralized messaging. This version connects your browser directly to Beeper Cloud, which processes messages from your linked accounts. My site serves the app without receiving your chats. Tandem asks for five recent events per chat and loads older messages as you scroll. Sessions are temporary by default. On a trusted computer, you can save an encrypted copy in your browser.",
+    "useGallery": true
   },
   "asymmetry": {
     "short": "Asymmetry",
     "color": "#271c44",
-    "hook": "Somewhere in a friend’s network, two people have opposite halves of a problem.",
-    "body": "At a five-hour hackathon I coordinated four parallel coding sessions. We built agents that look for matching requests and offers across a network. The tricky part was deciding how little each party needed to reveal before an introduction was worth making."
+    "hook": "Who knows someone with a spare room near Georgia Tech?",
+    "body": "Someone in a friend’s network might have exactly what I’m looking for. I don’t need their entire address book to find out. At a five-hour hackathon, we built Asymmetry to see how little two people needed to share before an introduction made sense.",
+    "how": "Each person has an agent. Mine can ask yours about apartments, and yours checks which notes I’m allowed to see and which ones actually answer the question. We apply both checks before the agent sees the results. A private note never has to go into the prompt."
   },
   "t-run": {
     "short": "T Run",
     "color": "#a12e36",
     "hook": "Could I visit every station on the Boston T in a day?",
-    "body": "Sometimes the right transfer involves leaving the station and running. I built a route planner that compares a trip over the real rail network with a run on the streets above it. I can change a leg and see what happens to every connection after that."
+    "body": "Every so often the fastest transfer involves leaving the station and running. I built T Run because I wanted to know exactly when that was worth it. Saving a minute is great if it gets me onto an earlier train. Otherwise I’ve just gone for a run.",
+    "how": "I use Python to turn the MBTA’s published GTFS schedules into lookup tables. For a pair of stations, the route planner compares the next train with a street route from Google. Change one leg and it recalculates the connections that follow. I keep scheduled times, estimates and actual times separate."
   },
   "jackputer": {
     "short": "Jackputer",
     "color": "#483952",
     "hook": "How far down can I follow a single bit?",
-    "body": "I built a computer from NAND gates and wrote a way to look inside it. Open the arithmetic logic unit, follow a wire, then open the chip at the other end. Each view comes from the same hardware description as the circuit."
+    "body": "I was building a computer from NAND gates for nand2tetris. By the time I got to the arithmetic logic unit, I wanted to click on a wire and see exactly which gates produced that value.",
+    "how": "I write each chip in a hardware description language. A Python tool compiles it into structural Verilog, which describes the components and their connections. I use that same structure to draw an SVG in the browser. Expanding a block takes you one layer closer to the NAND gates."
   },
   "jackipedia": {
     "short": "Jackipedia",
     "color": "#325174",
-    "hook": "I wanted to follow a trail of ideas through my own writing.",
-    "body": "I like how a single Wikipedia page turns into an afternoon of reading. Jackipedia compiles Markdown into a searchable collection with links between related people and pieces. The pages are ordinary files I can keep editing."
+    "hook": "What would Wikipedia look like if I wrote it about my own life?",
+    "body": "I like how I can start on one Wikipedia page and end up ten links away. I wanted to be able to do that with my own notes. A project might lead me to a person, then to an idea I’d completely forgotten about.",
+    "how": "I keep the entries in Markdown. A Python build turns them into linked pages and makes the text searchable. The result is a static site, so I can edit a plain text file and rebuild the wiki without running a database server."
   },
   "vify-ai": {
     "short": "Vify.ai",
     "color": "#254551",
     "hook": "Which part of this message should make me suspicious?",
-    "body": "At a Berkeley hackathon we built a tool that checks messages, emails and websites for signs of a scam. I worked on the analysis pipeline. The part I cared about was getting from a warning to a concrete next step the reader could actually take."
+    "body": "At Berkeley’s AI Hackathon, we built Vify to explain what sets off a scam warning. The question I kept coming back to was what we should tell someone who’d already clicked the link.",
+    "how": "I worked on the Python analysis pipeline. One classifier looks for phishing patterns, another step checks for pressure tactics, and a language model looks at whether the sender’s story makes sense. We combine those signals into a risk score and explain which details led to it."
   },
   "calendai": {
     "short": "Calend.ai",
     "color": "#392857",
-    "hook": "I kept retyping the same calendar details into separate boxes.",
-    "body": "One of my first language model projects lived inside Google Calendar. I could describe a meeting in one sentence, see the proposed fields, and correct them. The extension used past edits to inform the next draft."
+    "hook": "How many boxes should I have to fill in to schedule office hours?",
+    "body": "“Hold office hours next Friday” takes a few seconds to type. Then I’m back in Google Calendar filling in the time, the location and the same reminders I picked last week. Calend.ai was one of my first experiments with language models.",
+    "how": "I built a Chrome extension that turns a sentence into an editable event. It looks for similar meetings and uses past corrections to suggest details like the conferencing link. I can review what changed before the extension writes the event through the Google Calendar API."
+  },
+  "into-space-4": {
+    "short": "Into Space 4",
+    "color": "#762445",
+    "hook": "What if the rocket game kept going after you reached space?",
+    "body": "The first time I built this, the starter rocket could reach the Moon. That took all the fun out of upgrading it. I ended up spending a surprising amount of time on what happens in the few seconds after the engine cuts out.",
+    "how": "I update the rocket’s speed, altitude and fuel in JavaScript and draw the flight on a canvas. When the tank runs dry, the rocket still has upward speed. Gravity slows it down, and you have a few seconds to steer toward a fuel can or pick up cash for the next launch.",
+    "useGallery": true
   }
 }
