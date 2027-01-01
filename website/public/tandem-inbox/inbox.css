@@ -1442,3 +1442,72 @@ textarea::placeholder {
     width: 96%;
   }
 }
+.compact .trust {
+  background: #eef1fa;
+  padding: 13px;
+  border-radius: 12px;
+  margin: 12px 0;
+  align-items: flex-start;
+}
+.trust small {
+  display: block;
+  color: #444d5e;
+  font-weight: 450;
+  line-height: 1.45;
+  margin-top: 3px;
+  font-size: 12px;
+}
+#deviceSettings {
+  margin: 0 12px 4px;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 7px;
+  min-height: 32px;
+  color: #b1b5c3;
+}
+#deviceSettings span:last-child {
+  color: #a7b9ff;
+}
+#syncNotice {
+  font-size: 13px;
+  color: #efc584;
+  text-align: center;
+  padding: 6px;
+}
+.settings .option {
+  padding: 14px;
+  background: #282c37;
+  border-radius: 12px;
+}
+.settings input {
+  accent-color: #788cea;
+  width: 18px;
+  height: 18px;
+}
+.settings .buttons {
+  margin: 18px 0 0;
+}
+.stacked .seen,
+.delivery {
+  color: #abb1c2;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 1px 9px;
+  min-height: 0;
+}
+.stacked .seen {
+  color: #adbcff;
+}
+.delivery.failed {
+  color: #ff9b88;
+}
+
+.pending .convert {
+  font-size: 12px;
+  color: #c5ccff;
+  padding: 4px 8px;
+  white-space: nowrap;
+  min-height: 32px;
+  background: #323746;
+  border-radius: 10px;
+}

@@ -83,6 +83,8 @@
             started.
           </p>
           <div class="buttons">
+            <button id="retrySaved" class="solid" hidden>Reopen saved inbox</button
+            ><button id="forgetSaved" class="frame" hidden>Erase saved data</button>
             <button id="connect" class="solid">
               Connect Beeper <svg><use href="#go" /></svg></button
             ><button id="demo" class="frame">Try sample inbox</button>
@@ -137,11 +139,21 @@
           <p class="helper">
             This independent Matrix client signs in directly with <b>matrix.beeper.com</b>. Beeper can sync
             all your chats to this browser. Tandem displays only recognized Instagram and WhatsApp
-            conversations. Session data stays in tab memory. Sign out before leaving.
+            conversations. Choose a temporary session on shared computers.
           </p>
           <label class="consent"
             ><input id="permit" type="checkbox" required />I trust this browser with my Beeper account and
             have permission to use it here.</label
+          >
+          <label class="consent trust">
+            <input id="remember" type="checkbox" />
+            <span
+              ><b>Keep me signed in on this device</b>
+              <small
+                >Reopen recent chats and drafts automatically. This browser saves an encrypted session and
+                device keys. Anyone using this browser profile can open them. Sign out to erase them.</small
+              ></span
+            ></label
           >
           <button id="signin" class="solid" disabled>Sign in to Beeper</button>
         </form>
@@ -194,6 +206,7 @@
             </div>
             <div id="threads" aria-label="Conversations"></div>
             <p class="helper" id="emptyThreads" hidden></p>
+            <button id="deviceSettings" hidden><span id="saveState"></span><span>Manage ›</span></button>
             <div id="banner" class="row">
               <span id="signal"></span><span id="connection" role="status"></span><span class="push"></span
               ><button id="verify" hidden>Verify device</button><button id="refresh" hidden>Reconnect</button
@@ -235,6 +248,7 @@
                 <button id="latest" class="icon" aria-label="Latest messages" hidden>
                   <svg><use href="#down" /></svg>
                 </button>
+                <div id="syncNotice" hidden role="status"></div>
                 <div id="warning" role="status" hidden></div>
                 <div id="extras" hidden></div>
                 <div id="emojiPanel" hidden></div>
@@ -348,7 +362,8 @@
       </p>
       <p class="helper">
         Tandem has no subscription. Beeper sets its own free limits. Shared or managed computers may record
-        activity. Sessions close after 15 minutes of inactivity.
+        activity. Temporary sessions close after 15 minutes of inactivity. Trusted sessions reopen until you
+        sign out or Beeper revokes access.
       </p>
     </dialog>
     <dialog id="verifyDialog">

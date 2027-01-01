@@ -180,3 +180,47 @@ test('Reply and caption remain together in the encrypted room payload', async ()
   assert.equal(payload.filename, 'picture.jpg')
   assert.equal(payload['m.relates_to']['m.in_reply_to'].event_id, '$old')
 })
+test('Only bridge events can mark an attachment delivered or failed', () => {
+  const bot = '@whatsappbot:beeper.local'
+  const receipt = (sender, status, other = {}) =>
+    event(
+      '$status',
+      'com.beeper.message_send_status',
+      { 'm.relates_to': { event_id: '$img' }, status, ...other },
+      sender,
+    )
+  const events = [
+    event('$img', 'm.room.message', { msgtype: 'm.image', url: 'mxc://a/photo', body: 'photo' }, me),
+  ]
+  const room = fixture(events)
+  Object.assign(room, { getJoinedMembers: () => [], getReceiptsForEvent: () => [] })
+  const inbox = new Inbox({ getRoom: () => room, getUserId: () => me })
+  inbox.sent.add('$img')
+  const check = () => inbox.history('room')[0]
+  events.push(receipt('@untrusted:example.org', 'SUCCESS', { delivered_to_users: ['@friend:beeper.local'] }))
+  assert.equal(check().delivery, 'Accepted by Beeper')
+  events.push(receipt(bot, 'SUCCESS'))
+  assert.equal(check().delivery, 'Sent to WhatsApp')
+  events.push(receipt(bot, 'SUCCESS', { delivered_to_users: ['@friend:beeper.local'] }))
+  assert.equal(check().delivery, 'Delivered')
+  events.push(receipt(bot, 'FAIL_PERMANENT', { reason: 'com.beeper.unsupported_event' }))
+  assert.equal(check().failed, true)
+  assert.equal(check().delivery, 'Unsupported on this network')
+})
+test('Matrix download falls back without following off-site redirects and rejects invalid MXC addresses', async () => {
+  const paths = []
+  const blob = await download({ url: 'mxc://beeper.com/picture' }, sdk, async (path) => {
+    paths.push(path)
+    if (paths.length === 1) throw new TypeError('Redirect blocked')
+    return new Response('ok')
+  })
+  assert.equal(await blob.text(), 'ok')
+  assert.deepEqual(paths, [
+    '/client/v1/media/download/beeper.com/picture',
+    '/media/v3/download/beeper.com/picture?allow_redirect=false',
+  ])
+  await assert.rejects(
+    download({ url: 'https://example.org/pixel' }, sdk, assert.fail),
+    /Invalid Matrix media/,
+  )
+})

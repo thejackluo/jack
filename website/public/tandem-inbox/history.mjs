@@ -10,10 +10,13 @@ const kinds = {
 }
 export function contact(room, id) {
   const member = room.getMember(id)
+  const data = member?.events?.member?.getContent?.()
+  const avatarFile = data?.avatar_file || data?.['com.beeper.avatar_file']
   return {
     id,
     name: member?.name || id?.split(':')[0]?.replace(/^@/, '') || 'Contact',
-    avatar: member?.getMxcAvatarUrl?.() || '',
+    avatar: avatarFile?.url || member?.getMxcAvatarUrl?.() || member?.user?.avatarUrl || '',
+    avatarFile,
   }
 }
 export function webLink(value) {
