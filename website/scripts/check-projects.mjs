@@ -39,6 +39,18 @@ try {
     () => JSON.parse(document.querySelector('#collection').textContent).projects
   )
   assert.deepEqual(projects.map((p) => p.id).sort(), Object.keys(covers).sort())
+  const projectLinks = (tab) =>
+    tab.locator('#quick a[data-work]').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  assert.deepEqual(await projectLinks(page), projects.map((p) => '/projects/#work/' + p.id))
+  const fallback = await browser.newPage({ javaScriptEnabled: false })
+  await fallback.route('**/*', (route) =>
+    route.request().isNavigationRequest() && new URL(route.request().url()).origin === origin
+      ? route.continue()
+      : route.abort()
+  )
+  await fallback.goto(origin + '/projects/', { waitUntil: 'domcontentloaded' })
+  assert.deepEqual(await projectLinks(fallback), projects.map((p) => '/projects/' + p.id + '/'))
+  await fallback.close()
   const work = page.locator('#work')
   const shot = work.locator('.projectShot img')
   assert.equal(await shot.getAttribute('src'), '/media/tandem-web-inbox.jpg')

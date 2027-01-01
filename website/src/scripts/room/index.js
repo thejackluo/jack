@@ -1653,6 +1653,8 @@ document.addEventListener('click', e => {
   if (url !== location.pathname + location.hash) history.pushState(null, '', url)
   navigate()
 })
+// Quick Read also serves as the no-script fallback. Upgrade its static links here.
+for (const link of $$('#quick a[data-work]')) link.href = '/projects/#work/' + link.dataset.work
 window.addEventListener('popstate', navigate)
 window.addEventListener('resize', () => {
   if (room === 'projects') arrange()

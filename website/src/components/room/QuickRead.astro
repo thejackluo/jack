@@ -38,7 +38,7 @@ const { projects } = Astro.props as { projects: RoomProject[] }
     <ul>
       {projects.map(p => (
         <li>
-          <a href={'/projects/#work/' + p.id}>{p.title}</a> <span>{p.hook}</span>
+          <a href={'/projects/' + p.id + '/'} data-work={p.id}>{p.title}</a> <span>{p.hook}</span>
         </li>
       ))}
     </ul>
