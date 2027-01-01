@@ -1,6 +1,8 @@
 'use strict'
 const modeTitle=m=>m==='battle'?'Lesson battle':m==='free'?'Free battle':m==='produce'?'English → Japanese':modes[m][1]
 function configure(mode,vid=-1){
+ if(mode==='sprint')return sprintSetup()
+ if(vid>=250&&!unlocked())return openPack()
  const due=dueNow()
  if(mode==='review'){
   show('Spaced review',`<div class="stack"><div class="tip"><b>${due.length} due now</b><p class="small">Mistakes return first. Correct recalls are spaced by 1, 3, 7, 14 and 30 days.</p></div>${due.length?btn('Review '+Math.min(due.length,10)+' cards',"begin('review',dueNow().slice(0,10))",'btn primary'):'<p>All caught up. New answers will schedule your next reviews.</p>'+btn('Practice ten verbs',"configure('free')")}</div>`)
@@ -9,35 +11,44 @@ function configure(mode,vid=-1){
  const single=vid>=0?verbs[vid]:null
  const select=`<label>Forms<select id="scope"><option value="path">My lessons so far</option><option value="all" ${single?'selected':''}>All forms</option>${lessons.map(l=>'<option value="'+l.id+'">'+two(l.id+1)+' · '+l.title+'</option>').join('')}</select></label>`
  show(modeTitle(mode),`<div class="stack">${mode==='translate'?'<label>Direction<select id="direction"><option value="translate">Japanese → English · pick a meaning</option><option value="produce">English → Japanese · type or speak</option></select></label>':''}
- ${select}${single?'<div class="tip">'+single.jp+' · '+single.en+'</div>':'<label>Verb pool<select id="pool"><option value="path">Verbs introduced so far</option><option value="all">All 250 verbs</option><option value="g">Godan</option><option value="i">Ichidan</option><option value="sk">Irregular</option></select></label>'}
- <p class="small">${mode==='sprint'?'60 seconds. Each correct answer earns one point. The clock keeps running during feedback.':mode==='listen'?'Transcribe ten forms. Try listening once before replaying. This mode needs a Japanese system voice.':'10 questions · No timer. Practice won’t skip lessons.'}</p>
+ ${select}${single?'<div class="tip">'+single.jp+' · '+single.en+'</div>':'<label>Verb pool<select id="pool"><option value="path">Verbs introduced so far</option><option value="all">All '+unlockedWords().length+' verbs</option>'+(unlocked()?'<option value="one">Pack 1 · Everyday</option><option value="two">Pack 2 · Festival</option>':'')+'<option value="g">Godan</option><option value="i">Ichidan</option><option value="sk">Irregular</option></select></label>'}
+ <p class="small">${mode==='listen'?'Transcribe ten forms. Try listening once before replaying. This mode needs a Japanese system voice.':'10 questions · No timer. Practice won’t skip lessons.'}</p>
  ${mode==='listen'?btn(icon('speak')+'Test audio',"say('こんにちは')"):''}
  ${btn('Start '+icon('next'),"launch('"+mode+"',"+vid+")",'btn primary')}</div>`)
 }
 function launch(mode,vid){
  const scope=$('#scope').value, pool=$('#pool')?.value
  const fs=scope==='path'?lessons.slice(0,nextId()+1).flatMap(l=>l.forms):scope==='all'?allForms:lessons[+scope].forms
- const vs=vid>=0?[verbs[vid]]:pool==='path'?verbs.slice(0,(nextId()+1)*10):pool==='all'?verbs:verbs.filter(v=>pool.includes(v.type))
+ const vs=vid>=0?[verbs[vid]]:pool==='path'?verbs.slice(0,(nextId()+1)*10):pool==='all'?unlockedWords():pool==='one'?verbs.slice(0,250):pool==='two'?unlockedWords().slice(250):unlockedWords().filter(v=>pool.includes(v.type))
  mode=$('#direction')?.value||mode
  const refill=()=>vid>=0?shuffled(fs.filter(f=>valid(vs[0],f)).map(f=>({v:vs[0],f}))):deck(vs,fs)
  let cards=refill()
- if(!cards.length){notice('No matching verbs for this form. Try All 250 verbs or another lesson.');return}
+ if(!cards.length){notice('No matching verbs for this form. Try all verbs or another lesson.');return}
  while(cards.length<10)cards.push(...refill())
  begin(mode,cards.slice(0,10),null,refill)
 }
 function startBattle(id){if(id<=nextId()&&state.open[id])begin('battle',battleDeck(id,dueNow()),id)}
-function begin(mode,cards,id=null,refill=null){
+function begin(mode,cards,id=null,refill=null,seconds=60){
  modal.close();activeLesson=null;stopVoice();clearInterval(timer)
  const sprint=mode==='sprint'
- section=mode==='battle'?'home':'practice'
- round={mode,cards,id,refill,sprint,results:[],right:0,combo:0,max:0,started:Date.now(),until:Date.now()+60000}
+ if(mode!=='listen')cue('swish',1.22)
+ section=mode==='battle' ?'home':'practice'
+ round={mode,cards,id,refill,sprint,results:[],right:0,combo:0,max:0,started:Date.now(),seconds,until:Date.now()+seconds*1000}
  page(`<div class="smallWrap"><div class="spread topline">${back(section,'End round')}<b>${modeTitle(mode)}${id!==null?' '+two(id+1):''}</b><span id="counter" class="pill"></span></div>
- <div class="box round"><div class="spread"><b id="score"></b><span id="combo" class="pill"></span></div>
+ <div class="box round ${sprint?'racing':''}"><div class="spread"><b id="score"></b><span id="combo" class="pill"></span></div>
  <div id="pips" class="pips"></div>
- <div class="scene ${mode==='battle'?'duel':''}"><div id="health"></div><div id="player" class="actor">${pixel('fox',66)}</div><div class="actor enemy" id="enemy">${foe(id??nextId(),72)}</div></div>
+ ${sprint?'<div class="runway"><i></i></div>':''}
+ <div class="scene ${sprint||cards[0].v.id>=250?'night':''} ${mode==='battle'?'duel':''}"><div id="health"></div><div id="player" class="actor">${foxArt()}</div><div class="actor enemy" id="enemy">${foe(id??nextId(),72)}</div></div>
  <div id="question"></div><div id="feedback" aria-live="polite"></div></div></div>`)
  ask()
- if(sprint)timer=setInterval(()=>{if(!round)return;if(Date.now()>=round.until)finish();else $('#counter').textContent=Math.ceil((round.until-Date.now())/1000)+'s'},100)
+ if(sprint)timer=setInterval(()=>{
+  if(!round)return
+  const ms=round.until-Date.now()
+  if(ms<=0)return finish()
+  $('#counter').textContent=Math.ceil(ms/1000)+'s'
+  $('.runway i').style.width=ms/(round.seconds*10)+'%'
+  $('.round').classList.toggle('urgent',ms<5000)
+ },100)
 }
 function displayScore(){
  const {results,right,combo,sprint,cards}=round
@@ -63,6 +74,7 @@ function ask(){
  if((!r.sprint&&n>=r.cards.length)||(r.sprint&&Date.now()>=r.until)){finish();return}
  if(n>=r.cards.length)r.cards.push(...r.refill())
  if(!r.sprint&&n>0)$('#question').scrollIntoView?.({block:'nearest'})
+ $('#player .face').innerHTML=pixel('fox',54)
  r.q=r.cards[n];r.scored=false;r.replays=0;r.audioFail=false;r.startedQuestion=Date.now()
  const {v,f}=r.q,kan=forms(v,true)[f],jp=forms(v)[f]
  let prompt=''
@@ -93,8 +105,8 @@ function hear(slow=false,first=false){
  })
 }
 function record(v,f,ok,ms){
- const k=v.id+'/'+f
- state.cards[k]=schedule(state.cards[k],ok)
+ remember(v,f,ok,round.mode)
+ if(ok&&checkFestival()){round.newPack=true;toast('Lantern Festival unlocked! Find 150 new verbs in the verb book.')}
  let d=state.days[day()]??={count:0,right:0}
  d.count++;d.right+=+ok
  const r=round
@@ -114,7 +126,8 @@ function grade(i){
  const ok=!skip&&(r.mode==='translate'?answer===gloss(v,f):matches(answer,v,f,r.mode==='listen'))
  const kana=forms(v,true)[f],jp=forms(v)[f],ms=Date.now()-r.startedQuestion
  record(v,f,ok,ms)
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ reactFox(r,ok)
+ if(motion()&&$('.scene').animate){
   const scene=$('.scene'),w=scene.offsetWidth,shot=document.createElement('span')
   shot.className='shot';shot.innerHTML=pixel(ok?'star':'bolt',24);scene.append(shot)
   const from=ok?0.17:0.80,to=ok?0.80:0.17
@@ -138,28 +151,30 @@ function grade(i){
 function finish(){
  const r=round;if(!r)return
  clearInterval(timer);stopVoice();round=null;modal.close()
- const n=r.results.length,pass=r.right>=8,prior=state.pb
+ const n=r.results.length,pass=r.right>=8,prior=state.records[r.seconds]
  if(r.id!==null)state.best[r.id]=Math.max(state.best[r.id]||0,r.right)
- if(r.sprint)state.pb=Math.max(state.pb,r.right)
- const summary={mode:r.mode,id:r.id,day:day(),n,right:r.right,elapsed:Date.now()-r.started,results:r.results,combo:r.max}
+ if(r.sprint){state.records[r.seconds]=Math.max(prior,r.right);state.pb=state.records[60]}
+ const summary={seconds:r.sprint?r.seconds:null,mode:r.mode,id:r.id,day:day(),n,right:r.right,elapsed:Date.now()-r.started,results:r.results,combo:r.max}
  state.history.unshift(summary);state.history=state.history.slice(0,40);save()
  const title=r.sprint?(r.right>prior?'Personal best!':'Time’s up!'):r.id===null?'Round complete':pass?r.id===24?'Mountain conquered!':'Battle won!':'Almost there'
- const message=r.id!==null?pass?r.id===24?'All 25 lessons cleared. Keep your recall sharp with reviews.':'Lesson '+two(r.id+2)+' unlocked.':'You need 8 correct. Review the misses and try again.':r.sprint?'Best sprint · '+state.pb+' correct':'Your review dates are updated.'
+ const message=r.id!==null?pass?r.id===24?'All 25 lessons cleared. Keep your recall sharp with reviews.':'Lesson '+two(r.id+2)+' unlocked.':'You need 8 correct. Review the misses and try again.':r.sprint?r.seconds+'s best · '+state.records[r.seconds]+' correct':'Your review dates are updated.'
  const errors=r.results.filter(x=>!x.ok)
- page(`<div class="smallWrap"><div class="box pad textCenter">${pixel('fox',76)}<h1 class="mt8">${title}</h1>
+ page(`<div class="smallWrap"><div class="box pad textCenter"><div class="victory">${foxArt(r.right>0&&(r.id===null||pass)?'happy':'sad')}</div><h1 class="mt8">${title}</h1>
  <div class="score">${r.right} / ${n}</div><div class="muted">${message}</div>
  <div class="center mt wrap">${r.id!==null&&pass&&r.id<24?btn('Next lesson '+icon('next'),'lesson('+(r.id+1)+')','btn primary'):''}
- ${r.id!==null?btn('Retry battle','startBattle('+r.id+')',pass?'btn':'btn primary'):btn('Play again',"configure('"+(r.mode==='produce'?'translate':r.mode)+"')",'btn primary')}
+ ${r.id!==null?btn('Retry battle','startBattle('+r.id+')',pass?'btn':'btn primary'):r.sprint?btn('Race again','replaySprint()','btn primary')+btn('Edit sprint','sprintSetup()'):btn('Play again',"configure('"+(r.mode==='produce'?'translate':r.mode)+"')",'btn primary')}
  ${btn('Journey',"go('home')")}</div></div>
+ ${r.newPack?ticket():''}
  ${errors.length?'<section class="box pad mt"><h2>Missed forms</h2>'+errors.map(a=>{const v=verbs[a.id];return '<div class="spread line"><div><b class="jp">'+derive(v,a.f)+'</b><small>'+forms(v,true)[a.f]+' · '+gloss(v,a.f)+'</small></div>'+audioBtn(forms(v,true)[a.f])+'</div>'}).join('')+btn('Review misses',"reviewLast()",'btn wide mt')+'</section>':''}
  <div class="box pad mt">${summaryBlock(summary,0)}</div></div>`)
+ celebrate(r.right>0&&(r.id===null||pass),r.newPack)
 }
 function reviewLast(){begin('review',state.history[0].results.filter(a=>!a.ok).map(a=>({v:verbs[a.id],f:a.f})))}
 function pct(a,b){return b?Math.round(a/b*100)+'%':'–'}
 function report(s){
  const kind={translate:'Recognition',listen:'First-pass audio',review:'Practice only'}[s.mode]||'Production'
  const first=s.results.filter(a=>!a.replays),miss=s.results.filter(x=>!x.ok).map(x=>forms(verbs[x.id])[x.f])
- return [s.day+' · Jack Luo’s Conjugation · '+modeTitle(s.mode)+(s.id!==null?' '+two(s.id+1):''),kind+' · '+s.right+'/'+s.n+' ('+pct(s.right,s.n)+') · '+Math.round(s.elapsed/1000)+'s',s.mode==='listen'?'Without replay '+first.filter(a=>a.ok).length+'/'+first.length+' · Replayed '+(s.n-first.length):'', 'Forms · '+[...new Set(s.results.map(x=>labels[x.f]))].join(', '),miss.length?'Review · '+miss.join(', '):''].filter(Boolean).join('\n')
+ return [s.day+' · Jack Luo’s Conjugation · '+modeTitle(s.mode)+(s.mode==='sprint'?' '+(s.seconds||60)+'s':'')+(s.id!==null?' '+two(s.id+1):''),kind+' · '+s.right+'/'+s.n+' ('+pct(s.right,s.n)+') · '+Math.round(s.elapsed/1000)+'s',s.mode==='listen'?'Without replay '+first.filter(a=>a.ok).length+'/'+first.length+' · Replayed '+(s.n-first.length):'', 'Forms · '+[...new Set(s.results.map(x=>labels[x.f]))].join(', '),miss.length?'Review · '+miss.join(', '):''].filter(Boolean).join('\n')
 }
 async function copyResult(i){
  const txt=report(state.history[i])
@@ -169,21 +184,22 @@ async function copyResult(i){
 function summaryBlock(s,i){
  const times=s.results.filter(x=>x.ok).map(x=>x.ms).sort((a,b)=>a-b)
  const m=times.length,median=m?(times[Math.floor((m-1)/2)]+times[Math.floor(m/2)])/2000:0
- return `<div class="spread wrap"><b>${modeTitle(s.mode)}${s.id!==null?' '+two(s.id+1):''} · ${s.right}/${s.n}</b><small>${s.day}</small></div><div class="small mt8">${pct(s.right,s.n)} accuracy · ${m?median.toFixed(1)+'s median · ':''}${s.combo} best combo</div>${s.mode==='listen'?'<small>'+esc(report(s).split('\n')[2])+'</small>':''}<div class="mt8">${btn(icon('copy',16)+'Copy study log','copyResult('+i+')','link')}</div>`
+ return `<div class="spread wrap"><b>${modeTitle(s.mode)+(s.mode==='sprint'?' '+(s.seconds||60)+'s':'')}${s.id!==null?' '+two(s.id+1):''} · ${s.right}/${s.n}</b><small>${s.day}</small></div><div class="small mt8">${pct(s.right,s.n)} accuracy · ${m?median.toFixed(1)+'s median · ':''}${s.combo} best combo</div>${s.mode==='listen'?'<small>'+esc(report(s).split('\n')[2])+'</small>':''}<div class="mt8">${btn(icon('copy',16)+'Copy study log','copyResult('+i+')','link')}</div>`
 }
 function stats(){
  const days=Object.values(state.days),total=days.reduce((a,b)=>a+b.count,0),hits=days.reduce((a,b)=>a+b.right,0),due=dueNow().length
- const seen=new Set(Object.keys(state.cards).map(k=>k.split('/')[0])).size
+ const p=progress()
  const week=Array.from({length:7},(_,i)=>({label:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(day(i-6)+'T12:00:00').getDay()],n:state.days[day(i-6)]?.count||0})),max=Math.max(1,...week.map(d=>d.n))
- const statsByForm=allForms.map(f=>{let n=0,r=0;for(let [k,c] of Object.entries(state.cards))if(k.endsWith('/'+f)){n+=c.total;r+=c.correct}return {f,n,r}}).filter(x=>x.n).sort((a,b)=>a.r/a.n-b.r/b.n)
- page(`<div class="narrow column"><h1>Your stats</h1>
- <div class="metrics">${[[streak(),'Day streak'],[pct(hits,total),'Accuracy'],[total,'Answers'],[state.xp,'Total XP'],[seen+'/250','Verbs tried'],[state.pb,'Best sprint'],[state.combo,'Best combo'],[done()+'/25','Lessons cleared']].map(([n,l])=>'<div class="box metric"><b>'+n+'</b><small>'+l+'</small></div>').join('')}</div>
+ page(`<div class="narrow column"><h1>Your stats</h1>${learningStats(p)}
+ <div class="metrics">${[[streak(),'Day streak'],[pct(hits,total),'Accuracy'],[total,'Answers'],[state.xp,'Total XP'],[p.hits,'Correct'],[due,'Due now'],[state.combo,'Best combo'],[done()+'/25','Lessons cleared']].map(([n,l])=>'<div class="box metric"><b>'+n+'</b><small>'+l+'</small></div>').join('')}</div>
  <div class="box pad"><div class="spread"><h2>Last seven days</h2><small>Answers</small></div><div class="ticks mt">${week.map(d=>'<div><small>'+d.n+'</small><i style="height:'+(d.n?d.n/max*54:3)+'px"></i><small>'+d.label+'</small></div>').join('')}</div></div>
- <div class="box pad"><div class="spread"><h2>Forms to practice</h2>${btn(due+' due',"configure('review')",'btn subtle')}</div>${statsByForm.slice(0,6).map(x=>'<div class="spread line"><b>'+labels[x.f]+'</b><small>'+x.r+'/'+x.n+' · '+pct(x.r,x.n)+'</small></div>').join('')||'<p class="small mt8">Answer your first question to see accuracy by form.</p>'}</div>
+ <div class="box pad"><div class="spread"><h2>Sprint records</h2>${btn('New sprint','sprintSetup()','chip')}</div><div class="records">${secs.map(t=>'<div><small>'+t+' seconds</small><b>'+state.records[t]+' correct</b></div>').join('')}</div></div>
+ ${formStats(p)}
  <div class="box pad"><h2 class="mb">Recent rounds</h2>${state.history.slice(0,10).map((s,i)=>'<div class="log">'+summaryBlock(s,i)+'</div>').join('')||'<p class="small">Finish a round to get a study log.</p>'}</div></div>`)
 }
 const requested=location.hash.slice(1)
-if(['practice','verbs','stats'].includes(requested))go(requested)
+if(requested==='pack-2')openPack()
+else if(['practice','verbs','stats'].includes(requested))go(requested)
 else if(['sprint','translate','listen','review','free'].includes(requested)){go('practice');configure(requested)}
 else if(/^lesson-\d+$/.test(requested)&&+requested.slice(7)>0&&+requested.slice(7)<=25){
  const i=+requested.slice(7)-1

@@ -5,8 +5,8 @@ const read = f=>fs.readFileSync(new URL('../public/conjugation/'+f+'.js', import
 const source=['verbs','course','engine'].map(read).join('\n')
 const {verbs,lessons,forms,romaji,labels,valid,gloss,matches,battleDeck,schedule}=vm.runInNewContext(source+'\n;({verbs,lessons,forms,romaji,labels,valid,gloss,matches,battleDeck,schedule})')
 const v=jp=>verbs.find(a=>a.jp===jp)
-assert.equal(verbs.length,250)
-assert.equal(new Set(verbs.map(a=>a.jp)).size,250)
+assert.equal(verbs.length,400)
+assert.equal(new Set(verbs.map(a=>a.jp)).size,400)
 assert.equal(lessons.length,25)
 assert.equal(Object.keys(labels).length,37)
 let count=0
@@ -34,6 +34,7 @@ for(const lesson of lessons){
  }
 }
 const fixtures=[
+ ['注ぐ','te','そそいで'],['焦る','te','あせって'],['節約する','can','せつやくできる'],['畳む','past','たたんだ'],['見送る','neg','みおくらない'],
  ['する','can','できる'],['勉強する','vol','べんきょうしよう'],['食べる','notMade','たべさせられなかった'],
  ['来る','can','こられる'],['来る','pol','きます'],['来る','ba','くれば'],['来る','vol','こよう'],['来る','cmd','こい'],
  ['帰る','neg','かえらない'],['着る','te','きて'],['切る','te','きって'],['会う','neg','あわない'],

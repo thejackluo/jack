@@ -1,4 +1,4 @@
-// Ten verbs per stop. g/i/s/k = godan, ichidan, suru, kuru.
+// First 250 verbs in lessons of ten, then ten festival sets of 15 each. g/i/s/k = godan, ichidan, suru, kuru.
 // x limits stative verbs. The final fields supply idiomatic progressive and passive glosses.
 const verbs = `
 食べる たべる i eat|ate|eating|eaten
@@ -275,6 +275,166 @@ const verbs = `
 調整する ちょうせいする s adjust|adjusted|adjusting|adjusted
 コピーする こぴーする s copy|copied|copying|copied
 計画する けいかくする s plan|planned|planning|planned
+
+起こる おこる gx happen|happened
+過ごす すごす g spend time|spent time|spending time
+乾かす かわかす g dry something|dried something|drying something
+畳む たたむ g fold|folded|folding|folded
+拭く ふく g wipe|wiped|wiping|wiped
+掃く はく g sweep|swept|sweeping|swept
+飾る かざる g decorate|decorated|decorating|decorated
+敷く しく g lay out|laid out|laying out|laid out
+しまう しまう g put away|put away|putting away|put away
+寄せる よせる i bring closer|brought closer|bringing closer
+沸かす わかす g boil water|boiled water|boiling water
+浴びる あびる i take a shower|took a shower|taking a shower
+整える ととのえる i put in order|put in order|putting in order
+換気する かんきする s air out a room|aired out a room|airing out a room
+干す ほす g hang out to dry|hung out to dry|hanging out to dry
+
+味わう あじわう g savor|savored|savoring|savored
+蒸す むす g steam|steamed|steaming|steamed
+炒める いためる i stir-fry|stir-fried|stir-frying|stir-fried
+揚げる あげる i deep-fry|deep-fried|deep-frying|deep-fried
+刻む きざむ g chop|chopped|chopping|chopped
+包む つつむ g wrap|wrapped|wrapping|wrapped
+注ぐ そそぐ g pour|poured|pouring|poured
+炊く たく g cook rice|cooked rice|cooking rice
+むく むく g peel|peeled|peeling|peeled
+加える くわえる i add|added|adding|added
+冷ます さます g let cool|let cool|letting cool
+噛む かむ g chew|chewed|chewing|chewed
+飲み込む のみこむ g swallow|swallowed|swallowing|swallowed
+おかわりする おかわりする s have seconds|had seconds|having seconds
+持ち帰る もちかえる g take home|took home|taking home|taken home
+
+向かう むかう g head toward|headed toward|heading toward
+歩き回る あるきまわる g walk around|walked around|walking around
+通り過ぎる とおりすぎる i go past|went past|going past
+下りる おりる i go down|went down|going down
+上がる あがる g go up|went up|going up
+回る まわる g go around|went around|going around
+乗り込む のりこむ g board|boarded|boarding
+乗り過ごす のりすごす gx miss a stop|missed a stop
+追い越す おいこす g overtake|overtook|overtaking|overtaken
+追いつく おいつく g catch up|caught up|catching up
+進める すすめる i move ahead with|moved ahead with|moving ahead with
+案内する あんないする s guide|guided|guiding|guided
+待ち合わせる まちあわせる i meet up|met up|meeting up
+到着する とうちゃくする s arrive at a destination|arrived at a destination
+移動する いどうする s move around|moved around|moving around
+
+並び直す ならびなおす g get back in line|got back in line|getting back in line
+値切る ねぎる g bargain|bargained|bargaining
+試着する しちゃくする s try on clothes|tried on clothes|trying on clothes
+割る わる g split|split|splitting|split
+足す たす g add up|added up|adding up|added up
+数える かぞえる i count|counted|counting|counted
+両替する りょうがえする s exchange money|exchanged money|exchanging money
+預ける あずける i leave in someone’s care|left in someone’s care|leaving in someone’s care
+預かる あずかる g look after|looked after|looking after|looked after
+引き出す ひきだす g withdraw|withdrew|withdrawing|withdrawn
+振り込む ふりこむ g transfer money|transferred money|transferring money
+貯める ためる i save up|saved up|saving up|saved up
+節約する せつやくする s economize|economized|economizing
+返品する へんぴんする s return a purchase|returned a purchase|returning a purchase
+支払う しはらう g make a payment|made a payment|making a payment
+
+しゃべる しゃべる g chat|chatted|chatting
+語る かたる g tell a story|told a story|telling a story
+尋ねる たずねる i inquire|inquired|inquiring
+挨拶する あいさつする s greet someone|greeted someone|greeting someone
+返事する へんじする s reply|replied|replying
+連れる つれる i take along|took along|taking along|taken along
+気づく きづく gx notice|noticed
+許す ゆるす g forgive|forgave|forgiving|forgiven
+信じる しんじる i believe|believed|believing|believed
+疑う うたがう g doubt|doubted|doubting|doubted
+認める みとめる i acknowledge|acknowledged|acknowledging|acknowledged
+褒め合う ほめあう g praise each other|praised each other|praising each other
+約束する やくそくする s promise|promised|promising|promised
+誤解する ごかいする s misunderstand|misunderstood|misunderstanding|misunderstood
+感謝する かんしゃする s express gratitude|expressed gratitude|expressing gratitude
+
+驚く おどろく gx be surprised|was surprised
+怒る おこる g get angry|got angry
+喜ぶ よろこぶ g rejoice|rejoiced|rejoicing
+悲しむ かなしむ g grieve|grieved|grieving
+落ち着く おちつく g calm down|calmed down
+焦る あせる gx panic|panicked|panicking
+緊張する きんちょうする sx get nervous|got nervous
+安心する あんしんする sx feel relieved|felt relieved
+心配する しんぱいする s worry|worried|worrying
+感じる かんじる i feel|felt|feeling|felt
+悩む なやむ g agonize|agonized|agonizing
+慣れる なれる i get used to it|got used to it
+飽きる あきる ix get bored|got bored
+願う ねがう g wish|wished|wishing
+落ち込む おちこむ gx feel down|felt down
+
+調べ直す しらべなおす g check again|checked again|checking again|checked again
+間違う まちがう gx be mistaken|was mistaken
+解く とく g solve|solved|solving|solved
+解ける とける ix come undone|came undone
+書き直す かきなおす g rewrite|rewrote|rewriting|rewritten
+写す うつす g copy by hand|copied by hand|copying by hand|copied by hand
+まとめる まとめる i summarize|summarized|summarizing|summarized
+復習する ふくしゅうする s review a lesson|reviewed a lesson|reviewing a lesson
+予習する よしゅうする s study ahead|studied ahead|studying ahead
+発音する はつおんする s pronounce|pronounced|pronouncing|pronounced
+理解する りかいする s comprehend|comprehended|comprehending|comprehended
+読み返す よみかえす g reread|reread|rereading|reread
+聞き取る ききとる g catch what was said|caught what was said|catching what was said
+暗記する あんきする s learn by heart|learned by heart|learning by heart
+思い出す おもいだす g recall|recalled|recalling|recalled
+
+始業する しぎょうする s start work|started work|starting work
+勤める つとめる i work for a company|worked for a company|working for a company
+引き受ける ひきうける i take on a task|took on a task|taking on a task
+任せる まかせる i entrust|entrusted|entrusting|entrusted
+断言する だんげんする s declare|declared|declaring|declared
+提案する ていあんする s propose|proposed|proposing|proposed
+指示する しじする s give instructions|gave instructions|giving instructions
+遅らせる おくらせる i delay|delayed|delaying|delayed
+変更する へんこうする s modify|modified|modifying|modified
+取り組む とりくむ g tackle a task|tackled a task|tackling a task
+仕上げる しあげる i complete|completed|completing|completed
+打ち合わせる うちあわせる i discuss plans|discussed plans|discussing plans
+伝言する でんごんする s leave a message|left a message|leaving a message
+承認する しょうにんする s approve|approved|approving|approved
+引き継ぐ ひきつぐ g take over|took over|taking over|taken over
+
+電話する でんわする s make a phone call|made a phone call|making a phone call
+充電する じゅうでんする s charge a device|charged a device|charging a device
+保存する ほぞんする s save|saved|saving|saved
+削除する さくじょする s delete|deleted|deleting|deleted
+再生する さいせいする s play back|played back|playing back|played back
+録音する ろくおんする s record audio|recorded audio|recording audio
+送信する そうしんする s transmit|transmitted|transmitting|transmitted
+受信する じゅしんする s receive a signal|received a signal|receiving a signal
+入力する にゅうりょくする s enter data|entered data|entering data
+印刷する いんさつする s print|printed|printing|printed
+検索する けんさくする s search online|searched online|searching online
+更新する こうしんする s update|updated|updating|updated
+設定する せっていする s configure|configured|configuring|configured
+共有する きょうゆうする s share|shared|sharing|shared
+送り直す おくりなおす g resend|resent|resending|resent
+
+眺める ながめる i gaze at|gazed at|gazing at
+光る ひかる gx shine|shone|shining
+輝く かがやく gx sparkle|sparkled|sparkling
+咲く さく gx bloom|bloomed|blooming
+散る ちる gx scatter|scattered|scattering
+流れる ながれる ix flow|flowed|flowing
+吹く ふく g blow|blew|blowing|blown
+浮かぶ うかぶ gx float|floated|floating
+照らす てらす g illuminate|illuminated|illuminating|illuminated
+祈る いのる g pray|prayed|praying
+祝う いわう g celebrate|celebrated|celebrating|celebrated
+鳴らす ならす g ring|rang|ringing|rung
+揺れる ゆれる ix sway|swayed|swaying
+立ち寄る たちよる g stop by|stopped by|stopping by
+見送る みおくる g see off|saw off|seeing off|seen off
 `.trim().split(/\n+/).map((line,id)=>{
  const [head,past,ing,pp]=line.split('|'), [jp,kana,type,...words]=head.split(' ')
  return {id,jp,kana,type:type[0],limited:type.endsWith('x'),en:words.join(' '),past,ing,pp}
