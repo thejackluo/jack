@@ -1,7 +1,8 @@
 import { testChats } from './sample.mjs'
-import { imageType, maxBytes } from './media.mjs'
+import { imageType, maxBytes, fileType, jpegCopy } from './media.mjs'
 import { webLink, linkPattern, preview } from './history.mjs'
-import { probe, prepare, signIn } from './bridge.mjs'
+import { acquire, remembered, Device, forget } from './device.mjs'
+import { probe, prepare, signIn, resume } from './bridge.mjs'
 const $ = (id) => document.getElementById(id)
 const hide = (id, hidden = true) => {
   $(id).hidden = hidden
@@ -51,11 +52,13 @@ function screen(id) {
   window.scrollTo(0, 0)
 }
 function status(next) {
-  if (next === 'expired') return exit('Beeper signed this session out.')
+  if (next === 'expired') return exit('Beeper signed this session out. Please reconnect.')
+  const was = state
   state = next
   const labels = {
     sample: 'Sample inbox',
     live: 'Beeper',
+    cached: 'Local copy',
     loading: 'Syncing with Beeper…',
     offline: 'Reconnecting…',
   }
@@ -63,6 +66,15 @@ function status(next) {
   $('signal').classList.toggle('live', state === 'live')
   hide('refresh', state !== 'offline')
   hide('verify', state !== 'live')
+  if (was !== 'live' && state === 'live') {
+    lastList = lastRender = ''
+    delete $('avatar').dataset.header
+    live.profiles.clear()
+    live.memberLoads.clear()
+    // Rebuild previously unavailable sender photos and attachments after reconnect.
+    refreshVersion++
+  }
+  savedState()
   updateComposer()
 }
 const files = new Map(),
@@ -148,7 +160,7 @@ function previewScene() {
   el.setAttribute('aria-label', 'A coastal train at sunset')
   return el
 }
-// Only visible tiles request authenticated media. Cache blobs in this tab, never in storage.
+// Only visible tiles request media. Trusted devices can retain encrypted profile thumbnails.
 const queue = [],
   deferred = new WeakMap()
 // Stop observing discarded off-screen rows even if they never intersected.
@@ -211,7 +223,7 @@ function prune() {
 }
 async function source(id, media) {
   if (media.local) return media.local
-  const key = JSON.stringify([media.url, media.file, media.mime, media.avatar])
+  const key = JSON.stringify([media.url, media.file, media.mime, media.avatar, media.identity])
   const cached = downloads.get(key)
   if (cached) {
     downloads.delete(key)
@@ -220,27 +232,41 @@ async function source(id, media) {
   }
   const epoch = generation,
     record = {}
+  record.avatar = media.avatar
+  const version = photoVersion
   record.promise = live
     .media(id, media)
     .then((blob) => {
       if (epoch !== generation) throw Error('Closed')
+      if (media.avatar && version !== photoVersion) throw Error('Refresh')
+      if (media.avatar && live.device) live.device.keepPhoto(media.identity, blob).catch(() => {})
       record.src = URL.createObjectURL(blob)
       record.size = blob.size
       setTimeout(prune, 100)
       return record.src
     })
     .catch((err) => {
-      if (epoch === generation) downloads.delete(key)
+      if (epoch === generation && downloads.get(key) === record) downloads.delete(key)
       throw err
     })
   downloads.set(key, record)
   return record.promise
 }
+let photoVersion = 0,
+  refreshVersion = 0
+async function clearPhotos(account) {
+  for (const [key, record] of downloads)
+    if (record.avatar) {
+      if (record.src) URL.revokeObjectURL(record.src)
+      downloads.delete(key)
+    }
+  await account.device?.clearPhotos().catch(() => {})
+}
 function face(el, r, id = selected) {
   const name = r.name || r.sender || 'Contact'
   const index = [...name].reduce((acc, x) => acc + x.codePointAt(0), 0) % 5
   el.className = 'avatar shade' + index
-  delete el.dataset.avatar
+  el.removeAttribute('title')
   el.textContent = name
     .trim()
     .split(/\s+/)
@@ -249,26 +275,73 @@ function face(el, r, id = selected) {
     .join('')
     .toUpperCase()
     .slice(0, 4)
+  const version = photoVersion,
+    account = live,
+    stamp = Symbol()
+  el.photoRequest = stamp
+  const valid = () =>
+    el.isConnected && account === live && stamp === el.photoRequest && version === photoVersion
+  function stack(members) {
+    el.className = 'avatar stack'
+    el.replaceChildren(...members.slice(0, 3).map((p) => face(make('span'), p, id)))
+  }
   if (Number.isInteger(r.photo)) {
     el.className = 'avatar photo p' + r.photo
     el.textContent = ''
-  } else if (!r.avatar && r.members?.length > 1) {
-    el.className = 'avatar stack'
-    el.replaceChildren(...r.members.slice(0, 3).map((p) => face(make('span'), p, id)))
-  } else if (r.avatar && live) {
-    const uri = r.avatar,
-      file = r.avatarFile
-    el.dataset.avatar = uri
+  } else if (!r.avatar && r.members?.length > 1) stack(r.members)
+  else if (live) {
     lazy(el, async () => {
-      try {
-        const src = await source(id, { url: uri, avatar: true, file })
-        if (!el.isConnected || !live || el.dataset.avatar !== uri) return
+      let reason = 'No photo supplied by Beeper'
+      const identity = r.avatar || JSON.stringify([id, r.isRoom ? 'room' : r.senderId || r.id])
+      async function show(src) {
         const img = make('img')
         img.alt = ''
-        img.onerror = () => img.remove()
         img.src = src
-        el.append(img)
-      } catch {}
+        await img.decode()
+        if (valid()) el.replaceChildren(img)
+        return true
+      }
+      async function attempt(url, file) {
+        if (!url) return false
+        if (!url.startsWith('mxc://')) {
+          reason = 'Photo is not available through Matrix'
+          return false
+        }
+        try {
+          const src = await source(id, { url, avatar: true, file, identity })
+          return await show(src)
+        } catch {
+          reason = 'Photo unavailable · Retry in inbox settings'
+          return false
+        }
+      }
+      try {
+        if (account.device) {
+          const cached = await account.device.photo(identity).catch(() => null)
+          if (!valid()) return
+          if (cached) {
+            const src = URL.createObjectURL(cached)
+            try {
+              await show(src)
+              return
+            } catch {
+            } finally {
+              URL.revokeObjectURL(src)
+            }
+          }
+        }
+        if (!valid() || (await attempt(r.avatar, r.avatarFile))) return
+        const { result, group } = await account.photoCandidates(id, r)
+        if (!valid()) return
+        for (const candidate of result) if (await attempt(candidate.url, candidate.file)) return
+        if (group && valid()) {
+          stack(group)
+          return
+        }
+      } catch {
+        reason = 'Profile unavailable · Retry in inbox settings'
+      }
+      if (valid()) el.title = reason
     })
   }
   return el
@@ -398,7 +471,8 @@ on('mark', async () => {
   marking.add(r.id)
   $('mark').disabled = true
   try {
-    if (!sample) await live.mark(r.id, unread)
+    if (!sample) await live.mark(r.id, unread, share)
+    if (share && !unread && epoch === generation) reported.set(r.id, r.last?.id)
     if (epoch !== generation) return
     marks.set(r.id, { unread, last: r.last?.id })
     receipts.set(r.id, unread ? 'Marked unread' : 'Marked read')
@@ -482,9 +556,25 @@ function attachment(media, card = false) {
           box.prepend(player)
         }
       }
-    } catch {
+    } catch (error) {
       if (card) box.hidden = true
-      else box.replaceChildren(action('Media unavailable · Retry', 'retry', load))
+      else {
+        const reason = error.limited
+          ? 'Beeper rate limit'
+          : error.code === 404
+            ? 'File not found'
+            : error.code === 403 || error.code === 401
+              ? 'Access denied'
+              : error.name === 'TimeoutError'
+                ? 'Download timed out'
+                : error.message === 'Invalid Matrix media'
+                  ? 'Unavailable through Matrix'
+                  : error.message === 'File too large'
+                    ? 'Over download limit'
+                    : 'Media unavailable'
+        box.replaceChildren(action(reason + ' · Retry', 'retry', load))
+        if (media.thumbnail) box.prepend(attachment(media.thumbnail, true))
+      }
     }
   }
   if (media.size > maxBytes) {
@@ -636,6 +726,45 @@ function renderEntry(row, index, grouped, end) {
       }),
     )
   }
+  if (row.failed && row.media) {
+    const id = selected,
+      epoch = generation
+    stack.append(
+      action('Restore attachment to draft', 'replyCount', async () => {
+        if (files.has(id) || input.value || sending.has(id)) {
+          receipts.set(id, 'Finish your current draft first.')
+          updateComposer()
+          return
+        }
+        try {
+          const blob = await live.media(id, row.media)
+          if (epoch !== generation || id !== selected || files.has(id) || input.value || sending.has(id))
+            return
+          attach([new File([blob], row.media.name, { type: blob.type })])
+          if (row.text !== row.media.kind) {
+            input.value = row.text
+            input.oninput()
+          }
+        } catch {
+          if (epoch === generation && id === selected) {
+            receipts.set(id, 'File unavailable. Choose the original file to retry.')
+            updateComposer()
+          }
+        }
+      }),
+    )
+  }
+  if (row.seenBy?.length && !row.failed) {
+    const labels = row.seenBy.map((p) => p.name)
+    stack.append(
+      action(
+        'Seen by ' + labels.slice(0, 2).join(', ') + (labels.length > 2 ? ' +' + (labels.length - 2) : ''),
+        'seen',
+        () => showPanel('Seen by', ...row.seenBy.map(personRow)),
+      ),
+    )
+  } else if (row.delivery)
+    stack.append(make('small', row.failed ? 'delivery failed' : 'delivery', row.delivery))
   line.append(stack)
   if (!row.hidden && !row.locked && !row.status && room().secure)
     line.append(
@@ -695,8 +824,16 @@ function renderThread(force = false) {
   hide('warning', !warning)
   say('warning', warning)
   updateComposer()
-  const readers = !sample && entries.length ? live.readers(selected, entries.at(-1).id) : []
-  const signature = JSON.stringify([r.id, r.name, r.secure, readers, entries])
+  const sent = entries.find((row) => row.id === outgoing.get(r.id))
+  if (
+    sent &&
+    receipts.get(r.id)?.startsWith('Accepted') &&
+    (sent.seenBy || (sent.delivery && sent.delivery !== 'Accepted by Beeper'))
+  ) {
+    receipts.delete(r.id)
+    updateComposer()
+  }
+  const signature = JSON.stringify([r.id, r.name, r.secure, entries])
   if (!force && signature === lastRender) return
   lastRender = signature
   const bottom = nearEnd()
@@ -725,6 +862,8 @@ function renderThread(force = false) {
       r.id,
       r.secure,
       r.name,
+      photoVersion,
+      refreshVersion,
       row,
       grouped,
       end,
@@ -739,18 +878,6 @@ function renderThread(force = false) {
     nodes.push(line)
   }
   if (!entries.length) nodes.push(make('p', 'helper', 'No messages loaded yet.'))
-  if (!sample && entries.length) {
-    if (readers.length)
-      nodes.push(
-        make(
-          'small',
-          'seen',
-          'Seen by ' +
-            readers.slice(0, 3).join(', ') +
-            (readers.length > 3 ? ' and ' + (readers.length - 3) + ' more' : ''),
-        ),
-      )
-  }
   // Leave unchanged media players connected when the timeline grows.
   const keep = new Set(nodes)
   for (const child of Array.from(container.children)) if (!keep.has(child)) child.remove()
@@ -783,24 +910,36 @@ function render() {
       }
     }
   }
+  if (resumeRoom && rooms.some((r) => r.id === resumeRoom)) {
+    const id = resumeRoom
+    resumeRoom = ''
+    openChat(id)
+    return
+  }
   renderThread()
   renderList()
+  considerRead()
 }
 function openChat(id) {
   if (!rooms.some((r) => r.id === id)) return
   selection++
   selected = id
+  resumeRoom = ''
+  savePreferences()
   input.value = drafts.get(id) || ''
   $('workspace').classList.add('opened')
   emojis(false)
   extras()
   renderThread(true)
   renderList()
+  considerRead()
   if (!matchMedia('(max-width:810px)').matches) input.focus()
 }
 function backList() {
   selection++
   selected = ''
+  resumeRoom = ''
+  savePreferences()
   emojis(false)
   renderThread()
   renderList()
@@ -810,6 +949,7 @@ input.oninput = () => {
   if (!selected) return
   if (input.value) drafts.set(selected, input.value)
   else drafts.delete(selected)
+  savePreferences()
   receipts.delete(selected)
   renderList()
   updateComposer()
@@ -853,31 +993,61 @@ function extras() {
       ),
     )
     box.append(row)
+    return row
   }
   if (reply) add('Replying to ' + reply.sender + ' · ' + reply.text, () => replies.delete(selected))
-  if (item)
-    add(
+  if (item) {
+    const row = add(
       item.file.name + ' · ' + Math.ceil(item.file.size / 1024) + ' KB',
       () => release(selected),
       imageType.test(item.file.type) ? item.src : null,
     )
+    if (/^image\/(?:png|webp|heic|heif|avif|bmp|jpeg)$/i.test(fileType(item.file)) && !item.converted) {
+      const convert = action('Make JPEG', 'convert', async () => {
+        const id = selected,
+          epoch = generation
+        if (sending.has(id)) return
+        convert.disabled = true
+        convert.textContent = 'Converting…'
+        const current = () =>
+          epoch === generation && selected === id && item === files.get(id) && !sending.has(id)
+        try {
+          const jpeg = await jpegCopy(item.file)
+          if (!current()) return
+          attach([jpeg], true)
+        } catch {
+          if (current()) {
+            receipts.set(id, 'This browser cannot convert that photo. Try a JPEG from your device.')
+            updateComposer()
+          }
+        } finally {
+          convert.disabled = false
+          convert.textContent = 'Make JPEG'
+        }
+      })
+      convert.title = 'Replace this draft with a smaller, still JPEG up to 2048 pixels wide or tall'
+      row.insertBefore(convert, row.lastElementChild)
+    }
+  }
   input.placeholder = placeholder(room())
   hide('extras', !item && !reply)
 }
-function attach(list) {
+function attach(list, converted = false) {
   if (!list?.length || input.disabled || !room()) return
-  const file = list[0]
+  let file = list[0]
   if (!file.size || file.size > maxBytes || list.length > 1) {
     receipts.set(selected, 'Choose one nonempty file up to 32 MB.')
     updateComposer()
     return
   }
   release(selected)
+  const mime = fileType(file)
+  if (mime !== file.type) file = new File([file], file.name, { type: mime })
   const safeFile =
     imageType.test(file.type) || /^(video|audio)\//.test(file.type)
       ? file
       : new Blob([file], { type: 'application/octet-stream' })
-  files.set(selected, { file, src: URL.createObjectURL(safeFile) })
+  files.set(selected, { file, converted, src: URL.createObjectURL(safeFile) })
   receipts.delete(selected)
   extras()
   updateComposer()
@@ -982,14 +1152,28 @@ async function send() {
       }
       r.rows.find((e) => e.id === replyId)?.replies.push(row.id)
       r.rows.push(row)
-    } else
-      await live.send(id, value, () => epoch === generation && id === selected && ticket === selection, {
-        file: item?.file,
-        replyId,
-      })
+    } else {
+      const eventId = await live.send(
+        id,
+        value,
+        () => epoch === generation && id === selected && ticket === selection,
+        {
+          file: item?.file,
+          progress: (label) => {
+            if (epoch === generation) {
+              receipts.set(id, label)
+              updateComposer()
+            }
+          },
+          replyId,
+        },
+      )
+      if (epoch === generation) outgoing.set(id, eventId)
+    }
     if (epoch !== generation) return
     receipts.set(id, sample ? 'Sample only · Nothing sent' : 'Accepted by Beeper · Delivery unconfirmed')
     drafts.delete(id)
+    savePreferences()
     replies.delete(id)
     release(id)
     if (selected === id) {
@@ -1037,6 +1221,7 @@ async function earlier() {
 on('earlier', earlier)
 scroll.onscroll = () => {
   pinned = nearEnd()
+  considerRead()
   hide('latest', pinned)
   if (scroll.scrollTop < 45 && scroll.scrollHeight > scroll.clientHeight + 80 && !nearEnd()) earlier()
 }
@@ -1065,8 +1250,298 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') $('emojiPanel').hidden ? backList() : emojis(false)
 })
-function resetIdle() {
+let releaseLock,
+  resumeRoom = '',
+  share = false,
+  readTimer,
+  shellReady = false
+const reported = new Map(),
+  outgoing = new Map()
+function releaseDevice() {
+  const done = releaseLock
+  releaseLock = null
+  done?.()
+}
+function savePreferences() {
+  if (!live?.device || live.device.closed) return
+  const settings = { share, selected, drafts: [...drafts].slice(-60) }
+  live.device.settings = settings
+  live.device.save('settings', settings)
+}
+function savedState() {
+  const d = live?.device
+  hide('deviceSettings', !live)
   if (!live) return
+  say(
+    'saveState',
+    d
+      ? d.failed
+        ? 'Local save failed'
+        : d.savedAt
+          ? 'Saved on this device'
+          : 'Saving locally…'
+      : 'Temporary session',
+  )
+  const warning = d?.failed
+    ? 'Local storage unavailable. Recent changes may be lost.'
+    : state === 'cached' || state === 'offline'
+      ? d?.savedAt
+        ? 'Showing saved messages · Waiting for Beeper'
+        : 'Waiting for Beeper · Sending paused'
+      : ''
+  hide('syncNotice', !warning)
+  say('syncNotice', warning)
+}
+function options() {
+  if (!live) return
+  const d = live.device
+  const box = make('div', 'settings')
+  box.append(
+    make(
+      'p',
+      '',
+      d
+        ? 'This browser reopens your saved inbox automatically. Sign out to erase this session, messages, profile photos and text drafts.'
+        : 'Temporary session. Your data clears when this tab closes or after 15 minutes of inactivity. Select “Keep me signed in” next time to save chats.',
+    ),
+  )
+  if (d) {
+    const time = d.savedAt ? new Date(d.savedAt).toLocaleString() : 'Waiting for the first sync'
+    box.append(
+      make(
+        'p',
+        'helper',
+        d.failed ? 'Local storage failed. Check available disk space.' : 'Latest local sync · ' + time,
+      ),
+      make('p', 'helper', shellReady ? 'Offline reader ready' : 'Offline reader not ready'),
+    )
+  }
+  const label = make('label', 'row option')
+  const check = make('input')
+  check.type = 'checkbox'
+  check.id = 'shareRead'
+  check.checked = share
+  check.onchange = () => {
+    share = check.checked
+    savePreferences()
+    considerRead()
+  }
+  label.append(check, make('span', '', 'Share read receipts'))
+  box.append(
+    label,
+    make(
+      'p',
+      'helper',
+      'When this is on, Tandem sends a read receipt after you reach the newest message in an active chat. The network decides whether others see it. Marking unread cannot undo a shared receipt.',
+    ),
+  )
+  const refresh = action('Refresh profile pictures', 'frame', async () => {
+    const account = live
+    account.profiles.clear()
+    account.memberLoads.clear()
+    photoVersion++
+    await clearPhotos(account)
+    if (live !== account) return
+    $('panel').close()
+    lastList = lastRender = ''
+    delete $('avatar').dataset.header
+    render()
+  })
+  const buttons = make('div', 'buttons')
+  buttons.append(
+    refresh,
+    action(d ? 'Sign out and erase' : 'Sign out', 'frame', () => exit()),
+  )
+  box.append(buttons)
+  showPanel('Inbox settings', box)
+}
+on('deviceSettings', options)
+let pendingRead
+function considerRead() {
+  const r = room()
+  if (
+    pendingRead &&
+    r &&
+    share &&
+    live?.online &&
+    r.id === pendingRead.room &&
+    r.last?.id === pendingRead.event &&
+    nearEnd() &&
+    !document.hidden &&
+    document.hasFocus() &&
+    !document.querySelector('dialog[open]') &&
+    !marks.get(r.id)?.unread &&
+    !r.marked
+  )
+    return
+  clearTimeout(readTimer)
+  pendingRead = null
+  if (
+    !share ||
+    !live?.online ||
+    !r ||
+    !r.last ||
+    r.last.mine ||
+    r.last.locked ||
+    r.last.hidden ||
+    !nearEnd() ||
+    document.hidden ||
+    !document.hasFocus() ||
+    document.querySelector('dialog[open]')
+  )
+    return
+  if (reported.get(r.id) === r.last.id || marks.get(r.id)?.unread || r.marked) return
+  const account = live
+  pendingRead = { room: r.id, event: r.last.id }
+  readTimer = setTimeout(async () => {
+    pendingRead = null
+    if (
+      !share ||
+      live !== account ||
+      !account.online ||
+      marks.get(r.id)?.unread ||
+      room()?.marked ||
+      selected !== r.id ||
+      room()?.last?.id !== r.last.id ||
+      !nearEnd() ||
+      document.hidden ||
+      !document.hasFocus() ||
+      document.querySelector('dialog[open]')
+    )
+      return
+    reported.set(r.id, r.last.id)
+    try {
+      const sent = await account.shareRead(r.id, r.last.id)
+      if (live !== account) return
+      if (sent && !marks.get(r.id)?.unread) {
+        marks.set(r.id, { unread: false, last: sent })
+        render()
+      }
+    } catch {
+      if (live === account) {
+        reported.delete(r.id)
+        receipts.set(r.id, 'Could not share read receipt.')
+        updateComposer()
+      }
+    }
+  }, 800)
+}
+document.addEventListener('visibilitychange', considerRead)
+window.addEventListener('focus', considerRead)
+$('panel').addEventListener('close', considerRead)
+async function offlineReader(account) {
+  if (!('serviceWorker' in navigator)) return
+  try {
+    const reg = await navigator.serviceWorker.register('./offline.mjs', {
+      scope: './',
+      updateViaCache: 'none',
+    })
+    await navigator.serviceWorker.ready
+    if (live === account && reg.active) shellReady = true
+  } catch {}
+}
+function savedPrompt(message) {
+  hide('retrySaved', false)
+  hide('forgetSaved', false)
+  hide('connect')
+  hide('demo')
+  say('result', message)
+}
+function regularPrompt() {
+  hide('retrySaved')
+  hide('forgetSaved')
+  hide('connect', false)
+  hide('demo', false)
+}
+on('retrySaved', () => location.reload())
+on('forgetSaved', async () => {
+  if (
+    !confirm(
+      'Remove the saved inbox and device keys from this browser? You may need to remove the device in Beeper as well.',
+    )
+  )
+    return
+  let unlock
+  try {
+    unlock = await acquire()
+    await forget()
+    regularPrompt()
+    say('result', 'Saved data erased. Remove the old session in Beeper if needed.')
+  } catch (err) {
+    savedPrompt(
+      err.busy ? 'Close the other Tandem tab first.' : 'Could not clear storage. Check site permissions.',
+    )
+  } finally {
+    unlock?.()
+  }
+})
+async function runAccount(account, epoch) {
+  live = account
+  $('login').reset()
+  if (account.device) {
+    const settings = account.device.settings
+    share = settings.share === true
+    for (const [id, value] of settings.drafts || []) drafts.set(id, value)
+    resumeRoom = settings.selected || ''
+    account.device.update = savedState
+    offlineReader(account)
+  }
+  screen('workspace')
+  say('signout', 'Sign out')
+  status('loading')
+  render()
+  resetIdle()
+  await account.start(
+    (next) => {
+      if (epoch === generation) status(next)
+    },
+    () => {
+      if (epoch !== generation || redraw) return
+      redraw = setTimeout(() => {
+        redraw = null
+        if (epoch === generation) render()
+      }, 60)
+    },
+  )
+}
+async function restore() {
+  if (!remembered()) return
+  const epoch = ++generation
+  hide('connect')
+  hide('demo')
+  say('result', 'Opening saved inbox…')
+  let device
+  try {
+    releaseLock = await acquire()
+    if (!remembered()) {
+      releaseDevice()
+      regularPrompt()
+      return
+    }
+    device = await Device.restore()
+    sdk = await prepare()
+    if (epoch !== generation) {
+      device.close()
+      releaseDevice()
+      return
+    }
+    await runAccount(resume(sdk, device), epoch)
+  } catch (err) {
+    if (epoch !== generation) return
+    if (live) exit('', true)
+    else {
+      device?.close()
+      releaseDevice()
+    }
+    savedPrompt(
+      err.busy
+        ? 'Your saved inbox is open in another tab. Close it and retry here.'
+        : 'Could not reopen this device. Retry before erasing saved messages.',
+    )
+  }
+}
+function resetIdle() {
+  if (!live || live.device) return
   clearTimeout(idle)
   idle = setTimeout(() => exit('Signed out after 15 minutes of inactivity.'), 15 * 60 * 1000)
 }
@@ -1079,7 +1554,14 @@ function clearVerification() {
   $('symbols').replaceChildren()
   hide('confirm')
 }
-function exit(message = '') {
+function exit(message = '', preserve = false) {
+  clearTimeout(readTimer)
+  pendingRead = null
+  reported.clear()
+  outgoing.clear()
+  share = false
+  resumeRoom = ''
+  shellReady = false
   generation++
   clearTimeout(idle)
   clearTimeout(redraw)
@@ -1090,6 +1572,7 @@ function exit(message = '') {
   live = sample = null
   state = selected = lastRender = ''
   rooms = []
+  photoVersion++
   observer.disconnect()
   queue.length = 0
   for (const item of downloads.values()) if (item.src) URL.revokeObjectURL(item.src)
@@ -1146,6 +1629,40 @@ function exit(message = '') {
     message || (old ? 'Signing out…' : 'No Windows installation. Use only on an approved computer.'),
   )
   const epoch = generation
+  if (old?.device && preserve) {
+    old.stop()
+    releaseDevice()
+    return
+  }
+  regularPrompt()
+  if (old?.device) {
+    $('connect').disabled = true
+    const signedOut = old.close().catch(() => false)
+    forget()
+      .then(async () => {
+        const res = await Promise.race([
+          signedOut,
+          new Promise((resolve) => setTimeout(() => resolve(false), 7000)),
+        ])
+        if (epoch === generation)
+          say(
+            'result',
+            message ||
+              (res === false
+                ? 'Local data erased. Remove the session in Beeper to finish signing out.'
+                : 'Signed out. Saved chats and keys were erased.'),
+          )
+      })
+      .catch(() => {
+        if (epoch === generation)
+          savedPrompt('Could not confirm removal. Clear the saved data before leaving.')
+      })
+      .finally(() => {
+        $('connect').disabled = false
+        releaseDevice()
+      })
+    return
+  }
   if (old)
     old
       .close()
@@ -1161,7 +1678,10 @@ function exit(message = '') {
       })
 }
 on('signout', () => exit())
-window.addEventListener('pagehide', () => exit())
+window.addEventListener('pagehide', () => exit('', true))
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && remembered()) location.reload()
+})
 on('back', () => exit())
 on('help', () => $('instructions').showModal())
 on('done', () => $('instructions').close())
@@ -1176,7 +1696,7 @@ on('demo', () => {
   if (!matchMedia('(max-width:810px)').matches) openChat(sample[0].id)
 })
 function lockSignIn(yes) {
-  for (const id of ['user', 'pass', 'permit', 'signin']) $(id).disabled = yes
+  for (const id of ['user', 'pass', 'permit', 'signin', 'remember']) $(id).disabled = yes
 }
 on('connect', async () => {
   const epoch = ++generation
@@ -1210,38 +1730,43 @@ $('login').onsubmit = async (e) => {
   lockSignIn(true)
   say('check', 'Signing in directly with Beeper…')
   const epoch = ++generation
+  $('back').disabled = true
   try {
-    const pending = signIn(sdk, user, $('pass').value)
+    const remember = $('remember').checked
+    if (remember) {
+      try {
+        releaseLock = await acquire()
+      } catch {
+        throw Object.assign(Error(), { storage: true })
+      }
+      if (remembered() || epoch !== generation) {
+        releaseDevice()
+        throw Object.assign(Error(), { storage: true })
+      }
+    }
+    const pending = signIn(sdk, user, $('pass').value, remember)
     $('pass').value = ''
     const account = await pending
     if (epoch !== generation) {
-      account.close().catch(() => {})
+      if (account.device) account.stop()
+      else account.close().catch(() => {})
+      releaseDevice()
       return
     }
-    live = account
-    $('login').reset()
-    screen('workspace')
-    say('signout', 'Sign out')
-    status('loading')
-    render()
-    resetIdle()
-    await account.start(
-      (next) => {
-        if (epoch === generation) status(next)
-      },
-      () => {
-        if (epoch !== generation || redraw) return
-        redraw = setTimeout(() => {
-          redraw = null
-          if (epoch === generation) render()
-        }, 60)
-      },
-    )
+    $('back').disabled = false
+    await runAccount(account, epoch)
   } catch (error) {
     if (epoch !== generation) return
+    $('back').disabled = false
     if (live) return exit('Could not start the encrypted session. Check Beeper on your personal device.')
+    releaseDevice()
     lockSignIn(false)
     $('pass').value = ''
+    if (error.storage)
+      return say(
+        'check',
+        'Cannot save a new device. Close other Tandem tabs and check browser storage permissions, or use a temporary session.',
+      )
     say(
       'check',
       error?.httpStatus === 429
@@ -1304,3 +1829,5 @@ $('verifyDialog').oncancel = (e) => {
   clearVerification()
 }
 $('login').reset()
+
+restore()

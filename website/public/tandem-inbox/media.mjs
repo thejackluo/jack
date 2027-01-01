@@ -2,23 +2,74 @@
 export const maxBytes = 32 * 1024 * 1024
 export const imageType = /^image\/(?:png|jpeg|webp|gif|avif|bmp)$/i
 export function mediaPath(uri) {
-  const match = /^mxc:\/\/([a-z0-9.-]+(?::\d+)?)[/]([\w-]+)$/i.exec(uri)
-  if (!match || match[1] === '.' || match[1] === '..') throw Error('Invalid Matrix media')
-  return encodeURIComponent(match[1]) + '/' + match[2]
+  const match = /^mxc:\/\/([a-z0-9.-]+(?::\d+)?)[/]([\w.~-]+={0,2})$/i.exec(uri)
+  if (!match || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)*(?::\d+)?$/i.test(match[1]) || /^\.+$/.test(match[2]))
+    throw Error('Invalid Matrix media')
+  return encodeURIComponent(match[1]) + '/' + encodeURIComponent(match[2])
 }
-export async function upload(file, sdk, request, current, signal) {
+export function fileType(file) {
+  if (file.type && file.type !== 'application/octet-stream') return file.type
+  const types = {
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    gif: 'image/gif',
+    webp: 'image/webp',
+    avif: 'image/avif',
+    heic: 'image/heic',
+    heif: 'image/heif',
+    mp4: 'video/mp4',
+    mov: 'video/quicktime',
+    webm: 'video/webm',
+    mp3: 'audio/mpeg',
+    m4a: 'audio/mp4',
+  }
+  const ext = file.name.split('.').pop().toLowerCase()
+  return Object.hasOwn(types, ext) ? types[ext] : 'application/octet-stream'
+}
+// An explicit, local conversion for networks that reject large photos or newer formats.
+export async function jpegCopy(file) {
+  const image = await createImageBitmap(file)
+  try {
+    const scale = Math.min(1, 2048 / Math.max(image.width, image.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(image.width * scale))
+    canvas.height = Math.max(1, Math.round(image.height * scale))
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88))
+    if (!blob?.size || blob.type !== 'image/jpeg') throw Error('Conversion unavailable')
+    return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: blob.type })
+  } finally {
+    image.close()
+  }
+}
+export async function upload(file, sdk, request, current, signal, progress = () => {}) {
   if (!file.size || file.size > maxBytes) throw Error('Choose a nonempty file up to 32 MB.')
+  const mime = fileType(file)
+  const info = { mimetype: mime, size: file.size }
+  if (imageType.test(mime) && typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file)
+      info.w = bitmap.width
+      info.h = bitmap.height
+      bitmap.close()
+    } catch {}
+  }
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (!current()) throw Error('Cancelled')
   const encrypted = sdk.Attachment.encrypt(bytes)
-  let info, body
+  let cryptoInfo, body
   try {
-    info = JSON.parse(encrypted.mediaEncryptionInfo)
+    cryptoInfo = JSON.parse(encrypted.mediaEncryptionInfo)
     body = encrypted.encryptedData
   } finally {
     encrypted.free()
   }
   // Avoid SDK browser XHR uploads, which bypass the provider fetch restrictions.
+  progress('Uploading encrypted attachment…')
   const response = await request('/media/v3/upload', {
     method: 'POST',
     headers: { 'Content-Type': 'application/octet-stream' },
@@ -34,7 +85,7 @@ export async function upload(file, sdk, request, current, signal) {
     })
   const url = (await response.json()).content_uri
   mediaPath(url)
-  const mime = file.type || 'application/octet-stream'
+
   const msgtype = imageType.test(mime)
     ? 'm.image'
     : mime.startsWith('audio/')
@@ -46,18 +97,45 @@ export async function upload(file, sdk, request, current, signal) {
     msgtype,
     body: file.name,
     filename: file.name,
-    info: { mimetype: mime, size: file.size },
-    file: { ...info, url },
+    info,
+    file: { ...cryptoInfo, url },
   }
 }
 export async function download(media, sdk, request, signal) {
   const path = mediaPath(media.url)
   const max = media.avatar ? 5 * 1024 * 1024 : maxBytes
   if (media.size > max) throw Error('File too large')
-  let response = await request('/client/v1/media/download/' + path, { signal })
-  if ([404, 405, 501].includes(response.status))
-    response = await request('/media/v3/download/' + path, { signal })
-  if (!response.ok || !response.body) throw Error('Download failed')
+  const endpoints = [
+    '/client/v1/media/download/' + path,
+    '/media/v3/download/' + path + '?allow_redirect=false',
+  ]
+  if (media.avatar && !media.file) {
+    const query = path + '?width=128&height=128&method=crop'
+    endpoints.unshift('/client/v1/media/thumbnail/' + query)
+    endpoints.push('/media/v3/thumbnail/' + query + '&allow_redirect=false')
+  }
+  let failure
+  for (const endpoint of endpoints) {
+    try {
+      const response = await request(endpoint, { signal })
+      if (response.status === 429) throw Object.assign(Error('Rate limited'), { limited: true })
+      if (!response.ok || !response.body)
+        throw Object.assign(Error('Media unavailable'), { code: response.status })
+      const blob = await decode(response, media, max, sdk)
+      if (media.avatar && typeof createImageBitmap === 'function') {
+        const image = await createImageBitmap(blob)
+        image.close()
+      }
+      return blob
+    } catch (err) {
+      if (signal?.aborted || err.limited || err.name === 'TimeoutError' || err.message === 'File too large')
+        throw err
+      failure = err
+    }
+  }
+  throw failure
+}
+async function decode(response, media, max, sdk) {
   if (Number(response.headers.get('Content-Length')) > max) {
     await response.body.cancel()
     throw Error('File too large')

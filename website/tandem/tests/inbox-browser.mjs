@@ -10,7 +10,7 @@ const server = await serve(new URL('../../public/', import.meta.url), 0)
 const home = 'http://127.0.0.1:' + server.address().port
 const url = home + '/tandem-inbox/'
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined })
-const context = await browser.newContext({ viewport: { width: 1366, height: 780 }, serviceWorkers: 'block' })
+const context = await browser.newContext({ viewport: { width: 1366, height: 780 }, serviceWorkers: 'allow' })
 const errors = [],
   outside = [],
   calls = [],
@@ -19,9 +19,15 @@ let tries = 0,
   sync = 0,
   seq = 0
 const me = '@sample:beeper.com'
-let initialFilter, uploaded
-const markers = []
-const pixel = Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64')
+let initialFilter,
+  uploaded,
+  rejectUpload = false,
+  statusUpdate
+const markers = [],
+  syncTokens = []
+let offline = false
+const friend = '@ig_123:beeper.local'
+const pixel = Buffer.from('R0lGODlhAQABAPAAAAAA/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64')
 const packet = Attachment.encrypt(pixel)
 const file = { ...JSON.parse(packet.mediaEncryptionInfo), url: 'mxc://beeper.com/holiday' }
 const encrypted = Buffer.from(packet.encryptedData)
@@ -43,7 +49,16 @@ function chat(name, network, encrypted) {
     event('m.bridge', { protocol: { id: network }, bridgebot: bot }, 'fi.mau.' + network),
   ]
   if (encrypted) state.push(event('m.room.encryption', { algorithm: 'm.megolm.v1.aes-sha2' }, '', me))
-  const timeline = [event('m.room.message', { msgtype: 'm.text', body: 'Hi <img src=x onerror=alert(1)>' })]
+  if (name === 'Oak')
+    state.push(event('m.room.member', { membership: 'join', displayname: 'Oak' }, friend, friend))
+  const timeline = [
+    event(
+      'm.room.message',
+      { msgtype: 'm.text', body: 'Hi <img src=x onerror=alert(1)>' },
+      undefined,
+      name === 'Oak' ? friend : bot,
+    ),
+  ]
   if (encrypted)
     timeline.push(event('m.room.encrypted', { algorithm: 'm.megolm.v1.aes-sha2', ciphertext: 'fixture' }))
   if (network === 'whatsapp') {
@@ -69,10 +84,30 @@ function chat(name, network, encrypted) {
       }),
     )
   }
+  let receipts = []
+  if (name === 'Oak') {
+    const mine = event(
+      'm.room.message',
+      { body: 'my image', msgtype: 'm.image', info: { mimetype: 'image/gif' }, file },
+      undefined,
+      me,
+    )
+    timeline.unshift(
+      mine,
+      event('com.beeper.message_send_status', {
+        status: 'SUCCESS',
+        'm.relates_to': { event_id: mine.event_id },
+        delivered_to_users: [friend],
+      }),
+    )
+    receipts = [
+      { type: 'm.receipt', content: { [mine.event_id]: { 'm.read': { [friend]: { ts: Date.now() } } } } },
+    ]
+  }
   return {
     state: { events: state },
     timeline: { events: timeline, limited: false, prev_batch: 'p0' },
-    ephemeral: { events: [] },
+    ephemeral: { events: receipts },
     account_data: { events: [] },
   }
 }
@@ -88,6 +123,7 @@ await context.route('**/*', async (route) => {
     outside.push(address.origin)
     return route.abort()
   }
+  if (offline) return route.abort()
   const fulfill = (payload, status = 200) =>
     route
       .fulfill({
@@ -109,24 +145,45 @@ await context.route('**/*', async (route) => {
     if (!tries++) return fulfill({ errcode: 'M_FORBIDDEN', error: 'test failure' }, 403)
     return fulfill({ access_token: 'dummy_local_session', user_id: me, device_id: 'SAMPLEDEVICE' })
   }
+  if (path.includes('/profile/') && path.endsWith('/avatar_url'))
+    return fulfill({ avatar_url: 'mxc://beeper.com/profile' })
+  if (path.includes('/media/thumbnail/') && path.endsWith('/profile'))
+    return route.fulfill({
+      body: pixel,
+      headers: { 'access-control-allow-origin': '*', 'content-type': 'image/gif' },
+    })
   if (path.endsWith('/versions'))
     return fulfill({ versions: ['r0.6.1', 'v1.1', 'v1.3', 'v1.6', 'v1.8', 'v1.11'], unstable_features: {} })
   if (path.endsWith('/pushrules/'))
     return fulfill({ global: { content: [], override: [], room: [], sender: [], underride: [] } })
   if (path.endsWith('/filter')) return fulfill({ filter_id: '1' })
   if (path.endsWith('/keys/upload')) return fulfill({ one_time_key_counts: { signed_curve25519: 50 } })
-  if (path.endsWith('/keys/query')) return fulfill({ device_keys: { [me]: {} }, failures: {} })
+  if (path.endsWith('/keys/query'))
+    return fulfill({ device_keys: { [me]: {}, [friend]: {}, [bot]: {} }, failures: {} })
   if (path.endsWith('/keys/claim')) return fulfill({ one_time_keys: {}, failures: {} })
   if (path.endsWith('/members'))
     return fulfill({ chunk: [event('m.room.member', { membership: 'join' }, me, me)] })
   if (path.endsWith('/capabilities')) return fulfill({ capabilities: {} })
+  if (path.includes('!first') && path.endsWith('/messages'))
+    return fulfill({
+      start: 'p0',
+      end: 'p1',
+      chunk: [
+        event(
+          'm.room.message',
+          { body: 'Older locally saved message', msgtype: 'm.text' },
+          undefined,
+          friend,
+        ),
+      ],
+    })
   if (path.endsWith('/messages')) return fulfill({ start: 'p0', end: 'p0', chunk: [] })
   if (path.includes('/media/download/')) {
     assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
     const avatar = path.endsWith('/person')
     return route
       .fulfill({
-        body: avatar ? pixel : encrypted,
+        body: avatar ? pixel : path.endsWith('/newfile') ? uploaded : encrypted,
         headers: {
           'access-control-allow-origin': '*',
           'content-type': avatar ? 'image/gif' : 'application/octet-stream',
@@ -137,6 +194,7 @@ await context.route('**/*', async (route) => {
   if (path.endsWith('/media/v3/upload')) {
     assert.equal(req.headers().authorization, 'Bearer dummy_local_session')
     assert.equal(address.search, '')
+    if (rejectUpload) return fulfill({ errcode: 'M_TOO_LARGE' }, 413)
     uploaded = req.postDataBuffer()
     return fulfill({ content_uri: 'mxc://beeper.com/newfile' })
   }
@@ -144,10 +202,30 @@ await context.route('**/*', async (route) => {
     markers.push(req.postDataJSON().unread)
     return fulfill({})
   }
-  if (path.includes('/receipt/m.read.private/')) return fulfill({})
+  if (path.includes('/receipt/m.read.private/') || path.includes('/receipt/m.read/')) return fulfill({})
   if (path.endsWith('/sync')) {
-    if (!sync) initialFilter = JSON.parse(address.searchParams.get('filter'))
+    syncTokens.push(address.searchParams.get('since'))
+    if (!address.searchParams.get('since')) {
+      sync = 0
+      initialFilter = JSON.parse(address.searchParams.get('filter'))
+    }
     if (sync++) await new Promise((r) => setTimeout(r, 700))
+    const delta = statusUpdate
+      ? {
+          '!wa:beeper.com': {
+            timeline: {
+              events: [
+                event('com.beeper.message_send_status', {
+                  status: statusUpdate,
+                  'm.relates_to': { event_id: '$sent' },
+                  reason: 'com.beeper.unsupported_event',
+                }),
+              ],
+            },
+          },
+        }
+      : {}
+    statusUpdate = null
     return fulfill({
       next_batch: 'n' + sync,
       device_one_time_keys_count: { signed_curve25519: 50 },
@@ -161,7 +239,7 @@ await context.route('**/*', async (route) => {
                 '!wa:beeper.com': chat('Willow', 'whatsapp', true),
                 '!other:beeper.com': chat('Instagram', 'other', true),
               }
-            : {},
+            : delta,
       },
       to_device: { events: [] },
       account_data: { events: [] },
@@ -281,16 +359,47 @@ try {
   await p.click('#onlyUnread')
   await p.locator('.line').last().hover()
   await p.locator('.reply').last().click()
+  const png = await p.evaluate(() => document.createElement('canvas').toDataURL().split(',')[1])
+  await p.setInputFiles('#image', {
+    name: 'capture.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png, 'base64'),
+  })
+  await p.click('.convert')
+  await p.waitForFunction(() => document.querySelector('#extras').textContent.includes('capture.jpg'))
+  await p.waitForFunction(() => document.querySelector('#extras img')?.naturalWidth === 300)
   await p.setInputFiles('#image', { name: 'private-name.gif', mimeType: 'image/gif', buffer: pixel })
   await p.waitForSelector('#extras img')
   await p.fill('#compose', 'secret caption')
+  rejectUpload = true
+  await p.click('#send')
+  await p.waitForFunction(() => document.querySelector('#receipt').textContent.includes('upload limit'))
+  assert.match(await p.textContent('#extras'), /private-name.gif/)
+  assert.equal(await p.inputValue('#compose'), 'secret caption')
+  assert.equal(sends.length, 0)
+  rejectUpload = false
   await p.click('#send')
   await p.waitForFunction(() => document.querySelector('#receipt').textContent.includes('Accepted'))
   assert.ok(uploaded && uploaded.length === pixel.length)
   assert.notDeepEqual(uploaded, pixel)
+  await p.waitForSelector('.own .view img')
   assert.match(sends[0].path, /wa.*send\/m.room.encrypted/)
   assert.ok(sends[0].body.ciphertext)
   assert.doesNotMatch(JSON.stringify(sends), /secret caption|private-name|newfile/)
+  statusUpdate = 'PENDING'
+  await p.waitForFunction(() =>
+    document.querySelector('.delivery')?.textContent.includes('Sending to WhatsApp'),
+  )
+  statusUpdate = 'FAIL_PERMANENT'
+  await p.waitForSelector('.delivery.failed')
+  await p.getByRole('button', { name: 'Restore attachment to draft' }).click()
+  await p.waitForSelector('#extras img')
+  assert.match(await p.textContent('#extras'), /private-name.gif/)
+  assert.equal(await p.inputValue('#compose'), 'secret caption')
+  assert.equal(sends.length, 1)
+  console.log(
+    'PASS photo conversion, rejected upload, pending and failed network delivery, explicit return to draft',
+  )
   await p.locator('#earlier').evaluate((button) => button.click())
   await p.waitForSelector('#earlier', { state: 'hidden' })
   assert.ok(calls.some((path) => path.endsWith('/messages')))
@@ -329,6 +438,103 @@ try {
   console.log(
     'PASS Matrix SDK, in-memory crypto, room filtering, locked history, encrypted send to fixture, logout and network isolation',
   )
+  // Login once with opt-in, then reuse the same device, crypto database and sync position.
+  await p.click('#connect')
+  await p.fill('#user', me)
+  await p.fill('#pass', 'fixture')
+  await p.check('#permit')
+  await p.check('#remember')
+  await p.click('#signin')
+  await p.waitForFunction(() => document.querySelector('#saveState').textContent === 'Saved on this device')
+  await p.locator('.contact').filter({ hasText: 'Oak' }).click()
+  await p.waitForSelector('#avatar img')
+  await p.waitForSelector('.sender img')
+  const lookups = () =>
+    calls.filter((path) => path.includes('/profile/') && path.endsWith('/avatar_url')).length
+  const profiles = lookups()
+  const previous = await p.locator('.sender img').first().getAttribute('src')
+  await p.click('#deviceSettings')
+  await p.getByRole('button', { name: 'Refresh profile pictures' }).click()
+  await p.waitForSelector('#panel', { state: 'hidden' })
+  await p.waitForFunction((old) => {
+    const next = document.querySelector('.sender img')
+    return next && next.naturalWidth && next.src !== old
+  }, previous)
+  assert.ok(lookups() > profiles)
+  await p.waitForSelector('.seen')
+  assert.match(await p.textContent('.seen'), /Seen by Oak/)
+  await p.locator('#earlier').evaluate((btn) => btn.click())
+  await p.waitForFunction(() =>
+    document.querySelector('#messages').textContent.includes('Older locally saved message'),
+  )
+  await p.fill('#compose', 'Draft from a trusted device')
+  await p.waitForFunction(() => navigator.serviceWorker.controller !== null)
+  await p.waitForTimeout(300)
+  const another = await context.newPage()
+  await another.goto(url)
+  await another.waitForSelector('#retrySaved', { timeout: 5000 })
+  assert.match(await another.textContent('#result'), /another tab/)
+  await another.close()
+  const logins = tries,
+    logoutCount = calls.filter((path) => path.endsWith('/logout')).length
+  await p.reload()
+  await p.waitForSelector('#compose')
+  assert.equal(await p.inputValue('#compose'), 'Draft from a trusted device')
+  assert.equal(await p.textContent('#person'), 'Oak')
+  await p.waitForFunction(() => document.querySelector('#connection').textContent === 'Beeper')
+  assert.ok(syncTokens.at(-1))
+  assert.equal(tries, logins)
+  assert.equal(calls.filter((path) => path.endsWith('/logout')).length, logoutCount)
+  assert.ok(
+    await p.evaluate(async () => {
+      const db = await new Promise((resolve) => {
+        const open = indexedDB.open('tandem-inbox-v1')
+        open.onsuccess = () => resolve(open.result)
+      })
+      const records = await new Promise((resolve) => {
+        const req = db.transaction('records').objectStore('records').getAll()
+        req.onsuccess = () => resolve(req.result)
+      })
+      db.close()
+      return (
+        records.some((r) => r instanceof CryptoKey && !r.extractable) &&
+        records.filter((r) => r.bytes).length >= 3 &&
+        !JSON.stringify(records).includes('dummy_local_session') &&
+        localStorage.length === 1
+      )
+    }),
+  )
+  console.log('PASS trusted device, encrypted records, tab lock, draft and incremental sync')
+  offline = true
+  await context.setOffline(true)
+  await p.reload({ waitUntil: 'domcontentloaded' })
+  await p.waitForSelector('#compose')
+  assert.match(await p.textContent('#messages'), /Older locally saved message/)
+  assert.equal(await p.inputValue('#compose'), 'Draft from a trusted device')
+  assert.equal(await p.isEnabled('#send'), false)
+  await p.waitForSelector('#avatar img')
+  console.log('PASS offline shell, saved messages, photo and draft')
+  await context.setOffline(false)
+  offline = false
+  await p.reload()
+  await p.waitForFunction(() => document.querySelector('#connection').textContent === 'Beeper')
+  await p.locator('.contact').filter({ hasText: 'Willow' }).click()
+  await p.click('#deviceSettings')
+  assert.ok(!calls.some((path) => path.includes('/receipt/m.read/')))
+  await p.check('#shareRead')
+  await p.click('#dismiss')
+  await p.bringToFront()
+  await p.waitForTimeout(1300)
+  assert.ok(calls.some((path) => path.includes('/receipt/m.read/')))
+  await p.click('#signout')
+  await p.waitForFunction(() => document.querySelector('#result').textContent.startsWith('Signed out.'))
+  assert.deepEqual(
+    await p.evaluate(async () => [localStorage.length, (await indexedDB.databases()).length]),
+    [0, 0],
+  )
+  console.log('PASS shared receipt and trusted sign-out cleanup')
+  assert.deepEqual(errors, [])
+  assert.deepEqual(outside, [])
 } finally {
   await browser.close()
   server.close()
