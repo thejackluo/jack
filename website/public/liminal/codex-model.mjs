@@ -110,7 +110,7 @@ export function indexStory(rows, book, lines) {
         back.get(id).push(a.id)
       }
     }
-    for (const s of a.sources) {
+    for (const s of unique([...a.sources, a.fields['Quotation ID']])) {
       if (!passages.has(s)) flag(a, 'Check changed or missing source · ' + s)
       else if (!passages.get(s).stable) flag(a, 'Draft paragraph may move · ' + s)
     }

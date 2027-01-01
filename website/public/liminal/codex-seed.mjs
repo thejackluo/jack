@@ -1,13 +1,27 @@
+import { withProfiles } from './codex-profiles.mjs'
 // The author index derives from the existing public field guide. Reader discoveries stay independent.
 export const kinds = {
-  Character: ['Role', 'Motive', 'Blind spot', 'Change'],
+  Character: [
+    'Role',
+    'Profile',
+    'Appearance',
+    'Personality',
+    'Relationships',
+    'History',
+    'Trivia',
+    'Quotation ID',
+    'Motive',
+    'Blind spot',
+    'Change',
+  ],
+  Lore: ['Notes'],
   Location: ['Atmosphere', 'Access', 'Constraint'],
   Object: ['Custody', 'Meaning', 'Continuity'],
   Rule: ['Scope', 'Limit', 'Consequence'],
   Custom: ['Practice', 'Meaning'],
   Institution: ['Mandate', 'Leverage'],
   Motivation: ['Want', 'Cost'],
-  'Plot point': ['Consequence', 'Question'],
+  'Plot point': ['Consequence', 'Question', 'Thread'],
   Theme: ['Question', 'Counterpoint'],
   Article: ['Notes'],
 }
@@ -830,7 +844,7 @@ export function seed(guide, cards) {
     const type =
       people[id] || group === 'People'
         ? 'Character'
-        : group === 'Places'
+        : group === 'Places' || id === 'world'
           ? 'Location'
           : split('rights second guest trial orders').includes(id)
             ? 'Rule'
@@ -847,7 +861,6 @@ export function seed(guide, cards) {
       body,
       status: 'Canon',
       links: split(links),
-      tags: [group.toLowerCase()],
       aliases: alias.split('|').filter(x => x.toLowerCase() !== title.toLowerCase()),
     }
     if (cards[id]) a.body += '\n\n' + cards[id]
@@ -856,7 +869,6 @@ export function seed(guide, cards) {
       a.fields = { Role: role, Motive: motive, 'Blind spot': blind, Change: change }
       a.sources = split(refs)
       a.links.push(...split(more))
-      a.tags.push('principal')
     }
     if (notes[id]) {
       const [refs, meaning, continuity, more] = notes[id]
@@ -878,12 +890,11 @@ export function seed(guide, cards) {
       }
       a.sources = split(refs)
       a.links.push(...split(more))
-      a.tags.push('motif')
     }
     a.links = [...new Set(a.links)]
     return a
   })
-  for (const [id, type, title, body, refs, links, tags, alias, field] of extra) {
+  for (const [id, type, title, body, refs, links, , alias, field] of extra) {
     const a = {
       ...article(type),
       id,
@@ -891,7 +902,6 @@ export function seed(guide, cards) {
       body,
       sources: split(refs),
       links: split(links),
-      tags: split(tags),
       aliases: alias ? alias.split('|') : [],
       status: ['Theme', 'Motivation'].includes(type) ? 'Reading' : 'Canon',
     }
@@ -899,7 +909,7 @@ export function seed(guide, cards) {
       a.fields[type === 'Object' ? 'Meaning' : type === 'Motivation' ? 'Cost' : 'Question'] = field
     rows.push(a)
   }
-  beats.forEach(([order, when, anchor, title, body, effect, refs, links, tag], i) => {
+  beats.forEach(([order, when, anchor, title, body, effect, refs, links, thread], i) => {
     rows.push({
       ...article('Plot point'),
       id: 'beat' + i,
@@ -909,11 +919,10 @@ export function seed(guide, cards) {
       body,
       sources: [anchor, ...split(refs)],
       from: anchor.slice(0, 2),
-      fields: { Consequence: effect },
+      fields: { Consequence: effect, Thread: thread },
       links: split(links),
-      tags: [tag],
       status: 'Canon',
     })
   })
-  return rows
+  return withProfiles(rows)
 }

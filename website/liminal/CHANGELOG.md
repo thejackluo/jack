@@ -2,6 +2,12 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Codex library and character articles
+
+- Added six category shortcuts, expandable entry previews and a manuscript section wheel. Removed tag controls. Plot points have a dedicated overview thread with support for older backups.
+- Added linked contents, portrait galleries, profile facts, quotations, relationships, story history and citations. Full profiles cover ten principal roles and shorter profiles cover eleven supporting characters. Author edits stay private and separate from the public manuscript.
+- Checked source IDs, character profiles, category navigation, section selection and the author editing flow with local fixtures.
+
 ## 2027-01-01 · Author Codex
 
 - Added 150 linked articles, 32 plot points, source jumps, timeline and chapter views, review, Studio briefs and backup import/export. Kept article saves and author prompts separate from guest publication. Preserved the existing prose, scene IDs, audio, reader discovery and save keys.
