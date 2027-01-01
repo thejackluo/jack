@@ -62,6 +62,19 @@ The street can go quiet without pausing playback. Listen at 01.087c and 02.044a,
 4. **Publish** replaces the complete public reading copy. It leaves the visual novel, the synced reader, the downloadable editions, the manga and Git untouched. Refresh a signed-out reader to verify. If another tab saved first, export the unsaved work and reopen the desk to reconcile the changes.
 5. Sign out when done. Reader bookmarks, game progress and discoveries stay in the current browser. They are separate from server-side author access.
 
+## Author Codex
+
+Open [Author → Codex](https://jack-luo.com/liminal/#codex) from the manuscript. The first open builds 150 articles from the public field guide and the 4.2 manuscript. The seed includes spoilers. Full character notes cover the seven main human roles and three machines. Supporting entries retain their shorter introductions.
+
+- In **Articles**, filter by tag, type or section. Open a connection in either direction. A section chip collects cited lines, linked events and paragraphs containing a name or alias. A mention alone does not establish physical presence. Select a passage to return to the draft.
+- Use **Overview** to compare plot threads by section. **Timeline** alternates between reading order and estimated story time. Equal ranks allow for simultaneous or uncertain sequences. **Threads** shows coverage by article and section.
+- Add a plot point with a reveal section, story time rank, links and tags. Choose **Apply article**, then **Save Codex**. The first changes the open workspace. The second saves all pending articles together. Save draft and Publish operate on prose alone.
+- **Review** checks identifiers, ambiguous names, links, citations and reveal markers. The index follows unsaved text when you reopen the Codex. For changed sections, unique exact matches preserve existing paragraph IDs. Other paragraphs receive provisional five-digit positions. Recheck these after every edit. Revisit editorial interpretations when the prose changes.
+- In **Studio**, choose an article and a task, select a cutoff and inspect the brief. For a chapter with undisclosed facts use **Passages only**. This mode leaves out article summaries and later passages. Selected manuscript text is included only when the cutoff is that section. Questions and selections may themselves contain spoilers. Full summaries can describe later events. Ideas require explicit inclusion. Briefs prioritize the subject and pinned articles, then include a bounded selection of connections and chapter evidence. Copy to a chat or choose an available model. Save useful replies as linked ideas before leaving.
+- Use **Backup** to export or restore the entire private Codex separately from the manuscript. A restored file replaces the workspace and must be saved to persist. Back up before replacing, resetting or reconciling tabs. Hosted copies use a separate revision counter in the store key `author-codex-v1`. The current snapshot is authoritative after saving. Exported JSON is the recovery mechanism. Personal editions save locally.
+
+On-device generation appears when the browser exposes a compatible LanguageModel API. The optional hosted action needs a production Functions secret named `LIMINAL_AI_KEY`. The model defaults to `gpt-4.1-mini` and can be set with `LIMINAL_AI_MODEL`. Only the explicit send action transmits the displayed brief to OpenAI. Requests use the existing author session, an hourly limit of 40 attempts, a 30,000-character ceiling and `store: false`. Never place credentials or private articles in the static seed. Preview deployments deny author access.
+
 ## Edit and build
 
 Run the following from `website/` with Node 22 and npm. The public build needs no speech model, private archive or hosting credentials.
@@ -113,6 +126,7 @@ Use Playwright with a fresh profile. Set `BROWSER_PATH` for a custom browser bin
 
 ```sh
 npx playwright install chromium webkit
+node scripts/check-liminal-codex.mjs
 node scripts/check-liminal-editor.mjs --browser
 node scripts/check-liminal-offline.mjs
 WEBKIT=1 node scripts/check-liminal-offline.mjs

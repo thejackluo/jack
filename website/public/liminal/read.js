@@ -600,6 +600,10 @@ function editor(data) {
   $('#logout').hidden = !!personal
   $('#password').hidden = personal || !data.changeable
   selectDraft(origin === 'reader' ? idx : 0)
+  if (openCodexOnEntry) {
+    openCodexOnEntry = false
+    $('#openCodex').click()
+  }
 }
 actions.password = () => {
   if (busy || personal) return
@@ -953,3 +957,67 @@ window.addEventListener('beforeunload', e => {
     e.returnValue = true
   }
 })
+
+// Lazy author workspace. Capture current text, including unsaved edits, without publishing it.
+$('#openCodex').onclick = async function () {
+  if (busy || !draft.length) return
+  this.disabled = true
+  const active = draft
+  try {
+    const { openCodex } = window.LimbinalTools || (await import('./codex.mjs'))
+    const data = personal
+      ? JSON.parse(localStorage.getItem('limbinal.codex.v1') || '{}')
+      : await api('codexOpen')
+    if (view !== 'writer' || active !== draft) return
+    const copy = $('#copy')
+    const cards = {}
+    for (const [id, value] of Object.entries(fieldCards)) {
+      const wrap = document.createElement('div')
+      wrap.innerHTML = value.html
+      cards[id] = [...wrap.querySelectorAll('div')]
+        .map(el => el.querySelector('dt').textContent + ' · ' + el.querySelector('dd').textContent)
+        .join('\n')
+    }
+    openCodex({
+      book: draft,
+      guide: lexicon,
+      lines: volumeLines,
+      cards,
+      data,
+      art,
+      chapter: draft[editIdx].id,
+      selection: copy.value.slice(copy.selectionStart, copy.selectionEnd),
+      ask: data.ai ? async prompt => (await api('codexAsk', { prompt })).answer : null,
+      save: async (rows, revision) => {
+        if (!personal) return api('codexSave', { rows, revision })
+        const prev = JSON.parse(localStorage.getItem('limbinal.codex.v1') || '{}')
+        if ((prev.revision || 0) !== revision)
+          throw Error('Another tab saved first. Export before reopening.')
+        const next = { rows, revision: revision + 1 }
+        localStorage.setItem('limbinal.codex.v1', JSON.stringify(next))
+        return next
+      },
+      jump: (id, text) => {
+        selectDraft(draft.findIndex(c => c.id === id))
+        copy.focus()
+        const i = copy.value.indexOf(text)
+        if (i >= 0) {
+          copy.setSelectionRange(i, i + text.length)
+          copy.scrollTop = Math.max(
+            0,
+            (copy.scrollHeight * i) / Math.max(1, copy.value.length) - copy.clientHeight / 3
+          )
+        }
+      },
+    })
+  } catch (error) {
+    toast(error.message)
+  } finally {
+    this.disabled = false
+  }
+}
+
+// A direct author link still goes through the normal server session and login.
+let openCodexOnEntry = !personal && location.hash === '#codex'
+if (openCodexOnEntry)
+  actions.edit().catch(() => toast('Could not load the manuscript. Reopen the author desk.'))

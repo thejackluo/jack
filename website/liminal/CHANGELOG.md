@@ -2,6 +2,12 @@
 
 [Project and author guide](../LIMINAL.md) · [Read or play](https://jack-luo.com/liminal/) · [Original manga](https://jack-luo.com/liminal/manga/)
 
+## 2027-01-01 · Author Codex
+
+- Added 150 linked articles, 32 plot points, source jumps, timeline and chapter views, review, Studio briefs and backup import/export. Kept article saves and author prompts separate from guest publication. Preserved the existing prose, scene IDs, audio, reader discovery and save keys.
+- Built the site and tested the model against all 15 sections, including an edited timestamp and ambiguous names. Checked mobile and desktop layouts, the portable edition, the authenticated author fixture, competing revisions, and simulated AI responses. Provider credentials and live generation were outside the fixture.
+- [Open the Codex](https://jack-luo.com/liminal/#codex) through the existing author sign-in. No production data migration is required.
+
 ## 2026-12-29 · After Rain · Offline reading for 4.2
 
 [PR #62](https://github.com/thejackluo/jack/pull/62) · [Reading on a plane](../LIMINAL.md#reading-on-a-plane) · [Production notes](after-rain/README.md#saved-web-edition)

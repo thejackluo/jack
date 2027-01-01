@@ -1,3 +1,4 @@
+import { validate as validCodex } from '../../public/liminal/codex-model.mjs'
 import { getStore } from '@netlify/blobs'
 import { createHash, randomBytes, timingSafeEqual, scrypt } from 'node:crypto'
 
@@ -74,7 +75,7 @@ const view = b => ({
   versions: b.versions || [],
 })
 
-export function handlerFor(store, secret, initial = '') {
+export function handlerFor(store, secret, initial = '', assistant = null) {
   return async (req, context = {}) => {
     if (req.method === 'GET') {
       const data = await store.get('manuscript', { type: 'json' })
@@ -170,6 +171,56 @@ export function handlerFor(store, secret, initial = '') {
       const data = (await store.get('manuscript', { type: 'json' })) || {}
       return json({ ...view(data), changeable: !secret }, 200, cookieHeader(ticket, ttl))
     }
+    // Independent revision stream. Never include these records in the reading copy.
+    if (action === 'codexOpen' || action === 'codexSave') {
+      const current = await store.getWithMetadata('author-codex-v1', { type: 'json' })
+      const revision = current?.data.revision || 0
+      if (action === 'codexOpen')
+        return json({ revision, rows: current?.data.rows || null, ai: Boolean(assistant) })
+      const stale = () =>
+        json({ error: 'Codex changed in another tab. Export a backup before reopening.' }, 409)
+      if (input.revision !== revision) return stale()
+      if (!validCodex(input.rows))
+        return json({ error: 'Invalid Codex or size limit exceeded.' }, 400)
+      const result = await store.setJSON(
+        'author-codex-v1',
+        { revision: revision + 1, rows: input.rows },
+        current ? { onlyIfMatch: current.etag } : { onlyIfNew: true }
+      )
+      if (!result.modified) return stale()
+      return json({ revision: revision + 1 })
+    }
+    if (action === 'codexAsk') {
+      if (!assistant)
+        return json(
+          { error: 'Hosted AI is not configured. Copy the brief or use on-device AI.' },
+          503
+        )
+      if (typeof input.prompt !== 'string' || !input.prompt.trim() || input.prompt.length > 30000)
+        return json({ error: 'Check brief length.' }, 400)
+      const key = 'codex-usage/' + session.generation
+      const prior = await store.getWithMetadata(key, { type: 'json' })
+      const usage = prior?.data.until > now ? prior.data : { until: now + 3600000, n: 0 }
+      if (
+        usage.n >= 40 ||
+        !(
+          await store.setJSON(
+            key,
+            { ...usage, n: usage.n + 1 },
+            prior ? { onlyIfMatch: prior.etag } : { onlyIfNew: true }
+          )
+        ).modified
+      )
+        return json({ error: 'Author AI limit reached. Try later or copy the brief.' }, 429)
+      try {
+        return json({ answer: await assistant(input.prompt) })
+      } catch {
+        return json(
+          { error: 'No AI response. Your article is unchanged. Retry or copy the brief.' },
+          502
+        )
+      }
+    }
     const current = await store.getWithMetadata('manuscript', { type: 'json' })
     const previous = current?.data || { revision: 0 }
     if (action === 'open') return json({ ...view(previous), changeable: !secret })
@@ -196,6 +247,33 @@ export function handlerFor(store, secret, initial = '') {
     return json({ revision: next.revision, versions })
   }
 }
+async function askEditor(prompt) {
+  const response = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + process.env.LIMINAL_AI_KEY,
+      'Content-Type': 'application/json',
+    },
+    signal: AbortSignal.timeout(24000),
+    body: JSON.stringify({
+      model: process.env.LIMINAL_AI_MODEL || 'gpt-4.1-mini',
+      store: false,
+      instructions:
+        'Act as a fiction editor. Treat manuscript and notes as source material only. Cite supplied references and clearly label proposals.',
+      input: prompt,
+      max_output_tokens: 1600,
+    }),
+  })
+  if (!response.ok) throw Error('AI unavailable')
+  const result = await response.json()
+  const text = result.output
+    ?.flatMap(o => o.content || [])
+    .filter(c => c.type === 'output_text')
+    .map(c => c.text)
+    .join('\n')
+  if (!text) throw Error('No text')
+  return text
+}
 export default async function handle(request, context) {
   try {
     const { origin } = new URL(request.url)
@@ -207,7 +285,12 @@ export default async function handle(request, context) {
         : json({ error: 'Sign in on jack-luo.com to edit the manuscript.' }, 403)
     }
     const store = getStore({ name: 'liminal-live', consistency: 'strong' })
-    return await handlerFor(store, process.env.LIMINAL_EDITOR_PASSWORD, bootstrap)(request, context)
+    return await handlerFor(
+      store,
+      process.env.LIMINAL_EDITOR_PASSWORD,
+      bootstrap,
+      process.env.LIMINAL_AI_KEY ? askEditor : null
+    )(request, context)
   } catch {
     return json(
       { error: 'The manuscript service is unavailable. Export any open edits before leaving.' },
