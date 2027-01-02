@@ -38,12 +38,12 @@ function offlineInfo(){
  if(fileGame)return show('Offline copy','<p>All lessons, art, sound effects and human recordings are included. Your device controls microphone support and additional voices.</p>')
  const installed=homeScreen()||installedHere
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
- const ios='<b>iPhone or iPad</b><p>In Safari, tap Share → Add to Home Screen. Leave Open as Web App on if shown. Tap Add.</p>'
+ const ios='<b>iPhone or iPad</b><p>In Safari, tap Share → Add to Home Screen. If you see JL, <a href="/katsuyo/fox/">open the fox install page</a> and share from there.</p>'
  const android='<b>Android</b><p>In Chrome, tap ⋮ → Add to Home screen → Install.</p>'
  const instructions=apple?ios:android
  const other=apple?android:ios
  show(installed?'Offline play':'Add to Home Screen',`<div class="stack" id="offlinePanel">
- <div class="flex"><img class="installFox" src="./apple-touch-icon.png" width="62" height="62" alt=""><div><b>Katsuyō</b><small data-offline role="status">${offlineMessage}</small></div></div>
+ <div class="flex"><img class="installFox" src="/katsuyo/katsuyo-fox-180.png" width="62" height="62" alt=""><div><b>Katsuyō</b><small data-offline role="status">${offlineMessage}</small></div></div>
  ${installed?'':`<button type="button" class="btn primary" id="installAction" onclick="installGame()" ${installRequest?'':'hidden'}>Install Katsuyō</button>
  <div>${instructions}</div><details><summary>Other devices</summary>${other}<p>On a computer, look for Install in the browser menu.</p></details>`}
  <div class="tip"><b>${homeScreen()?'Before going offline':'After adding the fox'}</b><p>${homeScreen()?'':'Open the fox once while online. '}Wait for <strong>Ready offline</strong>. This saves all lessons, game modes, ${Object.keys(recordings).length} recordings and sound effects.</p></div>

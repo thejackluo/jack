@@ -1,9 +1,9 @@
 'use strict'
 // Change the cache name whenever the game or installation assets change.
 const prefix='katsuyo-game-'
-const cacheName=prefix+'mobile-6'
+const cacheName=prefix+'fox-7'
 const root=self.registration.scope
-const assets=['./','site.webmanifest','apple-touch-icon.png','fox-192.png','fox-512.png','fox-maskable.png',
+const assets=['./','fox/','katsuyo-fox-180.png','site.webmanifest','apple-touch-icon.png','fox-192.png','fox-512.png','fox-maskable.png',
  'fox.png','fuji.webp','festival.webp','effects.mp3','style.css',
  'verbs.js','course.js','engine.js','sprites.js','app.js','effects.js','progress.js','sprint.js',
  'adjectives.js','lessons.js','recordings.js','input.js','challenge.js','spirits.js','phrases.js',
@@ -11,7 +11,7 @@ const assets=['./','site.webmanifest','apple-touch-icon.png','fox-192.png','fox-
 
 async function storeAsset(cache,url){
  const res=await fetch(url,{cache:'reload'})
- if(!res.ok||(url!==root&&res.headers.get('content-type')?.includes('text/html')))throw Error('Missing game resource')
+ if(!res.ok||(url!==root&&url!==root+'fox/'&&res.headers.get('content-type')?.includes('text/html')))throw Error('Missing game resource')
  await cache.put(url,res)
 }
 async function missingAssets(cache){

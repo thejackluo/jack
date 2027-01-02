@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Katsuyō</title>
+<meta name="application-name" content="Katsuyō">
+<meta name="apple-mobile-web-app-title" content="Katsuyō">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/katsuyo/katsuyo-fox-180.png">
+<link rel="icon" type="image/png" sizes="180x180" href="/katsuyo/katsuyo-fox-180.png">
+<link rel="manifest" href="/katsuyo/site.webmanifest?v=fox7">
+<meta name="theme-color" content="#faf7ef">
+<meta property="og:title" content="Katsuyō">
+<meta property="og:image" content="/katsuyo/fox-512.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#272436;background:#faf7ef;min-height:100svh;display:grid;place-items:center;font:16px/1.45 system-ui,sans-serif;padding:24px 18px}
+main{width:min(100%,388px);background:#fffefa;border:1px solid #e4ddcf;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 #35233d0e}
+header{text-align:center;background:linear-gradient(#a3ecd2 0 55%,transparent 55%);padding:24px 12px 12px}
+img{display:block;margin:auto;image-rendering:pixelated;border-radius:24px;box-shadow:0 0 0 4px #fffefa,0 6px 0 #27243622}
+h1{letter-spacing:-.05em;font-size:32px;line-height:1.15;margin:16px 0 4px}
+small{color:#22684f;font-weight:750}
+section{padding:6px 22px 24px}
+ol{padding:0;list-style:none;counter-reset:step;margin:0}
+li{display:flex;align-items:start;gap:10px;padding:13px 0;border-top:1px solid #efebe1}
+li:before{counter-increment:step;content:counter(step);background:#ffead6;color:#973b22;font-weight:700;text-align:center;flex:0 0 26px;line-height:26px;border-radius:9px}
+svg{vertical-align:middle;color:#1669c1}
+a{margin-top:8px;display:block;text-align:center;background:#c24029;padding:12px;border-radius:13px;box-shadow:0 3px 0 #903122;color:white;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="/katsuyo/katsuyo-fox-180.png" width="108" height="108" alt="Pixel fox">
+<h1>Katsuyō</h1>
+<small>Add the fox to your Home Screen</small>
+</header>
+<section>
+<ol>
+<li><span>Open this page in <b>Safari</b>. Tap <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 9H4v13h16V9h-3"/></svg> <b>Share</b>, then <b>Add to Home Screen</b>.</span></li>
+<li><span>Look for the fox and <b>Katsuyō</b>. Leave <b>Open as Web App</b> on and tap <b>Add</b>.</span></li>
+<li><span>Open the fox once while online. Wait for <b>Ready offline</b> in Settings before disconnecting.</span></li>
+</ol>
+<a href="/katsuyo/">Play Katsuyō</a>
+</section>
+</main>
+<script>
+// Some Home Screen shortcuts launch the bookmarked URL instead of start_url.
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
+ location.replace('/katsuyo/')
+}else if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('/katsuyo/sw.js',{scope:'/katsuyo/',updateViaCache:'none'}).catch(()=>{})
+}
+</script>
+</body></html>
