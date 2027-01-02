@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../public/katsuyo')
 const types={'.html':'text/html','.webmanifest':'application/manifest+json','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg'}
 const server=http.createServer((req,res)=>{
  const name=new URL(req.url,'http://localhost').pathname.match(/^\/katsuyo\/([a-z0-9.-]*)$/)?.[1]
- const file=name===''?'index.html':name
+ const file=req.url==='/katsuyo/fox/'?'fox/index.html':name===''?'index.html':name
  if(!file||!types[path.extname(file)]||!fs.existsSync(path.join(root,file))){res.writeHead(404);res.end();return}
  res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-store'})
  fs.createReadStream(path.join(root,file)).pipe(res)
@@ -24,7 +24,16 @@ const server=http.createServer((req,res)=>{
    let p=await ctx.newPage()
    const ev=code=>p.evaluate(code)
    const ready=()=>p.waitForFunction('document.getElementById("offlineState")?.textContent==="Ready offline"',null,{timeout:20000})
-   await p.goto(url)
+   for(const route of ['fox/','']){
+    await p.goto(url+route)
+    assert.equal(await p.title(),'Katsuyō')
+    const icon=url+'katsuyo-fox-180.png'
+    assert.equal(await ev("document.querySelector('meta[name=apple-mobile-web-app-title]').content"),'Katsuyō')
+    for(const rel of ['apple-touch-icon','icon']){
+     assert.deepEqual(await p.locator('link[rel="'+rel+'"]').evaluateAll(links=>links.map(l=>l.href)),[icon])
+    }
+    if(route)assert.equal(await ev('document.querySelector("main img").src'),icon)
+   }
    await ready()
    const cdp=await ctx.newCDPSession(p)
    const manifest=await cdp.send('Page.getAppManifest')
@@ -52,8 +61,10 @@ const server=http.createServer((req,res)=>{
    await ctx.setOffline(true)
    await ctx.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}))
    p=await ctx.newPage()
-   await p.goto(url)
+   await p.goto(url+'fox/',{waitUntil:'commit'})
+   await p.waitForURL(url)
    await ready()
+   assert.equal(await p.title(),'Katsuyō')
    assert.equal(await ev("state.xp===348&&!navigator.onLine&&!document.querySelector('.installLink')"),true)
    const assets=fs.readdirSync(root).filter(f=>f!=='sw.js'&&fs.statSync(path.join(root,f)).isFile())
    const failed=await p.evaluate(async names=>{
