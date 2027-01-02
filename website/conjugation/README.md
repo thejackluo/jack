@@ -12,18 +12,22 @@ Open `#grammar` for ten extra patterns, `#nai` for the full negative table, `#nu
 
 The service worker caches only the game’s own assets. Keep the list in sw.js in sync and bump the cache version with each release. Wait for “Ready offline” before disconnecting. Run `node website/conjugation/spirits.cjs` to exercise the campaign, drills and a fresh offline tab on localhost. An optional URL tests a deployed version.
 
-Use `#adjectives` for the open third pack, `#scene` for conversations, or `#listen` to transcribe recorded forms or transform a spoken dictionary form. The 40 adjective IDs begin at 400 and share the scheduler. They do not unlock Lantern Festival. The 66 conversation answers use the same word and form keys as other exercises.
+Use `#adjectives` for the open third pack, `#scene` for conversations, or `#listen` to transcribe recorded forms or transform a spoken dictionary form. The 40 adjective IDs begin at 400 and share the scheduler. They do not unlock Lantern Festival. The 82 conversation answers use the same word and form keys as other exercises.
 
 The app includes 327 WAV recordings converted to mono MP3 by the release build. Speaker and recorder [Fukujinzuke](https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation_by_Fukujinzuke), Lingua Libre, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). For every spelling in `recordings.js` and `phrases.js` the original Commons filename is `LL-Q5287 (jpn)-Fukujinzuke-<spelling>.wav`. Settings links each recording individually. Only an exact spelling and reading match uses the clip. By default only recordings play. An optional device voice can cover other forms and sentences. The verb book links to the University of Tokyo’s [OJAD](https://www.gavo.t.u-tokyo.ac.jp/ojad/eng/pages/usage_search) for further listening. The game does not redistribute OJAD audio.
 
 Adjective references include [Tae Kim](https://guidetojapanese.org/learn/grammar/adjectives), [similarity and hearsay](https://guidetojapanese.org/learn/grammar/similarity) and [Tofugu on さ](https://www.tofugu.com/japanese-grammar/adjective-suffix-sa/). The tables, examples and conversational prompts are original.
+
+### Adjective garden
+
+Nine lessons cover 16 patterns. Open `#adjective-1` through `#adjective-9` for a specific lesson. The last three cover causing a change with する, [established nouns in み](https://imabi.org/adjective-nominalization/) compared with さ, and using そうな before a noun or そうに before a verb. **Reply in context** selects matching conversation cards. Garden scores include all attempts with the lesson’s forms. They are separate from timed records and delayed recall.
 
 ## Run locally
 
 From the repository root run `python3 -m http.server 8200 --directory website/public`. Open http://localhost:8200/katsuyo/. Use localhost or HTTPS for microphone access. Opening index.html directly is enough to practice by typing.
 
 - `node website/conjugation/bundle.mjs Katsuyo.html` creates the standalone game, including recordings, effects, and artwork.
-- `node website/conjugation/audit-katsuyo.mjs` checks incremental typing, all 17,301 verb and adjective combinations, scenarios, adjective fixtures and recording matches.
+- `node website/conjugation/audit-katsuyo.mjs` checks incremental typing, all 17,379 verb and adjective combinations, scenarios, adjective fixtures and recording matches.
 - `node website/conjugation/play-katsuyo.cjs` uses the same browser configuration as play.cjs and also decodes every clip, tests adjustable rounds and checks seven widths.
 - `node website/conjugation/audit.mjs` runs the dependency-free curriculum, morphology, answer and scheduling checks.
 - With the site's Playwright dependency and Chromium installed, run `node website/conjugation/play.cjs`. Set CHROMIUM to override the browser path. An optional first argument points at a served game URL. The runner uses a new browser context, checks campaign progress at 70% and 80% and plays through the final lesson. It simulates speech support, including missing audio. Check an actual Japanese voice separately on a supported device.
@@ -38,7 +42,7 @@ The engine builds kana and written forms independently. English labels give one 
 ## Game rules
 
 - A guided production opens a battle of 5, 10, 15, 20, 30 or 50 prompts. The default length moves from 10 to 15 at level 4 or lesson 6. Lessons interleave new words and review, including both irregulars and examples of each conjugation group. Each wave lasts five questions. Spirit HP scales with level. Damage rises by 10%, 20% and 30% at two, three and five consecutive hits. Defeating a spirit awards 6 XP or 12 XP for a boss. A score of 80% passes. A player can retry indefinitely. The highest completed score determines access. Free practice, sprints and reviews never unlock the path.
-- Each correct answer earns 10 XP, plus 5 from the third consecutive correct answer in a round. Add 5 within five seconds or 2 within ten. Every 250 XP earns one level. Questions allow 20 seconds. Endless starts with three hearts, losing one per miss, and shortens the timer one second after every five questions to a floor of three seconds. A local calendar day with an answered item counts for the streak. A sprint lasts 30, 60 or 120 wall-clock seconds including feedback. Response times are measured from prompt display through submission.
+- Each correct answer earns 10 XP, plus 5 from the third consecutive correct answer in a round. Add 5 within five seconds or 2 within ten. Every 250 XP earns one level. Questions allow 20 seconds. Endless starts with three hearts, losing one per miss, and shortens the timer one second after every five questions to a floor of three seconds. A local calendar day with an answered item counts for the streak. A sprint lasts 20, 30, 60 or 120 wall-clock seconds including feedback. Response times are measured from prompt display through submission.
 - Review dates use elapsed 24-hour days. A miss resets that verb and form to due now. On-time successful reviews move to 1, 3, 7, 14 and 30 days, then repeat at 30. Early reviews cannot advance an interval. Review counts include all modes. Treat English-choice recognition and oral production as different evidence when evaluating progress.
 - Local storage key `jl.conjugation.1` contains per-pair review records, best scores, daily totals, preferences and up to 40 recent round summaries. The interface displays the last ten. It saves results and does not retain dictated text. Different origins, browser profiles and downloaded copies have separate saves. Clearing site data clears progress.
 - Entry points include #lesson-1 through #lesson-25, #review, #sprint, #listen, #translate, #free, #verbs, #pack-2 and #stats. Direct lesson links respect prerequisites. Each session has a Copy study log action for manual transfer. No credentials or private notebook URLs belong in the site.
@@ -51,7 +55,7 @@ In Sprint, choose a duration, then tap any combination of forms and verbs. **My 
 
 The stats screen counts unique verbs and tracks all 47 verb patterns. Any correct answer counts toward coverage. A verb counts as retained when at least one of its forms was produced correctly, then produced correctly again when due at least 24 hours later. A miss clears that pair’s retention. Recognition and transcription count toward coverage and scheduling. The old save lacks evidence of earlier production, so retention starts with the new version. The original personal best carries over to the 60-second record.
 
-The browser test checks saves at 49 verbs and 100 answers, 50 and 99, and 50 and 100. It checks the three timers, selection, queue refills, pack isolation, review timing, motion and sound controls. Run against localhost or the bundled HTML to exercise real effects decoding.
+The browser test checks saves at 49 verbs and 100 answers, 50 and 99, and 50 and 100. It checks the four timers, selection, queue refills, pack isolation, review timing, motion and sound controls. Run against localhost or the bundled HTML to exercise real effects decoding.
 
 ## Speech and limitations
 

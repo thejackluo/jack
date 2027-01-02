@@ -3,7 +3,7 @@ const $=q=>document.querySelector(q), app=$('#app'),modal=$('#modal'),key='jl.co
 const initial=()=>({hunts:{},humanOnly:true,mixed:true,best:{},bests:{},open:{},cards:{},days:{},xp:0,combo:0,pb:0,volume:52,history:[],rate:.9,voice:'',auto:false,reading:true,goal:20})
 let state=initial(),saves=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key))||{})}catch{ saves=false }
-state.records={30:0,60:state.pb,120:0,...state.records}
+state.records={20:0,30:0,60:state.pb,120:0,...state.records}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saves=true}catch{saves=false;toast('Storage unavailable. Progress lasts until you close this tab.')}}
 let current=()=>lessons.findIndex(l=>(state.best[l.id]||0)<8)
 const nextId=()=>current()<0?24:current()
@@ -64,7 +64,7 @@ function go(where,force=false){
 const modes={
  free:['sword','Free battle','Set a length or go endless','#ffead6'],
  scene:['chat','Scenarios','Complete a conversation','#d9f4e8'],
- adj:['rice','Adjectives','い and な · 12 patterns','#ffe5f1'],
+ adj:['rice','Adjectives','い and な · 16 patterns','#ffe5f1'],
  sprint:['bolt','Sprint','Pick verbs, forms & time','#fff0bc'],
  translate:['translate','Translation','Japanese ↔ English','#d9f4e8'],
  listen:['listen','Listening','Recorded voices · endless play','#ece5ff'],
@@ -89,7 +89,7 @@ function home(){
  <aside><div class="spread sectionHead"><h2>Quick play</h2>${due?btn(due+' due',"configure('review')",'link accent'):btn('All modes '+icon('next',16),"go('practice')",'link')}</div>
  <div class="box">${modeRows()}</div>
  </aside></div>
- <div class="packPair">${ticket()}<button class="ticket garden" onclick="go('adjectives')"><span>${pixel('star',18)} Pack 3 · Open</span><b>Adjective garden</b><span>40 words · 12 patterns ${icon('next',16)}</span></button></div>
+ <div class="packPair">${ticket()}<button class="ticket garden" onclick="go('adjectives')"><span>${pixel('star',18)} Pack 3 · Open</span><b>Adjective garden</b><span>40 words · 16 patterns ${icon('next',16)}</span></button></div>
  <footer class="spread wrap"><a href="https://jack-luo.com/projects/#work/conjugation">About this project</a>${btn('Voices & sources','audioCredits()','link')}<button type="button" class="link" id="offlineState" onclick="offlineInfo()">${offlineMessage}</button><span>${saves?'Progress saved on this browser':'Storage unavailable'}</span></footer>`)
  trail()
 }
@@ -105,7 +105,7 @@ function trail(){
 }
 function practice(){
  page(`<div class="narrow"><div class="spread wrap"><h1>Practice</h1>${btn('My stats '+icon('next',16),"go('stats')",'link')}</div><section class="hero festival sprintHero mb">
- <div><div class="eyebrow">${pixel('bolt',19)} Sprint · 30 / 60 / 120 s</div><h1>Beat the clock</h1><p>Pick your verbs and forms. Score one point for each correct answer.</p>
+ <div><div class="eyebrow">${pixel('bolt',19)} Sprint · 20 / 30 / 60 / 120 s</div><h1>Beat the clock</h1><p>Pick your verbs and forms. Score one point for each correct answer.</p>
  <div class="flex wrap">${btn('Set up sprint '+icon('next',17),"sprintSetup()",'btn primary')}${state.sprint?btn('Replay '+state.sprint.seconds+'s','replaySprint()','btn again'):''}</div></div></section>
  ${trailTools()}<div class="box mt">${modeRows(true)}</div></div>`)
 }

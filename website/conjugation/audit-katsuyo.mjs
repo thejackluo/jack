@@ -6,13 +6,20 @@ const source=['verbs','course','engine','adjectives','lessons','recordings','inp
 const api=vm.runInNewContext(source+'\n;({verbs,adjectives,lessons,moreExamples,adjLessons,adjForms,allForms,forms,situations,valid,romaji,matches,convertKana,recordings,hasClip,gloss})',{window:{}})
 const {verbs,adjectives,lessons,moreExamples,adjLessons,adjForms,allForms,forms,situations,valid,romaji,matches,convertKana,recordings,hasClip,gloss}=api
 assert.equal(adjectives.length,40)
-assert.equal(adjForms.length,12)
+assert.equal(adjForms.length,16)
 assert.equal(moreExamples.length,lessons.length*2)
-assert.equal(adjLessons.length,6)
-assert.equal(situations.length,66)
+assert.equal(adjLessons.length,9)
+assert.equal(situations.length,82)
 for(const l of adjLessons)assert.ok(l.examples.every(Boolean)&&l.lines.length===3)
 for(const {v,f,scene} of situations)assert.ok(v&&valid(v,f)&&forms(v)[f]&&scene.reply.split('＿').length===2,scene.question)
+for(const l of adjLessons){
+ assert.ok(situations.some(c=>l.forms.includes(c.f)))
+ for(const v of l.examples)for(const f of l.forms)assert.ok(valid(v,f),v.jp+' '+f)
+}
+assert.equal(adjectives.filter(v=>valid(v,'aMi')).length,5)
+assert.equal(valid(adjectives.find(v=>v.jp==='静か'),'aMi'),false)
 for(const [jp,f,expected] of [
+ ['重い','aMi','重み'],['悲しい','aMi','悲しみ'],['きれい','aMake','きれいにする'],['いい','aMake','よくする'],['楽しい','aSeem','楽しそうな'],['楽しい','aManner','楽しそうに'],
  ['いい','aLooks','よさそう'],['いい','aNP','よくなかった'],['いい','aSa','よさ'],['おいしい','aLooks','おいしそう'],['おいしい','aHear','おいしいそうだ'],['静か','aHear','静かだそうだ'],['静か','aAdv','静かに'],['きれい','aMod','きれいな'],['静か','aP','静かだった'],['高い','aIf','高ければ'],['いい','aToo','よすぎる']
 ])assert.equal(forms(adjectives.find(v=>v.jp===jp))[f],expected)
 const simulate=s=>convertKana(Array.from(s).reduce((a,c)=>convertKana(a+c),''),true)

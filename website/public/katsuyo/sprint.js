@@ -4,7 +4,7 @@ let draft
 const unlockedWords=()=>verbs.slice(0,unlocked()?verbs.length:250)
 const pathForms=()=>lessons.slice(0,nextId()+1).flatMap(l=>l.forms)
 const pathWords=()=>verbs.slice(0,(nextId()+1)*10)
-const secs=[30,60,120]
+const secs=[20,30,60,120]
 function sprintSetup(customIds,customForms){
  const last=state.sprint||{}
  const chosen=customIds||last.ids||pathWords().map(v=>v.id)

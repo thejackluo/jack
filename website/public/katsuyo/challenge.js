@@ -19,13 +19,29 @@ function configure(mode,vid=-1,topic=-1){
  }
  if(mode==='study')return studySetup(vid)
  const adj=mode==='adj',scene=mode==='scene',single=vid>=0?wordById(vid):null
- const select=scene?`<label>Situations<select id="scope"><option value="all">All ${situations.length} conversations</option><option value="v">Verbs</option><option value="a">Adjectives</option></select></label><p class="small">Read the exchange. Fill the gap using the word given. You decide the ending.</p>`:adj?
- `<label>Patterns<select id="scope"><option value="all">All 12 adjective patterns</option>${adjLessons.map(l=>'<option value="'+l.id+'" '+(topic===l.id?'selected':'')+'>'+l.title+'</option>').join('')}</select></label>`:
+ const select=scene?`<label>Situations<select id="scope"><option value="all">All ${situations.length} conversations</option><option value="v">Verbs</option><option value="a">Adjectives</option>${adjLessons.map(l=>'<option value="garden'+l.id+'">'+two(l.id+1)+' · '+l.title+'</option>').join('')}</select></label><p class="small">Read the exchange. Fill the gap using the word given. You decide the ending.</p>`:adj?
+ `<label>Patterns<select id="scope"><option value="all">All ${adjForms.length} adjective patterns</option>${adjLessons.map(l=>'<option value="'+l.id+'" '+(topic===l.id?'selected':'')+'>'+l.title+'</option>').join('')}</select></label>`:
  `<label>Forms<select id="scope"><option value="path">My lessons so far</option><option value="all" ${single?'selected':''}>All 47 verb forms</option><option value="dojo">Grammar dojo · 10 patterns</option>${grammarTopics.map(l=>'<option value="'+l.id+'">'+two(l.id+1)+' · '+l.title+'</option>').join('')}</select></label>`
  show(modeTitle(mode),`<div class="stack">${mode==='translate'?'<label>Direction<select id="direction"><option value="translate">Japanese → English · pick a meaning</option><option value="produce">English → Japanese · type or speak</option></select></label>':''}
  ${select}${single?'<div class="tip">'+single.jp+' · '+single.en+'</div>':scene?'':adj?'<label>Words<select id="pool"><option value="all">All 40 adjectives</option><option value="ai">い-adjectives</option><option value="an">な-adjectives</option></select></label>':'<label>Verb pool<select id="pool"><option value="path">Encountered verbs + exceptions</option><option value="all">All '+unlockedWords().length+' verbs</option>'+(unlocked()?'<option value="one">Pack 1 · Everyday</option><option value="two">Pack 2 · Festival</option>':'')+'<option value="g">Godan</option><option value="i">Ichidan</option><option value="sk">Irregular</option></select></label>'}
  ${mode==='listen'?'<label>Task<select id="ear"><option value="write">Transcribe a conjugated form</option><option value="change">Hear a dictionary form and conjugate it</option><option value="phrase">Catch the verb in a sentence</option></select></label><label>Audio<select id="source"><option value="auto">Recordings first · device fallback</option><option value="only">Recordings only</option><option value="device">Device only</option></select></label><small id="clipCount"></small>'+btn(icon('speak')+'Test audio',"testAudio()"):''}
  ${roundSize()}${btn('Start '+icon('next'),"launch('"+mode+"',"+vid+")",'btn primary')}</div>`)
+ if(adj){
+  const words=$('#pool')
+  const sync=()=>{
+   const unit=adjLessons[$('#scope').value]
+   const fs=unit?.forms||adjForms
+   if(words){
+    for(const option of words.options)option.disabled=!adjectives.some(v=>(option.value==='all'||v.type===option.value)&&fs.some(f=>valid(v,f)))
+    if(words.selectedOptions[0]?.disabled)words.value='all'
+   }
+   const blocked=!!single&&!fs.some(f=>valid(single,f))
+   modal.querySelector('.primary').disabled=blocked
+   $('#modalNote').textContent=blocked?'This word does not normally use this pattern. Try another lesson.':unit?.forms.includes('aMi')?'Five common nouns in み. Other adjectives are excluded.':''
+  }
+  $('#scope').onchange=sync
+  sync()
+ }
  if(mode==='listen'){
   $('#source').value=state.humanOnly?'only':'auto'
   for(const el of modal.querySelectorAll('select:not(#length)'))el.onchange=listenCount
@@ -72,7 +88,8 @@ function launch(mode,vid=-1){
   return begin(mode,n?cards.slice(0,n):cards,null,refill,60,{endless:!n,source:'only',phrase:true,scopeKey:['listen',-1,'phrases','all','only',false,lines.length,'',n].join('/')})
  }
  if(mode==='scene'){
-  const list=situations.filter(c=>scope==='all'||(c.v.adj?'a':'v')===scope)
+  const topic=scope.startsWith('garden')?adjLessons[+scope.slice(6)]:null
+  const list=situations.filter(c=>topic?topic.forms.includes(c.f):scope==='all'||(c.v.adj?'a':'v')===scope)
   refill=()=>shuffled(list)
  }else{
   const {vs,fs}=mode==='adj'?{vs:vid>=400?[wordById(vid)]:adjectives.filter(v=>pool==='all'||v.type===pool),fs:scope==='all'?adjForms:adjLessons[+scope].forms}:verbChoice(vid)
@@ -145,10 +162,10 @@ function recordsPanel(){
  }).join('')}</details>
  <details class="mt8"><summary>Practice records by setup</summary>${Object.entries(state.bests).filter(([,b])=>b.id==null&&!b.endless).map(([key,b])=>{
  const [,id,scope,pool,source,change]=key.split('/')
- const title=b.mode==='study'?studySections[+scope]?.title:scope==='phrases'?'Sentence listening':scope==='dojo'?'Grammar dojo':b.mode==='adj'?adjLessons[scope]?.title:b.mode==='scene'?({a:'Adjectives',v:'Verbs',all:'Mixed'})[scope]:grammarTopics[scope]?.title
+ const title=b.mode==='study'?studySections[+scope]?.title:scope==='phrases'?'Sentence listening':scope==='dojo'?'Grammar dojo':b.mode==='adj'?adjLessons[scope]?.title:b.mode==='scene'?scope.startsWith('garden')?adjLessons[+scope.slice(6)]?.title:({a:'Adjectives',v:'Verbs',all:'Mixed'})[scope]:grammarTopics[scope]?.title
  const set=b.mode==='study'?'':+id>=0?wordById(+id)?.jp:({one:'Everyday',two:'Festival',g:'Godan',i:'Ichidan',sk:'Irregular',ai:'い',an:'な',path:'My words',all:'All words'})[pool]
  return `<div class="line"><b>${modeTitle(b.mode)} · ${b.right}/${b.n} in ${(b.ms/1000).toFixed(2)}s</b><small>${[title||(scope==='path'?'My lessons':'All forms'),set,source?({auto:'Mixed audio',device:'Device',only:'Recorded'})[source]:'',source?(change==='true'?'Conjugate':'Transcribe'):''].filter(Boolean).join(' · ')}</small></div>`
  }).join('')||'<p class="small mt8">Finish a practice set to record your time.</p>'}</details>
  <div class="spread mt"><h3>Endless bests</h3>${btn('Play',"configure('free')",'chip')}</div>${['free','listen','scene','adj','study','translate','produce'].map(m=>`<div class="spread line">${modeTitle(m)}<b>${Math.max(0,...list.filter(b=>b.endless&&b.mode===m).map(b=>b.right))} correct</b></div>`).join('')}
- <div class="spread mt"><h3>Adjective garden</h3>${btn('Open',"go('adjectives')",'chip')}</div>${meter(a.known,40)}<small>${a.known} / 40 words · ${a.patterns} / 12 patterns correct</small></div>`
+ <div class="spread mt"><h3>Adjective garden</h3>${btn('Open',"go('adjectives')",'chip')}</div>${meter(a.known,40)}<small>${a.known} / 40 words · ${a.patterns} / ${adjForms.length} patterns correct</small></div>`
 }

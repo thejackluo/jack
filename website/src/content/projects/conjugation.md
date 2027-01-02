@@ -44,11 +44,13 @@ After two correct answers in a row you deal 10% more damage. A streak of five ra
 
 You see a cake in a bakery window. おいしそう means it looks delicious. A friend recommends the cake over the phone. おいしいそうだ reports what you heard. The [adjective garden](/katsuyo/#adjectives) covers both patterns, plus adverbs, nouns ending in さ and other ways to use 40 common adjectives.
 
+[Lesson eight](/katsuyo/#adjective-8) asks what you mean by “weight.” At the airport you check 荷物の重さ, the weight of your luggage. When you take a promise seriously, you understand 約束の重み. Choose **Reply in context** in any adjective lesson to try the distinction in conversation.
+
 [Scenarios](/katsuyo/#scene) give you a question and a gap in the reply. You have to decide which ending fits. If you missed the concert because you were ill, 行けなかった explains that you couldn’t go. 行かなかった just says you didn’t go.
 
 ## Build a sprint
 
-In a [custom sprint](/katsuyo/#sprint), try just the て and past forms of 行く, 書く and 泳ぐ. These three verbs look similar enough to trip me up. Pick 30, 60 or 120 seconds and see how many you can get right. You can race the same selection again.
+In a [custom sprint](/katsuyo/#sprint), try just the て and past forms of 行く, 書く and 泳ぐ. These three verbs look similar enough to trip me up. Pick 20, 30, 60 or 120 seconds and see how many you can get right. You can race the same selection again.
 
 The first pack has 250 everyday verbs. Get 100 answers right across at least 50 different verbs to open [Lantern Festival](/katsuyo/#pack-2). Its 150 verbs cover ten situations, from exchanging money to missing your stop.
 
