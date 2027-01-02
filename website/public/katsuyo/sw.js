@@ -1,7 +1,7 @@
 'use strict'
 // Bump for every release. Install the entire game before activating a new cache.
 const prefix='katsuyo-game-'
-const cacheName=prefix+'garden-4'
+const cacheName=prefix+'garden-5'
 const root=self.registration.scope
 const assets=['./','index.html','fox.png','fuji.webp','festival.webp','effects.mp3','style.css',
  'verbs.js','course.js','engine.js','sprites.js','app.js','effects.js','progress.js','sprint.js',
@@ -15,6 +15,9 @@ self.addEventListener('install',event=>{
    if(!res.ok||(![root,root+'index.html'].includes(url)&&res.headers.get('content-type')?.includes('text/html')))throw Error('Missing game resource')
    await cache.put(url,res)
   }))
+  // All game scripts are loaded at startup. Leave open rounds running and
+  // serve this complete release on the next navigation, even with other tabs open.
+  await self.skipWaiting()
  })())
 })
 self.addEventListener('activate',event=>{
