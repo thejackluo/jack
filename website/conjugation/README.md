@@ -4,6 +4,14 @@
 
 This is a static game. The site build copies `website/public/katsuyo/` unchanged. The other files here are development notes and tests. Nothing in the game needs an API key, account or third-party script.
 
+## Install on a phone
+
+Open [Katsuyō](https://jack-luo.com/katsuyo/) online. On iPhone or iPad, use Safari’s Share menu and choose Add to Home Screen. Keep Open as Web App on if offered. On Android, choose Add to Home screen and Install in Chrome, or use the game’s install prompt. Open the fox **from the Home Screen while online** and wait for **Ready offline** in Settings or at the bottom of Journey. An installed app can have separate storage from a browser tab. Progress is local to each copy.
+
+The worker verifies every asset on launch, including all embedded recordings and the Home Screen icons. If storage is incomplete, open the game online again and tap Retry offline download. [Check for updates](https://jack-luo.com/katsuyo/update/) refreshes an older copy without clearing progress. Do not clear site data to refresh the game.
+
+All modes work with typing and built-in recordings. Microphone recognition and additional Japanese voices depend on local device support. External reference sites require internet. The Home Screen Web App uses its own manifest and scope under `/katsuyo/`. Keep the icon filenames in the HTML, manifest and worker in sync. The 180px Apple icon and the 192px, 512px and maskable PNGs are nearest-neighbor exports of the game fox on mint. Run `node website/conjugation/mobile.cjs` with Playwright and Chromium to check the manifest, touch layouts, offline cold start, cache repair, local progress and audio. Phone profiles emulate viewports and touch input in Chromium. Validate native installation on a real phone when available.
+
 ## Katsuyō release
 
 The game lives at `/katsuyo/`. Legacy `/conjugation/` links redirect to the new path. Keeping the same browser storage key on jack-luo.com preserves existing progress.

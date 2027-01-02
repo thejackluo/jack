@@ -419,3 +419,15 @@ nav button{padding-inline:8px}
  .builder .time{min-width:39px;padding-inline:5px}.builder .pickerTop .flex{gap:3px}
  .records:has(>div:nth-child(4)){grid-template-columns:repeat(2,1fr);row-gap:12px}
 }
+
+/* Leave room for the camera cutout, home indicator and landscape insets. */
+body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+dialog{max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px))}
+.installFox{border-radius:14px;image-rendering:pixelated;box-shadow:var(--shadow)}
+.installLink{min-height:44px;color:#1d765d}
+#offlinePanel [hidden]{display:none}
+#offlinePanel .btn{text-decoration:none}
+#offlinePanel summary{cursor:pointer}
+#offlinePanel details[open] summary{margin-bottom:8px}
+#offlinePanel [data-offline]{color:var(--green)}

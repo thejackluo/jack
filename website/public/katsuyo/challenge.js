@@ -43,7 +43,7 @@ function configure(mode,vid=-1,topic=-1){
   sync()
  }
  if(mode==='listen'){
-  $('#source').value=state.humanOnly?'only':'auto'
+  $('#source').value=state.humanOnly||!navigator.onLine?'only':'auto'
   for(const el of modal.querySelectorAll('select:not(#length)'))el.onchange=listenCount
   listenCount()
  }
@@ -62,6 +62,10 @@ function recordedCards(vs,fs){
 }
 function listenCount(){
  const phrase=$('#ear').value==='phrase'
+ const recordingsOnly=!navigator.onLine&&!jpVoices().length
+ const source=$('#source')
+ for(const option of source.options)option.disabled=recordingsOnly&&option.value!=='only'
+ if(recordingsOnly)source.value='only'
  for(const id of ['#scope','#pool','#source'])$(id).parentElement.hidden=phrase
  if(phrase){
   $('#clipCount').textContent=availableLines().length+' human recordings. Answer with the final verb as you hear it.'
@@ -70,9 +74,12 @@ function listenCount(){
  }
  const {vs,fs}=verbChoice(-1),change=$('#ear').value==='change'
  const n=change?vs.filter(v=>hasClip(v.kana,v.jp)&&fs.some(f=>valid(v,f))).length:recordedCards(vs,fs).length
- $('#clipCount').textContent=n+(change?' recorded verbs':' recorded forms')+' in this selection. '+(n?'':'Try all forms and all verbs.')
+ $('#clipCount').textContent=(recordingsOnly?'Offline · Human recordings. ':'')+n+(change?' recorded verbs':' recorded forms')+' in this selection. '+(n?'':'Try all forms and all verbs.')
  $('dialog .primary').disabled=$('#source').value==='only'&&!n
 }
+for(const name of ['online','offline'])window.addEventListener(name,()=>{
+ if(modal.open&&$('#ear')&&$('#source'))listenCount()
+})
 function testAudio(){
  if($('#ear').value==='phrase')say('くすりをのみます',false,undefined,'薬を飲みます',true)
  else if($('#source').value==='device')say('こんにちは',false,undefined,'こんにちは',false,true)

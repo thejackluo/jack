@@ -75,6 +75,7 @@ function mic(b){
  const reset=()=>{b.classList.remove('hotMic');b.title='Speak Japanese';if(recognizer===rec)recognizer=null}
  try{
   rec=recognizer=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1
+  if(!navigator.onLine&&'processLocally' in rec)rec.processLocally=true
   rec.onresult=e=>{
    if(recognizer!==rec||!input.isConnected)return
    const result=e.results[0]
@@ -83,7 +84,7 @@ function mic(b){
    note.textContent='Check your transcript, then submit.'
    if(state.voiceSubmit&&input.value.trim())input.form.requestSubmit()
   }
-  rec.onerror=e=>{if(recognizer===rec&&e.error!=='aborted')note.textContent=e.error==='not-allowed'?'Allow the microphone in browser settings or type.':'Couldn’t hear you. Try again or type.';reset()}
+  rec.onerror=e=>{if(recognizer===rec&&e.error!=='aborted')note.textContent=e.error==='not-allowed'?'Allow the microphone in browser settings or type.':!navigator.onLine||e.error==='language-not-supported'?'Use offline Japanese keyboard dictation or type your answer.':'Couldn’t hear you. Try again or type.';reset()}
   rec.onend=()=>{if(recognizer===rec&&b.classList.contains('hotMic')&&!input.value)note.textContent='Tap the mic to try again.';reset()}
   b.classList.add('hotMic');b.title='Stop listening';note.textContent='Listening for Japanese…';rec.start()
  }catch{reset();note.textContent='Microphone unavailable. Type or use keyboard dictation.'}
@@ -97,7 +98,7 @@ function stopVoice(){
 }
 function jpVoices(){
  // Locality is available through the Web Speech API. Model architecture is not.
- return (window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService))
+ return (window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja([-_]|$)/i.test(v.lang)&&(navigator.onLine||v.localService)).sort((a,b)=>Number(b.localService)-Number(a.localService))
 }
 function voiceChoices(){
  return '<option value="">Automatic · prefer local</option>'+jpVoices().map(v=>'<option value="'+esc(v.name)+'" '+(state.voice===v.name?'selected':'')+'>'+esc(v.name)+(v.localService?' · local':' · network')+'</option>').join('')
@@ -124,7 +125,7 @@ function say(k,slow=false,failed=()=>{},w=k,only=false,device=false,allow=false)
   if(token!==voiceTurn)return
   currentAudio=null
   const voices=jpVoices()
-  if(only||(state.humanOnly&&!device&&!allow)||!window.speechSynthesis||!window.SpeechSynthesisUtterance||(speechSynthesis.getVoices().length&&!voices.length))return fail()
+  if(only||(state.humanOnly&&!device&&!allow)||!window.speechSynthesis||!window.SpeechSynthesisUtterance||((!navigator.onLine||speechSynthesis.getVoices().length)&&!voices.length))return fail()
   const natural=w!==k&&/[。、？！]/.test(w)?w:k
   const u=new SpeechSynthesisUtterance(natural.replace(/([てで])はいけない$/,'$1わいけない'))
   u.lang='ja-JP';u.rate=slow?.65:state.rate
@@ -133,7 +134,7 @@ function say(k,slow=false,failed=()=>{},w=k,only=false,device=false,allow=false)
   if($('#audioNote')&&round?.mode==='listen'&&!round.scored)$('#audioNote').textContent='Device voice · Give the full Japanese form.'
   try{speechSynthesis.speak(u)}catch{fail()}
  }
- if(device||!hasClip(k,w))return synth()
+ if((device&&(navigator.onLine||jpVoices().length))||!hasClip(k,w))return synth()
  const a=currentAudio=new Audio('data:audio/mpeg;base64,'+recordings[w][1])
  a.preservesPitch=true;a.playbackRate=slow?.72:Math.min(1.25,state.rate/.9)
  a.onended=()=>{if(currentAudio===a)currentAudio=null}
