@@ -8,7 +8,7 @@ const allForms=Object.keys(labels), lessonOf=f=>lessons.find(l=>l.forms.includes
 const rows=['うくぐすつぬぶむる','わかがさたなばまら','いきぎしちにびみり','えけげせてねべめれ','おこごそとのぼもろ']
 const plainForms=['pol','pn','neg','past','np','pp','ppn','te','tara','ba','oops']
 function valid(v,f){
- if(v.adj)return adjForms.includes(f)&&!(f==='aLooks'&&['きれい','大切'].includes(v.jp))
+ if(v.adj)return adjectiveAllowed(v,f)
  if(['while','easy','hard'].includes(f))return !!v.ing&&!v.limited
  if(['before','after','plan','ever','list','advice','without'].includes(f))return !v.limited
  if(f==='ing'||f==='was'||f==='oops')return !!v.ing || f==='oops' && !['いる','ある','要る','くれる','分かる'].includes(v.jp)
@@ -69,6 +69,12 @@ function matches(str,v,f,listen=false){
  if([jp,kana,latin,alt,latin.replace('tehaikenai','tewaikenai').replace('dehaikenai','dewaikenai')].map(clean).includes(input))return true
  if(f==='plan'&&[jp,kana].some(w=>clean(w).slice(0,-1)===input))return true
  if(v.jp==='いい'&&clean(jp).replace(/^いい/,'よい')===input)return true
+ if(v.adj){
+  const variant=jp.replace(/^きれい/,'綺麗').replace(/^おいし/,'美味し').replace(/^うれし/,'嬉し').replace(/^よ/,'良')
+  if(clean(variant)===input)return true
+  if(f==='aMi'&&['甘い','辛い'].includes(v.jp)&&input===jp.slice(0,-1)+'味')return true
+  if(f==='aMi'&&v.jp==='暖かい'&&input==='温かみ')return true
+ }
  if(v.adj&&[jp,kana].some(w=>clean(w).replace('じゃな','ではな')===input))return true
  if(f==='forbid'&&[jp,kana].some(w=>clean(w).replace('はいけない','わいけない')===input))return true
  if(listen)return (v.adj?adjectives:verbs).some(b=>forms(b,true)[f]===kana && clean(forms(b)[f])===input)

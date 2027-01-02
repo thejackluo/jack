@@ -193,6 +193,7 @@ if(requested==='grammar')grammarRoom()
 else if(requested==='spirits'){home();collection()}
 else if(requested==='phrases'){go('practice');phraseSetup()}
 else if(studySections.some(t=>t.slug===requested))studyPage(studySections.findIndex(t=>t.slug===requested))
+else if(/^adjective-[1-9]$/.test(requested))adjLesson(+requested.slice(10)-1)
 else if(['adjectives','pack-3'].includes(requested))go('adjectives')
 else if(requested==='pack-2')openPack()
 else if(['practice','verbs','stats'].includes(requested))go(requested)

@@ -137,6 +137,22 @@ const situations=`
 静か|aP|昨日の図書館はどうだった？|How was the library yesterday?|とても＿。|Tell a friend that it was quiet yesterday.|A な-adjective takes だった for a plain statement about the past.
 安い|aLink|このお店、どう？|How is this place?|＿、おいしいよ。|Link being cheap with being delicious.|Replace the last い with くて before another adjective.
 涼しい|aBecome|秋はどうなる？|What happens in autumn?|だんだん＿。|Say that the weather gradually gets cooler.|Use くなる to describe a change in an い-adjective.
+小さい|aMake|音が大きくない？|Isn’t the volume a bit high?|うん、音を＿よ。|You have the remote. Offer to turn it down yourself.|音を marks what you adjust. Add する to 小さく.
+小さい|aBecome|電池が切れそうになると、どうなる？|What happens when the battery runs low?|音が＿。|The sound gets quieter by itself.|音が is the thing changing. 小さくなる leaves the cause open.
+短い|aMake|髪はどうする？|What about your hair?|少し＿。|Tell a friend you’ll deliberately shorten it.|Use 短くする to describe a decision about the length.
+きれい|aMake|お客さんが来る前に何をする？|What will you do before the guests arrive?|部屋を＿。|You will tidy the room yourself.|きれい takes に before する even though it ends in い.
+簡単|aMake|問題が難しすぎるよ。|The problems are too hard.|じゃあ、もう少し＿ね。|You wrote the quiz. Offer to make it a little easier.|簡単にする describes the change you will make.
+重い|aSa|空港で何を量るの？|What do you measure at the airport?|荷物の＿を量る。|Give the measurable weight in kilograms.|When you put a bag on a scale, 重さ is the ordinary choice.
+重い|aMi|どうしてその約束を守るの？|Why do you keep that promise?|約束の＿を知っているから。|You understand its significance. It has weight in a figurative sense.|重み conveys the force of the promise. 重さ is common for measurements.
+甘い|aMi|このスープの特徴は？|What stands out about this soup?|玉ねぎの＿がある。|Name the sweet quality of the onions as a flavor note. Use the established み word.|甘み is the taste you notice. 甘さ can describe its intensity.
+辛い|aMi|このカレー、どう？|How’s this curry?|少し＿があるね。|Identify the spicy kick using the flavor noun in み.|辛み names the spicy component of a flavor. 辛さ can also describe its degree.
+暖かい|aMi|この部屋、どう？|What’s this room like?|木の＿を感じる。|Describe the welcoming warmth of the wood, beyond temperature.|暖かみ or 温かみ can express a warm impression.
+悲しい|aMi|今、どんな気持ち？|How are you feeling now?|深い＿を感じる。|Name the emotion of sorrow using the established noun in み.|悲しみ is sorrow itself. Learn it as a word.
+楽しい|aSeem|どんな声が聞こえる？|What kind of voices can you hear?|＿声が聞こえる。|They sound like they’re having fun. Describe the voices.|声 is a noun, so the impression takes な.
+楽しい|aManner|子どもたちはどうしてる？|How are the children doing?|＿遊んでいるよ。|They are playing and look like they’re having fun. Give your impression.|遊んでいる is an action. Link the impression to it with に.
+元気|aSeem|どんな犬だった？|What was the dog like?|＿犬だった。|From what you saw, describe an energetic-looking dog.|The impression comes before 犬, so say 元気そうな.
+うれしい|aManner|プレゼントを開けたとき、どうだった？|How did she react when she opened the gift?|＿笑ったよ。|She smiled and looked delighted. Describe how it appeared.|Use うれしそうに to modify the verb 笑った.
+おいしい|aSeem|パン屋で何を買ったの？|What did you buy at the bakery?|＿パンを買った。|You haven’t tasted it yet. Say the bread looked delicious.|おいしそうな describes the bread by appearance. おいしいそうだ reports what you heard.
 `.trim().split('\n').map((line,id)=>{
  const [word,f,question,en,reply,cue,why]=line.split('|')
  return {v:[...verbs.slice(0,250),...adjectives].find(x=>x.jp===word),f,scene:{id,question,en,reply,cue,why}}

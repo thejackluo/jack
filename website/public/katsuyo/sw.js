@@ -1,7 +1,7 @@
 'use strict'
 // Bump for every release. Install the entire game before activating a new cache.
 const prefix='katsuyo-game-'
-const cacheName=prefix+'spirits-3'
+const cacheName=prefix+'garden-4'
 const root=self.registration.scope
 const assets=['./','index.html','fox.png','fuji.webp','festival.webp','effects.mp3','style.css',
  'verbs.js','course.js','engine.js','sprites.js','app.js','effects.js','progress.js','sprint.js',
