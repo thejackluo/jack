@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{
  if(url.pathname==='/conjugation/'){res.writeHead(301,{Location:'/katsuyo/'});return res.end()}
  const match=url.pathname.match(/^\/katsuyo\/([a-z0-9.-]*)$/)
  const file=match&&(match[1]||'index.html')
- const mime=file&&({'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg'})[path.extname(file)]
+ const mime=file&&({'.js':'text/javascript','.html':'text/html','.webmanifest':'application/manifest+json','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg'})[path.extname(file)]
  if(!mime||!fs.existsSync(path.join(root,file))){res.writeHead(404);return res.end()}
  res.writeHead(200,{'Content-Type':mime})
  fs.createReadStream(path.join(root,file)).pipe(res)

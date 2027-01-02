@@ -1,0 +1,24 @@
+{
+  "id": "/katsuyo/",
+  "name": "Katsuyō",
+  "short_name": "Katsuyō",
+  "description": "Japanese conjugation battles, quick lessons and recorded listening practice.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7ef",
+  "theme_color": "#fffefa",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "fox-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "fox-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "fox-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Practice", "url": "./#practice" },
+    { "name": "Sprint", "url": "./#sprint" },
+    { "name": "Listening", "url": "./#listen" },
+    { "name": "Spaced review", "url": "./#review" }
+  ]
+}

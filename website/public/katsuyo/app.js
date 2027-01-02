@@ -37,7 +37,7 @@ function show(title,html){
 function notice(msg){if(modal.open)$('#modalNote').textContent=msg;else toast(msg)}
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}})
 function settings(){
- show('Settings',`<div class="stack">${btn(offlineMessage,'offlineInfo()','chip')}<div class="tip"><b>Japanese playback</b><label class="flex mt8"><input type="checkbox" ${state.humanOnly?'checked':''} onchange="state.humanOnly=this.checked;save();settings()">Human recordings only</label><small class="mt8">${Object.keys(recordings).length} clips. Other words show the reading and offer a reference when available. Device voices vary and may use AI.</small></div>
+ show('Settings',`<div class="stack"><div class="flex wrap"><button type="button" class="chip" data-offline onclick="offlineInfo()">${offlineMessage}</button>${installLink()}</div><div class="tip"><b>Japanese playback</b><label class="flex mt8"><input type="checkbox" ${state.humanOnly?'checked':''} onchange="state.humanOnly=this.checked;save();settings()">Human recordings only</label><small class="mt8">${Object.keys(recordings).length} clips. Other words show the reading and offer a reference when available. Device voices vary and may use AI.</small></div>
  ${state.humanOnly?'':`<label>Fallback voice<select id="deviceVoice" onchange="state.voice=this.value;save()">${voiceChoices()}</select></label>`}
  <div class="flex"><label class="grow">Speed<select onchange="state.rate=+this.value;save()">${[.65,.8,.9,1,1.15].map(n=>'<option value="'+n+'" '+(n===state.rate?'selected':'')+'>'+n+'×</option>').join('')}</select></label>${btn(icon('speak')+'Recording',"say('くすりをのみます',false,undefined,'薬を飲みます',true)")}${state.humanOnly?'':btn('Try voice',"say('くすりをのみます',false,undefined,'薬を飲みます',false,true)")}</div>
  <label class="flex"><input type="checkbox" ${state.mixed?'checked':''} onchange="state.mixed=this.checked;save()">Mix question types in battles and adjective practice</label>
@@ -90,7 +90,7 @@ function home(){
  <div class="box">${modeRows()}</div>
  </aside></div>
  <div class="packPair">${ticket()}<button class="ticket garden" onclick="go('adjectives')"><span>${pixel('star',18)} Pack 3 · Open</span><b>Adjective garden</b><span>40 words · 16 patterns ${icon('next',16)}</span></button></div>
- <footer class="spread wrap"><a href="https://jack-luo.com/projects/#work/conjugation">About this project</a>${btn('Voices & sources','audioCredits()','link')}<button type="button" class="link" id="offlineState" onclick="offlineInfo()">${offlineMessage}</button><span>${saves?'Progress saved on this browser':'Storage unavailable'}</span></footer>`)
+ <footer class="spread wrap">${installLink()}<a href="https://jack-luo.com/projects/#work/conjugation">About this project</a>${btn('Voices & sources','audioCredits()','link')}<button type="button" class="link" id="offlineState" onclick="offlineInfo()">${offlineMessage}</button><span>${saves?'Progress saved on this browser':'Storage unavailable'}</span></footer>`)
  trail()
 }
 function trail(){
